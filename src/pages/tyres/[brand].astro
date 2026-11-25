@@ -10,6 +10,7 @@ import TyreRimSearchSection from "../../components/TyreRimSearchSection.astro";
 import BrandContentSection from "../../components/BrandContentSection.astro";
 import { getActiveBrands } from "../../lib/brands";
 import { getBrandContent } from "../../data/brandContent";
+import { getProductCounts } from "../../lib/productCounts";
 
 export async function getStaticPaths() {
   const brands = await getActiveBrands();
@@ -25,6 +26,13 @@ const { brandName, brandSlug } = Astro.props;
 // the rest keep the generic template.
 const brandContent = getBrandContent(brandSlug);
 
+// A brand page with no tyres to list and no dedicated copy is an empty
+// template — keep it reachable but out of Google's index until stock is added.
+// counts === null means the count query failed: stay indexable.
+const counts = await getProductCounts();
+const noindex =
+  counts !== null && (counts.tyreByBrand[brandSlug.toLowerCase()] ?? 0) === 0 && !brandContent;
+
 const title =
   brandContent?.metaTitle ??
   `${brandName} Tyres in Dubai & Sharjah | Khalid Amin Tyres`;
@@ -36,7 +44,7 @@ const heroSubtitle =
   `Looking for ${brandName} tyres? Get pricing, sizes and availability from Khalid Amin Tyres with fitting and balancing support in Dubai and Sharjah.`;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} noindex={noindex}>
   <main>
     <SeoPageHero
       imageKey="tyres_dubai_hero"
