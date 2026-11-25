@@ -30,6 +30,7 @@ export const business = {
       address: "Al Manara St - Al Qouz Ind.first - Al Quoz 1 - Dubai",
       hours: "9:00 AM - 2:00 AM",
       mapUrl: "https://maps.app.goo.gl/XTaoALWe5LUrfQPVA",
+      pageUrl: "/tyres-dubai/",
     },
   },
 

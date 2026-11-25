@@ -7,9 +7,9 @@ import BranchesSection from "../components/BranchesSection.astro";
 import FAQSection from "../components/FAQSection.astro";
 import FinalCtaSection from "../components/FinalCtaSection.astro";
 import LocalContentSection from "../components/LocalContentSection.astro";
-import { getSharjahContent } from "../data/sharjahContent";
+import { getLocalContent } from "../data/localContent";
 
-const localContent = getSharjahContent("tyres");
+const localContent = getLocalContent("sharjah", "tyres");
 ---
 
 <BaseLayout
