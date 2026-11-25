@@ -306,6 +306,7 @@ function renderCard(product: any) {
 
   const brandVisual = brandLogo
     ? `<img src="${escapeHtml(optimizedBrandLogo)}" alt="${escapeHtml(brandName)}"
+          width="105" height="24"
           class="h-6 w-auto max-w-[105px] object-contain object-left"
           loading="lazy"
           decoding="async"
@@ -328,6 +329,8 @@ function renderCard(product: any) {
             src="${escapeHtml(optimizedImageUrl)}"
             ${optimizedImageSrcSet ? `srcset="${escapeHtml(optimizedImageSrcSet)}" sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 25vw"` : ""}
             alt="${escapeHtml(product.title)}"
+            width="600"
+            height="600"
             loading="lazy"
             decoding="async"
             class="h-full w-full object-contain transition duration-500 group-hover:scale-105"
