@@ -6,13 +6,13 @@ import BranchesSection from "../components/BranchesSection.astro";
 import FAQSection from "../components/FAQSection.astro";
 import FinalCtaSection from "../components/FinalCtaSection.astro";
 import LocalContentSection from "../components/LocalContentSection.astro";
-import { getSharjahContent } from "../data/sharjahContent";
+import { getLocalContent } from "../data/localContent";
 
-const localContent = getSharjahContent("alignment");
+const localContent = getLocalContent("sharjah", "alignment");
 ---
 
 <BaseLayout
-  title="Wheel Alignment Sharjah | Car Alignment Service UAE | Khalid Amin Tyres"
+  title="Wheel Alignment in Sharjah | Khalid Amin Tyres"
   description="Wheel alignment service in Sharjah. Khalid Amin Tyres offers tyre fitting, wheel balancing and alignment support in Sharjah and Dubai."
 >
   <main>

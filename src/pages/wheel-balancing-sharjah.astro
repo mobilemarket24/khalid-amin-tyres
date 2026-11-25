@@ -6,13 +6,13 @@ import BranchesSection from "../components/BranchesSection.astro";
 import FAQSection from "../components/FAQSection.astro";
 import FinalCtaSection from "../components/FinalCtaSection.astro";
 import LocalContentSection from "../components/LocalContentSection.astro";
-import { getSharjahContent } from "../data/sharjahContent";
+import { getLocalContent } from "../data/localContent";
 
-const localContent = getSharjahContent("balancing");
+const localContent = getLocalContent("sharjah", "balancing");
 ---
 
 <BaseLayout
-  title="Wheel Balancing Sharjah | Tyre Balancing Service UAE | Khalid Amin Tyres"
+  title="Wheel Balancing in Sharjah | Khalid Amin Tyres"
   description="Wheel balancing service in Sharjah. Khalid Amin Tyres offers tyre balancing, fitting and tyre support in Sharjah and Dubai."
 >
   <main>

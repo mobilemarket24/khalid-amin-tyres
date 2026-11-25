@@ -5,10 +5,14 @@ import LeadCaptureSection from "../components/LeadCaptureSection.astro";
 import BranchesSection from "../components/BranchesSection.astro";
 import FAQSection from "../components/FAQSection.astro";
 import FinalCtaSection from "../components/FinalCtaSection.astro";
+import LocalContentSection from "../components/LocalContentSection.astro";
+import { getLocalContent } from "../data/localContent";
+
+const localContent = getLocalContent("dubai", "alignment");
 ---
 
 <BaseLayout
-  title="Wheel Alignment Dubai | Car Alignment Service UAE | Khalid Amin Tyres"
+  title="Wheel Alignment in Dubai | Khalid Amin Tyres"
   description="Wheel alignment service in Dubai. Khalid Amin Tyres offers tyre fitting, wheel balancing and alignment support in Dubai and Sharjah."
 >
   <main>
@@ -27,6 +31,8 @@ import FinalCtaSection from "../components/FinalCtaSection.astro";
         "Fast WhatsApp booking",
       ]}
     />
+
+    {localContent && <LocalContentSection content={localContent} />}
 
     <LeadCaptureSection />
     <BranchesSection />
