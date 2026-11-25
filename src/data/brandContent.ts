@@ -17,6 +17,33 @@ export interface BrandContent {
 }
 
 export const BRAND_CONTENT: Record<string, BrandContent> = {
+  davanti: {
+    metaTitle: "Davanti Tyres in Dubai & Sharjah | Khalid Amin Tyres",
+    metaDescription:
+      "Davanti DX640 tyres in Dubai and Sharjah — UK-designed ultra-high-performance tyres in 16 to 22-inch sizes, with fitting and WhatsApp pricing at both branches.",
+    heroSubtitle:
+      "Davanti is the brand we stock in the widest range of sizes, from family saloons to 22-inch performance SUVs. Send us your size for today's price.",
+    sectionTitle: "About Davanti tyres",
+    intro: [
+      "Davanti is a UK-based tyre brand that designs and develops its tyres in Great Britain. It launched in 2015, which makes it far younger than the household names — and that is a large part of why it is priced well below them. For drivers who want a genuine performance tyre on a performance car without paying premium-brand prices, Davanti has become one of the most practical choices on the market, and it is the brand we carry in the most sizes.",
+      "The DX640 was one of the first two patterns Davanti released and has grown into its most popular tyre. It is an ultra-high-performance summer tyre for passenger cars and SUVs, using a silica-rich compound for grip on dry and wet roads. As a summer tyre it is built for warm conditions rather than cold-weather grip, which suits UAE roads well. We stock it from 16-inch saloon fitments up to 22-inch low-profile sizes, including SUV sizes such as 275/60R20 and 285/65R17 — so if a premium tyre in your exact size is out of stock or over budget, there is a good chance a DX640 is on the shelf.",
+    ],
+    highlights: [
+      {
+        title: "Performance for less",
+        text: "An ultra-high-performance tyre at a fraction of the price of premium brands in the same size.",
+      },
+      {
+        title: "Widest size range",
+        text: "16 to 22-inch fitments covering saloons, sports cars and SUVs — the most sizes of any brand we carry.",
+      },
+      {
+        title: "Summer compound",
+        text: "Silica-rich tread compound designed for grip on warm, dry and wet roads.",
+      },
+    ],
+  },
+
   michelin: {
     metaTitle: "Michelin Tyres in Dubai & Sharjah | Khalid Amin Tyres",
     metaDescription:
