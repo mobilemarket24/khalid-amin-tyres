@@ -44,6 +44,33 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
     ],
   },
 
+  cooper: {
+    metaTitle: "Cooper Tyres in Dubai & Sharjah | Khalid Amin Tyres",
+    metaDescription:
+      "Cooper Discoverer AT3 all-terrain tyres in Dubai and Sharjah for 4x4s and pickups that mix highway and desert driving. Fitting at both branches.",
+    heroSubtitle:
+      "Cooper's Discoverer AT3 range is built for 4x4s and pickups that split their time between the highway and the sand. Send us your size for today's price.",
+    sectionTitle: "About Cooper tyres",
+    intro: [
+      "Cooper is an American tyre maker whose history goes back to 1914 in Ohio, with its headquarters in Findlay, Ohio. Since 2021 it has been part of Goodyear. Cooper has always been strongest in tyres for SUVs, pickups and light trucks, and its Discoverer range is the line 4x4 owners know it for. In the UAE that makes it a natural fit for drivers who commute on the highway during the week and head out to the desert at the weekend.",
+      "The Discoverer AT3 comes in three versions, and choosing the right one matters more than choosing the size. The AT3 4S is the most road-focused, aimed at cars and SUVs that rarely leave tarmac. The AT3 LT is the middle ground for pickups and 4x4s that see regular dirt tracks. The AT3 XLT is the most aggressive: scalloped shoulders and a more rugged sidewall give it extra grip in sand, mud and ruts, and its stronger construction carries more load for towing and heavy hauling. The trade-off is that it gives up a little on-road refinement and efficiency compared with the 4S. Tell us how you use your vehicle and we will recommend the version that suits it.",
+    ],
+    highlights: [
+      {
+        title: "Built for 4x4s",
+        text: "SUV, pickup and light-truck tyres are Cooper's core business, not a side line.",
+      },
+      {
+        title: "Highway to sand",
+        text: "All-terrain tread for tarmac during the week and desert driving at the weekend.",
+      },
+      {
+        title: "Three AT3 versions",
+        text: "4S for mostly road use, LT as the all-rounder, XLT for heavy loads and tough off-road work.",
+      },
+    ],
+  },
+
   michelin: {
     metaTitle: "Michelin Tyres in Dubai & Sharjah | Khalid Amin Tyres",
     metaDescription:
