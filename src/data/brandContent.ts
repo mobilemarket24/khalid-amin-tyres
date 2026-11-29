@@ -71,6 +71,33 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
     ],
   },
 
+  yokohama: {
+    metaTitle: "Yokohama Tyres in Dubai & Sharjah | Khalid Amin Tyres",
+    metaDescription:
+      "Yokohama tyres in Dubai and Sharjah — ADVAN performance, BluEarth everyday and GEOLANDAR 4x4 ranges, with fitting and WhatsApp pricing at both branches.",
+    heroSubtitle:
+      "From everyday saloons to performance SUVs and desert 4x4s, Yokohama covers it with three tyre families. Send us your size for today's price.",
+    sectionTitle: "About Yokohama tyres",
+    intro: [
+      "Yokohama is a Japanese tyre maker founded in 1917, originally as a joint venture with the American company BFGoodrich. Rather than building its range around one flagship tyre, Yokohama organises its passenger tyres into three families, each designed around a different kind of driving. That makes it one of the few brands that can cover a household's commuter saloon, family SUV and weekend 4x4 without switching to a different maker for each.",
+      "ADVAN is the performance family, tuned for sharp dry-road handling and stability at speed on sports cars, premium saloons and performance SUVs — the ADVAN V61 is an example. BluEarth is the everyday family, built around fuel efficiency, balanced wet grip and long wear; the BluEarth-Es ES32 is a sensible choice for a daily-driven saloon. GEOLANDAR is the SUV and 4x4 family, and the Geolandar A/T G015 is an all-terrain tyre that blends on-road comfort with off-road grip, suiting vehicles that cover highway kilometres during the week and sand or gravel tracks at the weekend. Tell us your car and how you drive it, and we will point you to the right family.",
+    ],
+    highlights: [
+      {
+        title: "Three tyre families",
+        text: "ADVAN for performance, BluEarth for everyday efficiency, GEOLANDAR for SUVs and 4x4s.",
+      },
+      {
+        title: "Japanese, since 1917",
+        text: "More than a century of tyre making from one of Japan's established tyre manufacturers.",
+      },
+      {
+        title: "One brand, every car",
+        text: "Saloon, family SUV and weekend 4x4 can all run on Yokohama, each with the right pattern.",
+      },
+    ],
+  },
+
   michelin: {
     metaTitle: "Michelin Tyres in Dubai & Sharjah | Khalid Amin Tyres",
     metaDescription:
