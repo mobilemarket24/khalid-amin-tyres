@@ -1,0 +1,127 @@
+---
+interface Props {
+  lang: "en" | "ar";
+}
+
+const { lang } = Astro.props;
+const arabic = lang === "ar";
+const startsAt = "2026-12-01T00:00:00+04:00";
+const endsAt = "2026-12-04T00:00:00+04:00";
+---
+
+{Date.now() < Date.parse(endsAt) && (
+  <>
+    <aside
+      id="eid-al-etihad-55"
+      class="eid-band"
+      lang={lang}
+      dir={arabic ? "rtl" : "ltr"}
+      aria-label={arabic ? "عيد الاتحاد الإماراتي الخامس والخمسون" : "55th UAE National Day"}
+      data-starts-at={startsAt}
+      data-ends-at={endsAt}
+      hidden
+    >
+      <div class="eid-band-inner">
+        <span class="eid-flag" aria-hidden="true"></span>
+        <div class="eid-copy">
+          <span class="eid-caption">{arabic ? "عيد الاتحاد الإماراتي" : "2 December 2026"}</span>
+          <strong class="eid-greeting">{arabic ? "كل عام والإمارات بخير" : "Happy Eid Al Etihad"}</strong>
+        </div>
+        <span class="eid-anniversary" aria-hidden="true">{arabic ? "٥٥" : "55"}</span>
+      </div>
+    </aside>
+    <script is:inline>
+      (() => {
+        const banner = document.getElementById("eid-al-etihad-55");
+        if (!banner) return;
+        const start = Date.parse(banner.dataset.startsAt);
+        const end = Date.parse(banner.dataset.endsAt);
+        let timer;
+
+        function update() {
+          window.clearTimeout(timer);
+          const now = Date.now();
+          if (now >= end) {
+            banner.remove();
+            window.removeEventListener("pageshow", update);
+            document.removeEventListener("visibilitychange", update);
+            return;
+          }
+          banner.hidden = now < start;
+          const nextChange = banner.hidden ? start : end;
+          timer = window.setTimeout(update, Math.min(nextChange - now, 2147483647));
+        }
+
+        window.addEventListener("pageshow", update);
+        document.addEventListener("visibilitychange", update);
+        update();
+      })();
+    </script>
+  </>
+)}
+
+<style>
+  .eid-band {
+    color: #fff8e7;
+    background: linear-gradient(105deg, #123e32, #164939 58%, #102f29);
+    border-bottom: 1px solid #799780;
+  }
+  .eid-band[hidden] { display: none; }
+  .eid-band-inner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: .6rem clamp(1.25rem, 4vw, 3rem);
+    display: flex;
+    align-items: center;
+    gap: clamp(.7rem, 2.3vw, 1.8rem);
+  }
+  .eid-band-inner::after {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    pointer-events: none;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 34%;
+    background: repeating-radial-gradient(ellipse at 0 -100%, transparent 0 13px, #9ab99f55 14px, transparent 15px 16px);
+    mask-image: linear-gradient(to right, transparent 15%, #000 90%);
+  }
+  .eid-band[dir="rtl"] .eid-band-inner::after { transform: scaleX(-1); }
+  .eid-flag {
+    width: clamp(1.65rem, 3vw, 2.6rem);
+    aspect-ratio: 2 / 1;
+    flex: none;
+    background:
+      linear-gradient(to right, #d52a38 25%, transparent 25%),
+      linear-gradient(to bottom, #008848 33.33%, #fff 33.33% 66.66%, #171b19 66.66%);
+  }
+  .eid-copy {
+    display: grid;
+    gap: .15rem;
+    padding-inline-start: clamp(.7rem, 2vw, 1.45rem);
+    border-inline-start: 1px solid #739486;
+  }
+  .eid-caption {
+    color: #d5e3cb;
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .eid-band[lang="en"] .eid-caption {
+    letter-spacing: .13em;
+    text-transform: uppercase;
+  }
+  .eid-greeting {
+    font: bold clamp(1.15rem, 2.3vw, 1.95rem)/1.2 Georgia, serif;
+  }
+  .eid-band[lang="ar"] .eid-greeting { font-family: inherit; line-height: 1.4; }
+  .eid-anniversary {
+    margin-inline-start: auto;
+    color: #e7edce;
+    font: normal clamp(1.9rem, 4vw, 3.4rem)/1 Georgia, serif;
+  }
+  .eid-band[lang="ar"] .eid-anniversary { font-family: inherit; }
+</style>
