@@ -12,6 +12,7 @@ const { defaultBranch = "sharjah", defaultType = "tyre" } = Astro.props;
 const isAr = Astro.url.pathname.startsWith("/ar");
 
 const isHome = ["/", "/ar", "/ar/"].includes(Astro.url.pathname);
+const viewTyres = isAr ? "عرض الإطارات" : "View tyres";
 
 const t = isAr
   ? {
@@ -309,7 +310,7 @@ const carMakes = [
               </div>
             </div>
 
-            <div>
+            {!isHome && <div>
               <label class="mb-2 block text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
                 {t.branch}
               </label>
@@ -321,21 +322,23 @@ const carMakes = [
                 <option value="sharjah" selected={defaultBranch === "sharjah"}>{t.sharjah}</option>
                 <option value="dubai" selected={defaultBranch === "dubai"}>{t.dubai}</option>
               </select>
-            </div>
+            </div>}
 
-            <div
+            {!isHome && <div
               data-hero-tyre-result
               set:html={renderTyreMatches(initialSize, inventory.matches[initialSize] || [], resultLabels, isAr)}
               class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm font-bold text-white"
-            />
+            />}
 
             <button
               type="button"
               data-hero-send-tyre
               class="w-full rounded-2xl bg-amber-400 px-5 py-4 font-black text-slate-950 transition hover:bg-amber-300"
             >
-              {t.tyreButton}
+              {isHome ? viewTyres : t.tyreButton}
             </button>
+
+            {isHome && <div data-hero-tyre-result data-catalogue-results hidden tabindex="-1" aria-live="polite" class="space-y-3" />}
           </>
         ) : (
           <p class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm font-bold text-slate-300">
@@ -491,7 +494,7 @@ const carMakes = [
   </div>
 
   <script>
-    import { renderTyreMatches } from "../utils/tyreSearchResult";
+    import { renderCatalogueTyres, renderTyreMatches } from "../utils/tyreSearchResult";
 
     const branchNumbers = {
       sharjah: "971507374697",
@@ -510,6 +513,7 @@ const carMakes = [
       const tyreRim = root.querySelector("[data-hero-tyre-rim]");
       const tyreBranch = root.querySelector("[data-hero-tyre-branch]");
       const tyreResult = root.querySelector("[data-hero-tyre-result]");
+      const catalogueSearch = tyreResult?.hasAttribute("data-catalogue-results");
       const sendTyre = root.querySelector("[data-hero-send-tyre]");
 
       const tyreDataEl = root.querySelector("[data-hero-tyre-data]");
@@ -589,8 +593,20 @@ const carMakes = [
         renderTyreResult();
       }
 
-      function renderTyreResult() {
+      function renderTyreResult(requested = false) {
         if (!tyreResult) return;
+        if (catalogueSearch) {
+          if (!requested) {
+            tyreResult.setAttribute("hidden", "");
+            tyreResult.replaceChildren();
+            return;
+          }
+          const size = tyreSize();
+          tyreResult.innerHTML = renderCatalogueTyres(size, TYRE.matches?.[size] || [], isArabic);
+          tyreResult.removeAttribute("hidden");
+          if (tyreResult instanceof HTMLElement) tyreResult.focus();
+          return;
+        }
         const size = tyreSize();
         tyreResult.innerHTML = renderTyreMatches(size, TYRE.matches?.[size] || [], L, isArabic);
       }
@@ -643,7 +659,7 @@ const carMakes = [
 
       tyreWidth?.addEventListener("change", refreshHeights);
       tyreHeight?.addEventListener("change", refreshRims);
-      tyreRim?.addEventListener("change", renderTyreResult);
+      tyreRim?.addEventListener("change", () => renderTyreResult());
 
       [rimCarMake, rimCarModel, rimDiameter, rimWidth, rimPcd, rimOffset].forEach((el) => {
         el?.addEventListener("change", rimSize);
@@ -651,6 +667,10 @@ const carMakes = [
       });
 
       sendTyre?.addEventListener("click", () => {
+        if (catalogueSearch) {
+          renderTyreResult(true);
+          return;
+        }
         const branch = valueOf(tyreBranch) || "sharjah";
         const number = branch === "dubai" ? branchNumbers.dubai : branchNumbers.sharjah;
         const size = tyreSize();

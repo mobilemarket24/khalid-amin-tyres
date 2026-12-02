@@ -1,5 +1,6 @@
 import type { TyreMatch } from "../lib/tyreSizes";
 import { localizePath } from "./localizedRoutes";
+import { getWhatsAppUrl } from "./whatsapp";
 
 interface Labels {
   notListed: string;
@@ -43,4 +44,67 @@ export function renderTyreMatches(size: string, matches: TyreMatch[], labels: La
       <a href="${html(url)}" class="mt-1 inline-flex w-max rounded-lg bg-white/10 px-3 py-1.5 text-xs font-black text-white hover:bg-white/20">${html(labels.viewProduct)} ${isArabic ? "←" : "→"}</a>
     </div>`;
   }).join('<div class="my-3 h-px bg-white/10"></div>');
+}
+
+/** Only the two homepages opt into these cards. Branch/SEO pages retain their existing form. */
+export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boolean): string {
+  const tr = (en: string, arabic: string) => ar ? arabic : en;
+  const branchNames = { sharjah: tr("Sharjah", "الشارقة"), dubai: tr("Dubai", "دبي") };
+  const hasStock = (value?: string) => value === "in_stock" || value === "limited";
+  const sorted = matches
+    .filter((p) => (["sharjah", "dubai"] as const).some((b) => hasStock(p.availability[b])))
+    .sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+  const safeImage = (image: string): string =>
+    /^\/(?![\/\\])/.test(image) || /^https:\/\/[^\s]+$/i.test(image) ? image : "";
+  const amount = (price: number) => price.toLocaleString("en-AE", { maximumFractionDigits: 2 });
+  const aed = (price: number) => ar
+    ? `<bdi dir="ltr">${amount(price)}</bdi> درهم`
+    : `AED ${amount(price)}`;
+
+  function links(product?: TyreMatch) {
+    const message = product
+      ? [
+          tr("Hi, please confirm the price and availability of this tyre:", "مرحباً، يرجى تأكيد سعر وتوفر هذا الإطار:"),
+          product.title,
+          tr("Size: ", "المقاس: ") + size,
+          product.year ? tr("Production year: ", "سنة الصنع: ") + product.year : "",
+        ].filter(Boolean).join("\n")
+      : tr("Hi, do you have tyres in size ", "مرحباً، هل تتوفر لديكم إطارات بمقاس ") + size + tr("?", "؟");
+    return `<div class="grid grid-cols-2 gap-2">${(["sharjah", "dubai"] as const).map((branch) =>
+      `<a class="rounded-lg bg-emerald-800 px-2 py-3 text-center text-xs font-black text-white hover:bg-emerald-700" href="${html(getWhatsAppUrl(branch, message))}" target="_blank" rel="noopener noreferrer" aria-label="${tr("Ask on WhatsApp: ", "استفسر عبر واتساب: ")}${branchNames[branch]}">${branchNames[branch]}</a>`
+    ).join("")}</div>`;
+  }
+
+  const heading = `<h3 class="text-base font-black text-white">${tr("Tyres in", "الإطارات بمقاس")} <bdi dir="ltr">${html(size)}</bdi></h3>`;
+  if (!sorted.length) {
+    return heading + `<div class="rounded-2xl border border-white/10 bg-white/5 p-3 text-white">
+      <p class="mb-3 text-sm">${tr("No matching tyres are shown online. Ask either branch about availability.", "لا تظهر إطارات مطابقة على الموقع. استفسر من أحد الفرعين عن التوفر.")}</p>
+      ${links()}
+    </div>`;
+  }
+
+  return heading + sorted.map((p) => {
+    const image = safeImage(p.image);
+    const url = localizePath(`/products/${encodeURIComponent(p.slug)}/`, ar);
+    const price = p.priceVisible ? Number(p.price) : 0;
+    const hasPrice = Number.isFinite(price) && price > 0;
+    const imageIsIllustrative = /illustrat|representative|placeholder|توضيحي/i.test(p.imageAlt || "");
+    return `<article class="space-y-3 rounded-2xl bg-white p-3 text-slate-950">
+      <div class="flex items-start gap-3">
+        ${image ? `<a href="${html(url)}" class="w-20 shrink-0 rounded-lg bg-slate-100 p-1 sm:w-24">
+          <img src="${html(image)}" alt="${html(ar ? p.title : p.imageAlt || p.title)}" width="96" height="96" class="aspect-square w-full rounded-lg object-contain" loading="lazy" decoding="async">
+          ${imageIsIllustrative ? `<span class="block text-center text-xs text-slate-600">${tr("Model illustration", "صورة توضيحية")}</span>` : ""}
+        </a>` : ""}
+        <div class="min-w-0 flex-1">
+          <a href="${html(url)}" class="block break-words text-sm font-black hover:underline"><bdi>${html(p.title)}</bdi></a>
+          <p class="mt-1 text-xs font-semibold text-slate-600"><bdi dir="ltr">${html(size)}</bdi></p>
+          <p class="mt-1 text-xs font-bold text-slate-700">${p.year ? `${tr("Production year:", "سنة الصنع:")} <bdi dir="ltr">${p.year}</bdi>` : tr("Ask the branch for the production year", "اسأل الفرع عن سنة الصنع")}</p>
+          ${hasPrice ? `<p class="mt-2 text-sm font-black">${aed(price)} / ${tr("tyre", "إطار")}</p><p class="text-xs text-slate-600">${tr("Set of 4:", "طقم 4 إطارات:")} ${aed(price * 4)}</p>` : `<p class="mt-2 text-sm font-bold">${tr("Ask for price", "استفسر عن السعر")}</p>`}
+        </div>
+      </div>
+      <p class="text-xs text-slate-600">${tr("Confirm availability, fitting, balancing and VAT with the branch.", "أكد التوفر والتركيب والترصيص والضريبة مع الفرع.")}</p>
+      <p class="text-xs font-bold">${tr("Ask on WhatsApp", "استفسر عبر واتساب")}</p>
+      ${links(p)}
+    </article>`;
+  }).join("");
 }
