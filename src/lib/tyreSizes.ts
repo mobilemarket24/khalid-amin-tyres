@@ -10,6 +10,8 @@ export interface TyreMatch {
   price: number | null;
   priceVisible: boolean;
   image: string;
+  imageAlt?: string;
+  year?: number;
   availability: Record<string, string>; // branch_id -> status
 }
 
@@ -50,10 +52,10 @@ async function load(): Promise<TyreSizeIndex> {
   const { data, error } = await supabase
     .from("products")
     .select(`
-      slug, title, size_display,
+      slug, title, size_display, manufacture_year,
       tire_width, tire_profile, tire_rim_diameter,
       price, price_aed, price_visible, product_type, status,
-      product_images ( image_url, is_primary ),
+      product_images ( image_url, alt_text, is_primary ),
       product_branch_availability ( branch_id, availability_status )
     `)
     .eq("status", "active")
@@ -84,9 +86,11 @@ async function load(): Promise<TyreSizeIndex> {
     (matches[key] ??= []).push({
       slug: p.slug,
       title: p.title,
-      price: (p.price ?? p.price_aed) ?? null,
+      price: p.price_visible === false ? null : (p.price ?? p.price_aed) ?? null,
       priceVisible: p.price_visible !== false,
       image: primary?.image_url || "",
+      imageAlt: primary?.alt_text || "",
+      year: /^(19|20)\d{2}$/.test(String(p.manufacture_year)) ? Number(p.manufacture_year) : undefined,
       availability,
     });
   }
