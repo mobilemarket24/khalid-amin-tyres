@@ -1,6 +1,4 @@
 ﻿---
-import { renderTyreMatches } from "../utils/tyreSearchResult";
-import { getTyreSizeIndex } from "../lib/tyreSizes";
 import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference";
 import { tyreResultsPath } from "../utils/tyreResultsRoute";
 
@@ -14,14 +12,11 @@ const { defaultBranch = "sharjah", defaultType = "tyre", tyrePickerOnly = false 
 const isAr = Astro.url.pathname.startsWith("/ar");
 
 const isHome = ["/", "/ar", "/ar/"].includes(Astro.url.pathname);
-const isTyreBranch = /^\/(?:ar\/)?tyres-(?:dubai|sharjah)\/?$/.test(Astro.url.pathname);
-const opensResults = isHome || isTyreBranch || tyrePickerOnly;
 const viewTyres = isAr ? "عرض الإطارات" : "View tyres";
 
 const t = isAr
   ? {
       title: "ابحث حسب المقاس",
-      subtitle: "اختر مقاس الإطار أو الجنط وتحقق من التوفر.",
       tyreTab: "إطارات",
       rimTab: "جنوط",
       width: "العرض",
@@ -37,22 +32,13 @@ const t = isAr
       sharjah: "الشارقة",
       dubai: "دبي",
       preview: "المقاس",
-      tyreButton: "إرسال طلب الإطار",
       rimButton: "إرسال طلب الجنط",
       selectCar: "اختر السيارة",
       modelPlaceholder: "مثال: X5 2022",
       noSizes: "لا توجد مقاسات متوفرة حالياً. تواصل معنا عبر واتساب.",
-      notListed: "هذا المقاس غير متوفر أونلاين. تواصل عبر واتساب للسعر والتوفر.",
-      inStock: "متوفر",
-      limited: "كمية محدودة",
-      orderOnly: "بالطلب",
-      outOfStock: "غير متوفر",
-      unknown: "اسألنا",
-      viewProduct: "عرض المنتج",
     }
   : {
       title: "Search by Size",
-      subtitle: "Choose your tyre size and check availability.",
       tyreTab: "Tyres",
       rimTab: "Rims",
       width: "Width",
@@ -68,37 +54,15 @@ const t = isAr
       sharjah: "Sharjah",
       dubai: "Dubai",
       preview: "Size",
-      tyreButton: "Send Tyre Request",
       rimButton: "Send Rim Request",
       selectCar: "Select Car",
       modelPlaceholder: "e.g. X5 2022",
       noSizes: "No sizes available online yet. Contact us on WhatsApp.",
-      notListed: "This size is not listed online. Message us on WhatsApp for price and availability.",
-      inStock: "In Stock",
-      limited: "Limited",
-      orderOnly: "Order Only",
-      outOfStock: "Out of Stock",
-      unknown: "Ask Us",
-      viewProduct: "View product",
     };
 
-// درخت سایز از جدول مرجع استاندارد (همه‌ی سایزهای واقعی)،
-// موجودی از انبار (getTyreSizeIndex → matches).
-const matches = opensResults ? {} : (await getTyreSizeIndex()).matches;
+// The same size selector and results page are used wherever this form appears.
 const tyreTree = TYRE_SIZE_REFERENCE;
-const tyreDataJson = JSON.stringify({ tree: tyreTree, matches }).replace(/</g, "\\u003c");
-const resultLabels = {
-  notListed: t.notListed,
-  inStock: t.inStock,
-  limited: t.limited,
-  orderOnly: t.orderOnly,
-  outOfStock: t.outOfStock,
-  unknown: t.unknown,
-  viewProduct: t.viewProduct,
-  sharjah: t.sharjah,
-  dubai: t.dubai,
-};
-const labelsJson = JSON.stringify(resultLabels);
+const tyreDataJson = JSON.stringify(tyreTree).replace(/</g, "\\u003c");
 
 const availWidths = Object.keys(tyreTree)
   .map(Number)
@@ -118,7 +82,6 @@ const defRims =
     : [];
 const defRim = defRims.includes(17) ? 17 : defRims[0];
 
-const initialSize = `${defWidth}/${defHeight}R${defRim}`;
 
 const tyreWidths = [
   145, 155, 165, 175, 185, 195, 205, 215, 225, 235, 245, 255, 265, 275, 285,
@@ -208,7 +171,7 @@ const carMakes = [
 
 <div
   data-hero-size-search
-  data-hero-results-path={opensResults ? tyreResultsPath(isAr) : undefined}
+  data-hero-results-path={tyreResultsPath(isAr)}
   data-hero-prefill={tyrePickerOnly ? "" : undefined}
   data-lang={isAr ? "ar" : "en"}
   class="mb-8 rounded-[2rem] border border-white/20 bg-white/10 p-3 shadow-2xl shadow-amber-500/10 backdrop-blur-xl sm:p-4 lg:mb-0"
@@ -225,13 +188,11 @@ const carMakes = [
         </h2>
 
         <p class="mt-2 text-sm font-semibold leading-6 text-slate-400">
-          {isHome || isTyreBranch
-            ? isAr
+          {tyrePickerOnly
+            ? isAr ? "اختر مقاساً آخر لعرض الإطارات المطابقة." : "Choose another size to see matching tyres."
+            : isAr
               ? "اختر المقاس لعرض الإطارات والأسعار، أو أرسل استفسارك عن الرنقات عبر واتساب."
-              : "Search by tyre size to compare models and prices, or ask about rims on WhatsApp."
-            : tyrePickerOnly
-              ? isAr ? "اختر مقاساً آخر لعرض الإطارات المطابقة." : "Choose another size to see matching tyres."
-              : t.subtitle}
+              : "Search by tyre size to compare models and prices, or ask about rims on WhatsApp."}
         </p>
       </div>
 
@@ -264,7 +225,6 @@ const carMakes = [
 
     <div data-hero-panel="tyre" class:list={["space-y-4", { hidden: defaultType !== "tyre" }]}>
       <script type="application/json" data-hero-tyre-data set:html={tyreDataJson}></script>
-      <script type="application/json" data-hero-tyre-labels set:html={labelsJson}></script>
 
       {
         hasSizes ? (
@@ -325,32 +285,12 @@ const carMakes = [
               </div>
             </div>
 
-            {!opensResults && <div>
-              <label class="mb-2 block text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
-                {t.branch}
-              </label>
-
-              <select
-                data-hero-tyre-branch
-                class="w-full rounded-xl border border-white/10 bg-white px-3 py-3 text-sm font-black text-slate-950 outline-none"
-              >
-                <option value="sharjah" selected={defaultBranch === "sharjah"}>{t.sharjah}</option>
-                <option value="dubai" selected={defaultBranch === "dubai"}>{t.dubai}</option>
-              </select>
-            </div>}
-
-            {!opensResults && <div
-              data-hero-tyre-result
-              set:html={renderTyreMatches(initialSize, matches[initialSize] || [], resultLabels, isAr)}
-              class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm font-bold text-white"
-            />}
-
             <button
               type="button"
               data-hero-send-tyre
               class="w-full rounded-2xl bg-amber-400 px-5 py-4 font-black text-slate-950 transition hover:bg-amber-300"
             >
-              {opensResults ? viewTyres : t.tyreButton}
+              {viewTyres}
             </button>
 
           </>
@@ -508,8 +448,7 @@ const carMakes = [
   </div>
 
   <script>
-    import { renderTyreMatches } from "../utils/tyreSearchResult";
-    import { normalizeTyreSize, tyreResultsUrl } from "../utils/tyreResultsRoute";
+        import { normalizeTyreSize, tyreResultsUrl } from "../utils/tyreResultsRoute";
 
     const branchNumbers = {
       sharjah: "971507374697",
@@ -526,17 +465,10 @@ const carMakes = [
       const tyreWidth = root.querySelector("[data-hero-tyre-width]");
       const tyreHeight = root.querySelector("[data-hero-tyre-height]");
       const tyreRim = root.querySelector("[data-hero-tyre-rim]");
-      const tyreBranch = root.querySelector("[data-hero-tyre-branch]");
-      const tyreResult = root.querySelector("[data-hero-tyre-result]");
-      const resultsPath = root.getAttribute("data-hero-results-path");
       const sendTyre = root.querySelector("[data-hero-send-tyre]");
 
       const tyreDataEl = root.querySelector("[data-hero-tyre-data]");
-      const tyreLabelsEl = root.querySelector("[data-hero-tyre-labels]");
-      const TYRE = tyreDataEl
-        ? JSON.parse(tyreDataEl.textContent || "{}")
-        : { tree: {}, matches: {} };
-      const L = tyreLabelsEl ? JSON.parse(tyreLabelsEl.textContent || "{}") : {};
+      const tyreTree = tyreDataEl ? JSON.parse(tyreDataEl.textContent || "{}") : {};
 
       const rimCarMake = root.querySelector("[data-hero-rim-car-make]");
       const rimCarModel = root.querySelector("[data-hero-rim-car-model]");
@@ -591,7 +523,7 @@ const carMakes = [
 
       function refreshHeights() {
         const w = valueOf(tyreWidth);
-        const heights = Object.keys((TYRE.tree || {})[w] || {})
+        const heights = Object.keys(tyreTree[w] || {})
           .map(Number)
           .sort((a, b) => a - b);
         fillSelect(tyreHeight, heights, false);
@@ -601,17 +533,10 @@ const carMakes = [
       function refreshRims() {
         const w = valueOf(tyreWidth);
         const h = valueOf(tyreHeight);
-        const rims = (((TYRE.tree || {})[w] || {})[h] || [])
+        const rims = ((tyreTree[w] || {})[h] || [])
           .slice()
           .sort((a, b) => a - b);
         fillSelect(tyreRim, rims, true);
-        renderTyreResult();
-      }
-
-      function renderTyreResult() {
-        if (!tyreResult) return;
-        const size = tyreSize();
-        tyreResult.innerHTML = renderTyreMatches(size, TYRE.matches?.[size] || [], L, isArabic);
       }
 
       function prefillTyreSize() {
@@ -619,7 +544,7 @@ const carMakes = [
         const input = normalizeTyreSize(new URLSearchParams(window.location.search).get("size"));
         if (!input) return;
         const [w, h, r] = input.split(/[\/R]/);
-        if (!TYRE.tree?.[w]?.[h]?.includes(Number(r))) return;
+        if (!tyreTree?.[w]?.[h]?.includes(Number(r))) return;
         if (!(tyreWidth instanceof HTMLSelectElement && tyreHeight instanceof HTMLSelectElement && tyreRim instanceof HTMLSelectElement)) return;
         tyreWidth.value = w;
         refreshHeights();
@@ -676,7 +601,6 @@ const carMakes = [
 
       tyreWidth?.addEventListener("change", refreshHeights);
       tyreHeight?.addEventListener("change", refreshRims);
-      tyreRim?.addEventListener("change", () => renderTyreResult());
 
       [rimCarMake, rimCarModel, rimDiameter, rimWidth, rimPcd, rimOffset].forEach((el) => {
         el?.addEventListener("change", rimSize);
@@ -684,20 +608,8 @@ const carMakes = [
       });
 
       sendTyre?.addEventListener("click", () => {
-        if (resultsPath) {
-          const href = tyreResultsUrl(isArabic, tyreSize());
-          if (href) window.location.assign(href);
-          return;
-        }
-        const branch = valueOf(tyreBranch) || "sharjah";
-        const number = branch === "dubai" ? branchNumbers.dubai : branchNumbers.sharjah;
-        const size = tyreSize();
-
-        const message = isArabic
-          ? "مرحبا، أريد معرفة السعر والتوفر للإطار مقاس: " + size
-          : "Hi, I need price and availability for tyre size: " + size;
-
-        window.open("https://wa.me/" + number + "?text=" + encodeURIComponent(message), "_blank");
+        const href = tyreResultsUrl(isArabic, tyreSize());
+        if (href) window.location.assign(href);
       });
 
       sendRim?.addEventListener("click", () => {
@@ -721,7 +633,6 @@ const carMakes = [
       });
 
       prefillTyreSize();
-      renderTyreResult();
       rimSize();
     });
   </script>
