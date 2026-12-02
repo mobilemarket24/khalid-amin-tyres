@@ -46,8 +46,8 @@ export function renderTyreMatches(size: string, matches: TyreMatch[], labels: La
   }).join('<div class="my-3 h-px bg-white/10"></div>');
 }
 
-/** Only the two homepages opt into these cards. Branch/SEO pages retain their existing form. */
-export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boolean): string {
+/** Only the catalogue results pages opt into these cards. Branch/SEO pages retain their existing form. */
+export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boolean, includeHeading = true): string {
   const tr = (en: string, arabic: string) => ar ? arabic : en;
   const branchNames = { sharjah: tr("Sharjah", "الشارقة"), dubai: tr("Dubai", "دبي") };
   const hasStock = (value?: string) => value === "in_stock" || value === "limited";
@@ -75,7 +75,7 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
     ).join("")}</div>`;
   }
 
-  const heading = `<h3 class="text-base font-black text-white">${tr("Tyres in", "الإطارات بمقاس")} <bdi dir="ltr">${html(size)}</bdi></h3>`;
+  const heading = includeHeading ? `<h3 class="text-base font-black text-white">${tr("Tyres in", "الإطارات بمقاس")} <bdi dir="ltr">${html(size)}</bdi></h3>` : "";
   if (!sorted.length) {
     return heading + `<div class="rounded-2xl border border-white/10 bg-[#0e0e14] p-3 text-white">
       <p class="mb-3 text-sm">${tr("No matching tyres are shown online. Ask either branch about availability.", "لا تظهر إطارات مطابقة على الموقع. استفسر من أحد الفرعين عن التوفر.")}</p>

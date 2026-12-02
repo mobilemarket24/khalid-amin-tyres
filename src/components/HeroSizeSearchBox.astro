@@ -2,16 +2,19 @@
 import { renderTyreMatches } from "../utils/tyreSearchResult";
 import { getTyreSizeIndex } from "../lib/tyreSizes";
 import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference";
+import { tyreResultsPath } from "../utils/tyreResultsRoute";
 
 interface Props {
   defaultBranch?: "sharjah" | "dubai";
   defaultType?: "tyre" | "rim";
+  tyrePickerOnly?: boolean;
 }
-const { defaultBranch = "sharjah", defaultType = "tyre" } = Astro.props;
+const { defaultBranch = "sharjah", defaultType = "tyre", tyrePickerOnly = false } = Astro.props;
 
 const isAr = Astro.url.pathname.startsWith("/ar");
 
 const isHome = ["/", "/ar", "/ar/"].includes(Astro.url.pathname);
+const opensResults = isHome || tyrePickerOnly;
 const viewTyres = isAr ? "عرض الإطارات" : "View tyres";
 
 const t = isAr
@@ -80,9 +83,9 @@ const t = isAr
 
 // درخت سایز از جدول مرجع استاندارد (همه‌ی سایزهای واقعی)،
 // موجودی از انبار (getTyreSizeIndex → matches).
-const inventory = await getTyreSizeIndex();
+const matches = opensResults ? {} : (await getTyreSizeIndex()).matches;
 const tyreTree = TYRE_SIZE_REFERENCE;
-const tyreDataJson = JSON.stringify({ tree: tyreTree, matches: inventory.matches }).replace(/</g, "\\u003c");
+const tyreDataJson = JSON.stringify({ tree: tyreTree, matches }).replace(/</g, "\\u003c");
 const resultLabels = {
   notListed: t.notListed,
   inStock: t.inStock,
@@ -204,6 +207,8 @@ const carMakes = [
 
 <div
   data-hero-size-search
+  data-hero-results-path={opensResults ? tyreResultsPath(isAr) : undefined}
+  data-hero-prefill={tyrePickerOnly ? "" : undefined}
   data-lang={isAr ? "ar" : "en"}
   class="mb-8 rounded-[2rem] border border-white/20 bg-white/10 p-3 shadow-2xl shadow-amber-500/10 backdrop-blur-xl sm:p-4 lg:mb-0"
 >
@@ -228,7 +233,7 @@ const carMakes = [
       </div>
     </div>
 
-    <div class="mb-4 grid grid-cols-2 gap-2">
+    {!tyrePickerOnly && <div class="mb-4 grid grid-cols-2 gap-2">
       <button
         type="button"
         id={isHome ? "tyres" : undefined}
@@ -248,7 +253,7 @@ const carMakes = [
       >
         {t.rimTab}
       </button>
-    </div>
+    </div>}
 
     <div data-hero-panel="tyre" class:list={["space-y-4", { hidden: defaultType !== "tyre" }]}>
       <script type="application/json" data-hero-tyre-data set:html={tyreDataJson}></script>
@@ -265,6 +270,7 @@ const carMakes = [
 
                 <select
                   data-hero-tyre-width
+                  aria-label={t.width}
                   class="w-full rounded-xl border border-white/10 bg-white px-3 py-3 text-sm font-black text-slate-950 outline-none"
                 >
                   {availWidths.map((item) => (
@@ -282,6 +288,7 @@ const carMakes = [
 
                 <select
                   data-hero-tyre-height
+                  aria-label={t.height}
                   class="w-full rounded-xl border border-white/10 bg-white px-3 py-3 text-sm font-black text-slate-950 outline-none"
                 >
                   {defHeights.map((item) => (
@@ -299,6 +306,7 @@ const carMakes = [
 
                 <select
                   data-hero-tyre-rim
+                  aria-label={t.tyreRim}
                   class="w-full rounded-xl border border-white/10 bg-white px-3 py-3 text-sm font-black text-slate-950 outline-none"
                 >
                   {defRims.map((item) => (
@@ -310,7 +318,7 @@ const carMakes = [
               </div>
             </div>
 
-            {!isHome && <div>
+            {!opensResults && <div>
               <label class="mb-2 block text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
                 {t.branch}
               </label>
@@ -324,9 +332,9 @@ const carMakes = [
               </select>
             </div>}
 
-            {!isHome && <div
+            {!opensResults && <div
               data-hero-tyre-result
-              set:html={renderTyreMatches(initialSize, inventory.matches[initialSize] || [], resultLabels, isAr)}
+              set:html={renderTyreMatches(initialSize, matches[initialSize] || [], resultLabels, isAr)}
               class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm font-bold text-white"
             />}
 
@@ -335,10 +343,9 @@ const carMakes = [
               data-hero-send-tyre
               class="w-full rounded-2xl bg-amber-400 px-5 py-4 font-black text-slate-950 transition hover:bg-amber-300"
             >
-              {isHome ? viewTyres : t.tyreButton}
+              {opensResults ? viewTyres : t.tyreButton}
             </button>
 
-            {isHome && <div data-hero-tyre-result data-catalogue-results hidden tabindex="-1" aria-live="polite" class="space-y-3" />}
           </>
         ) : (
           <p class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm font-bold text-slate-300">
@@ -348,7 +355,7 @@ const carMakes = [
       }
     </div>
 
-    <div data-hero-panel="rim" class:list={["space-y-4", { hidden: defaultType !== "rim" }]}>
+    {!tyrePickerOnly && <div data-hero-panel="rim" class:list={["space-y-4", { hidden: defaultType !== "rim" }]}>
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="mb-2 block text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
@@ -490,11 +497,12 @@ const carMakes = [
       >
         {t.rimButton}
       </button>
-    </div>
+    </div>}
   </div>
 
   <script>
-    import { renderCatalogueTyres, renderTyreMatches } from "../utils/tyreSearchResult";
+    import { renderTyreMatches } from "../utils/tyreSearchResult";
+    import { normalizeTyreSize, tyreResultsUrl } from "../utils/tyreResultsRoute";
 
     const branchNumbers = {
       sharjah: "971507374697",
@@ -513,7 +521,7 @@ const carMakes = [
       const tyreRim = root.querySelector("[data-hero-tyre-rim]");
       const tyreBranch = root.querySelector("[data-hero-tyre-branch]");
       const tyreResult = root.querySelector("[data-hero-tyre-result]");
-      const catalogueSearch = tyreResult?.hasAttribute("data-catalogue-results");
+      const resultsPath = root.getAttribute("data-hero-results-path");
       const sendTyre = root.querySelector("[data-hero-send-tyre]");
 
       const tyreDataEl = root.querySelector("[data-hero-tyre-data]");
@@ -593,22 +601,24 @@ const carMakes = [
         renderTyreResult();
       }
 
-      function renderTyreResult(requested = false) {
+      function renderTyreResult() {
         if (!tyreResult) return;
-        if (catalogueSearch) {
-          if (!requested) {
-            tyreResult.setAttribute("hidden", "");
-            tyreResult.replaceChildren();
-            return;
-          }
-          const size = tyreSize();
-          tyreResult.innerHTML = renderCatalogueTyres(size, TYRE.matches?.[size] || [], isArabic);
-          tyreResult.removeAttribute("hidden");
-          if (tyreResult instanceof HTMLElement) tyreResult.focus();
-          return;
-        }
         const size = tyreSize();
         tyreResult.innerHTML = renderTyreMatches(size, TYRE.matches?.[size] || [], L, isArabic);
+      }
+
+      function prefillTyreSize() {
+        if (!root.hasAttribute("data-hero-prefill")) return;
+        const input = normalizeTyreSize(new URLSearchParams(window.location.search).get("size"));
+        if (!input) return;
+        const [w, h, r] = input.split(/[\/R]/);
+        if (!TYRE.tree?.[w]?.[h]?.includes(Number(r))) return;
+        if (!(tyreWidth instanceof HTMLSelectElement && tyreHeight instanceof HTMLSelectElement && tyreRim instanceof HTMLSelectElement)) return;
+        tyreWidth.value = w;
+        refreshHeights();
+        tyreHeight.value = h;
+        refreshRims();
+        tyreRim.value = r;
       }
 
       function rimSize() {
@@ -667,8 +677,9 @@ const carMakes = [
       });
 
       sendTyre?.addEventListener("click", () => {
-        if (catalogueSearch) {
-          renderTyreResult(true);
+        if (resultsPath) {
+          const href = tyreResultsUrl(isArabic, tyreSize());
+          if (href) window.location.assign(href);
           return;
         }
         const branch = valueOf(tyreBranch) || "sharjah";
@@ -702,6 +713,7 @@ const carMakes = [
         window.open("https://wa.me/" + number + "?text=" + encodeURIComponent(message), "_blank");
       });
 
+      prefillTyreSize();
       renderTyreResult();
       rimSize();
     });

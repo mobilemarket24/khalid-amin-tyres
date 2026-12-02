@@ -1,0 +1,71 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
+import { getTyreSizeIndex } from "../lib/tyreSizes";
+
+const ar = Astro.props.ar === true;
+const index = await getTyreSizeIndex();
+// Keep queries out of the sitemap; only the catalogue products should be indexed.
+const data = JSON.stringify(index.matches).replace(/</g, "\\u003c");
+const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search results";
+---
+<BaseLayout title={`${title} | Khalid Amin Tyres`} lang={ar ? "ar" : "en"} noindex={true}>
+  <main data-tyre-results-page data-lang={ar ? "ar" : "en"} class="min-h-[65vh] bg-[#0a0a0e] text-white">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <a class="rounded-md text-sm font-bold text-amber-300 hover:underline" href={ar ? "/ar/#tyres" : "/#tyres"}>
+          {ar ? "العودة إلى الصفحة الرئيسية" : "Back to homepage"}
+        </a>
+        <a data-results-language class="rounded-md text-sm font-bold text-slate-300 hover:text-amber-300" href={ar ? "/tyre-results/" : "/ar/tyre-results/"}>
+          {ar ? "English" : "العربية"}
+        </a>
+      </div>
+      <header class="mb-6 border-b border-white/10 pb-5">
+        <p class="text-xs font-black uppercase tracking-widest text-amber-300">{ar ? "البحث حسب المقاس" : "Search by size"}</p>
+        <h1 class="mt-2 text-3xl font-black sm:text-4xl">
+          <span data-results-heading>{title}</span> <bdi data-results-size dir="ltr" class="text-amber-300"></bdi>
+        </h1>
+      </header>
+      <details data-results-picker class="mb-6 max-w-2xl">
+        <summary class="mb-3 w-fit cursor-pointer rounded-xl border border-amber-400/40 px-4 py-2 text-sm font-black text-amber-300 hover:bg-amber-400/10">
+          {ar ? "تغيير المقاس" : "Change size"}
+        </summary>
+        <HeroSizeSearchBox tyrePickerOnly />
+      </details>
+      <p data-results-intro class="text-sm text-slate-300">{ar ? "اختر مقاس الإطار لعرض النتائج." : "Choose a tyre size to see matching results."}</p>
+      <div data-catalogue-results class="catalogue-output grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3" aria-live="polite"></div>
+      <script type="application/json" data-results-items set:html={data}></script>
+    </div>
+  </main>
+</BaseLayout>
+<style>
+  .catalogue-output > :global(div) { grid-column: 1 / -1; }
+</style>
+<script>
+  import { renderCatalogueTyres } from "../utils/tyreSearchResult";
+  import { normalizeTyreSize, tyreResultsPath, tyreResultsUrl } from "../utils/tyreResultsRoute";
+
+  const page = document.querySelector("[data-tyre-results-page]");
+  if (page) {
+    const ar = page.getAttribute("data-lang") === "ar";
+    const size = normalizeTyreSize(new URLSearchParams(window.location.search).get("size"));
+    const heading = page.querySelector("[data-results-heading]");
+    const sizeEl = page.querySelector("[data-results-size]");
+    const intro = page.querySelector("[data-results-intro]");
+    const picker = page.querySelector("[data-results-picker]");
+    const output = page.querySelector("[data-catalogue-results]");
+    if (size && heading && sizeEl && output) {
+      const data = JSON.parse(page.querySelector("[data-results-items]")?.textContent || "{}");
+      heading.textContent = ar ? "الإطارات بمقاس" : "Tyres in";
+      sizeEl.textContent = size;
+      intro?.setAttribute("hidden", "");
+      output.innerHTML = renderCatalogueTyres(size, data[size] || [], ar, false);
+      const otherPath = tyreResultsPath(!ar);
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(`a[href="${otherPath}"]`)) {
+        link.setAttribute("href", tyreResultsUrl(!ar, size));
+      }
+    } else {
+      picker?.setAttribute("open", "");
+    }
+  }
+</script>
