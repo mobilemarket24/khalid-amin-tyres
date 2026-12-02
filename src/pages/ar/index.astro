@@ -1,5 +1,6 @@
 ﻿---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import EidAlEtihadBanner from "../../components/EidAlEtihadBanner.astro";
 import HeroSizeSearchBox from "../../components/HeroSizeSearchBox.astro";
 import DynamicSiteImage from "../../components/DynamicSiteImage.astro";
 import DynamicSiteText from "../../components/DynamicSiteText.astro";
@@ -29,6 +30,7 @@ const dubaiWhatsApp = getWhatsAppUrl(
   dir="rtl"
 >
   <main>
+    <EidAlEtihadBanner lang="ar" />
     <section class="relative min-h-[760px] overflow-hidden bg-[#0a0a0e] px-5 py-16 text-white sm:px-8 lg:px-12 lg:py-20">
       <!-- FULL HERO BACKGROUND IMAGE -->
       <DynamicSiteImage
