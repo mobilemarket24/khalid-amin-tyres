@@ -6,6 +6,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import WhatsAppFloating from "../components/WhatsAppFloating.astro";
 import { business } from "../data/business";
+import { getLocalizedRoutes, localizePath } from "../utils/localizedRoutes";
 
 interface Props {
   title?: string;
@@ -20,34 +21,28 @@ interface Props {
   noindex?: boolean;
 }
 
-const {
-  title = "KHALID AMIN TYRES TR CO LLC | Tyres & Rims in Dubai and Sharjah",
-  description = "KHALID AMIN TYRES TR CO LLC provides tyres, rims, tyre fitting, wheel balancing and wheel alignment services in Dubai and Sharjah.",
-  lang = "en",
-  dir = "ltr",
-  metaTitleKey,
-  metaDescriptionKey,
-  image,
-  noindex = false,
-} = Astro.props;
-
 const siteUrl = "https://khalidamintyres.com";
-const currentPath = Astro.url.pathname;
-
-function normalizePath(path: string) {
-  if (!path || path === "") return "/";
-  if (path === "/") return "/";
-  return path.endsWith("/") ? path : `${path}/`;
-}
 
 function absoluteUrl(path: string) {
   return new URL(path, siteUrl).toString();
 }
 
-const normalizedPath = normalizePath(currentPath);
+const normalizedPath = Astro.url.pathname.replace(/\/?$/, "/");
 const canonicalUrl = absoluteUrl(normalizedPath);
 
-const isAr = lang === "ar";
+const routes = getLocalizedRoutes(normalizedPath);
+const isAr = routes?.isAr ?? (Astro.props.lang === "ar");
+const lang = isAr ? "ar" : "en";
+const dir = Astro.props.dir ?? (isAr ? "rtl" : "ltr");
+
+const {
+  title = isAr ? "خالد أمين للإطارات | إطارات وجنوط في دبي والشارقة" : "KHALID AMIN TYRES TR CO LLC | Tyres & Rims in Dubai and Sharjah",
+  description = isAr ? "خدمات بيع وتركيب الإطارات والجنوط وترصيص العجلات وضبط الزوايا في فرعي خالد أمين بدبي والشارقة." : "KHALID AMIN TYRES TR CO LLC provides tyres, rims, tyre fitting, wheel balancing and wheel alignment services in Dubai and Sharjah.",
+  metaTitleKey,
+  metaDescriptionKey,
+  image,
+  noindex = false,
+} = Astro.props;
 
 const ogLocale = isAr ? "ar_AE" : "en_AE";
 const alternateLocale = isAr ? "en_AE" : "ar_AE";
@@ -97,58 +92,6 @@ const metaKeyMap: Record<string, { titleKey: string; descriptionKey: string }> =
   "/wheel-balancing-sharjah/": {
     titleKey: "meta_wheel_balancing_sharjah_title",
     descriptionKey: "meta_wheel_balancing_sharjah_description",
-  },
-};
-
-const hreflangMap: Record<
-  string,
-  {
-    en?: string;
-    ar?: string;
-    xDefault: string;
-  }
-> = {
-  "/": {
-    en: "/",
-    ar: "/ar/",
-    xDefault: "/",
-  },
-  "/ar/": {
-    en: "/",
-    ar: "/ar/",
-    xDefault: "/",
-  },
-  "/tyres-dubai/": {
-    en: "/tyres-dubai/",
-    xDefault: "/tyres-dubai/",
-  },
-  "/tyres-sharjah/": {
-    en: "/tyres-sharjah/",
-    xDefault: "/tyres-sharjah/",
-  },
-  "/rims-dubai/": {
-    en: "/rims-dubai/",
-    xDefault: "/rims-dubai/",
-  },
-  "/rims-sharjah/": {
-    en: "/rims-sharjah/",
-    xDefault: "/rims-sharjah/",
-  },
-  "/wheel-alignment-dubai/": {
-    en: "/wheel-alignment-dubai/",
-    xDefault: "/wheel-alignment-dubai/",
-  },
-  "/wheel-balancing-dubai/": {
-    en: "/wheel-balancing-dubai/",
-    xDefault: "/wheel-balancing-dubai/",
-  },
-  "/wheel-alignment-sharjah/": {
-    en: "/wheel-alignment-sharjah/",
-    xDefault: "/wheel-alignment-sharjah/",
-  },
-  "/wheel-balancing-sharjah/": {
-    en: "/wheel-balancing-sharjah/",
-    xDefault: "/wheel-balancing-sharjah/",
   },
 };
 
@@ -282,33 +225,25 @@ if (supabaseUrl && supabaseAnonKey && resolvedMetaTitleKey && resolvedMetaDescri
   }
 }
 
-const hreflangConfig = hreflangMap[normalizedPath] || {
-  en: normalizedPath,
-  xDefault: normalizedPath,
+const alternateLinks = routes ? [
+  { hreflang: "en-AE", href: absoluteUrl(routes.en) },
+  { hreflang: "ar-AE", href: absoluteUrl(routes.ar) },
+  { hreflang: "x-default", href: absoluteUrl(routes.en) },
+] : [];
+
+const servicePath = routes?.en || normalizedPath;
+const servicePage = servicePageMap[servicePath];
+const arabicServiceTypes: Record<string, string> = {
+  "Tyre Shop": "بيع وتركيب الإطارات",
+  "Rims and Alloy Wheels": "جنوط وألوي ويلز",
+  "Wheel Alignment": "ضبط زوايا العجلات",
+  "Wheel Balancing": "ترصيص العجلات",
 };
-
-const alternateLinks = [
-  hreflangConfig.en
-    ? {
-        hreflang: "en-AE",
-        href: absoluteUrl(hreflangConfig.en),
-      }
-    : null,
-  hreflangConfig.ar
-    ? {
-        hreflang: "ar-AE",
-        href: absoluteUrl(hreflangConfig.ar),
-      }
-    : null,
-  {
-    hreflang: "x-default",
-    href: absoluteUrl(hreflangConfig.xDefault),
-  },
-].filter(
-  (link): link is { hreflang: string; href: string } => Boolean(link)
-);
-
-const servicePage = servicePageMap[normalizedPath];
+function localizedServiceName(service: (typeof servicePageMap)[string]) {
+  if (!isAr) return service.pageName;
+  const city = service.city === "Dubai" ? "دبي" : "الشارقة";
+  return arabicServiceTypes[service.serviceType] + " في " + city;
+}
 
 const providerBranchId =
   servicePage?.branch === "dubai"
@@ -351,13 +286,13 @@ const breadcrumbSchema = servicePage
         {
           "@type": "ListItem",
           position: 1,
-          name: "Home",
-          item: `${siteUrl}/`,
+          name: isAr ? "الرئيسية" : "Home",
+          item: absoluteUrl(localizePath("/", isAr)),
         },
         {
           "@type": "ListItem",
           position: 2,
-          name: servicePage.pageName,
+          name: localizedServiceName(servicePage),
           item: canonicalUrl,
         },
       ],
@@ -368,8 +303,8 @@ const serviceSchema = servicePage
   ? {
       "@type": "Service",
       "@id": `${canonicalUrl}#service`,
-      name: servicePage.serviceName,
-      serviceType: servicePage.serviceType,
+      name: isAr ? localizedServiceName(servicePage) : servicePage.serviceName,
+      serviceType: isAr ? arabicServiceTypes[servicePage.serviceType] : servicePage.serviceType,
       description: finalDescription || servicePage.fallbackDescription,
       url: canonicalUrl,
       provider: {
@@ -403,62 +338,29 @@ const serviceSchema = servicePage
     }
   : null;
 
-const homeServicesSchema =
-  normalizedPath === "/" || normalizedPath === "/ar/"
-    ? {
-        "@type": "ItemList",
-        "@id": `${siteUrl}/#services-list`,
-        name: "Khalid Amin Tyres Services",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Tyres Dubai",
-            url: `${siteUrl}/tyres-dubai/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Tyres Sharjah",
-            url: `${siteUrl}/tyres-sharjah/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "Rims Dubai",
-            url: `${siteUrl}/rims-dubai/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 4,
-            name: "Rims Sharjah",
-            url: `${siteUrl}/rims-sharjah/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 5,
-            name: "Wheel Alignment Dubai",
-            url: `${siteUrl}/wheel-alignment-dubai/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 6,
-            name: "Wheel Balancing Dubai",
-            url: `${siteUrl}/wheel-balancing-dubai/`,
-          },
-        ],
-      }
-    : null;
+const homeServicesSchema = routes?.en === "/"
+  ? {
+      "@type": "ItemList",
+      "@id": `${canonicalUrl}#services-list`,
+      name: isAr ? "خدمات خالد أمين للإطارات" : "Khalid Amin Tyres Services",
+      itemListElement: Object.entries(servicePageMap).map(([path, service], index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: localizedServiceName(service),
+        url: absoluteUrl(localizePath(path, isAr)),
+      })),
+    }
+  : null;
 
 const structuredDataGraph = [
   {
     "@type": "Organization",
     "@id": `${siteUrl}/#organization`,
     name: "KHALID AMIN TYRES TR CO LLC",
-    alternateName: "KHALID AMIN TYRES",
+    alternateName: ["KHALID AMIN TYRES", "خالد أمين للإطارات"],
     url: siteUrl,
     logo: `${siteUrl}/favicon.svg`,
-    image: ogImage,
+    image: absoluteUrl(business.images.exteriorDay),
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -479,8 +381,8 @@ const structuredDataGraph = [
   {
     "@type": "AutomotiveBusiness",
     "@id": `${siteUrl}/#sharjah-branch`,
-    name: "KHALID AMIN TYRES - Sharjah Branch",
-    url: absoluteUrl(business.branches.sharjah.pageUrl),
+    name: isAr ? "خالد أمين للإطارات - فرع الشارقة" : "KHALID AMIN TYRES - Sharjah Branch",
+    url: absoluteUrl(localizePath(business.branches.sharjah.pageUrl, isAr)),
     image: `${siteUrl}${business.images.exteriorDay}`,
     telephone: "+971507374697",
     priceRange: "$$",
@@ -525,8 +427,8 @@ const structuredDataGraph = [
   {
     "@type": "AutomotiveBusiness",
     "@id": `${siteUrl}/#dubai-branch`,
-    name: "KHALID AMIN TYRES - Dubai Branch",
-    url: absoluteUrl(business.branches.dubai.pageUrl),
+    name: isAr ? "خالد أمين للإطارات - فرع دبي" : "KHALID AMIN TYRES - Dubai Branch",
+    url: absoluteUrl(localizePath(business.branches.dubai.pageUrl, isAr)),
     image: `${siteUrl}${business.images.dubaiNight}`,
     telephone: "+971561615010",
     priceRange: "$$",
@@ -570,7 +472,7 @@ const structuredDataGraph = [
     publisher: {
       "@id": `${siteUrl}/#organization`,
     },
-    inLanguage: isAr ? "ar-AE" : "en-AE",
+    inLanguage: ["en-AE", "ar-AE"],
   },
   webPageSchema,
   serviceSchema,
@@ -635,7 +537,7 @@ const organizationSchema = {
     {usingDefaultOgImage && <meta property="og:image:width" content="1200" />}
     {usingDefaultOgImage && <meta property="og:image:height" content="630" />}
     <meta property="og:locale" content={ogLocale} />
-    <meta property="og:locale:alternate" content={alternateLocale} />
+    {routes && <meta property="og:locale:alternate" content={alternateLocale} />}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={finalTitle} />
@@ -645,7 +547,7 @@ const organizationSchema = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(organizationSchema).replace(/</g, "\\u003c")} />
   </head>
 
   <body class="bg-[#0a0a0e] text-slate-100 antialiased">

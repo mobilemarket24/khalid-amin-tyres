@@ -27,6 +27,7 @@ const localContent = getLocalContent("sharjah", "rims");
       title="Rims & Alloy Wheels in Sharjah"
       subtitle="Upgrade your car with premium rims and alloy wheels from Khalid Amin Tyres Sharjah."
       branch="sharjah"
+      defaultType="rim"
       bullets={[
         "Alloy wheels",
         "Rims for SUV and sedan",
@@ -48,7 +49,7 @@ const localContent = getLocalContent("sharjah", "rims");
 
     {localContent && <LocalContentSection content={localContent} />}
 
-    <LeadCaptureSection />
+    <LeadCaptureSection defaultBranch="sharjah" defaultType="rim" />
     <BranchesSection />
     <FAQSection />
     <FinalCtaSection />

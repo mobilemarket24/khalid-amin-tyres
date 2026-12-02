@@ -1,0 +1,94 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SeoPageHero from "./SeoPageHero.astro";
+import FeaturedProductsSection from "./FeaturedProductsSection.astro";
+import LeadCaptureSection from "./LeadCaptureSection.astro";
+import BranchesSection from "./BranchesSection.astro";
+import FAQSection from "./FAQSection.astro";
+import FinalCtaSection from "./FinalCtaSection.astro";
+import BrandContentSection from "./BrandContentSection.astro";
+import { getBrandContent } from "../data/brandContent";
+import { arabicBrandNames, arabicTyreGuides } from "../data/brandArabic";
+import { getBrandProducts } from "../lib/brandListing";
+import type { BrandEntry } from "../lib/brands";
+
+interface Props {
+  category: "tyre" | "rim";
+  brand: BrandEntry;
+}
+const { category, brand } = Astro.props;
+const isTyre = category === "tyre";
+const isArabic = Astro.url.pathname.startsWith("/ar/");
+const name = brand.name;
+const nameAr = arabicBrandNames[brand.slug] ?? name;
+const brandContent = isTyre && !isArabic ? getBrandContent(brand.slug) : null;
+const arabicGuide = isTyre && isArabic ? arabicTyreGuides[brand.slug] : null;
+const products = await getBrandProducts(category, brand.slug);
+const noindex = products !== null && products.length === 0 && !brandContent && !arabicGuide;
+
+const tyreCopy = isArabic ? {
+  title: `إطارات ${nameAr} في دبي والشارقة | خالد أمين تايرز`,
+  description: `تصفّح مقاسات إطارات ${name} وأسعارها في دبي والشارقة. قارن مواصفات كل إطار وتوفّره في الفرعين واستفسر عن التركيب عبر واتساب.`,
+  heading: `إطارات ${nameAr} في دبي والشارقة`,
+  hero: `اختر مقاس إطار ${name} من القائمة. إذا لم تجد مقاس سيارتك، أرسل صورة جنب الإطار إلى الفرع للاستفسار عن التوفر والسعر.`,
+  badge: `إطارات ${name}`,
+  bullets: ["خيارات حسب المقاس", "مؤشر الحمولة والسرعة", "تركيب وترصيص", "استفسار عبر واتساب"],
+  listing: `مقاسات إطارات ${nameAr}`,
+  subtitle: "افتح بطاقة المقاس للاطّلاع على السعر والمواصفات وحالة التوفر في فرعي دبي والشارقة.",
+  empty: `لا توجد إطارات ${nameAr} مدرجة حالياً. أرسل مقاسك إلى دبي أو الشارقة للاستفسار عن السعر والتوفر.`,
+} : {
+  title: brandContent?.metaTitle ?? `${name} Tyres in Dubai & Sharjah | Khalid Amin Tyres`,
+  description: brandContent?.metaDescription ?? `Buy ${name} tyres in Dubai and Sharjah. Khalid Amin Tyres offers ${name} tyres with fitting, balancing and fast WhatsApp pricing across both branches.`,
+  heading: `${name} Tyres in Dubai & Sharjah`,
+  hero: brandContent?.heroSubtitle ?? `Looking for ${name} tyres? Get pricing, sizes and availability from Khalid Amin Tyres in Dubai and Sharjah.`,
+  badge: `${name} Tyres`,
+  bullets: [`Genuine ${name} tyres`, "All popular sizes", "Fitting & balancing", "Fast WhatsApp pricing"],
+  listing: `Available ${name} tyres`,
+  subtitle: `Browse ${name} tyre options with size, year, origin and vehicle type, then get today's price on WhatsApp from your nearest branch.`,
+  empty: `No ${name} tyres are listed online right now. Message us on WhatsApp for current ${name} stock and pricing.`,
+};
+const rimCopy = isArabic ? {
+  title: `جنوط ${nameAr} في دبي والشارقة | خالد أمين تايرز`,
+  description: `استفسر عن جنوط ${name} في دبي والشارقة. أرسل موديل السيارة وسنتها ومقاس الجنط للتأكد من التوافق والسعر لدى خالد أمين تايرز.`,
+  heading: `جنوط ورنقات ${nameAr}`,
+  hero: `إذا كنت تبحث عن جنوط لسيارة ${nameAr}، أرسل الموديل وسنة الصنع وقطر الجنط المطلوب. يساعدك الفرع على التحقق من توافق العرض وتباعد المسامير والأوفست قبل الطلب.`,
+  badge: `جنوط ${name}`,
+  bullets: ["مقاسات الجنوط", "تباعد المسامير", "التحقّق من التوافق", "استفسار عبر واتساب"],
+  listing: `الجنوط المدرجة لسيارات ${nameAr}`,
+  subtitle: "راجع المقاسات المتاحة، ثم اطلب تأكيد التوافق مع موديل سيارتك من فرع دبي أو الشارقة.",
+  empty: `لا توجد جنوط ${nameAr} مدرجة حالياً. راسل الفرع بالموديل والسنة لمعرفة الخيارات المتاحة.`,
+} : {
+  title: `${name} Rims in Dubai & Sharjah | Khalid Amin Tyres`,
+  description: `Buy ${name} rims and alloy wheels in Dubai and Sharjah, with correct fitment and fast WhatsApp pricing from Khalid Amin Tyres.`,
+  heading: `${name} Rims & Alloy Wheels`,
+  hero: `Looking for rims for your ${name}? Get the correct sizes, fitment support and availability from Khalid Amin Tyres in Dubai and Sharjah.`,
+  badge: `${name} Rims`,
+  bullets: [`Rims that fit your ${name}`, "Alloy wheel sizes", "Fitment support", "Fast WhatsApp pricing"],
+  listing: `Rims & alloy wheels for ${name}`,
+  subtitle: `Browse rim and alloy wheel options suitable for ${name}, then get today's price on WhatsApp from your nearest branch.`,
+  empty: `No ${name} rims are listed online right now. Message us on WhatsApp for current ${name} rim sizes and pricing.`,
+};
+const copy = isTyre ? tyreCopy : rimCopy;
+---
+<BaseLayout title={copy.title} description={copy.description} noindex={noindex}>
+  <main>
+    <SeoPageHero imageKey={isTyre ? "tyres_dubai_hero" : "rims_dubai_hero"} branch="dubai"
+      badge={copy.badge} title={copy.heading} subtitle={copy.hero} bullets={copy.bullets} />
+    <FeaturedProductsSection catalogProducts={products ?? []} badge={copy.badge} title={copy.listing}
+      subtitle={copy.subtitle} emptyText={copy.empty} />
+    {brandContent && <BrandContentSection brandName={name} content={brandContent} />}
+    {arabicGuide && (
+      <section class="bg-white px-5 py-16 sm:px-8 lg:px-12">
+        <div class="mx-auto max-w-5xl">
+          <h2 class="text-3xl font-black text-slate-900">{arabicGuide.heading}</h2>
+          <p class="mt-6 text-base font-semibold leading-8 text-slate-600">{arabicGuide.intro}</p>
+          <p class="mt-4 text-base font-semibold leading-8 text-slate-600">{arabicGuide.detail}</p>
+        </div>
+      </section>
+    )}
+    <LeadCaptureSection />
+    <BranchesSection />
+    <FAQSection />
+    <FinalCtaSection />
+  </main>
+</BaseLayout>

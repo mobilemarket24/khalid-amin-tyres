@@ -2,6 +2,7 @@
 import DynamicSiteImage from "./DynamicSiteImage.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
+import { business } from "../data/business";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 
 interface Props {
@@ -11,7 +12,9 @@ interface Props {
   subtitle: string;
   titleKey?: string;
   subtitleKey?: string;
-  bullets: string[];
+  bullets?: string[];
+  message?: string;
+  defaultType?: "tyre" | "rim";
   branch?: "dubai" | "sharjah";
 }
 
@@ -22,19 +25,17 @@ const {
   subtitle,
   titleKey,
   subtitleKey,
-  bullets,
+  bullets = [],
+  message,
+  defaultType = "tyre",
   branch = "dubai",
 } = Astro.props;
 
-const whatsappText =
-  branch === "sharjah"
-    ? `Hi, I need price and availability from Khalid Amin Tyres Sharjah. Page: ${title}`
-    : `Hi, I need price and availability from Khalid Amin Tyres Dubai. Page: ${title}`;
-
-const whatsappUrl = getWhatsAppUrl(branch, whatsappText);
-
-const branchLabel = branch === "sharjah" ? "WhatsApp Sharjah" : "WhatsApp Dubai";
-const branchPhone = branch === "sharjah" ? "050 737 4697" : "056 161 5010";
+const isArabic = Astro.url.pathname.startsWith("/ar/");
+const branchData = business.branches[branch];
+const cityName = branch === "dubai" ? "دبي" : "الشارقة";
+const whatsappUrl = getWhatsAppUrl(branch, message || `Hi, I need price and availability from Khalid Amin Tyres ${branchData.shortLabel}. Page: ${title}`);
+const branchLabel = isArabic ? `واتساب فرع ${cityName}` : `WhatsApp ${branchData.shortLabel}`;
 ---
 
 <section class="relative min-h-[620px] overflow-hidden bg-[#0a0a0e] px-5 py-16 text-white sm:px-8 lg:px-12 lg:py-20">
@@ -52,7 +53,7 @@ const branchPhone = branch === "sharjah" ? "050 737 4697" : "056 161 5010";
     class="absolute inset-0 h-full w-full object-cover object-center"
   />
 
-  <div class="absolute inset-0 bg-gradient-to-r from-[#0a0a0e]/95 via-[#0a0a0e]/78 to-[#0a0a0e]/35"></div>
+  <div class:list={["absolute inset-0", isArabic ? "bg-gradient-to-l" : "bg-gradient-to-r", "from-[#0a0a0e]/95 via-[#0a0a0e]/78 to-[#0a0a0e]/35"]}></div>
   <div class="absolute inset-0 bg-gradient-to-b from-[#0a0a0e]/35 via-transparent to-[#0a0a0e]/90"></div>
   <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(239,68,68,0.20),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(251,191,36,0.18),transparent_30%)]"></div>
 
@@ -71,7 +72,7 @@ const branchPhone = branch === "sharjah" ? "050 737 4697" : "056 161 5010";
             class="mt-6 text-4xl font-black leading-[1.05] sm:text-5xl lg:text-7xl"
           />
         ) : (
-          <h1 class="mt-6 text-4xl font-black leading-[1.05] sm:text-5xl lg:text-7xl">
+          <h1 class="mt-6 text-4xl font-black leading-tight sm:text-5xl lg:text-7xl">
             {title}
           </h1>
         )
@@ -92,7 +93,7 @@ const branchPhone = branch === "sharjah" ? "050 737 4697" : "056 161 5010";
         )
       }
 
-      <div class="mt-7 grid max-w-2xl gap-3 text-sm font-semibold text-slate-100 sm:grid-cols-2">
+      {bullets.length > 0 && <div class="mt-7 grid max-w-2xl gap-3 text-sm font-semibold text-slate-100 sm:grid-cols-2">
         {
           bullets.map((bullet) => (
             <div class="flex items-center gap-3">
@@ -103,7 +104,7 @@ const branchPhone = branch === "sharjah" ? "050 737 4697" : "056 161 5010";
             </div>
           ))
         }
-      </div>
+      </div>}
 
       <div class="mt-9 flex flex-col gap-4 sm:flex-row">
         <a
@@ -113,15 +114,15 @@ const branchPhone = branch === "sharjah" ? "050 737 4697" : "056 161 5010";
           class="rounded-2xl bg-amber-400 px-7 py-4 text-center font-black text-slate-950 shadow-xl shadow-amber-400/20 transition hover:bg-amber-300"
         >
           {branchLabel}
-          <span class="block text-xs font-black opacity-80">{branchPhone}</span>
+          <bdi dir="ltr" class="block text-sm font-bold">{branchData.whatsappLocal}</bdi>
         </a>
 
         <a
           href="#branches"
           class="rounded-2xl border border-white/15 bg-white/10 px-7 py-4 text-center font-black text-white backdrop-blur-xl transition hover:bg-white/15"
         >
-          View Branches
-          <span class="block text-xs font-black text-slate-300">Dubai & Sharjah</span>
+          {isArabic ? "عناوين الفروع وساعات العمل" : "View Branches"}
+          <span class="block text-xs font-black text-slate-300">{isArabic ? "دبي والشارقة" : "Dubai & Sharjah"}</span>
         </a>
       </div>
     </div>
@@ -129,7 +130,7 @@ const branchPhone = branch === "sharjah" ? "050 737 4697" : "056 161 5010";
     <!-- RIGHT: Search box -->
     <div class="flex justify-center lg:justify-end">
       <div class="w-full max-w-[440px] rounded-[2rem] border border-white/15 bg-black/50 p-4 shadow-[0_25px_90px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-        <HeroSizeSearchBox />
+        <HeroSizeSearchBox defaultBranch={branch} defaultType={defaultType} />
       </div>
     </div>
 

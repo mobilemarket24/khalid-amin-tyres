@@ -1,5 +1,8 @@
 ---
+import { localizePath } from "../utils/localizedRoutes";
+import { arabicProductValue, arabicWarranty } from "../utils/productArabic";
 import { createClient } from "@supabase/supabase-js";
+import { productCardFields } from "../lib/brandListing";
 import {
   getOptimizedImageSrcSet,
   getOptimizedImageUrl,
@@ -9,6 +12,7 @@ interface Props {
   productType?: "all" | "tyre" | "rim" | "battery" | "service" | "accessory";
   branch?: "all" | "dubai" | "sharjah";
   brand?: string;
+  catalogProducts?: any[];
   featuredOnly?: boolean;
   limit?: number;
   badge?: string;
@@ -21,6 +25,7 @@ const {
   productType = "all",
   branch = "all",
   brand = "all",
+  catalogProducts,
   featuredOnly = true,
   limit = 8,
   badge,
@@ -46,17 +51,17 @@ const text = isArabic
       orderOnly: "بالطلب",
       outOfStock: "غير متوفر",
       unknown: "اسألنا",
-      messagePrefix: "Hi, I need price and availability for",
-      size: "Size",
-      warranty: "Warranty",
-      year: "Year",
-      origin: "Origin",
-      vehicle: "Vehicle",
-      season: "Usage",
-      load: "Load",
-      speed: "Speed",
-      runFlat: "Run Flat",
-      specs: "Product Specs",
+      messagePrefix: "مرحباً، أود معرفة السعر والتوفر لهذا المنتج",
+      size: "المقاس",
+      warranty: "الضمان",
+      year: "سنة الصنع",
+      origin: "بلد المنشأ",
+      vehicle: "نوع السيارة",
+      season: "الاستخدام",
+      load: "مؤشر الحمولة",
+      speed: "رمز السرعة",
+      runFlat: "تقنية السير بعد فقدان الضغط",
+      specs: "مواصفات المنتج",
       perTyre: "للإطار",
       setOfFour: "طقم 4 إطارات",
     }
@@ -122,24 +127,31 @@ function getBrandLogo(product: any) {
 function formatAed(value: unknown) {
   const number = Number(value);
   if (!Number.isFinite(number) || number <= 0) return "";
-  return "AED " + number.toLocaleString("en-AE");
+  const amount = number.toLocaleString("en-AE");
+  return isArabic ? `${amount} درهم` : `AED ${amount}`;
 }
 
 function renderPrice(product: any) {
-  const price = formatAed(product.price);
+  if (product.price_visible === false) return "";
+  const unitPrice = product.price ?? product.price_aed;
+  const price = formatAed(unitPrice);
   if (!price) return "";
 
-  const setOfFour = formatAed(Number(product.price) * 4);
+  const isTyre = product.product_type === "tyre";
+  const isRim = product.product_type === "rim";
+  const unit = isTyre ? labels.perTyre : (isRim ? (isArabic ? "للجنط" : "per rim") : (isArabic ? "للوحدة" : "per unit"));
+  const setOfFour = isTyre || isRim ? formatAed(Number(unitPrice) * 4) : "";
+  const setLabel = isRim && isArabic ? "طقم 4 جنوط" : labels.setOfFour;
 
   return `
     <div class="mt-3 border-t border-slate-100 pt-3">
       <div class="flex items-baseline gap-2">
         <span class="text-2xl font-black text-slate-900">${escapeHtml(price)}</span>
-        <span class="text-[11px] font-bold text-slate-400">/ ${escapeHtml(labels.perTyre || "per tyre")}</span>
+        <span class="text-[11px] font-bold text-slate-400">/ ${escapeHtml(unit)}</span>
       </div>
       ${
         setOfFour
-          ? `<p class="mt-0.5 text-xs font-bold text-slate-500">${escapeHtml(labels.setOfFour || "Set of 4")}: ${escapeHtml(setOfFour)}</p>`
+          ? `<p class="mt-0.5 text-xs font-bold text-slate-500">${escapeHtml(setLabel)}: ${escapeHtml(setOfFour)}</p>`
           : ""
       }
     </div>
@@ -215,7 +227,7 @@ function renderSpecBadges(product: any) {
 
             return `
               <span class="rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wide ${specToneClass(spec.tone)}">
-                ${escapeHtml(spec.label)}: ${escapeHtml(spec.value)}
+                ${escapeHtml(spec.label)}: <bdi>${escapeHtml(isArabic ? arabicProductValue(spec.value) : spec.value)}</bdi>
               </span>
             `;
           })
@@ -227,23 +239,25 @@ function renderSpecBadges(product: any) {
 
 function buildWhatsAppLink(product: any, branchId: string) {
   const brandName = getBrandName(product);
-  const branchName = branchId === "dubai" ? "Dubai" : "Sharjah";
+  const branchName = branchId === "dubai"
+    ? (isArabic ? "دبي" : "Dubai")
+    : (isArabic ? "الشارقة" : "Sharjah");
 
   const parts = [
     labels.messagePrefix || "Hi, I need price and availability for",
     product.title,
-    product.size_display ? `Size: ${product.size_display}` : "",
-    product.manufacture_year ? `Year: ${product.manufacture_year}` : "",
-    brandName ? `Brand: ${brandName}` : "",
-    product.model ? `Model: ${product.model}` : "",
-    product.origin ? `Origin: ${product.origin}` : "",
-    product.vehicle_type ? `Vehicle Type: ${product.vehicle_type}` : "",
-    product.season ? `Usage: ${product.season}` : "",
-    product.load_index ? `Load Index: ${product.load_index}` : "",
-    product.speed_rating ? `Speed Rating: ${product.speed_rating}` : "",
-    product.run_flat ? `Run Flat: Yes` : "",
-    product.warranty_text ? `Warranty: ${product.warranty_text}` : "",
-    `Branch: ${branchName}`,
+    product.size_display ? `${labels.size}: ${product.size_display}` : "",
+    product.manufacture_year ? `${labels.year}: ${product.manufacture_year}` : "",
+    brandName ? `${isArabic ? "العلامة" : "Brand"}: ${brandName}` : "",
+    product.model ? `${isArabic ? "الطراز" : "Model"}: ${product.model}` : "",
+    product.origin ? `${labels.origin}: ${isArabic ? arabicProductValue(product.origin) : product.origin}` : "",
+    product.vehicle_type ? `${labels.vehicle}: ${isArabic ? arabicProductValue(product.vehicle_type) : product.vehicle_type}` : "",
+    product.season ? `${labels.season}: ${isArabic ? arabicProductValue(product.season) : product.season}` : "",
+    product.load_index ? `${labels.load}: ${product.load_index}` : "",
+    product.speed_rating ? `${labels.speed}: ${product.speed_rating}` : "",
+    product.run_flat ? `${labels.runFlat}: ${isArabic ? "نعم" : "Yes"}` : "",
+    product.warranty_text ? `${labels.warranty}: ${isArabic ? arabicWarranty(product.warranty_text) : product.warranty_text}` : "",
+    `${isArabic ? "الفرع" : "Branch"}: ${branchName}`,
   ].filter(Boolean);
 
   const message = parts.join("\n");
@@ -304,6 +318,12 @@ function renderCard(product: any) {
     ? getOptimizedImageUrl(brandLogo, 180, 80)
     : "";
 
+  const productUrl = localizePath(`/products/${encodeURIComponent(product.slug)}/`, isArabic);
+  const arabicTypes: Record<string, string> = {
+    tyre: "إطار", rim: "جنط", battery: "بطارية", accessory: "إكسسوار", service: "خدمة",
+  };
+  const typeLabel = isArabic ? arabicTypes[product.product_type] || "منتج" : product.product_type || "product";
+  const warranty = isArabic ? arabicWarranty(product.warranty_text) : product.warranty_text;
   const brandVisual = brandLogo
     ? `<img src="${escapeHtml(optimizedBrandLogo)}" alt="${escapeHtml(brandName)}"
           width="105" height="24"
@@ -319,12 +339,12 @@ function renderCard(product: any) {
         ${brandVisual}
 
         <span class="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-amber-700">
-          ${escapeHtml(product.product_type || "product")}
+          ${escapeHtml(typeLabel)}
         </span>
       </div>
 
       <div class="relative mt-1 px-5">
-        <a href="/products/${escapeHtml(product.slug)}/" class="block h-44 w-full overflow-hidden">
+        <a href="${escapeHtml(productUrl)}" class="block h-44 w-full overflow-hidden">
           <img
             src="${escapeHtml(optimizedImageUrl)}"
             ${optimizedImageSrcSet ? `srcset="${escapeHtml(optimizedImageSrcSet)}" sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 25vw"` : ""}
@@ -341,21 +361,21 @@ function renderCard(product: any) {
           product.warranty_text
             ? `<span class="absolute bottom-1 left-5 inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
                 <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
-                ${escapeHtml(product.warranty_text)}
+                ${escapeHtml(warranty)}
               </span>`
             : ""
         }
       </div>
 
       <div class="flex flex-1 flex-col px-5 pb-4 pt-3">
-        <a href="/products/${escapeHtml(product.slug)}/" class="line-clamp-1 block text-xs font-black uppercase tracking-[0.14em] text-slate-500 transition hover:text-amber-600">
+        <a href="${escapeHtml(productUrl)}" dir="auto" class="line-clamp-1 block text-xs font-black uppercase tracking-[0.14em] text-slate-500 transition hover:text-amber-600">
           ${escapeHtml(product.title)}
         </a>
 
         <div class="mt-1 flex items-end justify-between gap-2">
           ${
             product.size_display
-              ? `<p class="text-2xl font-black leading-none tracking-tight text-slate-900">
+              ? `<p dir="ltr" class="text-2xl font-black leading-none tracking-tight text-slate-900">
                   ${escapeHtml(product.size_display)}
                 </p>`
               : `<p class="text-lg font-black leading-tight text-slate-900">${escapeHtml(product.title)}</p>`
@@ -393,7 +413,7 @@ const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 let products: any[] = [];
 let fetchError = "";
 
-if (supabaseUrl && supabaseAnonKey) {
+if (!catalogProducts && supabaseUrl && supabaseAnonKey) {
   const publicSupabase = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: false,
@@ -404,42 +424,7 @@ if (supabaseUrl && supabaseAnonKey) {
 
   let query = publicSupabase
     .from("products")
-    .select(`
-      id,
-      title,
-      slug,
-      product_type,
-      status,
-      featured,
-      model,
-      short_description,
-      size_display,
-      price,
-      manufacture_year,
-      origin,
-      vehicle_type,
-      season,
-      load_index,
-      speed_rating,
-      run_flat,
-      warranty_text,
-      sort_order,
-      brands${brand && brand !== "all" ? "!inner" : ""} (
-        name,
-        slug,
-        logo_url
-      ),
-      product_images (
-        image_url,
-        is_primary,
-        sort_order
-      ),
-      product_branch_availability (
-        branch_id,
-        availability_status,
-        quantity
-      )
-    `)
+    .select(productCardFields(brand !== "all"))
     .eq("status", "active")
     .order("sort_order", { ascending: true });
 
@@ -469,7 +454,7 @@ if (supabaseUrl && supabaseAnonKey) {
   }
 }
 
-const visibleProducts = products
+const visibleProducts = catalogProducts ?? products
   .filter(shouldShowProductForBranch)
   .slice(0, Number(limit || 8));
 

@@ -27,6 +27,7 @@ const localContent = getLocalContent("dubai", "rims");
       title="Rims & Alloy Wheels in Dubai"
       subtitle="Upgrade your car with premium rims and alloy wheels from Khalid Amin Tyres Dubai."
       branch="dubai"
+      defaultType="rim"
       bullets={[
         "Alloy wheels",
         "Rims for SUV and sedan",
@@ -48,7 +49,7 @@ const localContent = getLocalContent("dubai", "rims");
 
     {localContent && <LocalContentSection content={localContent} />}
 
-    <LeadCaptureSection />
+    <LeadCaptureSection defaultBranch="dubai" defaultType="rim" />
     <BranchesSection />
     <FAQSection />
     <FinalCtaSection />

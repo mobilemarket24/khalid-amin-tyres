@@ -52,7 +52,11 @@ function dropNoindexFromSitemap() {
               removed += 1;
               return '';
             }
-            return block;
+            // If availability changed between renders, also remove references to
+            // a translated brand page that independently marked itself noindex.
+            return block.replace(/<xhtml:link\b[^>]*\bhref="([^"]+)"[^>]*\/>/g, (link, href) =>
+              noindexPaths.has(new URL(href).pathname) ? '' : link
+            );
           });
           if (next !== xml) await writeFile(path, next);
         }
@@ -69,7 +73,13 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Keep admin pages out of the public sitemap.
-      filter: (page) => !page.includes('/admin/'),
+      filter: (page) => !new URL(page).pathname.startsWith('/admin/'),
+      i18n: { defaultLocale: 'en', locales: { en: 'en-AE', ar: 'ar-AE' } },
+      serialize(item) {
+        const english = item.links?.find((link) => link.lang === 'en-AE');
+        if (!english) return item;
+        return { ...item, links: [...(item.links || []), { lang: 'x-default', url: english.url }] };
+      },
     }),
     dropNoindexFromSitemap(),
   ],
