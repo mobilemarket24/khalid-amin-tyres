@@ -2,6 +2,12 @@
 import BranchCallLink from "./BranchCallLink.astro";
 import DynamicSiteImage from "./DynamicSiteImage.astro";
 
+interface Props {
+  defaultBranch?: "dubai" | "sharjah";
+  defaultType?: "tyre" | "rim" | "battery" | "service";
+}
+
+const { defaultBranch = "sharjah", defaultType = "tyre" } = Astro.props;
 const isArabic = Astro.url.pathname.startsWith("/ar");
 
 const content = isArabic
@@ -62,7 +68,7 @@ const content = isArabic
       ],
     };
 
-const initialType = content.types[0];
+const initialType = content.types.find(type => type.value === defaultType) || content.types[0];
 ---
 
 <section id="request" class="relative overflow-hidden bg-[#0e0e12] px-5 py-16 text-white sm:px-8 lg:px-12">
@@ -123,18 +129,19 @@ const initialType = content.types[0];
 
       <div id="leadStatus" class="mt-5 hidden rounded-2xl border px-4 py-3 text-sm font-bold"></div>
 
-      <form id="leadRequestForm" class="mt-7 grid gap-5">
+      <form id="leadRequestForm" data-default-type={initialType.value} class="mt-7 grid gap-5">
         <input type="hidden" id="leadRequestType" name="request_type" value={initialType.value} />
 
         <div class="grid gap-3 sm:grid-cols-4">
           {
-            content.types.map((type, index) => (
+            content.types.map(type => (
               <button
                 type="button"
                 data-lead-type={type.value}
                 data-placeholder={type.placeholder}
+                aria-pressed={type.value === initialType.value}
                 class={`lead-type-btn rounded-2xl px-4 py-3 text-sm font-black transition ${
-                  index === 0
+                  type.value === initialType.value
                     ? "bg-amber-400 text-slate-950"
                     : "border border-white/10 bg-slate-950/60 text-white hover:bg-white/10"
                 }`}
@@ -204,8 +211,8 @@ const initialType = content.types[0];
               name="branch"
               class="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-4 text-sm font-black text-white outline-none focus:border-amber-400"
             >
-              <option value="sharjah">Sharjah</option>
-              <option value="dubai">Dubai</option>
+              <option value="sharjah" selected={defaultBranch === "sharjah"}>{isArabic ? "الشارقة" : "Sharjah"}</option>
+              <option value="dubai" selected={defaultBranch === "dubai"}>{isArabic ? "دبي" : "Dubai"}</option>
             </select>
           </div>
         </div>
@@ -313,6 +320,7 @@ const initialType = content.types[0];
       detailsInput.placeholder = placeholder;
 
       typeButtons.forEach((item) => {
+        item.setAttribute("aria-pressed", String(item === button));
         item.classList.remove("bg-amber-400", "text-slate-950");
         item.classList.add("border", "border-white/10", "bg-slate-950/60", "text-white");
       });
@@ -326,7 +334,10 @@ const initialType = content.types[0];
     });
 
     function normalizeWhatsAppNumber(value) {
-      const digits = String(value || "").replace(/\D/g, "");
+      const digits = String(value || "")
+        .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
+        .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0))
+        .replace(/\D/g, "");
 
       if (digits.startsWith("971")) return digits;
       if (digits.startsWith("0")) return `971${digits.slice(1)}`;
@@ -342,6 +353,19 @@ const initialType = content.types[0];
     function buildWhatsAppText(data) {
       const requestLabel = typeLabels[data.requestType] || data.requestType;
       const branchLabel = data.branch === "dubai" ? "Dubai" : "Sharjah";
+
+      if (pageIsArabic) {
+        return [
+          "مرحباً خالد أمين تايرز،",
+          `نوع الطلب: ${requestLabel}`,
+          `التفاصيل: ${data.details}`,
+          `الفرع: ${data.branch === "dubai" ? "دبي" : "الشارقة"}`,
+          `رقم واتساب: ${data.whatsapp}`,
+          data.name ? `الاسم: ${data.name}` : "",
+          data.note ? `ملاحظة: ${data.note}` : "",
+          `الصفحة: ${window.location.pathname}`,
+        ].filter(Boolean).join("\n");
+      }
 
       return [
         "Hi Khalid Amin Tyres,",
@@ -424,7 +448,7 @@ const initialType = content.types[0];
       };
 
       if (!data.whatsapp || !data.details) {
-        showLeadStatus("Please enter WhatsApp number and request details.", "error");
+        showLeadStatus(pageIsArabic ? "أدخل رقم واتساب وتفاصيل الطلب." : "Please enter WhatsApp number and request details.", "error");
         return;
       }
 
@@ -442,9 +466,8 @@ const initialType = content.types[0];
           window.open(whatsappUrl, "_blank");
           form.reset();
 
-          if (typeButtons[0]) {
-            setActiveType(typeButtons[0]);
-          }
+          const initialButton = typeButtons.find(button => button.dataset.leadType === form.dataset.defaultType);
+          if (initialButton) setActiveType(initialButton);
         }, 700);
       } catch (error) {
         console.error(error);

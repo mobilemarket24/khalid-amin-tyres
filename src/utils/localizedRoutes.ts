@@ -1,0 +1,20 @@
+// English public paths are unprefixed. Only these route families have an Arabic counterpart.
+const catalogPath = /^\/(?:products|tyres|rims)\/[^/]+\/$/;
+const localServicePath = /^\/(?:tyres|rims|wheel-alignment|wheel-balancing)-(?:dubai|sharjah)\/$/;
+
+export function getLocalizedRoutes(pathname: string) {
+  const normalized = pathname.endsWith("/") ? pathname : pathname + "/";
+  const isAr = normalized.startsWith("/ar/");
+  const en = isAr ? normalized.slice(3) : normalized;
+  if (en !== "/" && !catalogPath.test(en) && !localServicePath.test(en)) return null;
+  return { en, ar: "/ar" + en, current: normalized, isAr };
+}
+
+export function localizePath(path: string, isAr: boolean): string {
+  if (!path.startsWith("/") || path.startsWith("//")) return path;
+  const suffixAt = path.search(/[?#]/);
+  const pathname = suffixAt < 0 ? path : path.slice(0, suffixAt);
+  const pair = getLocalizedRoutes(pathname);
+  if (!pair) return path;
+  return (isAr ? pair.ar : pair.en) + (suffixAt < 0 ? "" : path.slice(suffixAt));
+}

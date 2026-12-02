@@ -3,12 +3,14 @@ import BranchCallLink from "./BranchCallLink.astro";
 import BrandLogo from "./BrandLogo.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
 import { business } from "../data/business";
+import { getLocalizedRoutes, localizePath } from "../utils/localizedRoutes";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 
 const isAr = Astro.url.pathname.startsWith("/ar");
 
 const homeUrl = isAr ? "/ar/" : "/";
-const langUrl = isAr ? "/" : "/ar/";
+const routes = getLocalizedRoutes(Astro.url.pathname);
+const langUrl = routes ? (isAr ? routes.en : routes.ar) : (isAr ? "/" : "/ar/");
 
 const quickLinks = isAr
   ? [
@@ -232,7 +234,7 @@ const dubaiMessage = isAr
             {
               quickLinks.map((item) => (
                 <a
-                  href={item.href}
+                  href={localizePath(item.href, isAr)}
                   class="text-sm font-bold text-slate-300 transition hover:text-amber-300"
                 >
                   <DynamicSiteText
@@ -280,7 +282,7 @@ const dubaiMessage = isAr
             {
               popularSearches.map((item) => (
                 <a
-                  href={item.href}
+                  href={localizePath(item.href, isAr)}
                   class="text-sm font-bold text-slate-300 transition hover:text-amber-300"
                 >
                   <DynamicSiteText
@@ -433,6 +435,9 @@ const dubaiMessage = isAr
 
           <div class="flex flex-wrap items-center gap-3">
             <a
+              data-language-switch
+              hreflang={isAr ? "en" : "ar"}
+              lang={isAr ? "en" : "ar"}
               href={langUrl}
               class="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-black text-white transition hover:border-amber-300/50 hover:text-amber-300"
             >
@@ -444,7 +449,7 @@ const dubaiMessage = isAr
             </a>
 
             <a
-              href={homeUrl}
+              href="#"
               class="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-black text-white transition hover:border-amber-300/50 hover:text-amber-300"
             >
               <DynamicSiteText

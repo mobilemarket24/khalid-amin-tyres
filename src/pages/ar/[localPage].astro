@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SeoPageHero from "../../components/SeoPageHero.astro";
+import FeaturedProductsSection from "../../components/FeaturedProductsSection.astro";
+import BranchesSection from "../../components/BranchesSection.astro";
+import LeadCaptureSection from "../../components/LeadCaptureSection.astro";
+import { arabicLocalPages, localCities, localServices, type LocalService } from "../../data/arabicLocalPages";
+import { business, type BranchKey } from "../../data/business";
+
+export function getStaticPaths() {
+  return (Object.keys(arabicLocalPages) as BranchKey[]).flatMap(branch =>
+    (Object.keys(arabicLocalPages[branch]) as LocalService[]).map(service => ({
+      params: { localPage: `${service}-${branch}` },
+      props: { branch, service },
+    })),
+  );
+}
+
+const { branch, service } = Astro.props;
+const city = localCities[branch];
+const copy = arabicLocalPages[branch][service];
+const subject = localServices[service];
+const location = branch === "dubai" ? "القوز الصناعية الأولى" : "المنطقة الصناعية 4";
+const productType = service === "tyres" ? "tyre" : service === "rims" ? "rim" : undefined;
+const otherBranch = branch === "dubai" ? "sharjah" : "dubai";
+const nearbyPages = (Object.keys(localServices) as LocalService[])
+  .filter(item => item !== service)
+  .map(item => ({ href: `/ar/${item}-${branch}/`, label: `${localServices[item].name} في ${city}` }));
+nearbyPages.push({ href: `/ar/${service}-${otherBranch}/`, label: `${subject.name} في ${localCities[otherBranch]}` });
+---
+
+<BaseLayout lang="ar" title={copy.title} description={copy.description}>
+  <main>
+    <SeoPageHero
+      imageKey={`${subject.imageKey}_${branch}_hero`}
+      badge={`فرع ${city} · ${location}`}
+      title={copy.heading}
+      subtitle={copy.description}
+      message={`مرحباً فرع ${city}، ${subject.request}`}
+      defaultType={service === "rims" ? "rim" : "tyre"}
+      branch={branch}
+    />
+
+    {productType && (
+      <FeaturedProductsSection
+        productType={productType}
+        branch={branch}
+        featuredOnly={false}
+        limit={12}
+        badge={`مخزون فرع ${city}`}
+        title={`${subject.name} المتوفرة في ${city}`}
+        subtitle="اختر الموديل للاطلاع على المواصفات والتواصل مع الفرع."
+        emptyText={`لا توجد خيارات معروضة حالياً. تواصل مع فرع ${city} على واتساب للاستفسار عن المقاس المطلوب.`}
+      />
+    )}
+
+    <section class="bg-white px-5 py-14 text-slate-900 sm:px-8">
+      <div class="mx-auto max-w-5xl">
+        <h2 class="text-3xl font-black leading-tight">{copy.detailTitle}</h2>
+        <p class="mt-4 max-w-3xl text-lg leading-8">{copy.detail}</p>
+        <a href={business.branches[branch].mapUrl} class="mt-5 inline-block font-bold text-slate-900 underline underline-offset-4">
+          {`موقع فرع ${city} في ${location} على الخريطة`}
+        </a>
+        <h2 class="mt-10 text-2xl font-bold">{subject.question}</h2>
+        <p class="mt-3 max-w-3xl text-base leading-8">{subject.answer}</p>
+
+        <nav aria-label="خدمات وفروع ذات صلة" class="mt-10 flex flex-wrap gap-4 border-t border-slate-200 pt-6">
+          {nearbyPages.map(page => (
+            <a href={page.href} class="font-bold text-slate-700 underline underline-offset-4">{page.label}</a>
+          ))}
+        </nav>
+      </div>
+    </section>
+
+    <LeadCaptureSection defaultBranch={branch} defaultType={productType || "service"} />
+    <BranchesSection />
+  </main>
+</BaseLayout>

@@ -1,0 +1,10 @@
+---
+import BrandPage from "../../../components/BrandPage.astro";
+import { brandPagePaths } from "../../../lib/brandListing";
+
+export function getStaticPaths() {
+  return brandPagePaths("rim");
+}
+---
+
+<BrandPage category="rim" brand={Astro.props.brand} />

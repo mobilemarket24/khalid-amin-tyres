@@ -2,13 +2,15 @@
 import BrandLogo from "./BrandLogo.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
 import { business } from "../data/business";
+import { getLocalizedRoutes, localizePath } from "../utils/localizedRoutes";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 import { getBrandsByCategory } from "../lib/brands";
 
 const isAr = Astro.url.pathname.startsWith("/ar");
 
 const homeUrl = isAr ? "/ar/" : "/";
-const langUrl = isAr ? "/" : "/ar/";
+const routes = getLocalizedRoutes(Astro.url.pathname);
+const langUrl = routes ? (isAr ? routes.en : routes.ar) : (isAr ? "/" : "/ar/");
 
 // Tyres are organised by tyre brand, rims by car make — both managed from the
 // admin Brands page (category field) and refreshed live below.
@@ -143,7 +145,7 @@ const text = isAr
             item.children ? (
               <div class="group relative">
                 <a
-                  href={item.href}
+                  href={localizePath(item.href, isAr)}
                   class="flex items-center gap-1 rounded-xl px-3 py-3 text-sm font-black text-slate-200 transition hover:bg-white/10 hover:text-amber-300 xl:px-4"
                 >
                   <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
@@ -160,7 +162,7 @@ const text = isAr
                   >
                     {item.children.map((child) => (
                       <a
-                        href={child.href}
+                        href={localizePath(child.href, isAr)}
                         class="rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition hover:bg-amber-400/10 hover:text-amber-300"
                       >
                         {child.label}
@@ -171,7 +173,7 @@ const text = isAr
               </div>
             ) : (
               <a
-                href={item.href}
+                href={localizePath(item.href, isAr)}
                 class="rounded-xl px-3 py-3 text-sm font-black text-slate-200 transition hover:bg-white/10 hover:text-amber-300 xl:px-4"
               >
                 <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
@@ -183,6 +185,9 @@ const text = isAr
 
       <div class="hidden items-center gap-3 lg:flex">
         <a
+          data-language-switch
+          hreflang={isAr ? "en" : "ar"}
+          lang={isAr ? "en" : "ar"}
           href={langUrl}
           class="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-black text-white transition hover:border-amber-300/50 hover:bg-amber-400/10 hover:text-amber-300"
         >
@@ -228,7 +233,7 @@ const text = isAr
 
                 <div class="mobile-accordion-panel hidden px-3 pb-3">
                   <a
-                    href={item.href}
+                    href={localizePath(item.href, isAr)}
                     class="block rounded-xl px-3 py-3 text-sm font-black text-amber-300 hover:bg-white/10"
                   >
                     {item.brandType ? finderLinkLabels[item.brandType] : viewAllLabel}
@@ -240,7 +245,7 @@ const text = isAr
                   >
                     {item.children.map((child) => (
                       <a
-                        href={child.href}
+                        href={localizePath(child.href, isAr)}
                         class="rounded-xl px-3 py-3 text-sm font-bold text-slate-300 transition hover:bg-white/10 hover:text-amber-300"
                       >
                         {child.label}
@@ -251,7 +256,7 @@ const text = isAr
               </div>
             ) : (
               <a
-                href={item.href}
+                href={localizePath(item.href, isAr)}
                 class="rounded-2xl bg-white/5 px-4 py-4 text-sm font-black text-white transition hover:bg-white/10 hover:text-amber-300"
               >
                 <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
@@ -262,6 +267,9 @@ const text = isAr
 
         <div class="grid grid-cols-2 gap-2 pt-2">
           <a
+            data-language-switch
+            hreflang={isAr ? "en" : "ar"}
+            lang={isAr ? "en" : "ar"}
             href={langUrl}
             class="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-center text-sm font-black text-white"
           >
@@ -283,6 +291,20 @@ const text = isAr
   </div>
 
   <script>
+    // Fragment changes on the home page happen after its static HTML has been built.
+    if (["/", "/ar", "/ar/"].includes(location.pathname)) {
+      const languageSwitches = document.querySelectorAll<HTMLAnchorElement>("a[data-language-switch]");
+      function syncLanguageLinks() {
+        for (const link of languageSwitches) {
+          link.hash = location.hash;
+        }
+      }
+      syncLanguageLinks();
+      window.addEventListener("hashchange", syncLanguageLinks);
+      window.addEventListener("pageshow", syncLanguageLinks);
+      document.addEventListener("click", syncLanguageLinks);
+    }
+
     const mobileMenuButton = document.querySelector("#siteMobileMenuButton");
     const mobileMenu = document.querySelector("#siteMobileMenu");
 
@@ -317,6 +339,7 @@ const text = isAr
     // added or hidden in the admin appear instantly (the dedicated brand pages
     // themselves are static and regenerate on the next deploy).
     import { createClient } from "@supabase/supabase-js";
+    import { localizePath } from "../utils/localizedRoutes";
 
     const headerSupabase = createClient(
       import.meta.env.PUBLIC_SUPABASE_URL,
@@ -382,7 +405,7 @@ const text = isAr
         el.innerHTML = items
           .map(
             (b) =>
-              `<a href="/${type}/${escapeHtmlAttr(b.slug)}/" class="${linkClass}">${escapeHtmlAttr(b.name)}</a>`
+              `<a href="${escapeHtmlAttr(localizePath(`/${type}/${encodeURIComponent(b.slug)}/`, document.documentElement.lang === "ar"))}" class="${linkClass}">${escapeHtmlAttr(b.name)}</a>`
           )
           .join("");
       });

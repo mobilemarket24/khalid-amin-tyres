@@ -1,0 +1,9 @@
+---
+import ProductDetail from "../../../components/ProductDetail.astro";
+import { getProductDetailPaths } from "../../../lib/productDetailPaths";
+
+export const getStaticPaths = getProductDetailPaths;
+const { product } = Astro.props;
+---
+
+<ProductDetail product={product} lang="ar" />

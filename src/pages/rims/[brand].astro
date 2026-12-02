@@ -1,63 +1,10 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import SeoPageHero from "../../components/SeoPageHero.astro";
-import FeaturedProductsSection from "../../components/FeaturedProductsSection.astro";
-import LeadCaptureSection from "../../components/LeadCaptureSection.astro";
-import BranchesSection from "../../components/BranchesSection.astro";
-import FAQSection from "../../components/FAQSection.astro";
-import FinalCtaSection from "../../components/FinalCtaSection.astro";
-import { getBrandsByCategory } from "../../lib/brands";
-import { getProductCounts } from "../../lib/productCounts";
+import BrandPage from "../../components/BrandPage.astro";
+import { brandPagePaths } from "../../lib/brandListing";
 
-export async function getStaticPaths() {
-  const makes = await getBrandsByCategory("rim");
-  return makes.map((make) => ({
-    params: { brand: make.slug },
-    props: { makeName: make.name, makeSlug: make.slug },
-  }));
+export function getStaticPaths() {
+  return brandPagePaths("rim");
 }
-
-const { makeName } = Astro.props;
-
-const title = `${makeName} Rims in Dubai & Sharjah | Khalid Amin Tyres`;
-const description = `Buy ${makeName} rims and alloy wheels in Dubai and Sharjah, with correct fitment and fast WhatsApp pricing from Khalid Amin Tyres.`;
-
-// Rim listings are not filtered by car make, so with no rims in stock every
-// make page is the same empty template. Keep them out of the index until rims
-// are listed. counts === null means the count query failed: stay indexable.
-const counts = await getProductCounts();
-const noindex = counts !== null && counts.rimTotal === 0;
 ---
 
-<BaseLayout title={title} description={description} noindex={noindex}>
-  <main>
-    <SeoPageHero
-      imageKey="rims_dubai_hero"
-      badge={`${makeName} Rims`}
-      title={`${makeName} Rims & Alloy Wheels`}
-      subtitle={`Looking for rims for your ${makeName}? Get the correct sizes, fitment support and availability from Khalid Amin Tyres in Dubai and Sharjah.`}
-      branch="dubai"
-      bullets={[
-        `Rims that fit your ${makeName}`,
-        "Alloy wheel sizes",
-        "Fitment support",
-        "Fast WhatsApp pricing",
-      ]}
-    />
-
-    <FeaturedProductsSection
-      productType="rim"
-      featuredOnly={false}
-      limit={24}
-      badge={`${makeName} Rims`}
-      title={`Rims & alloy wheels for ${makeName}`}
-      subtitle={`Browse rim and alloy wheel options suitable for ${makeName}, then get today's price on WhatsApp from your nearest branch.`}
-      emptyText={`No ${makeName} rims are listed online right now. Message us on WhatsApp for current ${makeName} rim sizes and pricing.`}
-    />
-
-    <LeadCaptureSection />
-    <BranchesSection />
-    <FAQSection />
-    <FinalCtaSection />
-  </main>
-</BaseLayout>
+<BrandPage category="rim" brand={Astro.props.brand} />

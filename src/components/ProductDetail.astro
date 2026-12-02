@@ -1,0 +1,495 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import BranchesSection from "./BranchesSection.astro";
+import FinalCtaSection from "./FinalCtaSection.astro";
+import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
+import { arabicModelParagraph, arabicProductValue, arabicWarranty } from "../utils/productArabic";
+
+const SITE_URL = "https://khalidamintyres.com";
+const { product, lang = "en" } = Astro.props;
+const ar = lang === "ar";
+const homePath = ar ? "/ar/" : "/";
+const canonical = `${SITE_URL}${homePath}products/${product.slug}/`;
+const isRim = product.product_type === "rim";
+const noun = isRim ? "جنط" : "إطار";
+const unit = isRim ? "للجنط" : "للإطار";
+const copy = (english: string, arabic: string) => ar ? arabic : english;
+
+// --- normalize fields (schema has some duplicate/legacy columns) ---
+const brand = product.brands || null;
+const brandName = brand?.name || "";
+
+// اگر عنوان محصول خودش با نام برند شروع شده، برند را دوباره جلویش نگذار.
+const titleHasBrand =
+  brandName && product.title.toLowerCase().startsWith(brandName.toLowerCase());
+const fullName = !brandName || titleHasBrand ? product.title : `${brandName} ${product.title}`;
+
+const images = (product.product_images || [])
+  .slice()
+  .sort((a, b) => {
+    if (a.is_primary && !b.is_primary) return -1;
+    if (!a.is_primary && b.is_primary) return 1;
+    return (a.sort_order ?? 0) - (b.sort_order ?? 0);
+  });
+const primaryImage = images[0]?.image_url || "/images/hero-banner.webp";
+const optimizedPrimaryImage = getOptimizedImageUrl(primaryImage, 1200, 78);
+const optimizedPrimaryImageSrcSet = getOptimizedImageSrcSet(
+  primaryImage,
+  [480, 800, 1200],
+  78,
+);
+const primaryAlt = ar ? `صورة ${noun} ${fullName}` :
+  images[0]?.alt_text ||
+  [brandName, product.title, product.size_display].filter(Boolean).join(" ");
+
+const priceValue = Number(product.price ?? product.price_aed);
+const hasPrice =
+  product.price_visible !== false && Number.isFinite(priceValue) && priceValue > 0;
+const money = (amount: number) => ar
+  ? `${amount.toLocaleString("ar-AE", { numberingSystem: "latn" })} درهم`
+  : `AED ${amount.toLocaleString("en-AE")}`;
+const priceLabel = hasPrice ? money(priceValue) : "";
+const setOfFour = hasPrice ? money(priceValue * 4) : "";
+
+const loadIndex = product.load_index || product.tire_load_index || "";
+const speedRating = product.speed_rating || product.tire_speed_rating || "";
+const year = product.manufacture_year || product.tire_year || "";
+const warranty = ar ? arabicWarranty(product.warranty_text, product.warranty_months) :
+  product.warranty_text ||
+  (product.warranty_months ? `${product.warranty_months} months warranty` : "");
+
+const specLabels: Record<string, string> = {
+  Size: "المقاس", Brand: "العلامة التجارية", Model: "الموديل", Diameter: "القطر", Width: "العرض",
+  PCD: "دائرة المسامير (PCD)", Offset: "الإزاحة (ET)", "Center Bore": "فتحة المركز",
+  Finish: "التشطيب", Origin: "بلد الصنع", "Load Index": "مؤشر الحمولة", "Speed Rating": "رمز السرعة",
+  "Run Flat": "ران فلات", "Vehicle Type": "نوع المركبة", Usage: "الاستخدام", Year: "سنة الإنتاج",
+};
+const specs = (
+  isRim
+    ? [
+        ["Size", product.size_display],
+        ["Brand", brandName],
+        ["Model", product.model],
+        ["Diameter", product.rim_diameter ? `${product.rim_diameter}"` : ""],
+        ["Width", product.rim_width ? `${product.rim_width}"` : ""],
+        ["PCD", product.rim_pcd],
+        ["Offset", product.rim_offset],
+        ["Center Bore", product.rim_center_bore],
+        ["Finish", product.rim_finish],
+        ["Origin", product.origin],
+      ]
+    : [
+        ["Size", product.size_display],
+        ["Brand", brandName],
+        ["Model", product.model],
+        ["Load Index", loadIndex],
+        ["Speed Rating", speedRating],
+        ["Run Flat", product.run_flat ? "Yes" : ""],
+        ["Vehicle Type", product.vehicle_type],
+        ["Usage", product.season],
+        ["Year", year],
+        ["Origin", product.origin],
+      ]
+).filter(([, value]) => value);
+
+// --- availability per branch ---
+const branchMeta = {
+  sharjah: { label: copy("Sharjah", "الشارقة"), phone: "971507374697" },
+  dubai: { label: copy("Dubai", "دبي"), phone: "971561615010" },
+};
+
+function availabilityFor(branchId: string) {
+  const row = (product.product_branch_availability || []).find(
+    (r) => r.branch_id === branchId
+  );
+  return row?.availability_status || "unknown";
+}
+
+function availabilityText(status: string) {
+  if (status === "in_stock") return copy("In Stock", "متوفر");
+  if (status === "limited") return copy("Limited", "كمية محدودة");
+  if (status === "order_only") return copy("Order Only", "حسب الطلب");
+  if (status === "out_of_stock") return copy("Out of Stock", "غير متوفر");
+  return copy("Ask Us", "استفسر من الفرع");
+}
+
+function availabilityClass(status: string) {
+  if (status === "in_stock") return "bg-green-100 text-green-700";
+  if (status === "limited") return "bg-amber-100 text-amber-700";
+  if (status === "order_only") return "bg-blue-100 text-blue-700";
+  if (status === "out_of_stock") return "bg-red-100 text-red-600";
+  return "bg-slate-100 text-slate-500";
+}
+
+function whatsAppUrl(branchId: keyof typeof branchMeta) {
+  const meta = branchMeta[branchId];
+  const lines = ar ? [
+    `مرحبا، أود الاستفسار عن سعر وتوفر ${noun} ${fullName}.`,
+    product.size_display ? `المقاس: ${product.size_display}` : "",
+    year ? `سنة الإنتاج: ${year}` : "",
+    `الفرع: ${meta.label}`, canonical,
+  ] : [
+    product.whatsapp_message ||
+      "Hi, I need price and availability for this product:",
+    product.title,
+    product.size_display ? `Size: ${product.size_display}` : "",
+    brandName ? `Brand: ${brandName}` : "",
+    year ? `Year: ${year}` : "",
+    `Branch: ${meta.label}`,
+    `Page: ${SITE_URL}/products/${product.slug}/`,
+  ];
+  return `https://wa.me/${meta.phone}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
+}
+
+const branchBlocks = [
+  { id: "sharjah" as const, status: availabilityFor("sharjah") },
+  { id: "dubai" as const, status: availabilityFor("dubai") },
+];
+
+const statuses = branchBlocks.map((branch) => branch.status);
+const schemaAvailability = statuses.includes("in_stock") ? "InStock"
+  : statuses.includes("limited") ? "LimitedAvailability"
+  : statuses.every((status) => status === "out_of_stock") ? "OutOfStock" : undefined;
+
+// --- SEO ---
+const heading = ar ? `${noun} ${fullName}` : fullName;
+const summaryAr = [
+  product.size_display ? `المقاس ${product.size_display}.` : "",
+  loadIndex && speedRating && !isRim ? `مؤشر الحمولة ${loadIndex} ورمز السرعة ${speedRating}.` : "",
+  year ? `سنة الإنتاج ${year}.` : "",
+].filter(Boolean).join(" ");
+const fitmentAdvice = isRim
+  ? "طابق قطر الجنط وعرضه ودائرة المسامير والإزاحة مع مواصفات سيارتك. يمكنك إرسال صورة الجنط الحالي إلى الفرع للتأكد من التوافق."
+  : "عند اختيار هذا الإطار، راجع المقاس ومؤشر الحمولة ورمز السرعة على ملصق السيارة أو في دليل المالك. إذا اختلف مقاس المحور الأمامي عن الخلفي، حدّد المحور عند الاستفسار.";
+const descriptiveSpecs = [
+  product.model ? `الموديل ${product.model}.` : "",
+  product.season ? `فئة الاستخدام: ${arabicProductValue(product.season)}.` : "",
+  product.vehicle_type ? `نوع المركبة: ${arabicProductValue(product.vehicle_type)}.` : "",
+].filter(Boolean).join(" ");
+const details = ar
+  ? arabicModelParagraph(product.description) || descriptiveSpecs || fitmentAdvice
+  : product.description;
+const summary = ar ? summaryAr : product.short_description;
+const pageTitle = ar ? `${heading} في دبي والشارقة | خالد أمين تايرز` :
+  product.seo_title ||
+  [brandName, product.title, product.size_display, "| Khalid Amin Tyres"]
+    .filter(Boolean)
+    .join(" ");
+const pageDescription = ar ? [
+  `${heading} لدى خالد أمين تايرز.`,
+  hasPrice ? `السعر ${priceLabel} ${unit}.` : "",
+  "اطّلع على المواصفات وتحقق من التوفر في فرعي دبي والشارقة قبل الحجز.",
+].filter(Boolean).join(" ") :
+  product.meta_description ||
+  product.short_description ||
+  `${[brandName, product.title].filter(Boolean).join(" ")} available at Khalid Amin Tyres in Dubai and Sharjah. Get today's price and availability on WhatsApp.`;
+
+const typeLabel = isRim ? copy("Rims", "الجنوط") : copy("Tyres", "الإطارات");
+const categoryPath = `${homePath}${isRim ? "rims" : "tyres"}-dubai/`;
+const brandHref = brand?.slug ? `${homePath}${isRim ? "rims" : "tyres"}/${brand.slug}/` : null;
+
+// --- JSON-LD (Product + Breadcrumb) ---
+const productSchema = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: heading,
+  url: canonical,
+  description: pageDescription,
+  image: images.length ? images.map((i) => i.image_url) : [`${SITE_URL}/og-image.jpg`],
+  sku: product.sku || undefined,
+  mpn: product.model || undefined,
+  category: typeLabel,
+  brand: brandName ? { "@type": "Brand", name: brandName } : undefined,
+  offers: {
+    "@type": "Offer",
+    url: canonical,
+    priceCurrency: "AED",
+    ...(hasPrice ? { price: priceValue } : {}),
+    availability: schemaAvailability ? `https://schema.org/${schemaAvailability}` : undefined,
+    seller: { "@id": `${SITE_URL}/#organization` },
+  },
+};
+
+const yearAnswer = year ? `سنة الإنتاج المسجلة هي ${year}. يمكنك طلب صورة رمز DOT من الفرع لمعرفة أسبوع الإنتاج.` :
+  "سنة الإنتاج غير محددة لهذا المخزون. اطلب من الفرع تأكيد تاريخ الإنتاج أو إرسال صورة رمز DOT قبل الحجز.";
+const branchAnswer = branchBlocks.map(({ id, status }) => {
+  const row = product.product_branch_availability?.find((availability) => availability.branch_id === id);
+  const count = status === "in_stock" && row?.quantity > 0 ? ` (الكمية المسجّلة: ${row.quantity})` : "";
+  return `فرع ${branchMeta[id].label}: ${availabilityText(status)}${count}.`;
+}).join(" ");
+const storedFaq = Array.isArray(product.faq)
+  ? product.faq.filter((q) => q && q.question && q.answer)
+  : [];
+
+const faqItems = ar ? [
+  ...(!isRim ? [{ question: "ما سنة إنتاج هذا الإطار؟", answer: yearAnswer }] : []),
+  { question: `كيف أتأكد من توافق ${isRim ? "الجنط" : "الإطار"} مع سيارتي؟`, answer: fitmentAdvice },
+  { question: `كيف أتحقق من توفر ${product.size_display || fullName} في دبي أو الشارقة؟`,
+    answer: `${branchAnswer} تواصل مع الفرع عبر واتساب لتأكيد الكمية المطلوبة قبل الزيارة.` },
+] : storedFaq;
+
+const faqSchema = faqItems.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      inLanguage: ar ? "ar-AE" : "en-AE",
+      mainEntity: faqItems.map((q) => ({
+        "@type": "Question",
+        name: q.question,
+        acceptedAnswer: { "@type": "Answer", text: q.answer },
+      })),
+    }
+  : null;
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: copy("Home", "الرئيسية"), item: `${SITE_URL}${homePath}` },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: typeLabel,
+      item: `${SITE_URL}${categoryPath}`,
+    },
+    ...(brandName && brandHref
+      ? [{ "@type": "ListItem", position: 3, name: brandName, item: `${SITE_URL}${brandHref}` }]
+      : []),
+    {
+      "@type": "ListItem",
+      position: brandName && brandHref ? 4 : 3,
+      name: heading,
+      item: canonical,
+    },
+  ],
+};
+---
+
+<BaseLayout lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"} title={pageTitle} description={pageDescription} image={primaryImage}>
+  <main class="bg-[#0a0a0e] text-slate-100">
+    <!-- Breadcrumb -->
+    <nav aria-label={copy("Breadcrumb", "مسار التنقل")} class="mx-auto max-w-7xl px-5 pt-8 sm:px-8 lg:px-12">
+      <ol class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-400">
+        <li><a href={homePath} class="hover:text-amber-300">{copy("Home", "الرئيسية")}</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href={categoryPath} class="hover:text-amber-300">{typeLabel}</a></li>
+        {brandName && brandHref && (
+          <>
+            <li aria-hidden="true">/</li>
+            <li><a href={brandHref} class="hover:text-amber-300">{brandName}</a></li>
+          </>
+        )}
+        <li aria-hidden="true">/</li>
+        <li class="text-slate-200"><bdi>{product.title}</bdi></li>
+      </ol>
+    </nav>
+
+    <section class="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:px-12 lg:py-14">
+      <!-- GALLERY -->
+      <div>
+        <div class="overflow-hidden rounded-[2rem] border border-white/10 bg-white p-6">
+          <img
+            id="productMainImage"
+            src={optimizedPrimaryImage}
+            srcset={optimizedPrimaryImageSrcSet}
+            sizes={optimizedPrimaryImageSrcSet ? "(max-width: 1023px) 100vw, 50vw" : undefined}
+            alt={primaryAlt}
+            width="1200"
+            height="1200"
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+            class="mx-auto h-[360px] w-full object-contain sm:h-[440px]"
+          />
+        </div>
+
+        {images.length > 1 && (
+          <div class="mt-4 grid grid-cols-4 gap-3">
+            {images.slice(0, 8).map((img, index) => (
+              <button
+                type="button"
+                data-thumb={getOptimizedImageUrl(img.image_url, 1200, 78)}
+                class={`thumb overflow-hidden rounded-2xl border bg-white p-2 transition ${
+                  index === 0 ? "border-amber-400" : "border-white/10 hover:border-white/30"
+                }`}
+                aria-label={ar ? `عرض الصورة ${index + 1}` : `View image ${index + 1}`}
+              >
+                <img
+                  src={getOptimizedImageUrl(img.image_url, 180, 76)}
+                  alt={ar ? `${primaryAlt}، الصورة ${index + 1}` : img.alt_text || primaryAlt}
+                  width="180"
+                  height="180"
+                  loading="lazy"
+                  decoding="async"
+                  class="h-16 w-full object-contain"
+                />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <!-- INFO -->
+      <div class="flex flex-col">
+        <div class="flex items-center gap-3">
+          {brand?.logo_url ? (
+            <img
+              src={getOptimizedImageUrl(brand.logo_url, 200, 80)}
+              alt={brandName}
+              width="130"
+              height="28"
+              class="h-7 w-auto max-w-[130px] object-contain"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : brandName ? (
+            <span class="text-sm font-black uppercase tracking-[0.14em] text-amber-300">{brandName}</span>
+          ) : null}
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-amber-700">
+            {ar ? noun : product.product_type || "product"}
+          </span>
+        </div>
+
+        <h1 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">
+          {ar && `${noun} `}<bdi>{fullName}</bdi>
+        </h1>
+
+        {product.size_display && (
+          <p class="mt-2 text-2xl font-black tracking-tight text-amber-300"><bdi>{product.size_display}</bdi></p>
+        )}
+
+        {summary && (
+          <p class="mt-4 max-w-xl text-base font-semibold leading-7 text-slate-300">
+            {summary}
+          </p>
+        )}
+
+        {hasPrice && (
+          <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
+            <div class="flex items-baseline gap-3">
+              <span class="text-3xl font-black text-white">{priceLabel}</span>
+              <span class="text-xs font-bold text-slate-400">{ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
+            </div>
+            {!isRim && (
+              <p class="mt-1 text-sm font-bold text-slate-400">{copy("Set of 4:", "طقم من أربعة إطارات:")} {setOfFour}</p>
+            )}
+          </div>
+        )}
+
+        <!-- Branch availability + WhatsApp -->
+        <div class="mt-6 grid gap-3">
+          {branchBlocks.map((b) => (
+            <a
+              href={whatsAppUrl(b.id)}
+              target="_blank"
+              rel="noopener"
+              class={`flex items-center justify-between gap-3 rounded-2xl px-5 py-4 font-black transition ${
+                b.id === "dubai"
+                  ? "bg-slate-900 text-white hover:bg-slate-800"
+                  : "bg-amber-400 text-slate-950 hover:bg-amber-300"
+              }`}
+            >
+              <span class="flex items-center gap-2 text-sm">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+                  <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.532 5.86L.054 23.454a.5.5 0 0 0 .492.546.499.499 0 0 0 .139-.02l5.789-1.534A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/>
+                </svg>
+                {copy("WhatsApp", "واتساب")} {branchMeta[b.id].label}
+              </span>
+              <span class={`rounded-full px-3 py-1 text-[11px] font-black ${availabilityClass(b.status)}`}>
+                {availabilityText(b.status)}
+              </span>
+            </a>
+          ))}
+        </div>
+
+        {warranty && (
+          <p class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-slate-300">
+            <svg class="h-4 w-4 text-blue-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+            {warranty}
+          </p>
+        )}
+      </div>
+    </section>
+
+    <!-- SPECS + DESCRIPTION -->
+    <section class="mx-auto max-w-7xl px-5 pb-14 sm:px-8 lg:px-12">
+      <div class="grid gap-8 lg:grid-cols-[1fr_0.9fr]">
+        {details && (
+          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-7">
+            <h2 class="text-xl font-black text-white">{copy("Product details", "تفاصيل المنتج")}</h2>
+            <p class="mt-4 whitespace-pre-line text-sm font-semibold leading-7 text-slate-300">
+              {details}
+            </p>
+          </div>
+        )}
+
+        {specs.length > 0 && (
+          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-7">
+            <h2 class="text-xl font-black text-white">{copy("Specifications", "المواصفات")}</h2>
+            <dl class="mt-4 divide-y divide-white/10">
+              {specs.map(([label, value]) => (
+                <div class="flex items-center justify-between gap-4 py-3">
+                  <dt class="text-xs font-black uppercase tracking-wide text-slate-500">{ar ? specLabels[label] : label}</dt>
+                  <dd class="text-sm font-bold text-slate-200"><bdi>{ar ? arabicProductValue(value) : value}</bdi></dd>
+                </div>
+              ))}
+              {product.sku && (
+                <div class="flex items-center justify-between gap-4 py-3">
+                  <dt class="text-xs font-black uppercase tracking-wide text-slate-500">{copy("SKU", "رمز المنتج")}</dt>
+                  <dd class="text-sm font-bold text-slate-200"><bdi>{product.sku}</bdi></dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+      </div>
+    </section>
+
+    {faqItems.length > 0 && (
+      <section class="mx-auto max-w-7xl px-5 pb-14 sm:px-8 lg:px-12">
+        <div class="rounded-[2rem] border border-white/10 bg-white/5 p-7">
+          <h2 class="text-xl font-black text-white">{copy("Frequently asked questions", "الأسئلة الشائعة")}</h2>
+          <div class="mt-5 divide-y divide-white/10">
+            {faqItems.map((q) => (
+              <details class="group py-4">
+                <summary class="flex cursor-pointer items-center justify-between gap-4 text-base font-black text-slate-100">
+                  {q.question}
+                  <span class="text-amber-300 transition group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-3 text-sm font-semibold leading-7 text-slate-300">{q.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <BranchesSection />
+    <FinalCtaSection />
+  </main>
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(productSchema).replace(/</g, "\\u003c")} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c")} />
+  {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema).replace(/</g, "\\u003c")} />}
+
+  <script>
+    const main = document.getElementById("productMainImage");
+    document.querySelectorAll(".thumb").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const src = btn.getAttribute("data-thumb");
+        if (src && main) {
+          main.removeAttribute("srcset");
+          main.removeAttribute("sizes");
+          main.setAttribute("src", src);
+        }
+        document.querySelectorAll(".thumb").forEach((t) => {
+          t.classList.remove("border-amber-400");
+          t.classList.add("border-white/10");
+        });
+        btn.classList.remove("border-white/10");
+        btn.classList.add("border-amber-400");
+      });
+    });
+  </script>
+</BaseLayout>
