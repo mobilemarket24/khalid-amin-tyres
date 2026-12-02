@@ -4,6 +4,7 @@ import { getSiteText } from "../lib/siteContent";
 interface Props {
   textKey: string;
   fallback: string;
+  replacedCopy?: string;
   as?: keyof HTMLElementTagNameMap;
   class?: string;
 }
@@ -11,6 +12,7 @@ interface Props {
 const {
   textKey,
   fallback,
+  replacedCopy,
   as = "span",
   class: className = "",
 } = Astro.props;
@@ -18,7 +20,10 @@ const {
 const Tag = as;
 
 // در زمان build از Supabase گرفته می‌شود (سمت سرور)، نه در مرورگر.
-const value = await getSiteText(textKey, fallback);
+const stored = await getSiteText(textKey, fallback);
+// Keep unrelated CMS edits, but let an explicitly replaced old line use the new copy.
+const compare = (text: string) => text.normalize("NFKC").replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
+const value = replacedCopy && compare(stored) === compare(replacedCopy) ? fallback : stored;
 // Isolate UAE mobile numbers inside Arabic CMS copy, including FAQ answers.
 const parts = Astro.url.pathname.startsWith("/ar")
   ? value.split(/((?:\+971[ \u00a0]?5\d|05\d)[ \u00a0]?\d{3}[ \u00a0]?\d{4})/g)

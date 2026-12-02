@@ -4,51 +4,51 @@ const isArabic = Astro.url.pathname.startsWith("/ar");
 const content = isArabic
   ? {
       badge: "كيف يعمل",
-      title: "احصل على سعر الإطار أو الجنط في ٣ خطوات",
-      subtitle: "العملية بسيطة وسريعة — اختر المقاس، تواصل معنا، واحصل على السعر اليوم.",
+      title: "اعثر على الإطار المناسب في ٣ خطوات",
+      subtitle: "اختر المقاس، وقارن الإطارات والأسعار، ثم تواصل مع الفرع المناسب.",
       steps: [
         {
           number: "01",
           title: "اختر المقاس",
-          desc: "استخدم صندوق البحث أو اكتب مقاس الإطار أو الجنط أو موديل سيارتك.",
+          desc: "أدخل عرض الإطار وارتفاعه ومقاس الجنط، ثم اضغط «عرض الإطارات».",
           icon: "search",
         },
         {
           number: "02",
-          title: "تواصل عبر واتساب",
-          desc: "أرسل طلبك مباشرة لفريق دبي أو الشارقة عبر واتساب بضغطة واحدة.",
-          icon: "chat",
+          title: "قارن الإطارات",
+          desc: "شاهد الموديلات والأسعار، وقارن سنة الصنع عندما تكون مذكورة.",
+          icon: "tag",
         },
         {
           number: "03",
-          title: "احصل على السعر",
-          desc: "يرد عليك الفريق بسرعة بالسعر والتوفر ووقت التركيب.",
-          icon: "tag",
+          title: "اختر الفرع",
+          desc: "تواصل مع فرع دبي أو الشارقة عبر واتساب. إذا لم تجد نتيجة، اسأل الفرع عن مقاسك.",
+          icon: "chat",
         },
       ],
     }
   : {
       badge: "How It Works",
-      title: "Get your tyre or rim price in 3 simple steps",
-      subtitle: "The process is fast and easy — pick your size, contact us, and get today's price on WhatsApp.",
+      title: "Find the right tyres in 3 steps",
+      subtitle: "Choose a size, compare matching tyres and prices, then contact your preferred branch.",
       steps: [
         {
           number: "01",
           title: "Pick your size",
-          desc: "Use the search tool or type your tyre size, rim size or car model.",
+          desc: "Enter your tyre width, profile and rim size, then tap View Tyres.",
           icon: "search",
         },
         {
           number: "02",
-          title: "WhatsApp us",
-          desc: "Send your request directly to our Dubai or Sharjah team with one tap.",
-          icon: "chat",
+          title: "Compare tyres",
+          desc: "Compare matching models, prices and production years when listed.",
+          icon: "tag",
         },
         {
           number: "03",
-          title: "Get your price",
-          desc: "Our team replies fast with pricing, availability and fitting time.",
-          icon: "tag",
+          title: "Choose a branch",
+          desc: "Message Sharjah or Dubai on WhatsApp. If nothing is listed, ask either branch about your size.",
+          icon: "chat",
         },
       ],
     };

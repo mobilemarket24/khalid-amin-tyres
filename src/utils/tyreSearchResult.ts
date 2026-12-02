@@ -102,7 +102,7 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
           ${hasPrice ? `<p class="mt-2 text-sm font-black text-amber-300">${aed(price)} / ${tr("tyre", "إطار")}</p><p class="text-xs text-slate-300">${tr("Set of 4:", "طقم 4 إطارات:")} ${aed(price * 4)}</p>` : `<p class="mt-2 text-sm font-bold text-amber-300">${tr("Ask for price", "استفسر عن السعر")}</p>`}
         </div>
       </div>
-      <p class="text-xs text-slate-300">${tr("Confirm availability, fitting, balancing and VAT with the branch.", "أكد التوفر والتركيب والترصيص والضريبة مع الفرع.")}</p>
+      <p class="text-xs font-bold text-amber-300">${tr("Free tyre fitting and wheel balancing", "تركيب الإطارات وترصيص العجلات مجاناً")}</p>
       <p class="text-xs font-bold">${tr("Ask on WhatsApp", "استفسر عبر واتساب")}</p>
       ${links(p)}
     </article>`;

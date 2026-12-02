@@ -224,7 +224,13 @@ const carMakes = [
         </h2>
 
         <p class="mt-2 text-sm font-semibold leading-6 text-slate-400">
-          {t.subtitle}
+          {isHome
+            ? isAr
+              ? "اختر المقاس لعرض الإطارات والأسعار، أو أرسل استفسارك عن الرنقات عبر واتساب."
+              : "Search by tyre size to compare models and prices, or ask about rims on WhatsApp."
+            : tyrePickerOnly
+              ? isAr ? "اختر مقاساً آخر لعرض الإطارات المطابقة." : "Choose another size to see matching tyres."
+              : t.subtitle}
         </p>
       </div>
 
