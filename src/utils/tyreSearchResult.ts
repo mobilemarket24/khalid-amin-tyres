@@ -1,6 +1,7 @@
 import type { TyreMatch } from "../lib/tyreSizes";
 import { localizePath } from "./localizedRoutes";
 import { getWhatsAppUrl } from "./whatsapp";
+import { arabicProductValue, arabicWarranty } from "./productArabic";
 
 interface Labels {
   notListed: string;
@@ -46,7 +47,7 @@ export function renderTyreMatches(size: string, matches: TyreMatch[], labels: La
   }).join('<div class="my-3 h-px bg-white/10"></div>');
 }
 
-/** Only the catalogue results pages opt into these cards. Branch/SEO pages retain their existing form. */
+/** The catalogue results pages use the same visual layout as the brand cards. */
 export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boolean, includeHeading = true): string {
   const tr = (en: string, arabic: string) => ar ? arabic : en;
   const branchNames = { sharjah: tr("Sharjah", "الشارقة"), dubai: tr("Dubai", "دبي") };
@@ -70,9 +71,21 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
           product.year ? tr("Production year: ", "سنة الصنع: ") + product.year : "",
         ].filter(Boolean).join("\n")
       : tr("Hi, do you have tyres in size ", "مرحباً، هل تتوفر لديكم إطارات بمقاس ") + size + tr("?", "؟");
-    return `<div class="grid grid-cols-2 gap-2">${(["sharjah", "dubai"] as const).map((branch) =>
-      `<a class="rounded-lg bg-amber-400 px-2 py-3 text-center text-xs font-black text-slate-950 transition hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300" href="${html(getWhatsAppUrl(branch, message))}" target="_blank" rel="noopener noreferrer" aria-label="${tr("Ask on WhatsApp: ", "استفسر عبر واتساب: ")}${branchNames[branch]}">${branchNames[branch]}</a>`
-    ).join("")}</div>`;
+    const styles = {
+      in_stock: [tr("In stock", "متوفر"), "bg-emerald-100 text-emerald-900"],
+      limited: [tr("Limited", "كمية محدودة"), "bg-amber-100 text-amber-900"],
+      order_only: [tr("By order", "بالطلب"), "bg-blue-100 text-blue-900"],
+      out_of_stock: [tr("Out of stock", "غير متوفر"), "bg-red-100 text-red-900"],
+    } as Record<string, [string, string]>;
+    return `<div class="${product ? "grid gap-2" : "grid grid-cols-2 gap-2"}">${(["sharjah", "dubai"] as const).map((branch) => {
+      const label = tr("Ask on WhatsApp: ", "استفسر عبر واتساب: ") + branchNames[branch];
+      const [status, tone] = styles[product?.availability[branch] || ""] || [tr("Ask us", "استفسر"), "bg-slate-100 text-slate-800"];
+      const visual = product && branch === "dubai" ? "bg-slate-900 text-white hover:bg-slate-800" : "bg-amber-400 text-slate-950 hover:bg-amber-300";
+      const text = product ? tr("WhatsApp ", "واتساب ") + branchNames[branch] : branchNames[branch];
+      return `<a class="flex items-center ${product ? "justify-between" : "justify-center"} gap-2 rounded-xl px-4 py-3 text-sm font-black transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${visual}" href="${html(getWhatsAppUrl(branch, message))}" target="_blank" rel="noopener noreferrer" aria-label="${html(product ? label + " (" + status + ")" : label)}">
+        ${html(text)}${product ? `<span class="rounded-full px-2.5 py-1 text-[11px] font-black ${tone}">${html(status)}</span>` : ""}
+      </a>`;
+    }).join("")}</div>`;
   }
 
   const heading = includeHeading ? `<h3 class="text-base font-black text-white">${tr("Tyres in", "الإطارات بمقاس")} <bdi dir="ltr">${html(size)}</bdi></h3>` : "";
@@ -89,22 +102,43 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
     const price = p.priceVisible ? Number(p.price) : 0;
     const hasPrice = Number.isFinite(price) && price > 0;
     const imageIsIllustrative = /illustrat|representative|placeholder|توضيحي/i.test(p.imageAlt || "");
-    return `<article class="space-y-3 rounded-2xl border border-white/10 bg-[#0e0e14] p-3 text-white">
-      <div class="flex items-start gap-3">
-        ${image ? `<a href="${html(url)}" class="w-20 shrink-0 rounded-lg bg-[#1a1a22] p-1 sm:w-24">
-          <img src="${html(image)}" alt="${html(ar ? p.title : p.imageAlt || p.title)}" width="96" height="96" class="aspect-square w-full rounded-lg object-contain" loading="lazy" decoding="async">
-          ${imageIsIllustrative ? `<span class="block text-center text-xs text-slate-300">${tr("Model illustration", "صورة توضيحية")}</span>` : ""}
-        </a>` : ""}
-        <div class="min-w-0 flex-1">
-          <a href="${html(url)}" class="block break-words text-sm font-black hover:text-amber-300 hover:underline"><bdi>${html(p.title)}</bdi></a>
-          <p class="mt-1 text-xs font-semibold text-slate-300"><bdi dir="ltr">${html(size)}</bdi></p>
-          <p class="mt-1 text-xs font-bold text-slate-300">${p.year ? `${tr("Production year:", "سنة الصنع:")} <bdi dir="ltr">${p.year}</bdi>` : tr("Ask the branch for the production year", "اسأل الفرع عن سنة الصنع")}</p>
-          ${hasPrice ? `<p class="mt-2 text-sm font-black text-amber-300">${aed(price)} / ${tr("tyre", "إطار")}</p><p class="text-xs text-slate-300">${tr("Set of 4:", "طقم 4 إطارات:")} ${aed(price * 4)}</p>` : `<p class="mt-2 text-sm font-bold text-amber-300">${tr("Ask for price", "استفسر عن السعر")}</p>`}
-        </div>
+    const brand = p.brandName || tr("Tyre", "إطار");
+    const logo = safeImage(p.brandLogo || "");
+    const warranty = p.warranty ? (ar ? arabicWarranty(p.warranty) : p.warranty) : "";
+    const specs: [string, string | number | undefined, string][] = [
+      [tr("Origin", "المنشأ"), p.origin, "bg-slate-100 text-slate-700"],
+      [tr("Vehicle", "المركبة"), p.vehicle, "bg-blue-50 text-blue-800"],
+      [tr("Usage", "الاستخدام"), p.season, "bg-purple-50 text-purple-800"],
+      [tr("Load", "الحمولة"), p.load, "bg-slate-100 text-slate-700"],
+      [tr("Speed", "السرعة"), p.speed, "bg-slate-100 text-slate-700"],
+    ];
+    const badges = specs.filter(([, value]) => Boolean(value)).map(([label, value, tone]) => `<span class="rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wide ${tone}">${html(label)}: <bdi>${html(ar ? arabicProductValue(value) : String(value))}</bdi></span>`).join("");
+    const loadFlat = p.runFlat ? `<span class="rounded-full bg-red-50 px-3 py-1 text-[11px] font-black text-red-700">${tr("Run flat", "ران فلات")}</span>` : "";
+    return `<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+      <div class="flex items-center justify-between gap-2 px-5 pt-4">
+        ${logo ? `<img data-card-brand-logo src="${html(logo)}" alt="${html(brand)}" width="105" height="24" class="h-6 w-auto max-w-[105px] object-contain" loading="lazy" decoding="async">` : `<span class="text-sm font-black uppercase tracking-widest">${html(brand)}</span>`}
+        <span class="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-amber-800">${tr("Tyre", "إطار")}</span>
       </div>
-      <p class="text-xs font-bold text-amber-300">${tr("Free tyre fitting and wheel balancing", "تركيب الإطارات وترصيص العجلات مجاناً")}</p>
-      <p class="text-xs font-bold">${tr("Ask on WhatsApp", "استفسر عبر واتساب")}</p>
-      ${links(p)}
+      <div class="relative mt-1 px-5">
+        ${image ? `<a href="${html(url)}" class="block h-44 overflow-hidden">
+          <img src="${html(image)}" alt="${html(ar ? p.title : p.imageAlt || p.title)}" width="480" height="480" class="h-full w-full object-contain transition duration-500 group-hover:scale-105" loading="lazy" decoding="async">
+        </a>` : `<div class="grid h-44 place-items-center rounded-lg bg-slate-50 text-sm font-semibold text-slate-600">${tr("Photo not available", "الصورة غير متوفرة")}</div>`}
+        ${warranty ? `<span class="absolute bottom-1 start-5 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white">${html(warranty)}</span>` : ""}
+      </div>
+      ${imageIsIllustrative && image ? `<p class="px-5 pt-1 text-center text-xs text-slate-600">${tr("Model illustration", "صورة توضيحية")}</p>` : ""}
+      <div class="flex flex-1 flex-col px-5 pb-4 pt-3">
+        <a href="${html(url)}" class="block break-words text-xs font-black uppercase tracking-wide text-slate-600 transition hover:text-amber-700"><bdi>${html(p.title)}</bdi></a>
+        <div class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+          <bdi dir="ltr" class="text-2xl font-black leading-none tracking-tight text-slate-900">${html(size)}</bdi>
+          <span class="text-xs font-bold text-slate-600">${p.year ? `${tr("Production year:", "سنة الصنع:")} <bdi dir="ltr">${p.year}</bdi>` : tr("Ask for year", "استفسر عن سنة الصنع")}</span>
+        </div>
+        ${badges || loadFlat ? `<div class="mt-3 flex flex-wrap gap-1.5">${badges}${loadFlat}</div>` : ""}
+        <div class="mt-3 border-t border-slate-100 pt-3">
+          ${hasPrice ? `<p class="text-xl font-black text-slate-900">${aed(price)} <span class="text-xs font-bold text-slate-600">/ ${tr("tyre", "إطار")}</span></p><p class="text-xs text-slate-600">${tr("Set of 4:", "طقم 4 إطارات:")} ${aed(price * 4)}</p>` : `<p class="text-sm font-bold text-slate-800">${tr("Ask for price", "استفسر عن السعر")}</p>`}
+          <p class="mt-2 text-xs font-bold text-amber-800">${tr("Free tyre fitting and wheel balancing", "تركيب الإطارات وترصيص العجلات مجاناً")}</p>
+        </div>
+        <div class="mt-auto pt-4">${links(p)}</div>
+      </div>
     </article>`;
   }).join("");
 }

@@ -12,6 +12,15 @@ export interface TyreMatch {
   image: string;
   imageAlt?: string;
   year?: number;
+  brandName?: string;
+  brandLogo?: string;
+  origin?: string;
+  vehicle?: string;
+  season?: string;
+  load?: string | number;
+  speed?: string;
+  runFlat?: boolean;
+  warranty?: string;
   availability: Record<string, string>; // branch_id -> status
 }
 
@@ -55,6 +64,8 @@ async function load(): Promise<TyreSizeIndex> {
       slug, title, size_display, manufacture_year,
       tire_width, tire_profile, tire_rim_diameter,
       price, price_aed, price_visible, product_type, status,
+      origin, vehicle_type, season, load_index, speed_rating, run_flat, warranty_text,
+      brands ( name, logo_url ),
       product_images ( image_url, alt_text, is_primary ),
       product_branch_availability ( branch_id, availability_status )
     `)
@@ -77,6 +88,8 @@ async function load(): Promise<TyreSizeIndex> {
     const images = p.product_images || [];
     const primary = images.find((i: any) => i.is_primary) || images[0];
 
+    const rawBrand = p.brands;
+    const brand = Array.isArray(rawBrand) ? rawBrand[0] : rawBrand;
     const availability: Record<string, string> = {};
     for (const row of p.product_branch_availability || []) {
       availability[row.branch_id] = row.availability_status;
@@ -90,6 +103,15 @@ async function load(): Promise<TyreSizeIndex> {
       priceVisible: p.price_visible !== false,
       image: primary?.image_url || "",
       imageAlt: primary?.alt_text || "",
+      brandName: brand?.name || undefined,
+      brandLogo: brand?.logo_url || undefined,
+      origin: p.origin || undefined,
+      vehicle: p.vehicle_type || undefined,
+      season: p.season || undefined,
+      load: p.load_index ?? undefined,
+      speed: p.speed_rating || undefined,
+      runFlat: p.run_flat === true || undefined,
+      warranty: p.warranty_text || undefined,
       year: /^(19|20)\d{2}$/.test(String(p.manufacture_year)) ? Number(p.manufacture_year) : undefined,
       availability,
     });

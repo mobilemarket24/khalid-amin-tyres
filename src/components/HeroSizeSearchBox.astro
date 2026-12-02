@@ -14,7 +14,8 @@ const { defaultBranch = "sharjah", defaultType = "tyre", tyrePickerOnly = false 
 const isAr = Astro.url.pathname.startsWith("/ar");
 
 const isHome = ["/", "/ar", "/ar/"].includes(Astro.url.pathname);
-const opensResults = isHome || tyrePickerOnly;
+const isTyreBranch = /^\/(?:ar\/)?tyres-(?:dubai|sharjah)\/?$/.test(Astro.url.pathname);
+const opensResults = isHome || isTyreBranch || tyrePickerOnly;
 const viewTyres = isAr ? "عرض الإطارات" : "View tyres";
 
 const t = isAr
@@ -224,7 +225,7 @@ const carMakes = [
         </h2>
 
         <p class="mt-2 text-sm font-semibold leading-6 text-slate-400">
-          {isHome
+          {isHome || isTyreBranch
             ? isAr
               ? "اختر المقاس لعرض الإطارات والأسعار، أو أرسل استفسارك عن الرنقات عبر واتساب."
               : "Search by tyre size to compare models and prices, or ask about rims on WhatsApp."
