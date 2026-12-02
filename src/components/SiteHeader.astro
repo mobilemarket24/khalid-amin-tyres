@@ -80,6 +80,11 @@ const navGroups: NavGroup[] = isAr
       { labelKey: "header_nav_contact", fallbackLabel: "Contact", href: "/#contact" },
     ];
 
+const finderLinkLabels = isAr
+  ? { tyres: "ابحث بمقاس الإطار", rims: "ابحث بمقاس الجنط" }
+  : { tyres: "Find a tyre by size", rims: "Find a rim by size" };
+const viewAllLabel = isAr ? "عرض الكل" : "View all";
+
 const text = isAr
   ? {
       logoKey: "header_ar_logo_text",
@@ -200,12 +205,14 @@ const text = isAr
         id="siteMobileMenuButton"
         class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-2xl font-black text-white lg:hidden"
         aria-label={text.mobileMenu}
+        aria-controls="siteMobileMenu"
+        aria-expanded="false"
       >
         ☰
       </button>
     </div>
 
-    <div id="siteMobileMenu" class="hidden border-t border-white/10 py-4 lg:hidden">
+    <div id="siteMobileMenu" class="hidden max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-white/10 py-4 lg:hidden">
       <nav class="grid gap-2">
         {
           navGroups.map((item) =>
@@ -224,7 +231,7 @@ const text = isAr
                     href={item.href}
                     class="block rounded-xl px-3 py-3 text-sm font-black text-amber-300 hover:bg-white/10"
                   >
-                    {isAr ? "عرض الكل" : "View all"}
+                    {item.brandType ? finderLinkLabels[item.brandType] : viewAllLabel}
                   </a>
                   <div
                     class="grid grid-cols-2 gap-1"
@@ -280,7 +287,10 @@ const text = isAr
     const mobileMenu = document.querySelector("#siteMobileMenu");
 
     mobileMenuButton?.addEventListener("click", () => {
-      mobileMenu?.classList.toggle("hidden");
+      if (mobileMenu) {
+        const hidden = mobileMenu.classList.toggle("hidden");
+        mobileMenuButton.setAttribute("aria-expanded", String(!hidden));
+      }
     });
 
     // Accordion toggles inside the mobile menu
@@ -294,10 +304,11 @@ const text = isAr
     });
 
     // Close the whole menu when a real link (not an accordion toggle) is clicked
-    mobileMenu?.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
+    mobileMenu?.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("a[href]")) {
         mobileMenu.classList.add("hidden");
-      });
+        mobileMenuButton?.setAttribute("aria-expanded", "false");
+      }
     });
   </script>
 

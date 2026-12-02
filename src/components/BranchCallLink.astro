@@ -1,0 +1,22 @@
+---
+import { business, type BranchKey } from "../data/business";
+
+interface Props {
+  branch: BranchKey;
+}
+
+const { branch } = Astro.props;
+const contact = business.branches[branch];
+const isArabic = Astro.url.pathname.startsWith("/ar");
+const label = isArabic
+  ? (branch === "dubai" ? "اتصل بفرع دبي" : "اتصل بفرع الشارقة")
+  : `Call ${contact.shortLabel}`;
+---
+
+<a
+  href={`tel:+${contact.whatsappNumber}`}
+  class="inline-flex min-h-11 max-w-full flex-col items-start justify-center gap-0.5 rounded-md py-1 text-sm font-bold text-white hover:text-amber-300 focus-visible:outline-2 focus-visible:outline-amber-300"
+>
+  <span>{label}</span>
+  <bdi dir="ltr" class="whitespace-nowrap underline underline-offset-4">{contact.whatsappLocal}</bdi>
+</a>

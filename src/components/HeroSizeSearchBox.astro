@@ -4,6 +4,8 @@ import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference";
 
 const isAr = Astro.url.pathname.startsWith("/ar");
 
+const isHome = ["/", "/ar", "/ar/"].includes(Astro.url.pathname);
+
 const t = isAr
   ? {
       title: "ابحث حسب المقاس",
@@ -218,6 +220,8 @@ const carMakes = [
     <div class="mb-4 grid grid-cols-2 gap-2">
       <button
         type="button"
+        id={isHome ? "tyres" : undefined}
+        aria-pressed="true"
         data-hero-tab="tyre"
         class="rounded-xl bg-amber-400 px-3 py-3 text-sm font-black text-slate-950"
       >
@@ -226,6 +230,8 @@ const carMakes = [
 
       <button
         type="button"
+        id={isHome ? "rims" : undefined}
+        aria-pressed="false"
         data-hero-tab="rim"
         class="rounded-xl bg-white/10 px-3 py-3 text-sm font-black text-white"
       >
@@ -518,6 +524,7 @@ const carMakes = [
         tabs.forEach((tab) => {
           const isActive = tab.getAttribute("data-hero-tab") === active;
 
+          tab.setAttribute("aria-pressed", String(isActive));
           tab.className = isActive
             ? active === "tyre"
               ? "rounded-xl bg-amber-400 px-3 py-3 text-sm font-black text-slate-950"
@@ -665,8 +672,27 @@ const carMakes = [
         return { size, carText };
       }
 
+      const tabForFragment = () => Array.from(tabs).find(
+        (tab) => tab.id && window.location.hash === "#" + tab.id
+      );
+
+      function syncTabWithFragment() {
+        const target = tabForFragment();
+        if (target || !window.location.hash) {
+          setTab(target?.getAttribute("data-hero-tab") || "tyre");
+        }
+      }
+
+      if (root.querySelector("#tyres")) {
+        window.addEventListener("hashchange", syncTabWithFragment);
+        syncTabWithFragment();
+      }
+
       tabs.forEach((tab) => {
         tab.addEventListener("click", () => {
+          if (tabForFragment() && window.location.hash !== "#" + tab.id) {
+            window.history.pushState(null, "", "#" + tab.id);
+          }
           setTab(tab.getAttribute("data-hero-tab") || "tyre");
         });
       });
@@ -717,3 +743,7 @@ const carMakes = [
     });
   </script>
 </div>
+
+<style>
+  [data-hero-tab] { scroll-margin-top: 5.75rem; }
+</style>

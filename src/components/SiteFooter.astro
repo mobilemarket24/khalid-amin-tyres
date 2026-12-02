@@ -1,4 +1,5 @@
 ﻿---
+import BranchCallLink from "./BranchCallLink.astro";
 import BrandLogo from "./BrandLogo.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
 import { business } from "../data/business";
@@ -353,8 +354,10 @@ const dubaiMessage = isAr
                   href={getWhatsAppUrl("sharjah", sharjahMessage)}
                   class="inline-flex rounded-xl bg-amber-400 px-4 py-3 text-sm font-black text-slate-950"
                 >
-                  {business.branches.sharjah.whatsappLocal}
+                  <DynamicSiteText textKey={text.contactSharjahKey} fallback={text.contactSharjahFallback} />
                 </a>
+
+                <BranchCallLink branch="sharjah" />
               </div>
             </div>
 
@@ -409,8 +412,10 @@ const dubaiMessage = isAr
                   href={getWhatsAppUrl("dubai", dubaiMessage)}
                   class="inline-flex rounded-xl bg-red-500 px-4 py-3 text-sm font-black text-white"
                 >
-                  {business.branches.dubai.whatsappLocal}
+                  <DynamicSiteText textKey={text.contactDubaiKey} fallback={text.contactDubaiFallback} />
                 </a>
+
+                <BranchCallLink branch="dubai" />
               </div>
             </div>
           </div>

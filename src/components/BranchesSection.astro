@@ -1,4 +1,5 @@
 ﻿---
+import BranchCallLink from "./BranchCallLink.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
 import DynamicSiteImage from "./DynamicSiteImage.astro";
 import { business } from "../data/business";
@@ -30,6 +31,7 @@ const addressLabel = isArabic ? "العنوان" : "Address";
 const branches = isArabic
   ? [
       {
+        branchKey: "dubai" as const,
         imageKey: "dubai_branch_image",
         fallbackImage: "/images/branch-dubai-night.jpg.webp",
         nameKey: "branch_ar_dubai_name",
@@ -52,6 +54,7 @@ const branches = isArabic
         accent: "orange",
       },
       {
+        branchKey: "sharjah" as const,
         imageKey: "sharjah_branch_image",
         fallbackImage: "/images/branch-exterior-day.jpg.webp",
         nameKey: "branch_ar_sharjah_name",
@@ -76,6 +79,7 @@ const branches = isArabic
     ]
   : [
       {
+        branchKey: "dubai" as const,
         imageKey: "dubai_branch_image",
         fallbackImage: "/images/branch-dubai-night.jpg.webp",
         nameKey: "branch_dubai_name",
@@ -98,6 +102,7 @@ const branches = isArabic
         accent: "orange",
       },
       {
+        branchKey: "sharjah" as const,
         imageKey: "sharjah_branch_image",
         fallbackImage: "/images/branch-exterior-day.jpg.webp",
         nameKey: "branch_sharjah_name",
@@ -236,6 +241,8 @@ const branches = isArabic
                   class="mt-2 text-xl font-black text-white"
                 />
               </div>
+
+              <BranchCallLink branch={branch.branchKey} />
 
               <div class="grid gap-3 sm:grid-cols-2">
                 <a
