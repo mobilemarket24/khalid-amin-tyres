@@ -1,4 +1,6 @@
 ﻿---
+import BranchCallLink from "../../components/BranchCallLink.astro";
+import { business } from "../../data/business";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import EidAlEtihadBanner from "../../components/EidAlEtihadBanner.astro";
 import HeroSizeSearchBox from "../../components/HeroSizeSearchBox.astro";
@@ -134,7 +136,7 @@ const dubaiWhatsApp = getWhatsAppUrl(
               class="rounded-2xl bg-amber-400 px-7 py-4 text-center font-black text-slate-950 shadow-xl shadow-amber-400/20 transition hover:bg-amber-300"
             >
               واتساب الشارقة
-              <span class="block text-xs font-black opacity-80">050 737 4697</span>
+              <span class="block text-xs font-black opacity-80"><bdi dir="ltr">{business.branches.sharjah.whatsappLocal}</bdi></span>
             </a>
 
             <a
@@ -144,7 +146,7 @@ const dubaiWhatsApp = getWhatsAppUrl(
               class="rounded-2xl bg-red-500 px-7 py-4 text-center font-black text-white shadow-xl shadow-red-500/20 transition hover:bg-red-400"
             >
               واتساب دبي
-              <span class="block text-xs font-black opacity-90">056 161 5010</span>
+              <span class="block text-xs font-black opacity-90"><bdi dir="ltr">{business.branches.dubai.whatsappLocal}</bdi></span>
             </a>
           </div>
 
@@ -153,7 +155,7 @@ const dubaiWhatsApp = getWhatsAppUrl(
               <p class="text-xs font-black uppercase tracking-[0.22em] text-amber-300">
                 فرع الشارقة
               </p>
-              <p class="mt-2 text-2xl font-black">050 737 4697</p>
+              <BranchCallLink branch="sharjah" />
               <p class="mt-2 text-sm font-semibold text-slate-300">
                 مفتوح 9:00 صباحاً - 11:00 مساءً
               </p>
@@ -163,7 +165,7 @@ const dubaiWhatsApp = getWhatsAppUrl(
               <p class="text-xs font-black uppercase tracking-[0.22em] text-red-300">
                 فرع دبي
               </p>
-              <p class="mt-2 text-2xl font-black">056 161 5010</p>
+              <BranchCallLink branch="dubai" />
               <p class="mt-2 text-sm font-semibold text-slate-300">
                 مفتوح 9:00 صباحاً - 2:00 بعد منتصف الليل
               </p>
