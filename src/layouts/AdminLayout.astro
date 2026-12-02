@@ -1,11 +1,12 @@
-﻿---
+---
 import "../styles/global.css";
 
 interface Props {
   title?: string;
+  requiresAdmin?: boolean;
 }
 
-const { title = "Admin Panel | Khalid Amin Tyres" } = Astro.props;
+const { title = "Admin Panel | Khalid Amin Tyres", requiresAdmin = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,6 +19,86 @@ const { title = "Admin Panel | Khalid Amin Tyres" } = Astro.props;
   </head>
 
   <body class="min-h-screen bg-[#0a0a0e] text-white antialiased">
-    <slot />
+    {requiresAdmin && (
+      <main id="adminAccessNotice" class="mx-auto max-w-lg px-5 py-16">
+        <h1 class="text-2xl font-bold">Admin access</h1>
+        <p id="adminAccessMessage" role="status" class="mt-3">Checking administrator access…</p>
+        <button hidden id="adminAccessRetry" type="button" class="mt-6 rounded-lg bg-amber-400 px-4 py-2 font-bold text-black">Try again</button>
+        <button hidden id="adminAccessLogout" type="button" class="mt-6 rounded-lg border border-white/30 px-4 py-2 font-bold">Sign out</button>
+        <noscript><p class="mt-4">Enable JavaScript to sign in to the admin panel.</p></noscript>
+      </main>
+    )}
+    <div id={requiresAdmin ? "adminProtectedContent" : undefined} hidden={requiresAdmin} inert={requiresAdmin}>
+      <slot />
+    </div>
   </body>
 </html>
+
+<script>
+  import { supabase, verifyAdminAccess } from "../lib/supabase";
+
+  const content = document.getElementById("adminProtectedContent");
+  if (content) {
+    const notice = document.getElementById("adminAccessNotice")!;
+    const message = document.getElementById("adminAccessMessage")!;
+    const retry = document.getElementById("adminAccessRetry")!;
+    const logout = document.getElementById("adminAccessLogout")!;
+
+    function conceal() {
+      content!.hidden = true;
+      content!.inert = true;
+      notice.hidden = false;
+    }
+
+    verifyAdminAccess().then((access) => {
+      if (access === "admin") {
+        notice.hidden = true;
+        content.hidden = false;
+        content.inert = false;
+      } else if (access === "guest") {
+        window.location.replace("/admin/login/");
+      } else {
+        message.textContent = access === "denied"
+          ? "This account does not have administrator access."
+          : "Administrator access could not be verified. Try again.";
+        retry.hidden = access !== "unavailable";
+        logout.hidden = false;
+      }
+    });
+
+    retry.addEventListener("click", () => window.location.reload());
+    logout.addEventListener("click", async () => {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) {
+        message.textContent = "Sign-out failed. Please try again.";
+        return;
+      }
+      window.location.replace("/admin/login/");
+    });
+
+    let accountId: string | null | undefined;
+    supabase.auth.onAuthStateChange((event, session) => {
+      const nextId = session?.user.id ?? null;
+      if (event === "SIGNED_IN" && accountId !== undefined && accountId !== nextId) {
+        conceal();
+        window.location.reload();
+        return;
+      }
+      accountId = nextId;
+      if (event === "SIGNED_OUT") {
+        conceal();
+        window.location.replace("/admin/login/");
+      }
+    });
+
+    // Restore from browser history only after a fresh permission check.
+    window.addEventListener("pagehide", conceal);
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) window.location.reload();
+    });
+  }
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+</style>

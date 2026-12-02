@@ -3,7 +3,7 @@ import "../../styles/global.css";
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
 
-<AdminLayout title="Admin Login | Khalid Amin Tyres">
+<AdminLayout requiresAdmin={false} title="Admin Login | Khalid Amin Tyres">
   <main class="flex min-h-screen items-center justify-center px-5 py-12">
     <div class="w-full max-w-md rounded-[2rem] border border-white/10 bg-white/10 p-8 shadow-2xl backdrop-blur">
       <div class="text-center">
@@ -22,7 +22,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 
       <form id="loginForm" class="mt-8 space-y-4">
         <div>
-          <label class="mb-2 block text-sm font-black text-slate-300">
+          <label for="email" class="mb-2 block text-sm font-black text-slate-300">
             Email
           </label>
           <input
@@ -35,7 +35,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         </div>
 
         <div>
-          <label class="mb-2 block text-sm font-black text-slate-300">
+          <label for="password" class="mb-2 block text-sm font-black text-slate-300">
             Password
           </label>
           <input
@@ -47,22 +47,27 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
           />
         </div>
 
-        <div id="message" class="hidden rounded-2xl p-4 text-sm font-bold"></div>
+        <div id="message" role="status" class="hidden rounded-2xl p-4 text-sm font-bold"></div>
 
         <button
           id="loginButton"
+          disabled
           type="submit"
           class="w-full rounded-2xl bg-amber-400 px-6 py-4 font-black text-slate-950 transition hover:bg-amber-300"
         >
           Login
         </button>
       </form>
+      <button hidden id="loginRetry" type="button" class="mt-4 text-sm font-bold text-amber-300 underline">Retry access check</button>
+      <button hidden id="loginLogout" type="button" class="mt-4 text-sm font-bold text-white underline">Sign out of this account</button>
     </div>
   </main>
 
   <script>
-    import { supabase } from "../../lib/supabase";
+    import { supabase, verifyAdminAccess } from "../../lib/supabase";
 
+    const retry = document.getElementById("loginRetry");
+    const logout = document.getElementById("loginLogout");
     const form = document.getElementById("loginForm");
     const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
@@ -81,41 +86,63 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     }
 
     async function checkSession() {
-      const { data } = await supabase.auth.getSession();
-
-      if (data.session) {
-        window.location.href = "/admin/dashboard/";
+      loginButton.disabled = true;
+      retry.hidden = true;
+      logout.hidden = true;
+      const access = await verifyAdminAccess();
+      if (access === "admin") {
+        window.location.replace("/admin/dashboard/");
+        return;
       }
+      if (access === "denied") {
+        showMessage("This account does not have administrator access.");
+        logout.hidden = false;
+      } else if (access === "unavailable") {
+        showMessage("Administrator access could not be verified. Try again.");
+        retry.hidden = false;
+        logout.hidden = false;
+      } else {
+        message.classList.add("hidden");
+      }
+      loginButton.disabled = false;
+      loginButton.textContent = "Login";
     }
 
+    retry.addEventListener("click", checkSession);
+    logout.addEventListener("click", async () => {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) {
+        showMessage("Sign-out failed. Please try again.");
+        return;
+      }
+      form.reset();
+      await checkSession();
+    });
     checkSession();
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-
-      loginButton.textContent = "Logging in...";
       loginButton.disabled = true;
+      loginButton.textContent = "Logging in…";
+      retry.hidden = true;
+      logout.hidden = true;
 
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        showMessage(error.message);
-        loginButton.textContent = "Login";
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: emailInput.value.trim(),
+          password: passwordInput.value,
+        });
+        if (error) {
+          showMessage(error.message);
+        } else {
+          await checkSession();
+        }
+      } catch {
+        showMessage("Sign-in could not be completed. Please try again.");
+      } finally {
         loginButton.disabled = false;
-        return;
+        loginButton.textContent = "Login";
       }
-
-      showMessage("Login successful. Redirecting...", "success");
-
-      setTimeout(() => {
-        window.location.href = "/admin/dashboard/";
-      }, 700);
     });
   </script>
 </AdminLayout>
