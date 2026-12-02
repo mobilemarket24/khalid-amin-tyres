@@ -71,13 +71,13 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
         ].filter(Boolean).join("\n")
       : tr("Hi, do you have tyres in size ", "مرحباً، هل تتوفر لديكم إطارات بمقاس ") + size + tr("?", "؟");
     return `<div class="grid grid-cols-2 gap-2">${(["sharjah", "dubai"] as const).map((branch) =>
-      `<a class="rounded-lg bg-emerald-800 px-2 py-3 text-center text-xs font-black text-white hover:bg-emerald-700" href="${html(getWhatsAppUrl(branch, message))}" target="_blank" rel="noopener noreferrer" aria-label="${tr("Ask on WhatsApp: ", "استفسر عبر واتساب: ")}${branchNames[branch]}">${branchNames[branch]}</a>`
+      `<a class="rounded-lg bg-amber-400 px-2 py-3 text-center text-xs font-black text-slate-950 transition hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300" href="${html(getWhatsAppUrl(branch, message))}" target="_blank" rel="noopener noreferrer" aria-label="${tr("Ask on WhatsApp: ", "استفسر عبر واتساب: ")}${branchNames[branch]}">${branchNames[branch]}</a>`
     ).join("")}</div>`;
   }
 
   const heading = `<h3 class="text-base font-black text-white">${tr("Tyres in", "الإطارات بمقاس")} <bdi dir="ltr">${html(size)}</bdi></h3>`;
   if (!sorted.length) {
-    return heading + `<div class="rounded-2xl border border-white/10 bg-white/5 p-3 text-white">
+    return heading + `<div class="rounded-2xl border border-white/10 bg-[#0e0e14] p-3 text-white">
       <p class="mb-3 text-sm">${tr("No matching tyres are shown online. Ask either branch about availability.", "لا تظهر إطارات مطابقة على الموقع. استفسر من أحد الفرعين عن التوفر.")}</p>
       ${links()}
     </div>`;
@@ -89,20 +89,20 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
     const price = p.priceVisible ? Number(p.price) : 0;
     const hasPrice = Number.isFinite(price) && price > 0;
     const imageIsIllustrative = /illustrat|representative|placeholder|توضيحي/i.test(p.imageAlt || "");
-    return `<article class="space-y-3 rounded-2xl bg-white p-3 text-slate-950">
+    return `<article class="space-y-3 rounded-2xl border border-white/10 bg-[#0e0e14] p-3 text-white">
       <div class="flex items-start gap-3">
-        ${image ? `<a href="${html(url)}" class="w-20 shrink-0 rounded-lg bg-slate-100 p-1 sm:w-24">
+        ${image ? `<a href="${html(url)}" class="w-20 shrink-0 rounded-lg bg-[#1a1a22] p-1 sm:w-24">
           <img src="${html(image)}" alt="${html(ar ? p.title : p.imageAlt || p.title)}" width="96" height="96" class="aspect-square w-full rounded-lg object-contain" loading="lazy" decoding="async">
-          ${imageIsIllustrative ? `<span class="block text-center text-xs text-slate-600">${tr("Model illustration", "صورة توضيحية")}</span>` : ""}
+          ${imageIsIllustrative ? `<span class="block text-center text-xs text-slate-300">${tr("Model illustration", "صورة توضيحية")}</span>` : ""}
         </a>` : ""}
         <div class="min-w-0 flex-1">
-          <a href="${html(url)}" class="block break-words text-sm font-black hover:underline"><bdi>${html(p.title)}</bdi></a>
-          <p class="mt-1 text-xs font-semibold text-slate-600"><bdi dir="ltr">${html(size)}</bdi></p>
-          <p class="mt-1 text-xs font-bold text-slate-700">${p.year ? `${tr("Production year:", "سنة الصنع:")} <bdi dir="ltr">${p.year}</bdi>` : tr("Ask the branch for the production year", "اسأل الفرع عن سنة الصنع")}</p>
-          ${hasPrice ? `<p class="mt-2 text-sm font-black">${aed(price)} / ${tr("tyre", "إطار")}</p><p class="text-xs text-slate-600">${tr("Set of 4:", "طقم 4 إطارات:")} ${aed(price * 4)}</p>` : `<p class="mt-2 text-sm font-bold">${tr("Ask for price", "استفسر عن السعر")}</p>`}
+          <a href="${html(url)}" class="block break-words text-sm font-black hover:text-amber-300 hover:underline"><bdi>${html(p.title)}</bdi></a>
+          <p class="mt-1 text-xs font-semibold text-slate-300"><bdi dir="ltr">${html(size)}</bdi></p>
+          <p class="mt-1 text-xs font-bold text-slate-300">${p.year ? `${tr("Production year:", "سنة الصنع:")} <bdi dir="ltr">${p.year}</bdi>` : tr("Ask the branch for the production year", "اسأل الفرع عن سنة الصنع")}</p>
+          ${hasPrice ? `<p class="mt-2 text-sm font-black text-amber-300">${aed(price)} / ${tr("tyre", "إطار")}</p><p class="text-xs text-slate-300">${tr("Set of 4:", "طقم 4 إطارات:")} ${aed(price * 4)}</p>` : `<p class="mt-2 text-sm font-bold text-amber-300">${tr("Ask for price", "استفسر عن السعر")}</p>`}
         </div>
       </div>
-      <p class="text-xs text-slate-600">${tr("Confirm availability, fitting, balancing and VAT with the branch.", "أكد التوفر والتركيب والترصيص والضريبة مع الفرع.")}</p>
+      <p class="text-xs text-slate-300">${tr("Confirm availability, fitting, balancing and VAT with the branch.", "أكد التوفر والتركيب والترصيص والضريبة مع الفرع.")}</p>
       <p class="text-xs font-bold">${tr("Ask on WhatsApp", "استفسر عبر واتساب")}</p>
       ${links(p)}
     </article>`;
