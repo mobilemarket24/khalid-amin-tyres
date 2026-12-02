@@ -1,4 +1,5 @@
 ---
+import { getBranchStock, branchStockLabel, branchStockTone, offerStockAvailability } from "../utils/branchStock";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BranchesSection from "./BranchesSection.astro";
 import FinalCtaSection from "./FinalCtaSection.astro";
@@ -102,23 +103,7 @@ function availabilityFor(branchId: string) {
   const row = (product.product_branch_availability || []).find(
     (r) => r.branch_id === branchId
   );
-  return row?.availability_status || "unknown";
-}
-
-function availabilityText(status: string) {
-  if (status === "in_stock") return copy("In Stock", "متوفر");
-  if (status === "limited") return copy("Limited", "كمية محدودة");
-  if (status === "order_only") return copy("Order Only", "حسب الطلب");
-  if (status === "out_of_stock") return copy("Out of Stock", "غير متوفر");
-  return copy("Ask Us", "استفسر من الفرع");
-}
-
-function availabilityClass(status: string) {
-  if (status === "in_stock") return "bg-green-100 text-green-700";
-  if (status === "limited") return "bg-amber-100 text-amber-700";
-  if (status === "order_only") return "bg-blue-100 text-blue-700";
-  if (status === "out_of_stock") return "bg-red-100 text-red-600";
-  return "bg-slate-100 text-slate-500";
+  return getBranchStock(row);
 }
 
 function whatsAppUrl(branchId: keyof typeof branchMeta) {
@@ -142,14 +127,11 @@ function whatsAppUrl(branchId: keyof typeof branchMeta) {
 }
 
 const branchBlocks = [
-  { id: "sharjah" as const, status: availabilityFor("sharjah") },
-  { id: "dubai" as const, status: availabilityFor("dubai") },
+  { id: "sharjah" as const, stock: availabilityFor("sharjah") },
+  { id: "dubai" as const, stock: availabilityFor("dubai") },
 ];
 
-const statuses = branchBlocks.map((branch) => branch.status);
-const schemaAvailability = statuses.includes("in_stock") ? "InStock"
-  : statuses.includes("limited") ? "LimitedAvailability"
-  : statuses.every((status) => status === "out_of_stock") ? "OutOfStock" : undefined;
+const schemaAvailability = offerStockAvailability(branchBlocks.map((branch) => branch.stock));
 
 // --- SEO ---
 const heading = ar ? `${noun} ${fullName}` : fullName;
@@ -182,7 +164,7 @@ const pageDescription = ar ? [
 ].filter(Boolean).join(" ") :
   product.meta_description ||
   product.short_description ||
-  `${[brandName, product.title].filter(Boolean).join(" ")} available at Khalid Amin Tyres in Dubai and Sharjah. Get today's price and availability on WhatsApp.`;
+  `${[brandName, product.title].filter(Boolean).join(" ")} at Khalid Amin Tyres. Ask the Dubai or Sharjah branch about today's price and quantity.`;
 
 const typeLabel = isRim ? copy("Rims", "الجنوط") : copy("Tyres", "الإطارات");
 const categoryPath = `${homePath}${isRim ? "rims" : "tyres"}-dubai/`;
@@ -212,11 +194,19 @@ const productSchema = {
 
 const yearAnswer = year ? `سنة الإنتاج المسجلة هي ${year}. يمكنك طلب صورة رمز DOT من الفرع لمعرفة أسبوع الإنتاج.` :
   "سنة الإنتاج غير محددة لهذا المخزون. اطلب من الفرع تأكيد تاريخ الإنتاج أو إرسال صورة رمز DOT قبل الحجز.";
-const branchAnswer = branchBlocks.map(({ id, status }) => {
-  const row = product.product_branch_availability?.find((availability) => availability.branch_id === id);
-  const count = status === "in_stock" && row?.quantity > 0 ? ` (الكمية المسجّلة: ${row.quantity})` : "";
-  return `فرع ${branchMeta[id].label}: ${availabilityText(status)}${count}.`;
-}).join(" ");
+const branchAnswer = branchBlocks.map(({ id, stock }) =>
+  `${branchMeta[id].label}: ${branchStockLabel(stock, ar)}.`
+).join(" ");
+const availabilityFaq = {
+  question: copy(
+    `How many are available at the Dubai and Sharjah branches?`,
+    `كيف أتحقق من توفر ${product.size_display || fullName} في دبي أو الشارقة؟`
+  ),
+  answer: branchAnswer + copy(
+    " Contact the branch on WhatsApp to reserve or confirm the quantity before visiting.",
+    " تواصل مع الفرع عبر واتساب للحجز أو لتأكيد الكمية المطلوبة قبل الزيارة."
+  ),
+};
 const storedFaq = Array.isArray(product.faq)
   ? product.faq.filter((q) => q && q.question && q.answer)
   : [];
@@ -224,9 +214,8 @@ const storedFaq = Array.isArray(product.faq)
 const faqItems = ar ? [
   ...(!isRim ? [{ question: "ما سنة إنتاج هذا الإطار؟", answer: yearAnswer }] : []),
   { question: `كيف أتأكد من توافق ${isRim ? "الجنط" : "الإطار"} مع سيارتي؟`, answer: fitmentAdvice },
-  { question: `كيف أتحقق من توفر ${product.size_display || fullName} في دبي أو الشارقة؟`,
-    answer: `${branchAnswer} تواصل مع الفرع عبر واتساب لتأكيد الكمية المطلوبة قبل الزيارة.` },
-] : storedFaq;
+  availabilityFaq,
+] : [availabilityFaq, ...storedFaq.filter((faq) => faq.question !== availabilityFaq.question)];
 
 const faqSchema = faqItems.length
   ? {
@@ -371,7 +360,7 @@ const breadcrumbSchema = {
               <span class="text-xs font-bold text-slate-400">{ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
             </div>
             {!isRim && (
-              <p class="mt-1 text-sm font-bold text-slate-400">{copy("Set of 4:", "طقم من أربعة إطارات:")} {setOfFour}</p>
+              <p class="mt-1 text-sm font-bold text-slate-400">{copy("Price for 4:", "سعر 4 إطارات:")} {setOfFour}</p>
             )}
           </div>
         )}
@@ -396,8 +385,8 @@ const breadcrumbSchema = {
                 </svg>
                 {copy("WhatsApp", "واتساب")} {branchMeta[b.id].label}
               </span>
-              <span class={`rounded-full px-3 py-1 text-[11px] font-black ${availabilityClass(b.status)}`}>
-                {availabilityText(b.status)}
+              <span class={`max-w-[60%] rounded-xl px-3 py-1 text-center text-xs font-bold ${branchStockTone(b.stock)}`}>
+                {branchStockLabel(b.stock, ar)}
               </span>
             </a>
           ))}

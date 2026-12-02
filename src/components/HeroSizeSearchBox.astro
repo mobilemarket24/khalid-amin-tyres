@@ -38,11 +38,6 @@ const t = isAr
       modelPlaceholder: "مثال: X5 2022",
       noSizes: "لا توجد مقاسات متوفرة حالياً. تواصل معنا عبر واتساب.",
       notListed: "هذا المقاس غير متوفر أونلاين. تواصل عبر واتساب للسعر والتوفر.",
-      inStock: "متوفر",
-      limited: "كمية محدودة",
-      orderOnly: "بالطلب",
-      outOfStock: "غير متوفر",
-      unknown: "اسألنا",
       viewProduct: "عرض المنتج",
     }
   : {
@@ -69,11 +64,6 @@ const t = isAr
       modelPlaceholder: "e.g. X5 2022",
       noSizes: "No sizes available online yet. Contact us on WhatsApp.",
       notListed: "This size is not listed online. Message us on WhatsApp for price and availability.",
-      inStock: "In Stock",
-      limited: "Limited",
-      orderOnly: "Order Only",
-      outOfStock: "Out of Stock",
-      unknown: "Ask Us",
       viewProduct: "View product",
     };
 
@@ -84,11 +74,6 @@ const tyreTree = TYRE_SIZE_REFERENCE;
 const tyreDataJson = JSON.stringify({ tree: tyreTree, matches: inventory.matches }).replace(/</g, "\\u003c");
 const resultLabels = {
   notListed: t.notListed,
-  inStock: t.inStock,
-  limited: t.limited,
-  orderOnly: t.orderOnly,
-  outOfStock: t.outOfStock,
-  unknown: t.unknown,
   viewProduct: t.viewProduct,
   sharjah: t.sharjah,
   dubai: t.dubai,

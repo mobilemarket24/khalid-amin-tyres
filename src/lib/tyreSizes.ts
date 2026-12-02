@@ -1,3 +1,4 @@
+import { getBranchStock, type BranchStock } from "../utils/branchStock";
 import { createClient } from "@supabase/supabase-js";
 
 // سایز تایرهای موجود را در زمان build از Supabase می‌خواند تا جستجوی سایز
@@ -10,7 +11,7 @@ export interface TyreMatch {
   price: number | null;
   priceVisible: boolean;
   image: string;
-  availability: Record<string, string>; // branch_id -> status
+  availability: Record<string, BranchStock>;
 }
 
 export interface TyreSizeIndex {
@@ -54,7 +55,7 @@ async function load(): Promise<TyreSizeIndex> {
       tire_width, tire_profile, tire_rim_diameter,
       price, price_aed, price_visible, product_type, status,
       product_images ( image_url, is_primary ),
-      product_branch_availability ( branch_id, availability_status )
+      product_branch_availability ( branch_id, availability_status, quantity )
     `)
     .eq("status", "active")
     .eq("product_type", "tyre");
@@ -75,9 +76,9 @@ async function load(): Promise<TyreSizeIndex> {
     const images = p.product_images || [];
     const primary = images.find((i: any) => i.is_primary) || images[0];
 
-    const availability: Record<string, string> = {};
+    const availability: Record<string, BranchStock> = {};
     for (const row of p.product_branch_availability || []) {
-      availability[row.branch_id] = row.availability_status;
+      availability[row.branch_id] = getBranchStock(row);
     }
 
     const key = `${w}/${h}R${r}`;

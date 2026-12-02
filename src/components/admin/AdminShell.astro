@@ -54,7 +54,7 @@ const navItems = [
     >
       🚀 Publish changes
     </button>
-    <p id="adminPublishStatus" class="mt-2 hidden text-center text-xs font-bold"></p>
+    <p id="adminPublishStatus" data-publish-status role="status" class="mt-2 hidden text-center text-xs font-bold"></p>
 
     <button
       id="adminLogoutBtn"
@@ -94,6 +94,7 @@ const navItems = [
         </select>
       </div>
     </div>
+    <p data-publish-status role="status" class="mt-2 hidden text-center text-xs font-bold"></p>
   </header>
 
   <div class="lg:pl-72">
@@ -126,15 +127,15 @@ const navItems = [
       document.getElementById("adminPublishBtn"),
       document.getElementById("adminPublishBtnMobile"),
     ].filter(Boolean);
-    const publishStatus = document.getElementById("adminPublishStatus");
+    const publishStatuses = document.querySelectorAll("[data-publish-status]");
 
     function setPublishStatus(text, tone) {
-      if (!publishStatus) return;
-      publishStatus.classList.remove("hidden", "text-amber-300", "text-green-300", "text-red-300");
-      publishStatus.classList.add(
-        tone === "error" ? "text-red-300" : tone === "success" ? "text-green-300" : "text-amber-300"
-      );
-      publishStatus.textContent = text;
+      const color = tone === "error" ? "text-red-300" : tone === "success" ? "text-green-300" : "text-amber-300";
+      publishStatuses.forEach((status) => {
+        status.classList.remove("hidden", "text-amber-300", "text-green-300", "text-red-300");
+        status.classList.add(color);
+        status.textContent = text;
+      });
     }
 
     async function triggerPublish() {
@@ -155,9 +156,17 @@ const navItems = [
           headers: { Authorization: `Bearer ${token}` },
         });
 
-        if (!res.ok) throw new Error(await res.text());
+        if (res.status === 403) {
+          setPublishStatus("حساب شما مجوز انتشار سایت را ندارد.", "error");
+          return;
+        }
+        if (res.status === 401) {
+          setPublishStatus("نشست شما معتبر نیست. از حساب خارج شوید و دوباره وارد شوید.", "error");
+          return;
+        }
+        if (!res.ok) throw new Error("Publish failed");
 
-        setPublishStatus("انتشار شروع شد ✅ تا ~۱ دقیقه دیگر زنده می‌شود.", "success");
+        setPublishStatus("درخواست انتشار ثبت شد.", "success");
       } catch (error) {
         setPublishStatus("خطا در انتشار. کمی بعد دوباره تلاش کن.", "error");
       } finally {

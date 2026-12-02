@@ -322,12 +322,13 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
 
       <div class="rounded-[2rem] border border-white/10 bg-white/10 p-6">
         <h3 class="text-2xl font-black">Branch Availability</h3>
+        <p class="mt-2 text-sm text-slate-300">Enter individual units held at each branch. Leave the quantity blank if unconfirmed. Enter 0 if none are on hand.</p>
 
         <div class="mt-6 grid gap-5 md:grid-cols-2">
           <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-5">
             <h4 class="font-black text-amber-300">Sharjah Branch</h4>
 
-            <label class="mt-4 mb-2 block text-sm font-black text-slate-300">Availability</label>
+            <label for="sharjahAvailability" class="mt-4 mb-2 block text-sm font-black text-slate-300">Availability</label>
             <select id="sharjahAvailability" class="field">
               <option value="unknown">Unknown</option>
               <option value="in_stock">In Stock</option>
@@ -336,17 +337,17 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               <option value="out_of_stock">Out of Stock</option>
             </select>
 
-            <label class="mt-4 mb-2 block text-sm font-black text-slate-300">Quantity</label>
-            <input id="sharjahQty" type="number" min="0" class="field" placeholder="Optional" />
+            <label for="sharjahQty" class="mt-4 mb-2 block text-sm font-black text-slate-300">Quantity (units)</label>
+            <input id="sharjahQty" type="number" min="0" step="1" class="field" placeholder="Unconfirmed" />
 
-            <label class="mt-4 mb-2 block text-sm font-black text-slate-300">Note</label>
+            <label for="sharjahNote" class="mt-4 mb-2 block text-sm font-black text-slate-300">Note</label>
             <input id="sharjahNote" class="field" placeholder="Optional note" />
           </div>
 
           <div class="rounded-2xl border border-white/10 bg-slate-950/50 p-5">
             <h4 class="font-black text-red-300">Dubai Branch</h4>
 
-            <label class="mt-4 mb-2 block text-sm font-black text-slate-300">Availability</label>
+            <label for="dubaiAvailability" class="mt-4 mb-2 block text-sm font-black text-slate-300">Availability</label>
             <select id="dubaiAvailability" class="field">
               <option value="unknown">Unknown</option>
               <option value="in_stock">In Stock</option>
@@ -355,10 +356,10 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               <option value="out_of_stock">Out of Stock</option>
             </select>
 
-            <label class="mt-4 mb-2 block text-sm font-black text-slate-300">Quantity</label>
-            <input id="dubaiQty" type="number" min="0" class="field" placeholder="Optional" />
+            <label for="dubaiQty" class="mt-4 mb-2 block text-sm font-black text-slate-300">Quantity (units)</label>
+            <input id="dubaiQty" type="number" min="0" step="1" class="field" placeholder="Unconfirmed" />
 
-            <label class="mt-4 mb-2 block text-sm font-black text-slate-300">Note</label>
+            <label for="dubaiNote" class="mt-4 mb-2 block text-sm font-black text-slate-300">Note</label>
             <input id="dubaiNote" class="field" placeholder="Optional note" />
           </div>
         </div>
@@ -439,8 +440,12 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
 
   <script>
     import { supabase } from "../../../lib/supabase";
+    import { readInventoryForm, saveInventory } from "../../../lib/adminBranchInventory";
 
     const form = document.getElementById("productForm");
+    let draftProductId: string | null = null;
+    const savedStock: ReturnType<typeof readInventoryForm> = [];
+    let uploadedImage: File | null = null;
     const brandSelect = document.getElementById("brandId");
     const message = document.getElementById("message");
     const saveButton = document.getElementById("saveButton");
@@ -620,32 +625,6 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
       return publicUrl;
     }
 
-    async function saveBranchAvailability(productId) {
-      const rows = [
-        {
-          product_id: productId,
-          branch_id: "sharjah",
-          availability_status: inputValue("sharjahAvailability"),
-          quantity: numberOrNull(inputValue("sharjahQty")),
-          note: inputValue("sharjahNote") || null,
-        },
-        {
-          product_id: productId,
-          branch_id: "dubai",
-          availability_status: inputValue("dubaiAvailability"),
-          quantity: numberOrNull(inputValue("dubaiQty")),
-          note: inputValue("dubaiNote") || null,
-        },
-      ];
-
-      const { error } = await supabase
-        .from("product_branch_availability")
-        .insert(rows);
-
-      if (error) {
-        throw new Error(error.message);
-      }
-    }
 
     titleInput.addEventListener("input", () => {
       const title = inputValue("title");
@@ -679,11 +658,13 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (saveButton.disabled) return;
 
       saveButton.textContent = "Saving...";
       saveButton.disabled = true;
 
       try {
+        const inventory = readInventoryForm(inputValue);
         const title = inputValue("title");
         const manualSlug = inputValue("slug");
         const slug = manualSlug || slugify(title);
@@ -727,19 +708,24 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           productPayload.faq = faqItems;
         }
 
-        const { data: product, error: productError } = await supabase
-          .from("products")
-          .insert(productPayload)
-          .select("id, title")
-          .single();
-
-        if (productError) {
-          throw new Error(productError.message);
+        // Retain the draft ID if a branch or image fails so a retry continues
+        // the same product and it stays off the public catalog until complete.
+        if (!draftProductId) {
+          const { data, error } = await supabase.from("products")
+            .insert({ ...productPayload, status: "draft" }).select("id").single();
+          if (error) throw new Error(error.message);
+          draftProductId = data.id;
         }
+        await saveInventory(supabase, draftProductId, savedStock, inventory, true);
 
-        await saveBranchAvailability(product.id);
-
-        await uploadProductImage(product.id, product.title);
+        const selectedImage = imageFile.files?.[0];
+        if (selectedImage && selectedImage !== uploadedImage) {
+          await uploadProductImage(draftProductId, title);
+          uploadedImage = selectedImage;
+        }
+        const { error: publishError } = await supabase.from("products")
+          .update(productPayload).eq("id", draftProductId).select("id").single();
+        if (publishError) throw new Error(publishError.message);
 
         showMessage("Product saved successfully ✅", "success");
 
@@ -747,7 +733,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           window.location.href = "/admin/products/";
         }, 900);
       } catch (error) {
-        showMessage(error.message || "Something went wrong.");
+        showMessage((draftProductId ? "Product draft saved. Retry to finish, or reopen the draft in Products. " : "") + (error.message || "Something went wrong."));
         saveButton.textContent = "Save Product";
         saveButton.disabled = false;
       }
