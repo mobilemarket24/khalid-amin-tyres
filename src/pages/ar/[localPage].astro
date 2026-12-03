@@ -39,8 +39,10 @@ nearbyPages.push({ href: `/ar/${service}-${otherBranch}/`, label: `${subject.nam
       message={`مرحباً فرع ${city}، ${subject.request}`}
       defaultType={service === "rims" ? "rim" : "tyre"}
       branch={branch}
+      showTyreLinks={service === "tyres"}
     />
 
+    {service === "tyres" && <div id="branch-tyres"></div>}
     {productType && (
       <FeaturedProductsSection
         productType={productType}

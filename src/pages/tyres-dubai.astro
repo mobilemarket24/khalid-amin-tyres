@@ -13,20 +13,19 @@ const localContent = getLocalContent("dubai", "tyres");
 ---
 
 <BaseLayout
-  title="Tyres Dubai | Buy Premium Tyres in Dubai UAE | Khalid Amin Tyres"
-  description="Buy tyres in Dubai with fast WhatsApp pricing. Khalid Amin Tyres offers premium tyres, fitting, balancing and tyre services in Dubai and Sharjah."
-  metaTitleKey="meta_tyres_dubai_title"
-  metaDescriptionKey="meta_tyres_dubai_description"
+  title="Dubai Tyre Prices by Size | Khalid Amin Tyres"
+  description="Compare tyre models and prices by size at our Al Quoz branch in Dubai. Check the price per tyre or set of four and ask the branch about your selection."
+  metaTitleKey="meta_tyres_dubai_size_title"
+  metaDescriptionKey="meta_tyres_dubai_size_description"
 >
   <main>
     <SeoPageHero
       imageKey="tyres_dubai_hero"
       badge="Tyres Dubai"
-      titleKey="tyres_dubai_hero_title"
-      subtitleKey="tyres_dubai_hero_subtitle"
-      title="Buy Tyres in Dubai"
-      subtitle="Looking for tyres in Dubai? Get fast pricing, availability and fitting support from Khalid Amin Tyres."
+      title="Compare tyre prices in Dubai"
+      subtitle="Start with the size on your tyre. Compare models from our Al Quoz branch and check the listed price for one tyre or a set of four."
       branch="dubai"
+      showTyreLinks
       bullets={[
         "Premium tyre brands",
         "Tyre fitting support",
@@ -35,6 +34,7 @@ const localContent = getLocalContent("dubai", "tyres");
       ]}
     />
 
+    <div id="branch-tyres"></div>
     <FeaturedProductsSection
       productType="tyre"
       branch="dubai"
