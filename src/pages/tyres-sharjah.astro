@@ -13,20 +13,19 @@ const localContent = getLocalContent("sharjah", "tyres");
 ---
 
 <BaseLayout
-  title="Tyres Sharjah | Buy Premium Tyres in Sharjah UAE | Khalid Amin Tyres"
-  description="Buy tyres in Sharjah with fast WhatsApp pricing. Khalid Amin Tyres offers premium tyres, fitting, balancing and tyre services in Sharjah and Dubai."
-  metaTitleKey="meta_tyres_sharjah_title"
-  metaDescriptionKey="meta_tyres_sharjah_description"
+  title="Tyre Shop in Sharjah Industrial Area 4 | Khalid Amin Tyres"
+  description="Find tyres by size at our Sharjah Industrial Area 4 shop. Browse models listed by the branch and ask the team to confirm availability before visiting."
+  metaTitleKey="meta_tyres_sharjah_size_title"
+  metaDescriptionKey="meta_tyres_sharjah_size_description"
 >
   <main>
     <SeoPageHero
       imageKey="tyres_sharjah_hero"
       badge="Tyres Sharjah"
-      titleKey="tyres_sharjah_hero_title"
-      subtitleKey="tyres_sharjah_hero_subtitle"
-      title="Buy Tyres in Sharjah"
-      subtitle="Looking for tyres in Sharjah? Get fast pricing, availability and fitting support from Khalid Amin Tyres."
+      title="Tyre shop in Sharjah Industrial Area 4"
+      subtitle="Read the size on your tyre’s sidewall, such as 235/55R19. Enter the width, profile and rim diameter below to find matching models."
       branch="sharjah"
+      showTyreLinks
       bullets={[
         "Premium tyre brands",
         "Tyre fitting support",
@@ -35,6 +34,7 @@ const localContent = getLocalContent("sharjah", "tyres");
       ]}
     />
 
+    <div id="branch-tyres"></div>
     <FeaturedProductsSection
       productType="tyre"
       branch="sharjah"

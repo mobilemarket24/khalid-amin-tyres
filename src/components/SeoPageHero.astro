@@ -12,6 +12,7 @@ interface Props {
   subtitle: string;
   titleKey?: string;
   subtitleKey?: string;
+  showTyreLinks?: boolean;
   bullets?: string[];
   message?: string;
   defaultType?: "tyre" | "rim";
@@ -25,6 +26,7 @@ const {
   subtitle,
   titleKey,
   subtitleKey,
+  showTyreLinks = false,
   bullets = [],
   message,
   defaultType = "tyre",
@@ -93,6 +95,14 @@ const branchLabel = isArabic ? `واتساب فرع ${cityName}` : `WhatsApp ${b
         )
       }
 
+      {showTyreLinks && <div class="mt-5 space-y-3">
+        <p>{isArabic ? "اسأل الفرع عن التركيب والترصيص المجانيين للموديل الذي تختاره." : "Ask the branch about free fitting and balancing for your chosen tyres."}</p>
+        <div class="flex flex-wrap gap-4 font-bold text-amber-300 underline underline-offset-4">
+          <a href="#branch-size-search">{isArabic ? "ابحث بمقاس إطارك" : "Find tyres by size"}</a>
+          <a href="#branch-tyres">{isArabic ? "تصفّح إطارات الفرع" : "Browse branch tyres"}</a>
+        </div>
+      </div>}
+
       {bullets.length > 0 && <div class="mt-7 grid max-w-2xl gap-3 text-sm font-semibold text-slate-100 sm:grid-cols-2">
         {
           bullets.map((bullet) => (
@@ -128,7 +138,7 @@ const branchLabel = isArabic ? `واتساب فرع ${cityName}` : `WhatsApp ${b
     </div>
 
     <!-- RIGHT: Search box -->
-    <div class="flex justify-center lg:justify-end">
+    <div id={showTyreLinks ? "branch-size-search" : undefined} class="flex justify-center lg:justify-end">
       <div class="w-full max-w-[440px] rounded-[2rem] border border-white/15 bg-black/50 p-4 shadow-[0_25px_90px_rgba(0,0,0,0.5)] backdrop-blur-xl">
         <HeroSizeSearchBox defaultBranch={branch} defaultType={defaultType} />
       </div>
