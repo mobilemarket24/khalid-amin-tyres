@@ -35,7 +35,9 @@ nearbyPages.push({ href: `/ar/${service}-${otherBranch}/`, label: `${subject.nam
       imageKey={`${subject.imageKey}_${branch}_hero`}
       badge={`فرع ${city} · ${location}`}
       title={copy.heading}
-      subtitle={copy.description}
+      subtitle={service === "tyres" && branch === "dubai"
+        ? "اختر مقاس الإطار لعرض الموديلات المطابقة ومقارنة سعر الإطار الواحد أو طقم من أربعة إطارات، ثم تواصل مع فرعنا في شارع المنارة بالقوز 1 لتأكيد التوفر."
+        : copy.description}
       message={`مرحباً فرع ${city}، ${subject.request}`}
       defaultType={service === "rims" ? "rim" : "tyre"}
       branch={branch}
