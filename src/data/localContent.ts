@@ -1,3 +1,4 @@
+import { sharjahOpeningHours } from "./business";
 // محتوای محلی یکتا برای صفحات شعبه‌ها (شارجه و دبی).
 //
 // شارجه: Industrial Area 4، ساعت ۹ صبح تا ۱۱ شب، مشتریان از سراسر شارجه، عجمان
@@ -30,12 +31,12 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
     sectionTitle: "Buying tyres at our Sharjah branch",
     intro: [
       "Our Sharjah branch sits in Industrial Area 4, which is why it ends up being the practical choice for a wide area rather than just the immediate neighbourhood. Drivers reach us from across Sharjah and from Ajman in a short run, and we regularly fit tyres for customers who drive over from Dubai — and occasionally from as far as Abu Dhabi — because the branch is easy to get in and out of without city-centre traffic.",
-      "The branch is open from 9:00 in the morning until 11:00 at night, every day. That late closing matters more than it sounds: most tyre problems are noticed on the drive home, not at nine in the morning, and being open until 23:00 means you can deal with a worn or damaged tyre the same evening instead of taking time off work. Fitting and wheel balancing are both carried out here in branch, so a tyre change is finished in one visit.",
+      `The branch is open from ${sharjahOpeningHours.opens} until ${sharjahOpeningHours.closes}, every day. That late closing matters more than it sounds: most tyre problems are noticed on the drive home, not at nine in the morning, and being open until ${sharjahOpeningHours.closes} means you can deal with a worn or damaged tyre the same evening instead of taking time off work. Fitting and wheel balancing are both carried out here in branch, so a tyre change is finished in one visit.`,
     ],
     highlights: [
       {
-        title: "Open until 11 PM",
-        text: "Come after work rather than taking time off — the Sharjah branch stays open until 23:00, seven days a week.",
+        title: `Open until ${sharjahOpeningHours.closes}`,
+        text: `Come after work rather than taking time off — the Sharjah branch stays open until ${sharjahOpeningHours.closes}, seven days a week.`,
       },
       {
         title: "Stock checked first",
@@ -90,7 +91,7 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
       },
       {
         title: "Open late",
-        text: "Until 23:00 daily, so an alignment check fits around a working day.",
+        text: `Until ${sharjahOpeningHours.closes} daily, so an alignment check fits around a working day.`,
       },
     ],
     closing:
