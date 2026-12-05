@@ -1,5 +1,8 @@
 export type BranchKey = "sharjah" | "dubai";
 
+export const sharjahOpeningHours = { opens: "08:00", closes: "23:30" } as const;
+const sharjahTimeRange = `${sharjahOpeningHours.opens}–${sharjahOpeningHours.closes}`;
+
 export const business = {
   displayName: "KHALID AMIN TYRES",
   legalName: "KHALID AMIN TYRES TR CO LLC",
@@ -15,7 +18,8 @@ export const business = {
       whatsappLocal: "050 737 4697",
       whatsappNumber: "971507374697",
       address: "Industrial Area 4 - Industrial Area - Sharjah",
-      hours: "9:00 AM - 11:00 PM",
+      hours: `Daily ${sharjahTimeRange}`,
+      hoursAr: `يومياً من ${sharjahOpeningHours.opens} إلى ${sharjahOpeningHours.closes}`,
       mapUrl: "https://maps.app.goo.gl/LERVNcG3KYdUgw736",
       // Coordinates of the branch's Google Maps listing — used for local SEO geo markup.
       geo: { lat: 25.3365455, lng: 55.4136217 },

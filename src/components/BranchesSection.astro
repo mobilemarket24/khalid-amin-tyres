@@ -68,7 +68,7 @@ const branches = isArabic
         fallbackArea: "الصناعية 4 - الشارقة",
         fallbackAddress: "الصناعية 4 - المنطقة الصناعية - الشارقة",
         fallbackHoursLabel: "ساعات العمل",
-        fallbackHours: "9:00 صباحاً - 11:00 مساءً",
+        fallbackHours: business.branches.sharjah.hoursAr,
         fallbackWhatsappLabel: "واتساب الشارقة",
         fallbackDirectionsLabel: "الاتجاهات",
         whatsappUrl:
@@ -116,7 +116,7 @@ const branches = isArabic
         fallbackArea: "Industrial Area 4 - Sharjah",
         fallbackAddress: "Industrial Area 4 - Industrial Area - Sharjah",
         fallbackHoursLabel: "Working Hours",
-        fallbackHours: "9:00 AM - 11:00 PM",
+        fallbackHours: business.branches.sharjah.hours,
         fallbackWhatsappLabel: "WhatsApp Sharjah",
         fallbackDirectionsLabel: "Get Directions",
         whatsappUrl:
@@ -234,12 +234,16 @@ const branches = isArabic
                   class="text-xs font-black uppercase tracking-[0.18em] text-slate-500"
                 />
 
-                <DynamicSiteText
+                {branch.branchKey === "sharjah" ? (
+                  <p class="mt-2 text-xl font-black text-white">{branch.fallbackHours}</p>
+                ) : (
+                  <DynamicSiteText
                   textKey={branch.hoursKey}
                   fallback={branch.fallbackHours}
                   as="p"
                   class="mt-2 text-xl font-black text-white"
                 />
+                )}
               </div>
 
               <BranchCallLink branch={branch.branchKey} />
