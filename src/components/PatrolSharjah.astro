@@ -1,0 +1,171 @@
+---
+import { business } from "../data/business";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+
+const { arabic = false } = Astro.props;
+const path = "/tyres-sharjah/nissan-patrol/";
+const english = new URL(path, Astro.site!);
+const arabicUrl = new URL("/ar" + path, Astro.site!);
+const lang = arabic ? "ar" : "en";
+const copy = {
+  en: {
+    title:'Nissan Patrol tyre sizes in Sharjah | Khalid Amin Tyres',
+    city:'Sharjah · Industrial Area 4',
+    heading:'Find your Nissan Patrol tyre size',
+    intro:'Start with the size on the driver’s door label. The sidewall shows what is fitted now. Use the door label or official documents for your vehicle to confirm what it requires.',
+    step:'Check your Patrol grade',
+    label:'Grade in the linked Nissan specifications',
+    unknown:'Other grade, earlier model or unsure',
+    year:'These examples are from the linked Patrol range. No vehicle model year is assumed. A tyre’s production year describes the tyre only.',
+    source:'Nissan UAE · Patrol specifications',
+    ref:'Nissan lists',
+    check:'My vehicle matches this grade and specification. I checked this size against my door label or official vehicle document.',
+    next:'Check with the Sharjah branch',
+    before:'If the grade or vehicle year is uncertain, send the label so the branch can check the size.',
+    waiting:'First match the listed size to your vehicle’s label or official document.',
+    found:'Catalogue option for the size you confirmed',
+    none:'No catalogue example is shown for this size. Ask the branch to check options.',
+    extra:'Ask the team to confirm the load and speed ratings, fitment and physical stock before visiting.',
+    wa:'Send a size-label photo to Sharjah WhatsApp',
+    draft:'Opens a draft to 050 737 4697. Attach the label photo in WhatsApp and review before sending.',
+    msg:'Hello Sharjah branch. I would like help checking my Nissan Patrol tyre size from the driver’s door label.'},
+  ar: {
+    title:'مقاسات إطارات نيسان باترول في الشارقة | خالد أمين تايرز',
+    city:'الشارقة · الصناعية 4',
+    heading:'اعرف مقاس إطار نيسان باترول',
+    intro:'ابدأ بالمقاس المكتوب على ملصق باب السائق. يوضح جانب الإطار ما هو مركّب حالياً. اعتمد على ملصق السيارة أو وثائقها الرسمية لتأكيد المقاس المطلوب.',
+    step:'تحقّق من فئة باترول',
+    label:'الفئة الواردة في مواصفات نيسان المرتبطة أدناه',
+    unknown:'فئة أخرى أو موديل سابق أو غير متأكد',
+    year:'الأمثلة مأخوذة من مواصفات باترول في الرابط. لا نفترض سنة موديل السيارة. سنة إنتاج الإطار تخص الإطار وحده.',
+    source:'نيسان الإمارات · مواصفات باترول',
+    ref:'المقاس المذكور لدى نيسان',
+    check:'تطابق سيارتي هذه الفئة والمواصفات، وقد تأكدت من المقاس على ملصق باب السائق أو في وثيقة السيارة الرسمية.',
+    next:'تحقّق مع فرع الشارقة',
+    before:'إذا لم تكن متأكداً من الفئة أو سنة موديل السيارة، أرسل صورة الملصق ليتحقق الفرع من المقاس.',
+    waiting:'طابق المقاس المذكور مع ملصق السيارة أو وثيقتها الرسمية أولاً.',
+    found:'خيار من الكتالوج للمقاس الذي أكّدته',
+    none:'لا نعرض مثالاً من الكتالوج لهذا المقاس. استفسر من الفرع عن الخيارات.',
+    extra:'اطلب من الفريق تأكيد مؤشّرَي الحمولة والسرعة، وملاءمة الإطار لسيارتك وتوفره فعلياً قبل الزيارة.',
+    wa:'أرسل صورة ملصق المقاس إلى واتساب فرع الشارقة',
+    draft:'يفتح مسودة إلى 050 737 4697. أرفق صورة الملصق في واتساب وراجع الرسالة قبل إرسالها.',
+    msg:'مرحباً فرع الشارقة، أود التحقق من مقاس إطارات نيسان باترول من ملصق باب السائق.'}
+};
+const t = copy[lang];
+const productPath = (arabic ? "/ar" : "") + "/products/bridgestone-dueler-h-t-d684-275-60r20-115h-2026/";
+const grades = [
+  ["XE", "265/70R18"],
+  ["SE PLATINUM CITY", "275/60R20"],
+  ["LE PLATINUM CITY", "275/50R22"],
+];
+const whatsapp = getWhatsAppUrl("sharjah", t.msg);
+---
+<!doctype html>
+<html lang={lang} dir={arabic ? "rtl" : "ltr"}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{t.title}</title>
+  <meta name="description" content={t.intro} />
+  <link rel="canonical" href={arabic ? arabicUrl : english} />
+  <link rel="alternate" hreflang="en-AE" href={english} />
+  <link rel="alternate" hreflang="ar-AE" href={arabicUrl} />
+  <link rel="alternate" hreflang="x-default" href={english} />
+  <link rel="icon" href="/favicon.svg" />
+</head>
+<body>
+  <header>
+    <a href={arabic ? "/ar/" : "/"}><img src="/images/logo.webp" alt={business.displayName} /></a>
+    <a class="lang" id="lang" lang={arabic ? "en" : "ar"} href={arabic ? path : "/ar" + path}>{arabic ? "English" : "العربية"}</a>
+  </header>
+  <main>
+    <p class="city">{t.city}</p><h1>{t.heading}</h1><p class="intro">{t.intro}</p>
+    <div class="grid">
+      <section class="panel">
+        <h2>{t.step}</h2><label for="grade">{t.label}</label>
+        <select id="grade" autocomplete="off">
+          <option value="">{t.unknown}</option>
+          {grades.map(([name,size]) => <option value={name} data-size={size}>{name}</option>)}
+        </select>
+        <p class="hint">{t.year}</p>
+        <p><a id="source" href={`https://${lang}.nissan-dubai.com/vehicles/new/allnewpatrol/specifications.html`}>{t.source}</a></p>
+        <div aria-live="polite"><p id="reference" hidden>{t.ref}<strong dir="ltr" class="size" id="size"></strong></p></div>
+        <label class="check" id="checkwrap" hidden><input type="checkbox" id="check" autocomplete="off" /><span>{t.check}</span></label>
+      </section>
+      <section class="panel result">
+        <h2>{t.next}</h2>
+        <div aria-live="polite">
+          <p id="status" data-before={t.before} data-waiting={t.waiting} data-found={t.found} data-none={t.none}>{t.before}</p>
+          <p id="item" hidden><a href={productPath}><bdi>Bridgestone Dueler H/T D684 · 275/60R20 115H</bdi></a></p>
+          <p id="extra" class="note" hidden>{t.extra}</p>
+        </div>
+        <a id="wa" class="cta" href={whatsapp} data-base={whatsapp} target="_blank" rel="noopener noreferrer">{t.wa}</a>
+        <p class="hint">{t.draft}</p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const grade = document.querySelector<HTMLSelectElement>("#grade")!;
+    const check = document.querySelector<HTMLInputElement>("#check")!;
+    const status = document.querySelector<HTMLElement>("#status")!;
+    const wa = document.querySelector<HTMLAnchorElement>("#wa")!;
+    function update() {
+      const size = grade.selectedOptions[0]?.dataset.size || "";
+      const confirmed = Boolean(size && check.checked);
+      const hasProduct = confirmed && size === "275/60R20";
+      document.getElementById("reference")!.hidden = !size;
+      document.getElementById("size")!.textContent = size;
+      document.getElementById("checkwrap")!.hidden = !size;
+      document.getElementById("item")!.hidden = !hasProduct;
+      document.getElementById("extra")!.hidden = !confirmed;
+      const state = !size ? "before" : !confirmed ? "waiting" : hasProduct ? "found" : "none";
+      status.textContent = status.dataset[state]!;
+      const url = new URL(wa.dataset.base!);
+      if (confirmed) url.searchParams.set("text", url.searchParams.get("text") + " " + grade.value + " · " + size);
+      wa.href = url.href;
+    }
+    grade.addEventListener("change", () => { check.checked = false; update(); });
+    check.addEventListener("change", update);
+    window.addEventListener("pageshow", () => { check.checked = false; update(); });
+  </script>
+</body>
+</html>
+<style is:global>
+
+*{box-sizing:border-box}
+body{margin:0;background:#090c12;color:#f5f6f8;font:1.05rem/1.55 system-ui,sans-serif}
+header,main,footer{max-width:68rem;margin:auto;padding:1rem clamp(1rem,4vw,3.3rem)}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #374151}
+header img{width:116px;max-height:64px;object-fit:contain}
+button,select{font:inherit}
+button,select,a{touch-action:manipulation}
+.lang{text-decoration:none;background:#182230;color:white;border:1px solid #556271;border-radius:1rem;padding:.65rem 1.2rem;cursor:pointer}
+main{padding-block:clamp(1.6rem,5vw,4rem)}
+.city,strong{color:#ffca52}
+.city{font-weight:700;margin:0}
+h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.13;margin:.4rem 0 .8rem;max-width:18ch}
+h2{font-size:1.45rem;margin:0 0 .8rem}
+.intro{max-width:65ch;color:#d9dfe9}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:1.2rem;margin-top:2rem;align-items:start}
+.panel{border:1px solid #374151;border-top:3px solid #eeb63d;background:#151b25;padding:clamp(1rem,3vw,1.7rem);border-radius:1rem}
+.result{border-top-color:#778597}
+label{display:block;font-weight:650}
+select{width:100%;min-height:48px;padding:.65rem;border-radius:.6rem;background:#0b111a;color:white;border:1px solid #718096}
+.hint,.note{color:#bbc6d6}
+.hint,footer{font-size:.94rem}
+.check{display:flex;align-items:start;gap:.7rem;margin:1rem 0}
+.check input{margin-top:.3rem;min-width:20px;height:20px;accent-color:#ffc74a}
+.size{font-size:2rem;display:block;line-height:1.2}
+.cta{display:block;padding:.85rem 1rem;text-align:center;background:#ffca52;color:#111722;border-radius:.8rem;text-decoration:none;font-weight:750}
+a{color:#ffda82}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #84d8ff;outline-offset:3px}
+footer{border-top:1px solid #394351}
+p{margin:.7rem 0}
+.result p:last-child{margin-bottom:0}
+[hidden]{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}
+main{padding-block:1.6rem}
+h1{max-width:none}
+}
+
+</style>
