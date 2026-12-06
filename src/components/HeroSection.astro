@@ -1,9 +1,8 @@
 ---
 import BranchCallLink from "./BranchCallLink.astro";
 import { business } from "../data/business";
-import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
+import HomeTyreBanner from "./HomeTyreBanner.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
-import DynamicSiteImage from "./DynamicSiteImage.astro";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 
 const sharjahWhatsApp = getWhatsAppUrl(
@@ -17,31 +16,9 @@ const dubaiWhatsApp = getWhatsAppUrl(
 );
 ---
 
-<section class="relative min-h-[680px] overflow-hidden bg-[#0a0a0e] text-white">
-  <!-- BANNER IMAGE — full bleed background -->
-  <DynamicSiteImage
-    imageKey="home_hero_banner"
-    fallbackSrc="/images/hero-banner.webp"
-    alt="Khalid Amin Tyres Dubai and Sharjah"
-    loading="eager"
-    maxWidth={1600}
-    widths={[640, 960, 1280, 1600]}
-    sizes="100vw"
-    quality={76}
-    fallbackWidth={1672}
-    fallbackHeight={941}
-    class="absolute inset-0 h-full w-full object-cover object-right"
-  />
-
-  <!-- Minimal overlay — left side darker for text, right side clear -->
-  <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent"></div>
-
-  <!-- CONTENT ON TOP OF BANNER -->
-  <div class="relative z-10 mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:items-center lg:px-12 lg:py-20">
-
-    <!-- LEFT: text + buttons -->
-    <div>
-      <DynamicSiteText
+<HomeTyreBanner>
+      <div slot="intro">
+        <DynamicSiteText
         textKey="home_hero_badge"
         fallback="Premium Tyres • Rims • Two Branches"
         as="div"
@@ -54,8 +31,9 @@ const dubaiWhatsApp = getWhatsAppUrl(
         <DynamicSiteText textKey="home_hero_title_line2" fallback="in Dubai & Sharjah" as="span"
           class="block text-amber-300" />
       </h1>
-
-      <DynamicSiteText
+      </div>
+      <div slot="details">
+        <DynamicSiteText
         textKey="home_hero_subtitle"
         fallback="Choose your tyre size, compare models and prices, then contact your preferred branch. For rims, send us your rim size or car model on WhatsApp."
         replacedCopy="Choose your tyre size, rim size or car model and get today's pricing on WhatsApp."
@@ -109,14 +87,5 @@ const dubaiWhatsApp = getWhatsAppUrl(
           <p class="mt-1 text-xs font-semibold text-slate-300">9:00 AM – 2:00 AM</p>
         </div>
       </div>
-    </div>
-
-    <!-- RIGHT: Search box -->
-    <div class="flex justify-center lg:justify-end">
-      <div class="w-full max-w-[440px] rounded-[2rem] border border-white/15 bg-black/50 p-4 shadow-[0_25px_90px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-        <HeroSizeSearchBox />
       </div>
-    </div>
-
-  </div>
-</section>
+    </HomeTyreBanner>
