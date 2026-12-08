@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RimCollection from "../../components/RimCollection.astro";
 import WorkshopIntro from "../../components/WorkshopIntro.astro";
 import SeoPageHero from "../../components/SeoPageHero.astro";
 import FeaturedProductsSection from "../../components/FeaturedProductsSection.astro";
@@ -32,7 +33,7 @@ nearbyPages.push({ href: `/ar/${service}-${otherBranch}/`, label: `${subject.nam
 
 <BaseLayout lang="ar" title={copy.title} description={copy.description}>
   <main>
-    {service === "wheel-alignment" ? <WorkshopIntro branch={branch} /> : <SeoPageHero
+    {service === "rims" ? <RimCollection branch={branch} heading={copy.heading} /> : service === "wheel-alignment" ? <WorkshopIntro branch={branch} /> : <SeoPageHero
       imageKey={`${subject.imageKey}_${branch}_hero`}
       badge={`فرع ${city} · ${location}`}
       title={copy.heading}
@@ -46,7 +47,7 @@ nearbyPages.push({ href: `/ar/${service}-${otherBranch}/`, label: `${subject.nam
     />}
 
     {service === "tyres" && <div id="branch-tyres"></div>}
-    {productType && (
+    {productType === "tyre" && (
       <FeaturedProductsSection
         productType={productType}
         branch={branch}

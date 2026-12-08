@@ -274,7 +274,7 @@ const breadcrumbSchema = {
 ---
 
 <BaseLayout lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"} title={pageTitle} description={pageDescription} image={primaryImage}>
-  <main class="bg-[#0a0a0e] text-slate-100">
+  <main class:list={["bg-[#0a0a0e] text-slate-100", { "rim-product": isFourRimSet }]}>
     <!-- Breadcrumb -->
     <nav aria-label={copy("Breadcrumb", "مسار التنقل")} class="mx-auto max-w-7xl px-5 pt-8 sm:px-8 lg:px-12">
       <ol class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-400">
@@ -292,6 +292,7 @@ const breadcrumbSchema = {
       </ol>
     </nav>
 
+    {isFourRimSet && <div class="mx-auto max-w-7xl px-5 pt-5 sm:px-8 lg:px-12"><a data-rim-back class="font-bold text-amber-300 hover:underline" href={categoryPath + "#rim-catalog"}><span aria-hidden="true">{ar ? "→" : "←"}</span> {copy("Back to rims", "العودة إلى الجنوط")}</a></div>}
     <section class="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:px-12 lg:py-14">
       <!-- GALLERY -->
       <div>
@@ -307,12 +308,12 @@ const breadcrumbSchema = {
             loading="eager"
             decoding="async"
             fetchpriority="high"
-            class="mx-auto h-[360px] w-full object-contain sm:h-[440px]"
+            class:list={["mx-auto w-full object-contain", isFourRimSet ? "aspect-[1.16] h-auto" : "h-[360px] sm:h-[440px]"]}
           />
         </div>
 
         {images.length > 1 && (
-          <div class="mt-4 grid grid-cols-4 gap-3">
+          <div class:list={["mt-4 grid gap-3", isFourRimSet ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-4"]}>
             {images.slice(0, 8).map((img, index) => {
               const preview = isOnCarPreview(img.image_url);
               const thumbAlt = preview ? copy("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي") : ar ? `${primaryAlt}، الصورة ${index + 1}` : img.alt_text || primaryAlt;
@@ -336,7 +337,7 @@ const breadcrumbSchema = {
                   decoding="async"
                   class="h-16 w-full object-contain"
                 />
-                {preview && <span class="mt-1 block text-[9px] font-bold leading-tight text-slate-700 sm:text-xs">{copy("On-car preview", "عرض على سيارة")}</span>}
+                {(preview || isFourRimSet) && <span class="mt-1 block text-[10px] font-bold leading-tight text-slate-700 sm:text-xs">{preview ? copy("On-car preview", "عرض على سيارة") : copy("Product photo", "صورة المنتج")}</span>}
               </button>
             );})}
           </div>
@@ -381,7 +382,7 @@ const breadcrumbSchema = {
         {hasPrice && (
           <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
             <div class="flex items-baseline gap-3">
-              <span class="text-3xl font-black text-white">{isFourRimSet ? setOfFour : priceLabel}</span>
+              <span class:list={["text-3xl font-black", isFourRimSet ? "text-amber-300" : "text-white"]}>{isFourRimSet ? setOfFour : priceLabel}</span>
               <span class="text-xs font-bold text-slate-400">{isFourRimSet ? copy("for four rims", "لطقم من أربعة جنوط") : ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
             </div>
             {!isRim && (
@@ -390,15 +391,21 @@ const breadcrumbSchema = {
           </div>
         )}
 
+        {isFourRimSet && <dl class="mt-5 grid grid-cols-2 gap-2">
+          {specs.filter(([label]) => ["Size", "PCD", "Offset", "Center Bore", "Finish"].includes(label)).map(([label, value]) =>
+            <div class="rounded-lg border border-white/15 bg-white/5 px-3 py-2"><dt class="text-xs text-slate-300">{ar ? specLabels[label] : label}</dt><dd class="font-bold"><bdi>{ar ? arabicProductValue(value) : value}</bdi></dd></div>
+          )}
+          {isMethod1056Set && product.sku && <div class="rounded-lg border border-white/15 bg-white/5 px-3 py-2"><dt class="text-xs text-slate-300">{copy("Shop code","رمز المتجر")}</dt><dd class="font-bold"><bdi>{product.sku}</bdi></dd></div>}
+        </dl>}
         <!-- Branch availability + WhatsApp -->
-        <div class="mt-6 grid gap-3">
+        <div class:list={["mt-6 grid gap-3", { "rim-branch-links sm:grid-cols-2": isFourRimSet }]}>
           {branchBlocks.map((b) => (
             <a
               href={whatsAppUrl(b.id)}
               target="_blank"
               rel="noopener"
-              class={`flex items-center justify-between gap-3 rounded-2xl px-5 py-4 font-black transition ${
-                b.id === "dubai"
+              class={`flex items-center justify-between rounded-2xl font-black transition ${isFourRimSet ? "flex-wrap gap-2 px-4 py-3" : "gap-3 px-5 py-4"} ${
+                !isFourRimSet && b.id === "dubai"
                   ? "bg-slate-900 text-white hover:bg-slate-800"
                   : "bg-amber-400 text-slate-950 hover:bg-amber-300"
               }`}
@@ -488,6 +495,15 @@ const breadcrumbSchema = {
   {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema).replace(/</g, "\\u003c")} />}
 
   <script>
+    const back = document.querySelector<HTMLAnchorElement>("[data-rim-back]");
+    if (back && document.referrer) {
+      const previous = new URL(document.referrer);
+      const langPrefix = document.documentElement.lang === "ar" ? "/ar" : "";
+      if (previous.origin === location.origin && ["dubai", "sharjah"].some(city => previous.pathname === `${langPrefix}/rims-${city}/`)) {
+        previous.hash = "rim-catalog";
+        back.href = previous.href;
+      }
+    }
     const main = document.getElementById("productMainImage");
     document.querySelectorAll(".thumb").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -1,0 +1,237 @@
+---
+import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
+import { getProductDetailPaths } from "../lib/productDetailPaths";
+import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+import { rimHighlights, rimHighlight } from "../lib/rimCollection";
+
+type Branch = "dubai" | "sharjah";
+const { branch, heading } = Astro.props as { branch: Branch; heading: string };
+const ar = Astro.url.pathname.startsWith("/ar/");
+const tr = (en: string, arabic: string) => ar ? arabic : en;
+const prefix = ar ? "/ar" : "";
+const cities = { dubai: tr("Dubai", "دبي"), sharjah: tr("Sharjah", "الشارقة") };
+const hero = "/images/wheels/on-car/method-1056.webp";
+const paths = await getProductDetailPaths();
+const items = paths.map(({ props }) => props.product).filter(p => p.product_type === "rim").map(p => {
+  const highlight = rimHighlight(p.slug);
+  const tags = [...new Set((p.product_branch_availability || [])
+    .filter((r: any) => ["dubai", "sharjah"].includes(r.branch_id) && ["in_stock", "limited", "order_only"].includes(r.availability_status))
+    .map((r: any) => String(r.branch_id)))];
+  const images = (p.product_images || []).filter((i: any) => i.image_url && !i.image_url.includes("/on-car/"));
+  const pic = images.find((i: any) => i.is_primary)?.image_url || images[0]?.image_url;
+  const unit = Number(p.price ?? p.price_aed);
+  const amount = p.price_visible !== false && Number.isFinite(unit) && unit > 0 ? unit * (highlight ? 4 : 1) : null;
+  const maker = p.brands?.name || "";
+  const pcd = String(p.rim_pcd || "").trim().replace(/\s*[xX×]\s*/g, "×");
+  const finish = highlight?.finish || String(p.rim_finish || "").trim();
+  const priority = rimHighlights.indexOf(p.slug);
+  return { p, highlight, tags, pic, amount, maker, pcd, finish, priority: priority < 0 ? 1000 : priority, diameter: String(p.rim_diameter || "") };
+}).filter(x => x.tags.length).sort((a,b) => a.priority - b.priority || (a.p.sort_order ?? Infinity) - (b.p.sort_order ?? Infinity) || a.p.slug.localeCompare(b.p.slug));
+const filters = [
+  { id: "maker", label: tr("Brand","العلامة"), values: items.map(x => x.maker) },
+  { id: "diameter", label: tr("Diameter","القطر"), values: items.map(x => x.diameter) },
+  { id: "pcd", label: tr("Bolt pattern","توزيع المسامير"), values: items.map(x => x.pcd) },
+  { id: "finish", label: tr("Finish","التشطيب"), values: items.map(x => x.finish) },
+];
+const finishNames: Record<string, string> = { silver: tr("Silver", "فضي"), black: tr("Matte black", "أسود مطفي"), two: tr("Two-tone", "ثنائي اللون") };
+const count = items.filter(x => x.tags.includes(branch)).length;
+const money = (n: number) => tr(`AED ${n.toLocaleString("en-AE")}`, `${n.toLocaleString("en-AE")} درهم`);
+const contact = getWhatsAppUrl(branch, tr("Hi, can you help me find a set of wheels and confirm fitment?", "مرحباً، هل يمكنكم مساعدتي في اختيار طقم جنوط والتحقق من توافقه؟"));
+---
+<div class="rim-collection">
+<section class="hero">
+  <img src={getOptimizedImageUrl(hero,1600,78)} srcset={getOptimizedImageSrcSet(hero,[480,768,1200,1600],78)} sizes="100vw" width="1536" height="1024" alt="" fetchpriority="high" />
+  <div class="wrap">
+    <p class="eyebrow">{heading}</p>
+    <h1><span class="sr-only">{heading}: </span>{tr("BUILT TO", "جنوط تغيّر")}<br />{tr("STAND OUT.", "إطلالة سيارتك")}</h1>
+    <p class="intro">{tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
+    <a class="button primary" href="#rim-catalog">{tr("Browse the wheels", "تصفّح الجنوط")} <span aria-hidden="true">↓</span></a>
+  </div>
+  <span class="heroTag">{tr("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي")}</span>
+</section>
+<section id="rim-catalog" class="wrap content" data-rim-catalog>
+  <div class="toprow">
+    <div><p class="eyebrow">{tr("THE RIM COLLECTION","مجموعة الجنوط")}</p><h2>{tr("Browse rims","تصفّح الجنوط")}</h2></div>
+    <div class="status" aria-live="polite"><span data-rim-count>{count}</span> {tr("options","خيارات")}</div>
+  </div>
+  <div class="filters">
+    <label>{tr("Branch","الفرع")}<select data-branch>
+      <option value="dubai" selected={branch === "dubai"}>{cities.dubai}</option>
+      <option value="sharjah" selected={branch === "sharjah"}>{cities.sharjah}</option>
+    </select></label>
+    {filters.map(({id,label,values}) => <label>{label}<select data-filter={id}>
+      <option value="">{tr("All","الكل")}</option>
+      {[...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b, "en", {numeric:true})).map(value =>
+        <option value={value}>{id === "finish" ? finishNames[value] || value : id === "diameter" ? value + "″" : id === "pcd" && ar ? "\u200e" + value + "\u200e" : value}</option>
+      )}
+    </select></label>)}
+    <button type="button" data-reset>{tr("Reset filters","مسح الفلاتر")}</button>
+  </div>
+  <noscript><p><a href={`${prefix}/rims-${branch === "sharjah" ? "dubai" : "sharjah"}/`}>{tr("Browse the other branch", "تصفّح الفرع الآخر")}</a></p></noscript>
+  <div class="cards">
+    {items.map(({p,highlight,tags,pic,amount,maker,pcd,finish,diameter}) => {
+      const name = highlight?.name || p.title;
+      const href = `${prefix}/products/${encodeURIComponent(p.slug)}/`;
+      const statusFor = (key: Branch) => p.product_branch_availability?.find((r: any) => r.branch_id === key)?.availability_status;
+      const statusCopy = (status: string) => status === "in_stock" ? tr("In stock","متوفر") : status === "limited" ? tr("Limited","كمية محدودة") : tr("By order","بالطلب");
+      return <article class="card" data-rim-item data-branches={tags.join(" ")} data-maker={maker} data-diameter={diameter} data-pcd={pcd} data-finish={finish} hidden={!tags.includes(branch)}>
+        <a href={href} class="cardpic" aria-label={tr(`View wheel: ${maker} ${name}`, `عرض الجنط: ${maker} ${name}`)}>
+          {pic ? <img src={getOptimizedImageUrl(pic,480,76)} srcset={getOptimizedImageSrcSet(pic,[240,360,480],76)} sizes="(max-width: 850px) 50vw, 25vw" width="480" height="430" loading="lazy" decoding="async" alt={`${maker} ${name}`} /> : <div class="no-photo">{tr("Photo unavailable","لا توجد صورة")}</div>}
+          {(["dubai","sharjah"] as const).filter(b => tags.includes(b)).map(b => <span data-stock={b} hidden={b !== branch}>{statusCopy(statusFor(b))}</span>)}
+        </a>
+        <div class="cardbody">
+          {maker && <p class="maker">{maker}</p>}
+          <h3><bdi>{name}</bdi></h3>
+          <p class="small"><bdi>{[p.size_display,pcd].filter(Boolean).join(" · ")}</bdi></p>
+          {amount !== null ? <><p class="price"><bdi>{money(amount)}</bdi></p><p class="underprice">{highlight ? tr("set of four rims","طقم من أربعة جنوط") : tr("per rim","للجنط")}</p></> : <p class="underprice quote">{tr("Ask for price","استفسر عن السعر")}</p>}
+          <a class="details" href={href}>{tr("View wheel","عرض الجنط")}</a>
+        </div>
+      </article>;
+    })}
+  </div>
+  <p class="nodata" data-no-results hidden={count > 0}>{tr("No listed rims match these filters. Clear the filters or ask the branch about other options.","لا توجد جنوط مدرجة تطابق الفلاتر. امسح الفلاتر أو اسأل الفرع عن خيارات أخرى.")}</p>
+  <p class="discovery">{tr("Not sure about fitment? Ask the branch to check your vehicle before ordering.","غير متأكد من التوافق؟ تواصل مع الفرع للتحقق من ملاءمة الجنط لسيارتك قبل الطلب.")}
+    <a href={contact} target="_blank" rel="noopener">{tr("WhatsApp","واتساب")} {cities[branch]}</a>
+  </p>
+  <details class="size-request">
+    <summary>{tr("Request another rim size", "استفسر عن مقاس جنط آخر")}</summary>
+    <div class="request-form"><HeroSizeSearchBox defaultBranch={branch} defaultType="rim" /></div>
+  </details>
+</section>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-rim-catalog]").forEach(catalog => {
+    const branch = catalog.querySelector<HTMLSelectElement>("[data-branch]");
+    const filters = [...catalog.querySelectorAll<HTMLSelectElement>("[data-filter]")];
+    const cards = [...catalog.querySelectorAll<HTMLElement>("[data-rim-item]")];
+    const count = catalog.querySelector("[data-rim-count]");
+    const noResults = catalog.querySelector<HTMLElement>("[data-no-results]");
+    const params = new URLSearchParams(window.location.search);
+    for (const filter of filters) {
+      const stored = params.get(filter.dataset.filter!);
+      if (stored && [...filter.options].some(o => o.value === stored)) filter.value = stored;
+    }
+    const refresh = () => {
+      let matches = 0;
+      cards.forEach(card => {
+        card.hidden = !card.dataset.branches?.split(" ").includes(branch?.value || "")
+          || filters.some(filter => filter.value && card.dataset[filter.dataset.filter!] !== filter.value);
+        if (!card.hidden) matches++;
+      });
+      if (count) count.textContent = String(matches);
+      if (noResults) noResults.hidden = matches > 0;
+    };
+    branch?.addEventListener("change", () => {
+      const target = branch.value === "dubai" ? "dubai" : "sharjah";
+      const prefix = document.documentElement.lang === "ar" ? "/ar" : "";
+      const query = new URLSearchParams();
+      filters.forEach(filter => { if (filter.value) query.set(filter.dataset.filter!, filter.value); });
+      location.assign(`${prefix}/rims-${target}/${query.size ? "?" + query : ""}#rim-catalog`);
+    });
+    filters.forEach(filter => filter.addEventListener("change", refresh));
+    catalog.querySelector("[data-reset]")?.addEventListener("click", () => {
+      filters.forEach(filter => { filter.value = ""; });
+      if (location.search) history.replaceState(history.state, "", location.pathname + location.hash);
+      refresh();
+    });
+    window.addEventListener("pageshow", () => { if (branch) branch.value = location.pathname.includes("rims-dubai") ? "dubai" : "sharjah"; refresh(); });
+    refresh();
+  });
+</script>
+
+<style>
+.rim-collection{--gold:#ffc82c;--ink:#101113;--ink2:#181a1e;--edge:#32353c;--paper:#f4f4f2;--mute:#b6b8bf;--content:min(1190px,calc(100% - 70px));}
+.rim-collection .wrap{width:var(--content);margin-inline:auto}
+.rim-collection .hero{position:relative;min-height:420px;display:flex;align-items:center;isolation:isolate;overflow:hidden;background:#242628}
+.rim-collection .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;z-index:-2}
+.rim-collection .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090b0edb 2%,#090b0eb8 30%,#090b0e5e 55%,transparent 83%);z-index:-1}
+:global([dir="rtl"]) .rim-collection .hero:after{background:linear-gradient(270deg,#090b0ef2 0%,#090b0eb8 38%,transparent 82%)}
+.rim-collection .eyebrow{color:var(--gold);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.13em;display:flex;align-items:center;gap:10px;margin:0 0 9px}
+.rim-collection .eyebrow:before{content:"";width:23px;height:2px;background:var(--gold);display:inline-block}
+.rim-collection .hero h1{max-width:670px;font-size:clamp(42px,6.9vw,95px);line-height:.95;font-weight:950;letter-spacing:-.057em;text-transform:uppercase}
+.rim-collection .hero p{max-width:385px;color:#ededed;margin:17px 0 21px;font-size:15px}
+.rim-collection .primary{background:var(--gold);color:#121211;border:0;font-weight:900;border-radius:5px;padding:12px 17px;display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:46px}
+.rim-collection .heroTag{position:absolute;inset-inline-end:15px;bottom:12px;padding:3px 7px;border-radius:4px;background:#111a;color:#fff;font-size:10px}
+.rim-collection .content{padding:31px 0 45px}
+.rim-collection .toprow{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:17px}
+.rim-collection .toprow h2{font-size:31px;line-height:1.08;letter-spacing:-.035em}
+.rim-collection .toprow .status{color:var(--mute);font-size:13px;margin-bottom:1px}
+.rim-collection .filters{display:grid;grid-template-columns:1.05fr 1fr .85fr 1fr 1fr .75fr;gap:8px;padding:10px;background:var(--ink2);border:1px solid var(--edge);border-radius:10px;margin-bottom:18px}
+.rim-collection .filters label{display:grid;gap:1px;border:1px solid #393b43;border-radius:6px;background:#23252a;padding:5px 8px;min-width:0;color:#c7c8cb;font-size:10px;font-weight:750}
+.rim-collection .filters select{padding:4px 0;width:100%;color:#fff;border:0;background:transparent;font-size:13px;font-weight:750;min-height:30px}
+.rim-collection .filters option{background:#22242a}
+.rim-collection .filters button{padding:8px;border:1px solid #595b60;background:transparent;border-radius:6px;color:#f0f0f0;font-weight:750;min-height:46px}
+.rim-collection .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.rim-collection .card{background:#1b1d21;border:1px solid #393b42;border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.rim-collection .card:hover{border-color:#918055}
+.rim-collection .cardpic{position:relative;border:0;background:#f2f2ef;padding:0;display:block;width:100%;overflow:hidden;aspect-ratio:1.12;flex:none}
+.rim-collection .cardpic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.rim-collection .cardpic span{position:absolute;top:8px;inset-inline-start:8px;background:#15171b;color:#fff;border-radius:4px;font-size:9px;font-weight:850;padding:3px 6px}
+.rim-collection .cardbody{padding:12px 12px 13px;flex:1;display:flex;flex-direction:column}
+.rim-collection .maker{font-size:10px;letter-spacing:.12em;color:#d2d4d9;font-weight:800;text-transform:uppercase}
+.rim-collection .card h3{margin:3px 0;font-size:16px;line-height:1.2}
+.rim-collection .small{font-size:12px;color:#bfc1c8}
+.rim-collection .price{font-size:22px;font-weight:950;letter-spacing:-.025em;color:var(--gold);margin-top:9px;white-space:nowrap}
+.rim-collection .underprice{font-size:10px;color:#c9cbd1}
+.rim-collection .cardbody button{width:100%;padding:7px 4px;min-height:39px;text-align:center;color:white;border:1px solid #5c5e65;background:transparent;border-radius:5px;margin-top:11px;font-weight:750;font-size:12px}
+.rim-collection .cardbody button:hover{border-color:var(--gold)}
+.rim-collection .discovery{margin-top:22px;border:1px solid var(--edge);border-radius:9px;padding:13px 16px;color:#ccc;font-size:12px}
+.rim-collection .nodata{padding:27px;text-align:center;color:#eee;border:1px dashed #646466;border-radius:8px}
+:global([dir="rtl"]) .rim-collection .price,:global([dir="rtl"]) .rim-collection .maker,:global([dir="rtl"]) .rim-collection .eyebrow{letter-spacing:normal}
+:global([dir="rtl"]) .rim-collection .hero h1{line-height:1.25}
+@media(max-width:850px){.rim-collection{--content:calc(100% - 36px)}
+.rim-collection .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rim-collection .hero{min-height:360px}}
+@media(max-width:560px){.rim-collection .hero{min-height:328px;align-items:end}
+.rim-collection .hero>img{object-position:57% center}
+.rim-collection .hero>.wrap{padding-bottom:18px}
+.rim-collection .hero:after,:global([dir="rtl"]) .rim-collection .hero:after{background:linear-gradient(0deg,#090a0de8 0%,#090a0d84 52%,transparent 95%)}
+.rim-collection .hero h1{font-size:clamp(33px,10vw,52px);max-width:310px}
+.rim-collection .hero p{font-size:13px;line-height:1.4;margin:10px 0 12px;max-width:260px}
+.rim-collection .heroTag{font-size:9px;inset-inline-end:9px;bottom:9px}
+.rim-collection .eyebrow{font-size:10px}
+.rim-collection .content{padding-top:20px}
+.rim-collection .toprow{margin-bottom:12px}
+.rim-collection .toprow h2{font-size:24px}
+.rim-collection .toprow .status{font-size:11px}
+.rim-collection .filters{gap:6px;padding:7px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+.rim-collection .filters button{min-height:42px;font-size:11px}
+.rim-collection .filters select{font-size:11px;min-height:24px}
+.rim-collection .cards{gap:9px}
+.rim-collection .cardbody{padding:8px}
+.rim-collection .cardpic span{top:5px;inset-inline-start:5px;font-size:8px}
+.rim-collection .card h3{font-size:14px;min-height:31px}
+.rim-collection .maker{font-size:9px}
+.rim-collection .small{font-size:10px}
+.rim-collection .price{font-size:18px;margin-top:7px}
+.rim-collection .cardbody button{font-size:11px;margin-top:8px}}
+.rim-collection{background:var(--ink);color:#fff;color-scheme:dark}
+.rim-collection :is(h1,h2,h3,p){margin-block:0}
+.rim-collection .intro{margin:17px 0 21px}
+.rim-collection .eyebrow{margin-block-end:9px}
+.rim-collection .hero>.wrap{position:relative;z-index:1}
+.rim-collection .heroTag{z-index:2}
+.rim-collection .card h3{margin:3px 0}
+.rim-collection .card .price{margin-top:9px}
+.rim-collection .filters select,.rim-collection .filters button{min-height:44px}
+.rim-collection .filters button{font-size:12px}
+.rim-collection .cardbody .details{margin-top:auto;align-self:stretch;display:grid;place-items:center;min-height:44px;font-size:12px;font-weight:750;border:1px solid #5c5e65;border-radius:5px;padding:4px;text-align:center}
+.rim-collection .cardbody .details:hover{border-color:var(--gold)}
+.rim-collection .underprice{padding-bottom:10px}
+.rim-collection .quote{padding-top:10px}
+.rim-collection .discovery a{margin-inline-start:8px;color:var(--gold);text-decoration:underline}
+.size-request{margin-top:12px;border:1px solid var(--edge);border-radius:9px;font-size:13px}
+.size-request summary{padding:13px 16px;cursor:pointer;font-weight:750;color:var(--gold)}
+.request-form{max-width:500px;margin:0 auto 10px}
+.rim-collection .no-photo{height:100%;display:grid;place-items:center;color:#23252a}
+.rim-collection [hidden]{display:none!important}
+.rim-collection :is(a,button,select):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rim-collection #rim-catalog{scroll-margin-top:100px}
+@media(max-width:560px){
+ .rim-collection .hero>.wrap{padding-bottom:37px}
+ .rim-collection .intro{margin:10px 0 12px}
+ .rim-collection .price{white-space:normal}
+}
+</style>
