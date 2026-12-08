@@ -1,0 +1,90 @@
+{
+  "dubai": {
+    "en": {
+      "location": "Dubai · Al Quoz 1",
+      "heading": "Mechanical Service & Wheel Alignment in Dubai",
+      "summary": "Car pulling to one side, steering off-centre, or feeling a vibration? Describe what you’re noticing to our Al Quoz workshop. We’ll advise what to check and confirm whether we can help before you visit.",
+      "action": "Ask the Dubai workshop",
+      "cards": [
+        [
+          "Wheel alignment",
+          "Pulling or an off-centre steering wheel? Ask which checks are appropriate."
+        ],
+        [
+          "Wheel balancing",
+          "Tell us when the vibration starts and at what speed."
+        ],
+        [
+          "Mechanical enquiries",
+          "Share your vehicle details and symptoms so the workshop can confirm the service."
+        ]
+      ],
+      "address": "Al Manara Street, Al Quoz Industrial Area 1, Dubai"
+    },
+    "ar": {
+      "location": "دبي · القوز ١",
+      "heading": "الخدمات الميكانيكية وضبط زوايا العجلات في دبي",
+      "summary": "السيارة تسحب لجهة؟ المقود مائل أو تحس باهتزاز؟ صف المشكلة لفريق ورشتنا في القوز. نرشدك للفحص المناسب ونؤكد لك توفر الخدمة قبل الزيارة.",
+      "action": "استفسر من ورشة دبي",
+      "cards": [
+        [
+          "ضبط زوايا العجلات",
+          "إذا كانت السيارة تسحب لجهة أو كان المقود مائلاً، اسأل عن الفحص المناسب."
+        ],
+        [
+          "ترصيص العجلات",
+          "أخبرنا متى يبدأ الاهتزاز وعلى أي سرعة."
+        ],
+        [
+          "استفسارات الميكانيكا",
+          "أرسل بيانات السيارة ووصف المشكلة لنتأكد من توفر الخدمة."
+        ]
+      ],
+      "address": "شارع المنارة، القوز الصناعية ١، دبي"
+    }
+  },
+  "sharjah": {
+    "en": {
+      "location": "Sharjah · Industrial Area 4",
+      "heading": "Wheel Alignment in Sharjah",
+      "summary": "Noticing uneven tyre wear or a car that won’t track straight? Ask our Industrial Area 4 team whether alignment, balancing or a tyre check makes sense for your vehicle.",
+      "action": "Ask about alignment",
+      "cards": [
+        [
+          "Uneven tyre wear",
+          "Tell us which edge wears faster or share a photo of the tread."
+        ],
+        [
+          "Wheel alignment",
+          "Tell us if your car pulls, the steering is off-centre or you recently hit a kerb."
+        ],
+        [
+          "Wheel balancing",
+          "If vibration is your main concern, ask whether the wheels need a balancing check."
+        ]
+      ],
+      "address": "First Industrial Street, Industrial Area 4, Sharjah"
+    },
+    "ar": {
+      "location": "الشارقة · الصناعية ٤",
+      "heading": "ضبط زوايا العجلات في الشارقة",
+      "summary": "لاحظت تآكلاً غير متساوٍ في الإطارات أو أن السيارة تسحب لجهة؟ اسأل فريقنا في الصناعية ٤ إذا الأنسب ضبط الزوايا أو الترصيص أو فحص الإطارات.",
+      "action": "استفسر عن ضبط الزوايا",
+      "cards": [
+        [
+          "تآكل غير متساوٍ",
+          "صف لنا أي طرف يتآكل أسرع أو أرسل صورة لنقشة الإطار."
+        ],
+        [
+          "ضبط زوايا العجلات",
+          "أخبرنا إذا كانت السيارة تسحب لجهة أو كان المقود مائلاً أو صدمت الرصيف مؤخراً."
+        ],
+        [
+          "ترصيص العجلات",
+          "إذا كانت المشكلة الأساسية اهتزازاً، اسأل عن فحص الترصيص."
+        ]
+      ],
+      "address": "الشارع الصناعي الأول، المنطقة الصناعية ٤، الشارقة"
+    }
+  }
+}

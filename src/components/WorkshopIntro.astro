@@ -1,0 +1,39 @@
+---
+import copy from "../data/workshopIntro.json";
+import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+
+interface Props { branch: "dubai" | "sharjah" }
+const { branch } = Astro.props;
+const ar = Astro.url.pathname.startsWith("/ar/");
+const content = copy[branch][ar ? "ar" : "en"];
+const message = ar
+  ? `مرحباً، لدي استفسار لورشة ${content.location}. نوع السيارة والموديل والسنة: … الأعراض ومتى تظهر: … ما الفحص المناسب وهل الخدمة متوفرة؟`
+  : `Hello, I have an enquiry for the ${content.location} workshop. Vehicle make, model and year: … Symptoms and when they occur: … Which check is appropriate and is it available?`;
+---
+
+<section class="bg-[#101117] px-5 py-10 text-white sm:px-8 lg:py-16">
+  <div class="mx-auto max-w-7xl">
+    <div class="grid overflow-hidden rounded-3xl bg-[#21232d] md:grid-cols-2">
+      <div class="p-6 sm:p-10">
+        <p class="font-bold text-amber-300">{content.location}</p>
+        <h1 class="mt-4 text-4xl font-black leading-tight lg:text-6xl">{content.heading}</h1>
+        <p class="mt-5 max-w-xl text-lg leading-8">{content.summary}</p>
+        <a class="mt-6 inline-block rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950" href={getWhatsAppUrl(branch, message)}>{content.action}</a>
+      </div>
+      <figure class="flex flex-col">
+        <img class="h-56 w-full flex-1 object-cover md:min-h-80" src={`/images/workshop/${branch}.webp`} alt="" width={branch === "dubai" ? 860 : 960} height={branch === "dubai" ? 690 : 752} />
+        <figcaption class="bg-black px-4 py-2 text-sm">{ar ? "صورة توضيحية لأعمال على عجلة سيارة. لا تُظهر فرعنا أو عملية ضبط الزوايا." : "Illustrative wheel-service photo. Our branch and the alignment procedure are not pictured."}</figcaption>
+      </figure>
+    </div>
+    <div class="mt-5 grid gap-4 md:grid-cols-3">
+      {content.cards.map(([heading, text]) => <article class="rounded-2xl bg-[#21232d] p-5"><h2 class="text-xl font-bold">{heading}</h2><p class="mt-2 leading-7 text-slate-200">{text}</p></article>)}
+    </div>
+    <div class="mt-5 rounded-2xl bg-[#21232d] p-5">
+      <h2 class="font-bold">{ar ? "موقع الورشة" : "Workshop location"}</h2>
+      <p>{content.address}</p>
+      <a class="mt-2 inline-block text-amber-300 underline" href="#branches">{ar ? "عناوين الفروع وساعات العمل" : "View branches and opening hours"}</a>
+    </div>
+    <div class="mx-auto mt-8 max-w-lg"><HeroSizeSearchBox defaultBranch={branch} defaultType="tyre" /></div>
+  </div>
+</section>
