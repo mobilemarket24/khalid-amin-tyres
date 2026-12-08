@@ -14,7 +14,8 @@ const isRim = product.product_type === "rim";
 const isTitaniaSet = product.slug === "titania-tba-pm2-17x9-5-5x127-et-38";
 const isSevenSet = product.slug === "7seven-1742-17x9-5x127-et0-matte-black";
 const isFF2131Set = product.slug === "titania-ff2131-u4b-17x9-5x127-et-12";
-const isFourRimSet = isTitaniaSet || isSevenSet || isFF2131Set;
+const isMethod1056Set = product.slug === "method-1056-silver-17x8-5-5x127-et0";
+const isFourRimSet = isTitaniaSet || isSevenSet || isFF2131Set || isMethod1056Set;
 const noun = isRim ? "جنط" : "إطار";
 const unit = isRim ? "للجنط" : "للإطار";
 const copy = (english: string, arabic: string) => ar ? arabic : english;
@@ -35,6 +36,8 @@ const images = (product.product_images || [])
     if (!a.is_primary && b.is_primary) return 1;
     return (a.sort_order ?? 0) - (b.sort_order ?? 0);
   });
+const isOnCarPreview = (url: string) => url.includes("/on-car/");
+const actualImages = images.filter((img) => !isOnCarPreview(img.image_url));
 const primaryImage = images[0]?.image_url || "/images/hero-banner.webp";
 const optimizedPrimaryImage = getOptimizedImageUrl(primaryImage, 1200, 78);
 const optimizedPrimaryImageSrcSet = getOptimizedImageSrcSet(
@@ -171,16 +174,16 @@ const descriptiveSpecs = [
   product.vehicle_type ? `نوع المركبة: ${arabicProductValue(product.vehicle_type)}.` : "",
 ].filter(Boolean).join(" ");
 const titaniaFitmentAr = "يمكن فحص التوافق مع بعض فئات جيب رانجلر JK وJL وجيب جلاديتور JT التي تستخدم نمط مسامير 5×127. هذا ليس تأكيداً للتركيب. الإزاحة −38 مم والعرض 9.5 بوصة يتطلبان التحقق من خلوص الفرامل والرفرف، وتصنيف الحمولة ومقاس الإطار بحسب سنة السيارة وفئتها وتعديلاتِها.";
-const details = ar && isFF2131Set ? "جنوط مقاس 17×9 بوصة، توزيع مسامير 5×127، إزاحة −12 مم وفتحة مركز 71.6 مم. رمز التشطيب MR/MXL/S. تحقّق من الخلوص وتصنيف الحمولة ومقاس الإطار مع الفرع قبل الطلب." : ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
+const details = ar && isMethod1056Set ? "جنوط مقاس 17×8.5، توزيع مسامير 5×127، إزاحة 0 مم وفتحة مركز 71.6 مم. رمز التشطيب MS، ورمز المتجر 1056. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isFF2131Set ? "جنوط مقاس 17×9 بوصة، توزيع مسامير 5×127، إزاحة −12 مم وفتحة مركز 71.6 مم. رمز التشطيب MR/MXL/S. تحقّق من الخلوص وتصنيف الحمولة ومقاس الإطار مع الفرع قبل الطلب." : ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
   ? arabicModelParagraph(product.description) || descriptiveSpecs || fitmentAdvice
   : product.description;
-const summary = ar && isFF2131Set ? "طقم من أربعة جنوط Titania FF2131 U4B بتشطيب ثنائي اللون، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isSevenSet ? "طقم من أربعة جنوط 7SEVEN 1742 باللون الأسود المطفي، متوفر في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar && isTitaniaSet ? "طقم من أربعة جنوط Titania TBA PM2 في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar ? summaryAr : product.short_description;
-const pageTitle = ar && isFF2131Set ? "جنوط Titania FF2131 U4B مقاس 17 | دبي والشارقة" : ar && isSevenSet ? "جنوط 7SEVEN 1742 أسود مطفي مقاس 17 | دبي والشارقة" : ar && isTitaniaSet ? "جنوط Titania TBA PM2 مقاس 17 | دبي والشارقة" : ar ? `${heading} في دبي والشارقة | خالد أمين تايرز` :
+const summary = ar && isMethod1056Set ? "طقم من أربعة جنوط Method Race Wheels فضية، رمز المتجر 1056، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isFF2131Set ? "طقم من أربعة جنوط Titania FF2131 U4B بتشطيب ثنائي اللون، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isSevenSet ? "طقم من أربعة جنوط 7SEVEN 1742 باللون الأسود المطفي، متوفر في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar && isTitaniaSet ? "طقم من أربعة جنوط Titania TBA PM2 في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar ? summaryAr : product.short_description;
+const pageTitle = ar && isMethod1056Set ? "جنوط Method فضية مقاس 17 | رمز 1056 | دبي والشارقة" : ar && isFF2131Set ? "جنوط Titania FF2131 U4B مقاس 17 | دبي والشارقة" : ar && isSevenSet ? "جنوط 7SEVEN 1742 أسود مطفي مقاس 17 | دبي والشارقة" : ar && isTitaniaSet ? "جنوط Titania TBA PM2 مقاس 17 | دبي والشارقة" : ar ? `${heading} في دبي والشارقة | خالد أمين تايرز` :
   product.seo_title ||
   [brandName, product.title, product.size_display, "| Khalid Amin Tyres"]
     .filter(Boolean)
     .join(" ");
-const pageDescription = ar && isFF2131Set ? `جنوط Titania FF2131 U4B مقاس 17×9، توزيع 5×127، إزاحة −12 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. الإطارات غير مشمولة.` : ar && isSevenSet ? `جنوط 7SEVEN 1742 أسود مطفي، مقاس 17×9، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة.` : ar && isTitaniaSet ? `جنوط Titania TBA PM2 مقاس 17×9.5، مسامير 5×127 وإزاحة −38. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. تحقّق من التوافق قبل الطلب.` : ar ? [
+const pageDescription = ar && isMethod1056Set ? `جنوط Method فضية 17×8.5، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، رمز المتجر 1056.` : ar && isFF2131Set ? `جنوط Titania FF2131 U4B مقاس 17×9، توزيع 5×127، إزاحة −12 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. الإطارات غير مشمولة.` : ar && isSevenSet ? `جنوط 7SEVEN 1742 أسود مطفي، مقاس 17×9، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة.` : ar && isTitaniaSet ? `جنوط Titania TBA PM2 مقاس 17×9.5، مسامير 5×127 وإزاحة −38. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. تحقّق من التوافق قبل الطلب.` : ar ? [
   `${heading} لدى خالد أمين تايرز.`,
   hasPrice ? `السعر ${priceLabel} ${unit}.` : "",
   "اطّلع على المواصفات وتحقق من التوفر في فرعي دبي والشارقة قبل الحجز.",
@@ -200,7 +203,7 @@ const productSchema = {
   name: heading,
   url: canonical,
   description: pageDescription,
-  image: images.length ? images.map((i) => i.image_url) : [`${SITE_URL}/og-image.jpg`],
+  image: actualImages.length ? actualImages.map((i) => i.image_url) : [`${SITE_URL}/og-image.jpg`],
   sku: product.sku || undefined,
   mpn: product.model || undefined,
   category: typeLabel,
@@ -310,26 +313,32 @@ const breadcrumbSchema = {
 
         {images.length > 1 && (
           <div class="mt-4 grid grid-cols-4 gap-3">
-            {images.slice(0, 8).map((img, index) => (
+            {images.slice(0, 8).map((img, index) => {
+              const preview = isOnCarPreview(img.image_url);
+              const thumbAlt = preview ? copy("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي") : ar ? `${primaryAlt}، الصورة ${index + 1}` : img.alt_text || primaryAlt;
+              return (
               <button
                 type="button"
                 data-thumb={getOptimizedImageUrl(img.image_url, 1200, 78)}
+                data-thumb-alt={thumbAlt}
+                aria-pressed={index === 0 ? "true" : "false"}
                 class={`thumb overflow-hidden rounded-2xl border bg-white p-2 transition ${
                   index === 0 ? "border-amber-400" : "border-white/10 hover:border-white/30"
                 }`}
-                aria-label={ar ? `عرض الصورة ${index + 1}` : `View image ${index + 1}`}
+                aria-label={preview ? thumbAlt : ar ? `عرض الصورة ${index + 1}` : `View image ${index + 1}`}
               >
                 <img
                   src={getOptimizedImageUrl(img.image_url, 180, 76)}
-                  alt={ar ? `${primaryAlt}، الصورة ${index + 1}` : img.alt_text || primaryAlt}
+                  alt={thumbAlt}
                   width="180"
                   height="180"
                   loading="lazy"
                   decoding="async"
                   class="h-16 w-full object-contain"
                 />
+                {preview && <span class="mt-1 block text-[9px] font-bold leading-tight text-slate-700 sm:text-xs">{copy("On-car preview", "عرض على سيارة")}</span>}
               </button>
-            ))}
+            );})}
           </div>
         )}
       </div>
@@ -441,7 +450,7 @@ const breadcrumbSchema = {
               ))}
               {product.sku && (
                 <div class="flex items-center justify-between gap-4 py-3">
-                  <dt class="text-xs font-black uppercase tracking-wide text-slate-500">{copy("SKU", "رمز المنتج")}</dt>
+                  <dt class="text-xs font-black uppercase tracking-wide text-slate-500">{isMethod1056Set ? copy("Shop code", "رمز المتجر") : copy("SKU", "رمز المنتج")}</dt>
                   <dd class="text-sm font-bold text-slate-200"><bdi>{product.sku}</bdi></dd>
                 </div>
               )}
@@ -487,11 +496,15 @@ const breadcrumbSchema = {
           main.removeAttribute("srcset");
           main.removeAttribute("sizes");
           main.setAttribute("src", src);
+          const alt = btn.getAttribute("data-thumb-alt");
+          if (alt) main.setAttribute("alt", alt);
         }
         document.querySelectorAll(".thumb").forEach((t) => {
+          t.setAttribute("aria-pressed", "false");
           t.classList.remove("border-amber-400");
           t.classList.add("border-white/10");
         });
+        btn.setAttribute("aria-pressed", "true");
         btn.classList.remove("border-white/10");
         btn.classList.add("border-amber-400");
       });

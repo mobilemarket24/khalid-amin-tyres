@@ -137,7 +137,7 @@ function renderPrice(product: any) {
   const price = formatAed(unitPrice);
   if (!price) return "";
 
-  if (product.slug === "titania-tba-pm2-17x9-5-5x127-et-38" || product.slug === "7seven-1742-17x9-5x127-et0-matte-black" || product.slug === "titania-ff2131-u4b-17x9-5x127-et-12") {
+  if (product.slug === "titania-tba-pm2-17x9-5-5x127-et-38" || product.slug === "7seven-1742-17x9-5x127-et0-matte-black" || product.slug === "titania-ff2131-u4b-17x9-5x127-et-12" || product.slug === "method-1056-silver-17x8-5-5x127-et0") {
     const setPrice = formatAed(Number(unitPrice) * 4);
     return `<div class="mt-3 border-t border-slate-100 pt-3"><span class="text-2xl font-black text-slate-900">${escapeHtml(setPrice)}</span> <span class="text-xs font-bold text-slate-500">${isArabic ? "لطقم من أربعة جنوط" : "for four rims"}</span></div>`;
   }
