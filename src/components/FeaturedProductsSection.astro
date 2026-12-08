@@ -137,6 +137,10 @@ function renderPrice(product: any) {
   const price = formatAed(unitPrice);
   if (!price) return "";
 
+  if (product.slug === "titania-tba-pm2-17x9-5-5x127-et-38") {
+    const setPrice = formatAed(Number(unitPrice) * 4);
+    return `<div class="mt-3 border-t border-slate-100 pt-3"><span class="text-2xl font-black text-slate-900">${escapeHtml(setPrice)}</span> <span class="text-xs font-bold text-slate-500">${isArabic ? "لطقم من أربعة جنوط" : "for four rims"}</span></div>`;
+  }
   const isTyre = product.product_type === "tyre";
   const isRim = product.product_type === "rim";
   const unit = isTyre ? labels.perTyre : (isRim ? (isArabic ? "للجنط" : "per rim") : (isArabic ? "للوحدة" : "per unit"));
