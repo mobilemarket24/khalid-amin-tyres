@@ -6,7 +6,7 @@ import { getWhatsAppUrl } from "../utils/whatsapp";
 import { rimHighlights, rimHighlight } from "../lib/rimCollection";
 
 type Branch = "dubai" | "sharjah";
-const { branch, heading } = Astro.props as { branch: Branch; heading: string };
+const { branch, heading } = Astro.props as { branch: Branch | "all"; heading: string };
 const ar = Astro.url.pathname.startsWith("/ar/");
 const tr = (en: string, arabic: string) => ar ? arabic : en;
 const prefix = ar ? "/ar" : "";
@@ -35,9 +35,11 @@ const filters = [
   { id: "finish", label: tr("Finish","التشطيب"), values: items.map(x => x.finish) },
 ];
 const finishNames: Record<string, string> = { silver: tr("Silver", "فضي"), black: tr("Matte black", "أسود مطفي"), two: tr("Two-tone", "ثنائي اللون") };
-const count = items.filter(x => x.tags.includes(branch)).length;
+const combined = branch === "all";
+const branchChoices = ["dubai", "sharjah"] as const;
+const count = combined ? items.length : items.filter(x => x.tags.includes(branch)).length;
 const money = (n: number) => tr(`AED ${n.toLocaleString("en-AE")}`, `${n.toLocaleString("en-AE")} درهم`);
-const contact = getWhatsAppUrl(branch, tr("Hi, can you help me find a set of wheels and confirm fitment?", "مرحباً، هل يمكنكم مساعدتي في اختيار طقم جنوط والتحقق من توافقه؟"));
+const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me find a set of wheels and confirm fitment?", "مرحباً، هل يمكنكم مساعدتي في اختيار طقم جنوط والتحقق من توافقه؟"));
 ---
 <div class="rim-collection">
 <section class="hero">
@@ -50,13 +52,14 @@ const contact = getWhatsAppUrl(branch, tr("Hi, can you help me find a set of whe
   </div>
   <span class="heroTag">{tr("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي")}</span>
 </section>
-<section id="rim-catalog" class="wrap content" data-rim-catalog>
+<section id="rim-catalog" class="wrap content" data-rim-catalog data-default-branch={branch}>
   <div class="toprow">
     <div><p class="eyebrow">{tr("THE RIM COLLECTION","مجموعة الجنوط")}</p><h2>{tr("Browse rims","تصفّح الجنوط")}</h2></div>
     <div class="status" aria-live="polite"><span data-rim-count>{count}</span> {tr("options","خيارات")}</div>
   </div>
   <div class="filters">
     <label>{tr("Branch","الفرع")}<select data-branch>
+      <option value="all" selected={combined}>{tr("Both branches","الفرعان")}</option>
       <option value="dubai" selected={branch === "dubai"}>{cities.dubai}</option>
       <option value="sharjah" selected={branch === "sharjah"}>{cities.sharjah}</option>
     </select></label>
@@ -68,22 +71,26 @@ const contact = getWhatsAppUrl(branch, tr("Hi, can you help me find a set of whe
     </select></label>)}
     <button type="button" data-reset>{tr("Reset filters","مسح الفلاتر")}</button>
   </div>
-  <noscript><p><a href={`${prefix}/rims-${branch === "sharjah" ? "dubai" : "sharjah"}/`}>{tr("Browse the other branch", "تصفّح الفرع الآخر")}</a></p></noscript>
+  <noscript><p><a href={`${prefix}/rims/`}>{tr("Both branches","الفرعان")}</a> · <a href={`${prefix}/rims-dubai/`}>{cities.dubai}</a> · <a href={`${prefix}/rims-sharjah/`}>{cities.sharjah}</a></p></noscript>
   <div class="cards">
     {items.map(({p,highlight,tags,pic,amount,maker,pcd,finish,diameter}) => {
       const name = highlight?.name || p.title;
       const href = `${prefix}/products/${encodeURIComponent(p.slug)}/`;
       const statusFor = (key: Branch) => p.product_branch_availability?.find((r: any) => r.branch_id === key)?.availability_status;
       const statusCopy = (status: string) => status === "in_stock" ? tr("In stock","متوفر") : status === "limited" ? tr("Limited","كمية محدودة") : tr("By order","بالطلب");
-      return <article class="card" data-rim-item data-branches={tags.join(" ")} data-maker={maker} data-diameter={diameter} data-pcd={pcd} data-finish={finish} hidden={!tags.includes(branch)}>
+      return <article class="card" data-rim-item data-branches={tags.join(" ")} data-maker={maker} data-diameter={diameter} data-pcd={pcd} data-finish={finish} hidden={!combined && !tags.includes(branch)}>
         <a href={href} class="cardpic" aria-label={tr(`View wheel: ${maker} ${name}`, `عرض الجنط: ${maker} ${name}`)}>
           {pic ? <img src={getOptimizedImageUrl(pic,480,76)} srcset={getOptimizedImageSrcSet(pic,[240,360,480],76)} sizes="(max-width: 850px) 50vw, 25vw" width="480" height="430" loading="lazy" decoding="async" alt={`${maker} ${name}`} /> : <div class="no-photo">{tr("Photo unavailable","لا توجد صورة")}</div>}
-          {(["dubai","sharjah"] as const).filter(b => tags.includes(b)).map(b => <span data-stock={b} hidden={b !== branch}>{statusCopy(statusFor(b))}</span>)}
+          {combined && <span data-stock="all">{tags.length === 2 ? tr("Both branches","الفرعان") : cities[tags[0] as Branch]}</span>}
+          {branchChoices.filter(b => tags.includes(b)).map(b => <span data-stock={b} hidden={b !== branch}>{statusCopy(statusFor(b))}</span>)}
         </a>
         <div class="cardbody">
           {maker && <p class="maker">{maker}</p>}
           <h3><bdi>{name}</bdi></h3>
           <p class="small"><bdi>{[p.size_display,pcd].filter(Boolean).join(" · ")}</bdi></p>
+          {combined && <ul class="branch-status" data-combined-stock>
+            {branchChoices.filter(b => tags.includes(b)).map(b => <li>{cities[b]}: {statusCopy(statusFor(b))}</li>)}
+          </ul>}
           {amount !== null ? <><p class="price"><bdi>{money(amount)}</bdi></p><p class="underprice">{highlight ? tr("set of four rims","طقم من أربعة جنوط") : tr("per rim","للجنط")}</p></> : <p class="underprice quote">{tr("Ask for price","استفسر عن السعر")}</p>}
           <a class="details" href={href}>{tr("View wheel","عرض الجنط")}</a>
         </div>
@@ -92,11 +99,13 @@ const contact = getWhatsAppUrl(branch, tr("Hi, can you help me find a set of whe
   </div>
   <p class="nodata" data-no-results hidden={count > 0}>{tr("No listed rims match these filters. Clear the filters or ask the branch about other options.","لا توجد جنوط مدرجة تطابق الفلاتر. امسح الفلاتر أو اسأل الفرع عن خيارات أخرى.")}</p>
   <p class="discovery">{tr("Not sure about fitment? Ask the branch to check your vehicle before ordering.","غير متأكد من التوافق؟ تواصل مع الفرع للتحقق من ملاءمة الجنط لسيارتك قبل الطلب.")}
-    <a href={contact} target="_blank" rel="noopener">{tr("WhatsApp","واتساب")} {cities[branch]}</a>
+    {branchChoices.filter(b => combined || b === branch).map(b =>
+      <a href={contact(b)} data-rim-contact={b} target="_blank" rel="noopener">{tr("WhatsApp","واتساب")} {cities[b]}</a>
+    )}
   </p>
   <details class="size-request">
     <summary>{tr("Request another rim size", "استفسر عن مقاس جنط آخر")}</summary>
-    <div class="request-form"><HeroSizeSearchBox defaultBranch={branch} defaultType="rim" /></div>
+    <div class="request-form"><HeroSizeSearchBox defaultBranch={combined ? "sharjah" : branch} defaultType="rim" /></div>
   </details>
 </section>
 </div>
@@ -108,35 +117,68 @@ const contact = getWhatsAppUrl(branch, tr("Hi, can you help me find a set of whe
     const cards = [...catalog.querySelectorAll<HTMLElement>("[data-rim-item]")];
     const count = catalog.querySelector("[data-rim-count]");
     const noResults = catalog.querySelector<HTMLElement>("[data-no-results]");
-    const params = new URLSearchParams(window.location.search);
-    for (const filter of filters) {
-      const stored = params.get(filter.dataset.filter!);
-      if (stored && [...filter.options].some(o => o.value === stored)) filter.value = stored;
-    }
+    const defaultBranch = catalog.dataset.defaultBranch || "all";
+    const combined = defaultBranch === "all";
+    const readQuery = () => {
+      const params = new URLSearchParams(location.search);
+      const storedBranch = params.get("branch");
+      if (branch) branch.value = combined && (storedBranch === "dubai" || storedBranch === "sharjah") ? storedBranch : defaultBranch;
+      for (const filter of filters) {
+        const stored = params.get(filter.dataset.filter!);
+        filter.value = stored && [...filter.options].some(o => o.value === stored) ? stored : "";
+      }
+    };
     const refresh = () => {
+      const active = branch?.value || defaultBranch;
       let matches = 0;
       cards.forEach(card => {
-        card.hidden = !card.dataset.branches?.split(" ").includes(branch?.value || "")
+        card.hidden = (active !== "all" && !card.dataset.branches?.split(" ").includes(active))
           || filters.some(filter => filter.value && card.dataset[filter.dataset.filter!] !== filter.value);
         if (!card.hidden) matches++;
+        card.querySelectorAll<HTMLElement>("[data-stock]").forEach(badge => { badge.hidden = badge.dataset.stock !== active; });
+        const allStock = card.querySelector<HTMLElement>("[data-combined-stock]");
+        if (allStock) allStock.hidden = active !== "all";
       });
+      catalog.querySelectorAll<HTMLElement>("[data-rim-contact]").forEach(link => { link.hidden = active !== "all" && active !== link.dataset.rimContact; });
       if (count) count.textContent = String(matches);
       if (noResults) noResults.hidden = matches > 0;
     };
-    branch?.addEventListener("change", () => {
-      const target = branch.value === "dubai" ? "dubai" : "sharjah";
-      const prefix = document.documentElement.lang === "ar" ? "/ar" : "";
+    const filterQuery = () => {
       const query = new URLSearchParams();
       filters.forEach(filter => { if (filter.value) query.set(filter.dataset.filter!, filter.value); });
-      location.assign(`${prefix}/rims-${target}/${query.size ? "?" + query : ""}#rim-catalog`);
+      return query;
+    };
+    const syncCombined = () => {
+      if (!combined) return;
+      const next = new URL(location.href);
+      for (const f of filters) next.searchParams.delete(f.dataset.filter!);
+      for (const [key, value] of filterQuery()) next.searchParams.set(key, value);
+      next.searchParams.delete("branch");
+      if (branch?.value && branch.value !== "all") next.searchParams.set("branch", branch.value);
+      if (next.href !== location.href) history.replaceState(history.state, "", next);
+    };
+    branch?.addEventListener("change", () => {
+      if (combined) {
+        refresh();
+        syncCombined();
+        return;
+      }
+      const picked = branch.value;
+      const target = picked === "dubai" || picked === "sharjah" ? "rims-" + picked : "rims";
+      const prefix = document.documentElement.lang === "ar" ? "/ar" : "";
+      const query = filterQuery();
+      location.assign(`${prefix}/${target}/${query.size ? "?" + query : ""}#rim-catalog`);
     });
-    filters.forEach(filter => filter.addEventListener("change", refresh));
+    filters.forEach(filter => filter.addEventListener("change", () => { refresh(); syncCombined(); }));
     catalog.querySelector("[data-reset]")?.addEventListener("click", () => {
       filters.forEach(filter => { filter.value = ""; });
-      if (location.search) history.replaceState(history.state, "", location.pathname + location.hash);
+      if (combined && branch) branch.value = "all";
+      if (combined) syncCombined();
+      else if (location.search) history.replaceState(history.state, "", location.pathname + location.hash);
       refresh();
     });
-    window.addEventListener("pageshow", () => { if (branch) branch.value = location.pathname.includes("rims-dubai") ? "dubai" : "sharjah"; refresh(); });
+    window.addEventListener("pageshow", () => { readQuery(); refresh(); });
+    readQuery();
     refresh();
   });
 </script>
@@ -221,6 +263,7 @@ const contact = getWhatsAppUrl(branch, tr("Hi, can you help me find a set of whe
 .rim-collection .cardbody .details:hover{border-color:var(--gold)}
 .rim-collection .underprice{padding-bottom:10px}
 .rim-collection .quote{padding-top:10px}
+.rim-collection .branch-status{padding:0;margin:6px 0 0;list-style:none;color:#c9cbd1;font-size:11px;line-height:1.45}
 .rim-collection .discovery a{margin-inline-start:8px;color:var(--gold);text-decoration:underline}
 .size-request{margin-top:12px;border:1px solid var(--edge);border-radius:9px;font-size:13px}
 .size-request summary{padding:13px 16px;cursor:pointer;font-weight:750;color:var(--gold)}

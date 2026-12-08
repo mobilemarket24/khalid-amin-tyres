@@ -66,7 +66,7 @@ const navGroups: NavGroup[] = isAr
   ? [
       { labelKey: "header_ar_nav_home", fallbackLabel: "الرئيسية", href: "/ar/" },
       { labelKey: "header_ar_nav_tyres", fallbackLabel: "الإطارات", href: "/ar/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
-      { labelKey: "header_ar_nav_rims", fallbackLabel: "الجنوط", href: "/ar/rims-sharjah/", children: rimBrandLinks, wide: true, brandType: "rims" },
+      { labelKey: "header_ar_nav_rims", fallbackLabel: "الجنوط", href: "/ar/rims/", children: rimBrandLinks, wide: true, brandType: "rims" },
       { labelKey: "header_ar_nav_services", fallbackLabel: "الخدمات", href: "/ar/#services", children: serviceLinks },
       { labelKey: "header_ar_nav_branches", fallbackLabel: "الفروع", href: "/ar/#branches", children: branchLinks },
       { labelKey: "header_ar_nav_faq", fallbackLabel: "الأسئلة", href: "/ar/#faq" },
@@ -75,7 +75,7 @@ const navGroups: NavGroup[] = isAr
   : [
       { labelKey: "header_nav_home", fallbackLabel: "Home", href: "/" },
       { labelKey: "header_nav_tyres", fallbackLabel: "Tyres", href: "/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
-      { labelKey: "header_nav_rims", fallbackLabel: "Rims", href: "/rims-sharjah/", children: rimBrandLinks, wide: true, brandType: "rims" },
+      { labelKey: "header_nav_rims", fallbackLabel: "Rims", href: "/rims/", children: rimBrandLinks, wide: true, brandType: "rims" },
       { labelKey: "header_nav_services", fallbackLabel: "Services", href: "/#services", children: serviceLinks },
       { labelKey: "header_nav_branches", fallbackLabel: "Branches", href: "/#branches", children: branchLinks },
       { labelKey: "header_nav_faq", fallbackLabel: "FAQ", href: "/#faq" },
@@ -84,6 +84,7 @@ const navGroups: NavGroup[] = isAr
 
 const rimMenuLinks = [
   { label: isAr ? "تصفّح جنوط دبي" : "Browse rims in Dubai", href: "/rims-dubai/", key: "dubai" },
+  { label: isAr ? "تصفّح جنوط الشارقة" : "Browse rims in Sharjah", href: "/rims-sharjah/", key: "sharjah" },
   { label: isAr ? "استفسر عن مقاس جنط" : "Request a rim size", href: "/#rims", key: "finder" },
 ];
 const finderLinkLabels = isAr

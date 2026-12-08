@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RimCollection from "./RimCollection.astro";
+import BranchesSection from "./BranchesSection.astro";
+const { lang = "en" } = Astro.props;
+const ar = lang === "ar";
+---
+<BaseLayout
+  lang={lang}
+  title={ar ? "جنوط سيارات في دبي والشارقة | خالد أمين تايرز" : "Alloy Wheels & Rims in Dubai and Sharjah | Khalid Amin Tyres"}
+  description={ar
+    ? "تصفّح كتالوج جنوط فرعي دبي والشارقة في صفحة واحدة. اختر الفرع وفلتر بالعلامة والمقاس وتوزيع المسامير، ثم تحقّق من التوافق عبر واتساب."
+    : "Browse alloy wheels from our Dubai and Sharjah branches in one catalogue. Filter by branch, brand, size and bolt pattern, then confirm fitment on WhatsApp."}
+>
+  <main>
+    <RimCollection branch="all" heading={ar ? "جنوط ورنقات السيارات في دبي والشارقة" : "Rims & Alloy Wheels in Dubai and Sharjah"} />
+    <BranchesSection />
+  </main>
+</BaseLayout>
