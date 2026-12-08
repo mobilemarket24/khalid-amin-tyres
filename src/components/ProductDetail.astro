@@ -292,7 +292,7 @@ const breadcrumbSchema = {
       </ol>
     </nav>
 
-    {isFourRimSet && <div class="mx-auto max-w-7xl px-5 pt-5 sm:px-8 lg:px-12"><a data-rim-back class="font-bold text-amber-300 hover:underline" href={categoryPath + "#rim-catalog"}><span aria-hidden="true">{ar ? "→" : "←"}</span> {copy("Back to rims", "العودة إلى الجنوط")}</a></div>}
+    {isFourRimSet && <div class="mx-auto max-w-7xl px-5 pt-5 sm:px-8 lg:px-12"><a data-rim-back class="font-bold text-amber-300 hover:underline" href={homePath + "rims/#rim-catalog"}><span aria-hidden="true">{ar ? "→" : "←"}</span> {copy("Back to rims", "العودة إلى الجنوط")}</a></div>}
     <section class="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:px-12 lg:py-14">
       <!-- GALLERY -->
       <div>
@@ -499,7 +499,7 @@ const breadcrumbSchema = {
     if (back && document.referrer) {
       const previous = new URL(document.referrer);
       const langPrefix = document.documentElement.lang === "ar" ? "/ar" : "";
-      if (previous.origin === location.origin && ["dubai", "sharjah"].some(city => previous.pathname === `${langPrefix}/rims-${city}/`)) {
+      if (previous.origin === location.origin && ["rims", "rims-dubai", "rims-sharjah"].some(path => previous.pathname === `${langPrefix}/${path}/`)) {
         previous.hash = "rim-catalog";
         back.href = previous.href;
       }
