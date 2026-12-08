@@ -245,6 +245,12 @@ const services = isArabic
                 class="min-h-[84px] text-sm font-semibold leading-7 text-slate-500"
               />
 
+              {service.imageKey === "services_batteries_image" && (
+                <a class="inline-flex min-h-11 items-center font-bold text-slate-800 underline underline-offset-4"
+                   href={isArabic ? "/ar/car-battery-dubai/" : "/car-battery-dubai/"}>
+                  {isArabic ? "فحص البطارية في دبي" : "Dubai battery checks"}
+                </a>
+              )}
               <div class="mt-5 h-px w-full bg-slate-100"></div>
 
               <div class="mt-4 flex items-center justify-between gap-4">

@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { business } from "../data/business";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+interface Props { lang: "en" | "ar" }
+const { lang } = Astro.props;
+const ar = lang === "ar";
+const heading = ar ? "فحص بطارية السيارة في دبي" : "Car battery checks in Dubai";
+const title = heading + (ar ? " | القوز · خالد أمين تايرز" : " | Al Quoz · Khalid Amin Tyres");
+const description = ar ? "استفسر من ورشة خالد أمين تايرز في شارع المنارة بالقوز عن فحص البطارية وخيارات الاستبدال. أرسل بيانات سيارتك واذكر ما إذا كانت تعمل عند التشغيل." : "Ask the Dubai workshop on Al Manara Street about battery checks and replacement options. Share your vehicle details and whether the car starts.";
+const check = getWhatsAppUrl("dubai", ar ? "مرحباً فريق دبي، أود الاستفسار عن فحص البطارية. ماركة السيارة والموديل: … سنة الصنع: … هل تعمل السيارة عند التشغيل؟ … ما ألاحظه: …" : "Hello Dubai team, I’d like to ask about a battery check. Make and model: … Year: … Does the car start? … What I notice: …");
+const quote = getWhatsAppUrl("dubai", ar ? "مرحباً فريق دبي، ما سعر البطارية البديلة المناسبة لسيارتي؟ الماركة والموديل: … سنة الصنع: … يرجى تأكيد التوافق والتوفر والسعر." : "Hello Dubai team, could you quote a replacement battery? Make and model: … Year: … Please confirm compatibility, availability and price.");
+const photo = "/images/dubai-battery.webp";
+---
+<BaseLayout {lang} {title} {description} image={photo}>
+  <main class="bg-[#101117] px-5 py-10 text-white sm:px-8 lg:py-16">
+    <div class="mx-auto max-w-7xl">
+      <a class="mb-5 inline-flex min-h-11 items-center text-amber-300 underline underline-offset-4" href={ar ? "/ar/#services" : "/#services"}>{ar ? "خدماتنا" : "Our services"}</a>
+      <section class="grid overflow-hidden rounded-3xl bg-[#21232d] md:grid-cols-2">
+        <div class="p-6 sm:p-10 lg:p-14">
+          <p class="font-bold text-amber-300">{ar ? "دبي · القوز ١" : "Dubai · Al Quoz 1"}</p>
+          <h1 class="mt-4 text-4xl font-black leading-tight lg:text-6xl">{heading}</h1>
+          <p class="mt-5 max-w-xl text-lg leading-8 text-slate-200">{ar ? "هل تدور السيارة بصعوبة أو لا تعمل عند التشغيل؟ أخبر فريق القوز بما تلاحظه عند محاولة تشغيلها، واستفسر عن فحص البطارية قبل زيارة الورشة." : "Does your car start slowly, or not at all? Tell our Al Quoz team what happens when you try to start it. Ask about a battery check before visiting the workshop."}</p>
+          <a class="mt-6 inline-block rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950" href={check}>{ar ? "استفسر من فرع دبي عن فحص البطارية" : "Ask Dubai about a battery check"}</a>
+        </div>
+        <figure class="relative min-h-60"><img src={photo} width="1050" height="701" alt={ar ? "أقطاب بطارية تحت غطاء محرك سيارة" : "Battery terminals under a car bonnet"} class="absolute inset-0 h-full w-full object-cover" /><figcaption class="absolute bottom-3 start-3 rounded-lg bg-black/85 px-3 py-1 text-xs text-white">{ar ? "صورة توضيحية" : "Illustrative stock photo"} · <bdi>Vladimir Srajber / Pexels</bdi></figcaption></figure>
+      </section>
+      <div class="mt-5 grid gap-5 md:grid-cols-2">
+        <section class="rounded-2xl bg-[#21232d] p-6">
+          <h2 class="text-2xl font-bold">{ar ? "تريد معرفة سعر بطارية بديلة؟" : "Looking for a replacement price?"}</h2>
+          <p class="mt-3 leading-7 text-slate-200">{ar ? "أرسل ماركة السيارة والموديل وسنة الصنع. إذا كانت لديك صورة لملصق البطارية فأرفقها ليتأكد الفريق من الملاءمة والتوفر والسعر." : "Share the make, model and year. If you have a photo of the battery label, include it so the team can confirm compatibility, availability and price."}</p>
+          <a href={quote} class="mt-3 inline-flex min-h-11 items-center font-bold text-amber-300 underline underline-offset-4">{ar ? "استفسر عن سعر بطارية بديلة" : "Ask for a replacement battery quote"}</a>
+        </section>
+        <section class="rounded-2xl bg-[#21232d] p-6">
+          <h2 class="text-2xl font-bold">{ar ? "ورشة دبي" : "Dubai workshop"}</h2>
+          <p class="mt-3 leading-7 text-slate-200">{ar ? "شارع المنارة، القوز الصناعية ١، دبي" : "Al Manara Street, Al Quoz Industrial Area 1, Dubai"}</p>
+          <bdi>{business.branches.dubai.whatsappLocal}</bdi>
+        </section>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
