@@ -12,13 +12,11 @@ const homeUrl = isAr ? "/ar/" : "/";
 const routes = getLocalizedRoutes(Astro.url.pathname);
 const langUrl = routes ? (isAr ? routes.en : routes.ar) : (isAr ? "/" : "/ar/");
 
-// Tyres are organised by tyre brand, rims by car make — both managed from the
-// admin Brands page (category field) and refreshed live below.
+// The tyre brand list is managed in Brands and refreshed live below.
+// Rims uses the catalogue filter rather than brand links in the header.
 const tyreBrands = await getBrandsByCategory("tyre");
-const rimBrands = await getBrandsByCategory("rim");
 
 const tyreBrandLinks = tyreBrands.map((b) => ({ label: b.name, href: `/tyres/${b.slug}/` }));
-const rimBrandLinks = rimBrands.map((b) => ({ label: b.name, href: `/rims/${b.slug}/` }));
 
 const serviceLinks = isAr
   ? [
@@ -66,7 +64,7 @@ const navGroups: NavGroup[] = isAr
   ? [
       { labelKey: "header_ar_nav_home", fallbackLabel: "الرئيسية", href: "/ar/" },
       { labelKey: "header_ar_nav_tyres", fallbackLabel: "الإطارات", href: "/ar/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
-      { labelKey: "header_ar_nav_rims", fallbackLabel: "الجنوط", href: "/ar/rims/", children: rimBrandLinks, wide: true, brandType: "rims" },
+      { labelKey: "header_ar_nav_rims", fallbackLabel: "الجنوط", href: "/ar/rims/", brandType: "rims" },
       { labelKey: "header_ar_nav_services", fallbackLabel: "الخدمات", href: "/ar/#services", children: serviceLinks },
       { labelKey: "header_ar_nav_branches", fallbackLabel: "الفروع", href: "/ar/#branches", children: branchLinks },
       { labelKey: "header_ar_nav_faq", fallbackLabel: "الأسئلة", href: "/ar/#faq" },
@@ -75,7 +73,7 @@ const navGroups: NavGroup[] = isAr
   : [
       { labelKey: "header_nav_home", fallbackLabel: "Home", href: "/" },
       { labelKey: "header_nav_tyres", fallbackLabel: "Tyres", href: "/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
-      { labelKey: "header_nav_rims", fallbackLabel: "Rims", href: "/rims/", children: rimBrandLinks, wide: true, brandType: "rims" },
+      { labelKey: "header_nav_rims", fallbackLabel: "Rims", href: "/rims/", brandType: "rims" },
       { labelKey: "header_nav_services", fallbackLabel: "Services", href: "/#services", children: serviceLinks },
       { labelKey: "header_nav_branches", fallbackLabel: "Branches", href: "/#branches", children: branchLinks },
       { labelKey: "header_nav_faq", fallbackLabel: "FAQ", href: "/#faq" },
@@ -147,7 +145,7 @@ const text = isAr
       <nav class="hidden items-center gap-1 lg:flex">
         {
           navGroups.map((item) =>
-            item.children ? (
+            (item.children || item.brandType === "rims") ? (
               <div class="group relative">
                 <a
                   href={localizePath(item.href, isAr)}
@@ -162,31 +160,20 @@ const text = isAr
                   class={`invisible absolute top-full z-50 ${isAr ? "right-0" : "left-0"} pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100`}
                 >
                   {item.brandType === "rims" ? (
-                    <div class="max-h-[70vh] w-[420px] overflow-auto rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50">
-                      <div class="mb-1 grid grid-cols-2 gap-1 border-b border-white/10 pb-2">
-                        {rimMenuLinks.map((link) => (
-                          <a href={localizePath(link.href, isAr)} data-rim-menu-link={link.key}
-                            class="rounded-xl px-3 py-2 text-sm font-bold text-amber-300 transition hover:bg-amber-400/10">
-                            {link.label}
-                          </a>
-                        ))}
-                      </div>
-                      <div class="grid grid-cols-2 gap-1" data-brand-list="rims"
-                        data-link-class="rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition hover:bg-amber-400/10 hover:text-amber-300">
-                        {item.children.map((child) => (
-                          <a href={localizePath(child.href, isAr)}
-                            class="rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition hover:bg-amber-400/10 hover:text-amber-300">
-                            {child.label}
-                          </a>
-                        ))}
-                      </div>
+                    <div class="grid w-56 gap-1 rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50">
+                      {rimMenuLinks.map((link) => (
+                        <a href={localizePath(link.href, isAr)} data-rim-menu-link={link.key}
+                          class="rounded-xl px-3 py-2 text-sm font-bold text-amber-300 transition hover:bg-amber-400/10">
+                          {link.label}
+                        </a>
+                      ))}
                     </div>
                   ) : <div
                     class={`max-h-[70vh] overflow-auto rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50 ${item.wide ? "grid w-[420px] grid-cols-2 gap-1" : "grid w-56 gap-1"}`}
                     data-brand-list={item.brandType}
                     data-link-class="rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition hover:bg-amber-400/10 hover:text-amber-300"
                   >
-                    {item.children.map((child) => (
+                    {item.children?.map((child) => (
                       <a
                         href={localizePath(child.href, isAr)}
                         class="rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition hover:bg-amber-400/10 hover:text-amber-300"
@@ -247,7 +234,7 @@ const text = isAr
       <nav class="grid gap-2">
         {
           navGroups.map((item) =>
-            item.children ? (
+            (item.children || item.brandType === "rims") ? (
               <div class="rounded-2xl bg-white/5">
                 {item.brandType === "rims" ? (
                   <div class="flex items-stretch">
@@ -279,12 +266,12 @@ const text = isAr
                     class="block rounded-xl px-3 py-3 text-sm font-black text-amber-300 hover:bg-white/10">
                     {item.brandType ? finderLinkLabels[item.brandType] : viewAllLabel}
                   </a>}
-                  <div
+                  {item.brandType !== "rims" && <div
                     class="grid grid-cols-2 gap-1"
                     data-brand-list={item.brandType}
                     data-link-class="rounded-xl px-3 py-3 text-sm font-bold text-slate-300 transition hover:bg-white/10 hover:text-amber-300"
                   >
-                    {item.children.map((child) => (
+                    {item.children?.map((child) => (
                       <a
                         href={localizePath(child.href, isAr)}
                         class="rounded-xl px-3 py-3 text-sm font-bold text-slate-300 transition hover:bg-white/10 hover:text-amber-300"
@@ -292,7 +279,7 @@ const text = isAr
                         {child.label}
                       </a>
                     ))}
-                  </div>
+                  </div>}
                 </div>
               </div>
             ) : (
@@ -378,7 +365,7 @@ const text = isAr
   </script>
 
   <script>
-    // Live brand menus: refresh the Tyres/Rims dropdowns from Supabase so brands
+    // Live tyre brand menu: refresh from Supabase so brands
     // added or hidden in the admin appear instantly (the dedicated brand pages
     // themselves are static and regenerate on the next deploy).
     import { createClient } from "@supabase/supabase-js";
@@ -411,7 +398,7 @@ const text = isAr
     }
 
     async function refreshBrandMenus() {
-      const lists = Array.from(document.querySelectorAll("[data-brand-list]"));
+      const lists = Array.from(document.querySelectorAll('[data-brand-list="tyres"]'));
       if (!lists.length) return;
 
       // select("*") is resilient whether or not the `category` column exists.
@@ -429,16 +416,8 @@ const text = isAr
         const c = brandCategory(b);
         return c === "tyre" || c === "both";
       });
-      const rimBrands = valid.filter((b) => {
-        const c = brandCategory(b);
-        return c === "rim" || c === "both";
-      });
-
       lists.forEach((el) => {
-        const type = el.getAttribute("data-brand-list"); // "tyres" | "rims"
-        if (type !== "tyres" && type !== "rims") return;
-
-        const items = type === "rims" ? rimBrands : tyreBrands;
+        const items = tyreBrands;
         // Don't wipe the build-time fallback list if this category has no rows
         // yet (e.g. before the category column/seed exists).
         if (!items.length) return;
@@ -448,7 +427,7 @@ const text = isAr
         el.innerHTML = items
           .map(
             (b) =>
-              `<a href="${escapeHtmlAttr(localizePath(`/${type}/${encodeURIComponent(b.slug)}/`, document.documentElement.lang === "ar"))}" class="${linkClass}">${escapeHtmlAttr(b.name)}</a>`
+              `<a href="${escapeHtmlAttr(localizePath(`/tyres/${encodeURIComponent(b.slug)}/`, document.documentElement.lang === "ar"))}" class="${linkClass}">${escapeHtmlAttr(b.name)}</a>`
           )
           .join("");
       });
