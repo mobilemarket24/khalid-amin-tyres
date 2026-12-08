@@ -6,7 +6,7 @@ export function getLocalizedRoutes(pathname: string) {
   const normalized = pathname.endsWith("/") ? pathname : pathname + "/";
   const isAr = normalized.startsWith("/ar/");
   const en = isAr ? normalized.slice(3) : normalized;
-  if (en !== "/" && en !== "/tyre-results/" && !catalogPath.test(en) && !localServicePath.test(en)) return null;
+  if (en !== "/" && en !== "/tyre-results/" && en !== "/car-battery-dubai/" && !catalogPath.test(en) && !localServicePath.test(en)) return null;
   return { en, ar: "/ar" + en, current: normalized, isAr };
 }
 
