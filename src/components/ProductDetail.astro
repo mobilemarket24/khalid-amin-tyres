@@ -12,6 +12,8 @@ const homePath = ar ? "/ar/" : "/";
 const canonical = `${SITE_URL}${homePath}products/${product.slug}/`;
 const isRim = product.product_type === "rim";
 const isTitaniaSet = product.slug === "titania-tba-pm2-17x9-5-5x127-et-38";
+const isSevenSet = product.slug === "7seven-1742-17x9-5x127-et0-matte-black";
+const isFourRimSet = isTitaniaSet || isSevenSet;
 const noun = isRim ? "جنط" : "إطار";
 const unit = isRim ? "للجنط" : "للإطار";
 const copy = (english: string, arabic: string) => ar ? arabic : english;
@@ -168,16 +170,16 @@ const descriptiveSpecs = [
   product.vehicle_type ? `نوع المركبة: ${arabicProductValue(product.vehicle_type)}.` : "",
 ].filter(Boolean).join(" ");
 const titaniaFitmentAr = "يمكن فحص التوافق مع بعض فئات جيب رانجلر JK وJL وجيب جلاديتور JT التي تستخدم نمط مسامير 5×127. هذا ليس تأكيداً للتركيب. الإزاحة −38 مم والعرض 9.5 بوصة يتطلبان التحقق من خلوص الفرامل والرفرف، وتصنيف الحمولة ومقاس الإطار بحسب سنة السيارة وفئتها وتعديلاتِها.";
-const details = ar && isTitaniaSet ? titaniaFitmentAr : ar
+const details = ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
   ? arabicModelParagraph(product.description) || descriptiveSpecs || fitmentAdvice
   : product.description;
-const summary = ar && isTitaniaSet ? "طقم من أربعة جنوط Titania TBA PM2 في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar ? summaryAr : product.short_description;
-const pageTitle = ar && isTitaniaSet ? "جنوط Titania TBA PM2 مقاس 17 | دبي والشارقة" : ar ? `${heading} في دبي والشارقة | خالد أمين تايرز` :
+const summary = ar && isSevenSet ? "طقم من أربعة جنوط 7SEVEN 1742 باللون الأسود المطفي، متوفر في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar && isTitaniaSet ? "طقم من أربعة جنوط Titania TBA PM2 في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar ? summaryAr : product.short_description;
+const pageTitle = ar && isSevenSet ? "جنوط 7SEVEN 1742 أسود مطفي مقاس 17 | دبي والشارقة" : ar && isTitaniaSet ? "جنوط Titania TBA PM2 مقاس 17 | دبي والشارقة" : ar ? `${heading} في دبي والشارقة | خالد أمين تايرز` :
   product.seo_title ||
   [brandName, product.title, product.size_display, "| Khalid Amin Tyres"]
     .filter(Boolean)
     .join(" ");
-const pageDescription = ar && isTitaniaSet ? `جنوط Titania TBA PM2 مقاس 17×9.5، مسامير 5×127 وإزاحة −38. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. تحقّق من التوافق قبل الطلب.` : ar ? [
+const pageDescription = ar && isSevenSet ? `جنوط 7SEVEN 1742 أسود مطفي، مقاس 17×9، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة.` : ar && isTitaniaSet ? `جنوط Titania TBA PM2 مقاس 17×9.5، مسامير 5×127 وإزاحة −38. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. تحقّق من التوافق قبل الطلب.` : ar ? [
   `${heading} لدى خالد أمين تايرز.`,
   hasPrice ? `السعر ${priceLabel} ${unit}.` : "",
   "اطّلع على المواصفات وتحقق من التوفر في فرعي دبي والشارقة قبل الحجز.",
@@ -188,7 +190,7 @@ const pageDescription = ar && isTitaniaSet ? `جنوط Titania TBA PM2 مقاس 
 
 const typeLabel = isRim ? copy("Rims", "الجنوط") : copy("Tyres", "الإطارات");
 const categoryPath = `${homePath}${isRim ? "rims" : "tyres"}-dubai/`;
-const brandHref = brand?.slug && !isTitaniaSet ? `${homePath}${isRim ? "rims" : "tyres"}/${brand.slug}/` : null;
+const brandHref = brand?.slug && !isFourRimSet ? `${homePath}${isRim ? "rims" : "tyres"}/${brand.slug}/` : null;
 
 // --- JSON-LD (Product + Breadcrumb) ---
 const productSchema = {
@@ -206,7 +208,7 @@ const productSchema = {
     "@type": "Offer",
     url: canonical,
     priceCurrency: "AED",
-    ...(hasPrice ? { price: isTitaniaSet ? priceValue * 4 : priceValue } : {}),
+    ...(hasPrice ? { price: isFourRimSet ? priceValue * 4 : priceValue } : {}),
     availability: schemaAvailability ? `https://schema.org/${schemaAvailability}` : undefined,
     seller: { "@id": `${SITE_URL}/#organization` },
   },
@@ -369,8 +371,8 @@ const breadcrumbSchema = {
         {hasPrice && (
           <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
             <div class="flex items-baseline gap-3">
-              <span class="text-3xl font-black text-white">{isTitaniaSet ? setOfFour : priceLabel}</span>
-              <span class="text-xs font-bold text-slate-400">{isTitaniaSet ? copy("for four rims", "لطقم من أربعة جنوط") : ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
+              <span class="text-3xl font-black text-white">{isFourRimSet ? setOfFour : priceLabel}</span>
+              <span class="text-xs font-bold text-slate-400">{isFourRimSet ? copy("for four rims", "لطقم من أربعة جنوط") : ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
             </div>
             {!isRim && (
               <p class="mt-1 text-sm font-bold text-slate-400">{copy("Set of 4:", "طقم من أربعة إطارات:")} {setOfFour}</p>
