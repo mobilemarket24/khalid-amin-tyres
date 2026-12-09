@@ -34,7 +34,7 @@ const filters = [
   { id: "pcd", label: tr("Bolt pattern","توزيع المسامير"), values: items.map(x => x.pcd) },
   { id: "finish", label: tr("Finish","التشطيب"), values: items.map(x => x.finish) },
 ];
-const finishNames: Record<string, string> = { silver: tr("Silver", "فضي"), black: tr("Matte black", "أسود مطفي"), two: tr("Two-tone", "ثنائي اللون") };
+const finishNames: Record<string, string> = { gunmetal: tr("Gunmetal grey", "رمادي معدني داكن"), silver: tr("Silver", "فضي"), black: tr("Matte black", "أسود مطفي"), two: tr("Two-tone", "ثنائي اللون") };
 const combined = branch === "all";
 const branchChoices = ["dubai", "sharjah"] as const;
 const count = combined ? items.length : items.filter(x => x.tags.includes(branch)).length;
