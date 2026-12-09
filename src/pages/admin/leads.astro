@@ -60,6 +60,7 @@ import AdminShell from "../../components/admin/AdminShell.astro";
           class="rounded-2xl border border-white/10 bg-slate-950 px-5 py-4 font-bold text-white outline-none ring-amber-300/30 transition focus:ring-4"
         >
           <option value="all">All Types</option>
+          <option value="payment_link">Payment link requests</option>
           <option value="tyre">Tyre</option>
           <option value="rim">Rim</option>
           <option value="battery">Battery</option>
@@ -230,8 +231,15 @@ import AdminShell from "../../components/admin/AdminShell.astro";
         .join("");
     }
 
+    function isPaymentLinkRequest(lead) {
+      return lead.branch_id === "sharjah" && lead.lead_type === "tyre"
+        && /^Payment link request — PL-[A-F0-9]{12}\b/.test(lead.message || "");
+    }
+
     function typeBadge(type) {
       const base = "inline-flex rounded-full px-3 py-1 text-xs font-black uppercase tracking-wide";
+
+      if (type === "payment_link") return `<span class="${base} bg-amber-500/20 text-amber-200">Payment link</span>`;
 
       if (type === "tyre") {
         return `<span class="${base} bg-amber-500/20 text-amber-200">Tyre</span>`;
@@ -305,7 +313,7 @@ import AdminShell from "../../components/admin/AdminShell.astro";
 
         const matchesSearch = !search || searchable.includes(search);
         const matchesStatus = status === "all" || lead.status === status;
-        const matchesType = type === "all" || lead.lead_type === type;
+        const matchesType = type === "all" || (type === "payment_link" ? isPaymentLinkRequest(lead) : lead.lead_type === type);
         const matchesPriority = priority === "all" || lead.priority === priority;
 
         return matchesSearch && matchesStatus && matchesType && matchesPriority;
@@ -376,7 +384,7 @@ import AdminShell from "../../components/admin/AdminShell.astro";
 
               <td class="px-5 py-5 align-top">
                 <div class="space-y-3">
-                  ${typeBadge(lead.lead_type)}
+                  ${typeBadge(isPaymentLinkRequest(lead) ? "payment_link" : lead.lead_type)}
 
                   <div>
                     <p class="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
