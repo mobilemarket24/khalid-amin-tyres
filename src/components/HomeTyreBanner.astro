@@ -11,7 +11,7 @@ const locale = arabic ? {
   compare: "قارن الموديلات والأسعار حسب المقاس.", tabby: "اسألنا عن الدفع مع",
   contact: "تواصل مع الفرع المفضّل عبر واتساب", dubai: "دبي", sharjah: "الشارقة",
   discover: "استكشف خالد أمين للإطارات", premium: "إطارات مختارة", offroad: "جنوط للطرق الوعرة", fitting: "تركيب الإطارات وضبط الزوايا",
-  alt: "سيارة دفع رباعي على الكثبان الرملية", credit: "تصوير ميتش زافيري",
+  alt: "سيارة دفع رباعي على الكثبان الرملية",
   inquiry: "مرحباً، أريد الاستفسار عن أسعار الإطارات وتوفرها.",
 } : {
   cities: "Dubai & Sharjah", first: "Tyres & Wheels", second: "for every drive.",
@@ -20,7 +20,7 @@ const locale = arabic ? {
   compare: "Compare models and prices by size.", tabby: "Ask us about paying with",
   contact: "Ask your preferred branch on WhatsApp", dubai: "Dubai", sharjah: "Sharjah",
   discover: "Explore Khalid Amin Tyres", premium: "Premium tyres", offroad: "Off-road rims", fitting: "Fitting & alignment",
-  alt: "A 4×4 driving across sand dunes", credit: "Photo: Mitesh Zaveri",
+  alt: "A 4×4 driving across sand dunes",
   inquiry: "Hi, I need tyre prices and availability from Khalid Amin Tyres.",
 };
 // Keep saved owner edits while replacing only the former stock homepage copy.
@@ -46,6 +46,7 @@ const cards = [
   {label: locale.fitting, href: "#services", image: "/images/workshop/sharjah.webp"},
 ];
 ---
+{/* Dune photo by Mitesh Zaveri, Unsplash (uV6UgAL3rKo). */}
 <section class="dune-hero" data-home-dune>
   <img class="dune-art" alt={locale.alt} width="1440" height="1800" fetchpriority="high"
     src="/images/home-dune-1440.webp"
@@ -60,7 +61,6 @@ const cards = [
       <a class="cta" href={root + "rims/"}>{locale.rims}</a>
     </div>
   </div>
-  <a class="credit" href="https://unsplash.com/photos/a-jeep-driving-through-sand-dunes-in-the-desert-uV6UgAL3rKo">{locale.credit}</a>
 </section>
 <section class="finder">
   <div class="wrap finder-layout">
@@ -105,7 +105,6 @@ const cards = [
   .cta{display:inline-flex;min-height:47px;padding-inline:17px;align-items:center;justify-content:center;font-weight:800;font-size:.875rem;border:1px solid #ffffff68;background:#111211bb;color:#fff;border-radius:3px}
   .main-cta{background:#ffce32;color:#16130c;border-color:#ffce32}
   .cta:hover{filter:brightness(1.12)}
-  .credit{position:absolute;inset-inline-end:14px;bottom:8px;color:#fff;font-size:.69rem;background:#151513bf;padding:3px 6px}
   .finder{background:#242420;border-top:3px solid #ffce32;color:#f7f5ee}
   .finder-layout{display:grid;grid-template-columns:.95fr 2.35fr .8fr;align-items:center;gap:22px;padding-block:19px}
   .finder h2{font-size:1.56rem;line-height:1.08;margin-bottom:4px;font-weight:800}
@@ -136,7 +135,7 @@ const cards = [
   @media(max-width:730px){
     .wrap{width:calc(100% - 32px)}.dune-art{inset:0 0 auto;width:100%;height:255px;object-position:50% 51%}
     .dune-hero::after,:global([dir="rtl"]) .dune-hero::after{transform:none;background:linear-gradient(0deg,#151513 48%,#15151328 69%,transparent 81%)}
-    .dune-copy{min-height:0;padding-block:179px 26px}.credit{top:7px;bottom:auto;inset-inline-end:7px}
+    .dune-copy{min-height:0;padding-block:179px 26px}
     .eyebrow{font-size:.69rem;margin-bottom:10px}.dune-hero h1{font-size:clamp(2.2rem,11.2vw,4.125rem);margin-bottom:12px}
     :global([dir="rtl"]) .dune-hero h1{font-size:clamp(2.05rem,10vw,3.9rem)}
     .intro{font-size:.94rem;margin-bottom:13px;max-width:300px}.cta{min-height:43px;padding-inline:12px}
