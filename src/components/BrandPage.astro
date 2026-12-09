@@ -71,7 +71,14 @@ const rimCopy = isArabic ? {
   empty: `No ${name} rims are listed online right now. Message us on WhatsApp for current ${name} rim sizes and pricing.`,
 };
 const copy = isTyre ? tyreCopy : rimCopy;
-const productsFirst = isTyre && brand.slug === "yokohama";
+const productsFirst = isTyre;
+const hasListedTyres = isTyre && Boolean(products?.length);
+const listingTitle = productsFirst && !hasListedTyres
+  ? isArabic ? `استفسر عن إطارات ${nameAr}` : `Enquire about ${name} tyres`
+  : copy.listing;
+const compactIntro = hasListedTyres
+  ? isArabic ? "قارن المقاسات والأسعار والتوفر في الفرعين." : "Compare sizes, prices and availability at both branches."
+  : isArabic ? "استفسر عن المقاس والتوفر لدى أي من الفرعين." : "Ask either branch about sizes and availability.";
 const brandLogo = productsFirst ? products?.find((product) => product.brands?.logo_url)?.brands?.logo_url : undefined;
 ---
 <BaseLayout title={copy.title} description={copy.description} noindex={noindex}>
@@ -85,7 +92,7 @@ const brandLogo = productsFirst ? products?.find((product) => product.brands?.lo
           )}
           <h1 class="mt-2 text-[23px] font-black leading-tight sm:text-4xl">{copy.heading}</h1>
           <p class="mt-1 text-sm text-slate-300">
-            {isArabic ? "قارن المقاسات والأسعار والتوفر في الفرعين." : "Compare sizes, prices and availability at both branches."}
+            {compactIntro}
           </p>
         </div>
       </section>
@@ -93,7 +100,7 @@ const brandLogo = productsFirst ? products?.find((product) => product.brands?.lo
       <SeoPageHero imageKey={isTyre ? "tyres_dubai_hero" : "rims_dubai_hero"} branch="dubai"
         badge={copy.badge} title={copy.heading} subtitle={copy.hero} bullets={copy.bullets} />
     )}
-    <FeaturedProductsSection catalogProducts={products ?? []} badge={copy.badge} title={copy.listing}
+    <FeaturedProductsSection catalogProducts={products ?? []} badge={copy.badge} title={listingTitle}
       subtitle={copy.subtitle} emptyText={copy.empty} compactCatalog={productsFirst} />
     {productsFirst && (
       <section data-brand-size-finder class="bg-[#101019] px-4 py-7 text-white sm:px-8 lg:px-12">
@@ -108,11 +115,13 @@ const brandLogo = productsFirst ? products?.find((product) => product.brands?.lo
       <section class="bg-[#151520] px-4 py-7 text-white sm:px-8 lg:px-12">
         <div class="mx-auto max-w-7xl space-y-3">
           <h2 class="text-2xl font-black">{isArabic ? "المقاسات والخدمات" : "Sizes and services"}</h2>
-          <p class="max-w-2xl text-slate-300">{copy.hero}</p>
-          <p class="max-w-2xl text-slate-300">{copy.subtitle}</p>
-          <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            {copy.bullets.map((bullet) => <li><span aria-hidden="true" class="text-amber-300">✓ </span>{bullet}</li>)}
-          </ul>
+          <p class="max-w-2xl text-slate-300">{hasListedTyres ? copy.hero : compactIntro}</p>
+          {hasListedTyres && <p class="max-w-2xl text-slate-300">{copy.subtitle}</p>}
+          {hasListedTyres && (
+            <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {copy.bullets.map((bullet) => <li><span aria-hidden="true" class="text-amber-300">✓ </span>{bullet}</li>)}
+            </ul>
+          )}
           <a href="#branches" class="inline-block font-bold text-amber-300 underline underline-offset-4">
             {isArabic ? "عناوين الفروع وساعات العمل" : "View branches and opening hours"}
           </a>
