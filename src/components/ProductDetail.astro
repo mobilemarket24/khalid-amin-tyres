@@ -445,7 +445,7 @@ const breadcrumbSchema = {
         {import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
           && hasPrice && ["tyre","rim"].includes(product.product_type)
           && branchBlocks.some((b) => ["in_stock","limited"].includes(b.status))
-          && <WebsiteOrderRequest ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet}
+          && <WebsiteOrderRequest ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet} productTitle={fullName}
               branches={branchBlocks.filter((b) => ["in_stock","limited"].includes(b.status)).map((b) => ({id:b.id,label:branchMeta[b.id].label}))} />}
 
         {warranty && (

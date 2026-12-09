@@ -1,8 +1,8 @@
 ---
-const { ar, slug, price, branches, fourOnly } = Astro.props;
+const { ar, slug, price, branches, fourOnly, productTitle } = Astro.props;
 const t = (a:string,b:string) => ar ? b : a;
 ---
-<details data-website-order data-slug={slug} data-unit={price} data-lang={ar ? "ar" : "en"} class="mt-5 rounded-2xl border border-white/20 bg-white/5 p-4">
+<details data-website-order data-slug={slug} data-product={productTitle} data-unit={price} data-lang={ar ? "ar" : "en"} class="mt-5 rounded-2xl border border-white/20 bg-white/5 p-4">
  <summary class="cursor-pointer font-black text-amber-300">{t("Place an order", "سجّل طلب شراء")}</summary>
  <p class="mt-3 text-sm text-slate-300">{t("No payment now. Your chosen branch will contact you to confirm stock, payment and fitting.", "لا يُخصم أي مبلغ الآن. يتواصل معك الفرع المختار لتأكيد التوفر والدفع وموعد التركيب.")}</p>
  <form hidden class="mt-4 space-y-3">
@@ -15,6 +15,14 @@ const t = (a:string,b:string) => ar ? b : a;
   <button class="rounded-xl bg-amber-400 px-4 py-2 font-black text-slate-950" type="submit">{t("Submit unpaid order", "إرسال الطلب دون دفع")}</button>
  </form>
  <p data-order-status class="mt-2 text-sm text-slate-300" role="status"></p>
+ <div data-order-downloads hidden class="mt-3">
+  <div class="flex flex-wrap items-center gap-3">
+   <a data-order-download class="rounded-xl bg-amber-400 px-4 py-2 font-black text-slate-950">{t("Download pro forma PDF", "تنزيل الفاتورة الأولية PDF")}</a>
+   <a data-order-open target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-white underline">{t("Open PDF", "فتح ملف PDF")}</a>
+  </div>
+ </div>
+ <button data-order-pdf-retry type="button" hidden class="mt-3 text-sm font-semibold text-amber-300 underline">{t("Retry PDF download", "أعد محاولة تنزيل الملف")}</button>
+ <p data-order-pdf-status class="mt-2 text-sm text-slate-300" role="status"></p>
 </details>
 <script>
  import { createClient } from "@supabase/supabase-js";
@@ -28,18 +36,48 @@ const t = (a:string,b:string) => ar ? b : a;
   const quote=()=>cents*Number(units.value)/100;
   const show=()=>{total.textContent=ar?`الإجمالي: ${quote().toFixed(2)} درهم`:`Order total: AED ${quote().toFixed(2)}`;};
   show();units.addEventListener("change",show);form.hidden=false;
+  const downloads=root.querySelector<HTMLElement>("[data-order-downloads]");
+  const download=root.querySelector<HTMLAnchorElement>("[data-order-download]");
+  const open=root.querySelector<HTMLAnchorElement>("[data-order-open]");
+  const retry=root.querySelector<HTMLButtonElement>("[data-order-pdf-retry]");
+  const pdfStatus=root.querySelector<HTMLElement>("[data-order-pdf-status]");
+  async function preparePdf(confirmed: {ref:string;product:string;units:number;unit:number;total:number;branch:string;customer:string;ar:boolean}) {
+   if (!download || !open || !downloads || !retry || !pdfStatus) return;
+   retry.hidden=true;
+   pdfStatus.textContent=ar?"جارٍ تجهيز الفاتورة الأولية…":"Preparing your pro forma PDF…";
+   try{
+    const {websiteOrderPdf}=await import("../utils/websiteOrderPdf");
+    const blob=await websiteOrderPdf(confirmed);
+    const url=URL.createObjectURL(blob);
+    download.href=open.href=url;
+    download.download=confirmed.ref+"-unpaid.pdf";
+    downloads.hidden=false;
+    pdfStatus.textContent="";
+    // Preserve the PDF when the browser temporarily puts this page in history cache.
+    addEventListener("pagehide", e=>{if(!e.persisted)URL.revokeObjectURL(url);},{once:true});
+   }catch{
+    pdfStatus.textContent=ar?"تم تسجيل الطلب. تعذر تجهيز الملف.":"Order saved. Could not prepare the PDF.";
+    retry.onclick=()=>void preparePdf(confirmed);
+    retry.hidden=false;
+   }
+  }
   form.addEventListener("submit",async e=>{
    e.preventDefault();if(btn.disabled||!form.reportValidity())return;btn.disabled=true;
    status.textContent=ar?"جارٍ تسجيل الطلب…":"Submitting order…";
    const v=new FormData(form);
    const phone=String(v.get("phone")).replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c<="٩"?0x660:0x6f0))).replace(/[\s()+-]/g,"").replace(/^00971/,"971").replace(/^05/,"9715");
    if(!/^9715\d{8}$/.test(phone)){btn.disabled=false;status.textContent=ar?"تحقق من رقم الجوال الإماراتي.":"Check your UAE mobile number.";return;}
+   const quantity=Number(units.value);
+   const expected=quote();
+   const branch=form.querySelector<HTMLSelectElement>('[name="branch"]')?.selectedOptions[0]?.textContent?.trim() ?? "";
+   const customer=String(v.get("name")).trim().replace(/\s+/g," ");
    let saved=false;
    try{
-    const {data,error}=await db.rpc("website_submit_order",{p_id:id,p_slug:root.dataset.slug,p_branch:v.get("branch"),p_units:Number(units.value),p_name:String(v.get("name")).trim(),p_phone:phone,p_language:ar?"ar":"en",p_contact:v.get("contact")==="on",p_expected_total:quote()});
-    if(error||typeof data!=="string")throw Error("request");
+    const {data,error}=await db.rpc("website_submit_order",{p_id:id,p_slug:root.dataset.slug,p_branch:v.get("branch"),p_units:quantity,p_name:customer,p_phone:phone,p_language:ar?"ar":"en",p_contact:v.get("contact")==="on",p_expected_total:expected});
+    if(error||typeof data!=="string"||!/^WEB-[A-F0-9]{32}$/.test(data))throw Error("request");
     saved=true;form.reset();form.hidden=true;
     status.textContent=ar?`سُجّل الطلب ${data}. لم يُخصم أي مبلغ.`:`Order ${data} received. No payment was taken.`;
+    void preparePdf({ ar, ref:data, product:root.dataset.product ?? "", units:quantity, unit:cents/100, total:expected, branch, customer });
    }catch{ status.textContent=ar?"تعذر التسجيل. حدّث الصفحة للتحقق من السعر والتوفر أو تواصل عبر واتساب.":"Could not confirm the order. Retry, or check price and availability with the branch on WhatsApp.";}
    finally{if(!saved)btn.disabled=false;}
   });
