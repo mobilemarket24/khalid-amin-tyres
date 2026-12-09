@@ -29,9 +29,9 @@ const content = isArabic
       notePlaceholder: "اكتب أي تفاصيل إضافية هنا...",
       submit: "إرسال الطلب عبر واتساب",
       sending: "جاري الإرسال...",
-      success: "تم حفظ الطلب. سيتم فتح واتساب الآن.",
+      success: "تم حفظ الطلب. تابع عبر واتساب لإرسال الرسالة.",
       error:
-        "لم يتم حفظ الطلب في النظام، لكن سيتم فتح واتساب لإرسال الطلب مباشرة.",
+        "لم يتم حفظ الطلب في النظام. يمكنك متابعة إرسال الرسالة مباشرة عبر واتساب.",
       types: [
         { value: "tyre", label: "إطارات", placeholder: "مثال: 275/60R20 أو Land Cruiser 2023" },
         { value: "rim", label: "رنقات", placeholder: "مثال: R20 للاند كروزر أو نيسان باترول" },
@@ -57,9 +57,9 @@ const content = isArabic
       notePlaceholder: "Write any extra details here...",
       submit: "Send Request on WhatsApp",
       sending: "Sending...",
-      success: "Request saved. WhatsApp will open now.",
+      success: "Request saved. Continue in WhatsApp to send your message.",
       error:
-        "Request was not saved in the system, but WhatsApp will open so the customer can send it directly.",
+        "The request could not be saved. You can still continue in WhatsApp to send it.",
       types: [
         { value: "tyre", label: "Tyres", placeholder: "Example: 275/60R20 or Land Cruiser 2023" },
         { value: "rim", label: "Rims", placeholder: "Example: R20 for Land Cruiser or Nissan Patrol" },
@@ -127,7 +127,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         </p>
       </div>
 
-      <div id="leadStatus" class="mt-5 hidden rounded-2xl border px-4 py-3 text-sm font-bold"></div>
+      <div id="leadStatus" role="status" aria-live="polite" class="mt-5 hidden rounded-2xl border px-4 py-3 text-sm font-bold"></div>
 
       <form id="leadRequestForm" data-default-type={initialType.value} class="mt-7 grid gap-5">
         <input type="hidden" id="leadRequestType" name="request_type" value={initialType.value} />
@@ -239,6 +239,10 @@ const initialType = content.types.find(type => type.value === defaultType) || co
           {content.submit}
         </button>
       </form>
+      <a id="leadWhatsAppContinue" target="_blank" rel="noopener noreferrer"
+        class="mt-3 hidden w-fit rounded-xl border border-amber-300/60 px-4 py-3 text-sm font-bold text-amber-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
+        {Astro.url.pathname.startsWith("/ar/") ? "متابعة عبر واتساب" : "Continue in WhatsApp"}
+      </a>
       <div class="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/15 pt-3">
         <BranchCallLink branch="sharjah" />
         <BranchCallLink branch="dubai" />
@@ -268,16 +272,16 @@ const initialType = content.types.find(type => type.value === defaultType) || co
       ? {
           sending: "جاري الإرسال...",
           submit: "إرسال الطلب عبر واتساب",
-          success: "تم حفظ الطلب. سيتم فتح واتساب الآن.",
+          success: "تم حفظ الطلب. تابع عبر واتساب لإرسال الرسالة.",
           error:
-            "لم يتم حفظ الطلب في النظام، لكن سيتم فتح واتساب لإرسال الطلب مباشرة.",
+            "لم يتم حفظ الطلب في النظام. يمكنك متابعة إرسال الرسالة مباشرة عبر واتساب.",
         }
       : {
           sending: "Sending...",
           submit: "Send Request on WhatsApp",
-          success: "Request saved. WhatsApp will open now.",
+          success: "Request saved. Continue in WhatsApp to send your message.",
           error:
-            "Request was not saved in the system, but WhatsApp will open so the customer can send it directly.",
+            "The request could not be saved. You can still continue in WhatsApp to send it.",
         };
 
     const typeLabels = {
@@ -292,6 +296,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
     const detailsInput = document.getElementById("leadDetails");
     const statusBox = document.getElementById("leadStatus");
     const submitBtn = document.getElementById("leadSubmitBtn");
+    const continueLink = document.querySelector<HTMLAnchorElement>("#leadWhatsAppContinue");
     const typeButtons = Array.from(document.querySelectorAll(".lead-type-btn"));
 
     function showLeadStatus(message, type = "success") {
@@ -437,6 +442,8 @@ const initialType = content.types.find(type => type.value === defaultType) || co
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
+      continueLink?.classList.add("hidden");
+      continueLink?.removeAttribute("href");
       const formData = new FormData(form);
 
       const data = {
@@ -479,6 +486,11 @@ const initialType = content.types.find(type => type.value === defaultType) || co
           window.open(whatsappUrl, "_blank");
         }, 900);
       } finally {
+        // A fresh tap remains available if a browser blocks the delayed popup.
+        if (continueLink) {
+          continueLink.href = whatsappUrl;
+          continueLink.classList.remove("hidden");
+        }
         submitBtn.textContent = uiText.submit;
         submitBtn.disabled = false;
       }
