@@ -1,19 +1,28 @@
 ﻿---
 import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference";
-import { tyreResultsPath } from "../utils/tyreResultsRoute";
+import { normalizeTyreBrand, tyreResultsPath } from "../utils/tyreResultsRoute";
 
 interface Props {
   defaultBranch?: "sharjah" | "dubai";
   defaultType?: "tyre" | "rim";
   tyrePickerOnly?: boolean;
   compactHome?: boolean;
+  brandSlug?: string;
+  brandName?: string;
 }
-const { defaultBranch = "sharjah", defaultType = "tyre", tyrePickerOnly = false, compactHome = false } = Astro.props;
+const {
+  defaultBranch = "sharjah", defaultType = "tyre", tyrePickerOnly = false,
+  compactHome = false, brandSlug = "", brandName = "",
+} = Astro.props;
 
 const isAr = Astro.url.pathname.startsWith("/ar");
 
 const isHome = ["/", "/ar", "/ar/"].includes(Astro.url.pathname);
-const viewTyres = isAr ? "عرض الإطارات" : "View tyres";
+const selectedBrand = normalizeTyreBrand(brandSlug);
+const brandLabel = brandName || selectedBrand;
+const viewTyres = selectedBrand
+  ? isAr ? `عرض إطارات ${brandLabel}` : `View ${brandLabel} tyres`
+  : isAr ? "عرض الإطارات" : "View tyres";
 
 const t = isAr
   ? {
@@ -173,6 +182,7 @@ const carMakes = [
 <div
   data-hero-size-search
   data-hero-results-path={tyreResultsPath(isAr)}
+  data-hero-brand={selectedBrand || undefined}
   data-hero-prefill={tyrePickerOnly ? "" : undefined}
   data-lang={isAr ? "ar" : "en"}
   class="mb-8 rounded-[2rem] border border-white/20 bg-white/10 p-3 shadow-2xl shadow-amber-500/10 backdrop-blur-xl sm:p-4 lg:mb-0"
@@ -184,12 +194,18 @@ const carMakes = [
           {t.title}
         </p>
 
-        <h2 class="mt-2 text-2xl font-black text-white">
-          {isAr ? "اختيار المقاس" : "Find Your Size"}
+        <h2 data-hero-search-heading class="mt-2 text-2xl font-black text-white">
+          {selectedBrand
+            ? isAr ? `ابحث عن مقاس إطارات ${brandLabel}` : `Search ${brandLabel} by size`
+            : isAr ? "اختيار المقاس" : "Find Your Size"}
         </h2>
 
-        <p class="mt-2 text-sm font-semibold leading-6 text-slate-400">
-          {tyrePickerOnly
+        <p data-hero-search-description class="mt-2 text-sm font-semibold leading-6 text-slate-400">
+          {selectedBrand
+            ? isAr
+              ? `ابحث عن إطارات ${brandLabel} حسب المقاس. إذا لم تجد المقاس، يمكنك عرض المقاس نفسه من علامات أخرى.`
+              : `Search ${brandLabel} tyres in your size. If none are listed, you can check the same size from other brands.`
+            : tyrePickerOnly
             ? isAr ? "اختر مقاساً آخر لعرض الإطارات المطابقة." : "Choose another size to see matching tyres."
             : isAr
               ? "اختر المقاس لعرض الإطارات والأسعار، أو أرسل استفسارك عن الرنقات عبر واتساب."
@@ -610,7 +626,7 @@ const carMakes = [
       });
 
       sendTyre?.addEventListener("click", () => {
-        const href = tyreResultsUrl(isArabic, tyreSize());
+        const href = tyreResultsUrl(isArabic, tyreSize(), root.getAttribute("data-hero-brand"));
         if (href) window.location.assign(href);
       });
 

@@ -13,6 +13,7 @@ export interface TyreMatch {
   imageAlt?: string;
   year?: number;
   brandName?: string;
+  brandSlug?: string;
   brandLogo?: string;
   origin?: string;
   vehicle?: string;
@@ -65,7 +66,7 @@ async function load(): Promise<TyreSizeIndex> {
       tire_width, tire_profile, tire_rim_diameter,
       price, price_aed, price_visible, product_type, status,
       origin, vehicle_type, season, load_index, speed_rating, run_flat, warranty_text,
-      brands ( name, logo_url ),
+      brands ( name, slug, logo_url ),
       product_images ( image_url, alt_text, is_primary ),
       product_branch_availability ( branch_id, availability_status )
     `)
@@ -104,6 +105,7 @@ async function load(): Promise<TyreSizeIndex> {
       image: primary?.image_url || "",
       imageAlt: primary?.alt_text || "",
       brandName: brand?.name || undefined,
+      brandSlug: brand?.slug || undefined,
       brandLogo: brand?.logo_url || undefined,
       origin: p.origin || undefined,
       vehicle: p.vehicle_type || undefined,
