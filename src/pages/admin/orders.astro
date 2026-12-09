@@ -1,0 +1,131 @@
+---
+import "../../styles/global.css";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import AdminShell from "../../components/admin/AdminShell.astro";
+const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
+---
+<AdminLayout title="Orders & invoices | Khalid Amin Tyres">
+ <AdminShell current="orders">
+  <section data-orders data-enabled={String(enabled)} class="space-y-5">
+   <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+    <p class="text-xs font-black uppercase tracking-widest text-amber-300">Website sales</p>
+    <h2 class="mt-2 text-3xl font-black">Orders &amp; invoices</h2>
+    <p class="mt-2 text-slate-300">Unpaid orders stay here. Confirm stock before sending a payment link. Only record payment after checking the actual transfer or provider receipt. Create the Daftra invoice only when marked paid.</p>
+   </div>
+   {!enabled && <p class="text-amber-200">Website orders are not enabled.</p>}
+   <div data-order-panel hidden class="space-y-4">
+    <div class="grid gap-3 md:grid-cols-3">
+     <label class="text-sm">Branch<select name="branch" class="mt-1 block w-full rounded-lg bg-slate-900 p-3"><option value="">Both branches</option><option value="dubai">Dubai</option><option value="sharjah">Sharjah</option></select></label>
+     <label class="text-sm">Payment<select name="status" class="mt-1 block w-full rounded-lg bg-slate-900 p-3"><option value="">All orders</option><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></label>
+     <button type="button" data-refresh class="self-end rounded-xl border border-white/20 p-3">Refresh orders</button>
+    </div>
+    <div data-order-list class="grid gap-4"></div>
+    <button data-next type="button" hidden class="rounded-xl border border-white/20 px-4 py-2">Load more</button>
+   </div>
+   <p role="status" data-panel-status class="text-slate-300"></p>
+   <template data-order-card>
+    <article class="rounded-2xl border border-white/10 bg-white/5 p-5">
+     <div class="flex flex-wrap items-center justify-between gap-3"><h3 data-ref class="break-all text-sm font-black text-amber-300"></h3><span data-state class="rounded-lg border border-white/10 px-2 py-1 text-xs font-black"></span></div>
+     <p data-product class="mt-1 font-bold"></p><p data-customer class="mt-2 text-sm text-slate-300"></p>
+     <p data-summary class="mt-1 font-semibold text-slate-200"></p>
+     <p data-accounting class="mt-2 text-sm text-slate-300"></p>
+     <a data-whatsapp rel="noopener noreferrer" target="_blank" class="mt-3 inline-block rounded-lg border border-white/20 px-3 py-2 text-sm font-bold">Open customer WhatsApp</a>
+     <form data-confirm hidden class="mt-4 space-y-2 border-t border-white/10 pt-3">
+      <div class="grid gap-2 sm:grid-cols-3">
+       <label class="text-sm">Method<select name="method" class="mt-1 block w-full rounded-lg bg-slate-900 p-2"><option value="geidea">Geidea</option><option value="bank">Bank transfer</option><option value="card">Card terminal</option><option value="cash">Cash</option></select></label>
+       <label class="text-sm">Payment reference<input name="reference" required minlength="4" maxlength="80" class="mt-1 block w-full rounded-lg bg-slate-900 p-2" /></label>
+       <label class="text-sm">Received (AED)<input name="amount" type="number" min="0.01" step="0.01" required class="mt-1 block w-full rounded-lg bg-slate-900 p-2" /></label>
+      </div>
+      <label class="block text-sm"><input type="checkbox" required /> I verified the payment and matched it to this order.</label>
+      <button class="rounded-lg bg-amber-400 px-3 py-2 font-bold text-slate-950">Confirm payment</button>
+     </form>
+     <form data-daftra hidden class="mt-4 space-y-2 border-t border-white/10 pt-3">
+      <p class="text-sm text-slate-300">After creating the Paid sales invoice in Daftra for the correct branch and warehouse, record its number here. This panel does not create a Daftra invoice.</p>
+      <label class="block text-sm">Daftra invoice number <input name="invoice" required maxlength="80" class="rounded-lg bg-slate-900 p-2" /></label>
+      <button class="rounded-lg border border-white/20 px-3 py-2 font-bold">Save Daftra reference</button>
+     </form>
+    </article>
+   </template>
+  </section>
+ </AdminShell>
+</AdminLayout>
+<script>
+ import {supabase,verifyAdminAccess} from "../../lib/supabase";
+ const root=document.querySelector<HTMLElement>("[data-orders]");
+ if(root?.dataset.enabled==="true") boot(root);
+ async function boot(root:HTMLElement){
+  const panel=root.querySelector<HTMLElement>("[data-order-panel]")!;
+  const status=root.querySelector<HTMLElement>("[data-panel-status]")!;
+  const list=root.querySelector<HTMLElement>("[data-order-list]")!;
+  const template=root.querySelector<HTMLTemplateElement>("[data-order-card]")!;
+  const next=root.querySelector<HTMLButtonElement>("[data-next]")!;
+  const branch=root.querySelector<HTMLSelectElement>('[name="branch"]')!;
+  const filter=root.querySelector<HTMLSelectElement>('[name="status"]')!;
+  const result=await verifyAdminAccess();
+  if(result!=="admin"){
+   status.textContent="Sign in with a site administrator account to view orders.";
+   if(result==="guest") location.replace("/admin/login/");
+   return;
+  }
+  const {data:role}=await supabase.rpc("website_can_review_orders");
+  const reviewer=role===true;
+  const pageSize=30;let page=0;let epoch=0;
+  panel.hidden=false;
+  const money=(n:unknown)=>`AED ${Number(n).toFixed(2)}`;
+  async function action(form:HTMLFormElement, call:()=>PromiseLike<{error:any}>){
+   const b=form.querySelector("button")!;
+   if(b.disabled||!form.reportValidity())return;
+   b.disabled=true;status.textContent="Saving…";
+   try{
+    const {error}=await call();
+    if(error){status.textContent="No change saved. Check the full amount, unique reference and reviewer access.";return;}
+    await load(true);
+   }catch{status.textContent="Could not confirm the save. Refresh before retrying.";}
+   finally{b.disabled=false;}
+  }
+  function render(order:any){
+   const frag=template.content.cloneNode(true) as DocumentFragment;
+   const fill=(selector:string,value:string)=>{frag.querySelector(selector)!.textContent=value;};
+   fill("[data-ref]",order.ref);
+   fill("[data-state]",order.status==="paid"?"Paid":order.status==="cancelled"?"Cancelled":"Unpaid");
+   fill("[data-product]",[order.product_snapshot.title,order.product_snapshot.size,order.product_snapshot.year,order.product_snapshot.sku].filter(Boolean).join(" · "));
+   fill("[data-customer]",[order.customer_name,order.phone,order.branch_id==="dubai"?"Dubai":"Sharjah"].join(" · "));
+   fill("[data-summary]",`${order.units} × ${money(order.unit_aed)} · Total ${money(order.total_aed)} · ${new Date(order.created_at).toLocaleString("en-AE",{timeZone:"Asia/Dubai"})}`);
+   fill("[data-accounting]",order.status!=="paid"?"Not sent to Daftra.":
+     [`${order.payment_method} · ref ${order.payment_ref}`,order.daftra_invoice_number?`Daftra #${order.daftra_invoice_number}`:"Ready to record in Daftra"].join(" / "));
+   const wa=frag.querySelector<HTMLAnchorElement>("[data-whatsapp]")!;
+   if(/^9715\d{8}$/.test(order.phone))wa.href=`https://wa.me/${order.phone}`;else wa.hidden=true;
+   const pay=frag.querySelector<HTMLFormElement>("[data-confirm]")!;
+   if(reviewer&&order.status==="unpaid"){
+    pay.hidden=false;
+    pay.addEventListener("submit",e=>{e.preventDefault();const form=new FormData(pay);
+     void action(pay,()=>supabase.rpc("website_confirm_payment",{p_id:order.id,p_method:form.get("method"),p_reference:form.get("reference"),p_amount:Number(form.get("amount"))}));});
+   }
+   const acc=frag.querySelector<HTMLFormElement>("[data-daftra]")!;
+   if(reviewer&&order.status==="paid"&&!order.daftra_invoice_number){
+    acc.hidden=false;
+    acc.addEventListener("submit",e=>{e.preventDefault();const form=new FormData(acc);
+     void action(acc,()=>supabase.rpc("website_record_daftra",{p_id:order.id,p_number:form.get("invoice")}));});
+   }
+   list.append(frag);
+  }
+  async function load(reset=false){
+   if(reset){page=0;list.replaceChildren();} const stamp=++epoch;
+   next.hidden=true;status.textContent="Loading orders…";
+   let q=supabase.from("website_orders").select("id,ref,created_at,branch_id,product_snapshot,customer_name,phone,units,unit_aed,total_aed,status,payment_method,payment_ref,daftra_invoice_number").order("created_at",{ascending:false}).order("id",{ascending:false});
+   if(branch.value)q=q.eq("branch_id",branch.value);if(filter.value)q=q.eq("status",filter.value);
+   try{
+    const {data,error}=await q.range(page*pageSize,(page+1)*pageSize-1);
+    if(stamp!==epoch)return;
+    if(error){status.textContent="Could not load orders. Try refreshing.";return;}
+    for(const row of data??[])render(row);
+    status.textContent=list.childElementCount?"":"No orders found.";
+    if(data?.length===pageSize){page++;next.hidden=false;}
+   }catch{if(stamp===epoch)status.textContent="Could not load orders. Try refreshing.";}
+  }
+  branch.onchange=filter.onchange=()=>{void load(true);};
+  root.querySelector("[data-refresh]")?.addEventListener("click",()=>void load(true));
+  next.onclick=()=>void load();
+  await load(true);
+ }
+</script>

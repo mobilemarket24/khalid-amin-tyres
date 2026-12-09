@@ -10,6 +10,7 @@ const navItems = [
   { key: "products", label: "Products", href: "/admin/products/" },
   { key: "brands", label: "Brands", href: "/admin/brands/" },
   { key: "branches", label: "Branches", href: "/admin/branches/" },
+  ...(import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? [{key:"orders",label:"Orders & invoices",href:"/admin/orders/"}] : []),
   { key: "leads", label: "Leads", href: "/admin/leads/" },
   { key: "site-images", label: "Site Images", href: "/admin/site-images/" },
   { key: "site-texts", label: "Site Texts", href: "/admin/site-texts/" },
