@@ -3,7 +3,7 @@ const pilotSlugs = new Set([
   "davanti-dx640-205-55zr17-95w-xl",
   "davanti-dx640-215-60r17-96h",
   "davanti-dx640-225-55zr17-101w-xl",
-  "davanti-dx640-235-45zr18-97w-xl",
+  "davanti-dx640-235-45zr17-97w-xl",
   "davanti-dx640-275-60r20-115h",
 ]);
 
