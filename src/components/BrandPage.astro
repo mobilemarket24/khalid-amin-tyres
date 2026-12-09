@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SeoPageHero from "./SeoPageHero.astro";
+import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
+import { getOptimizedImageUrl } from "../utils/images";
 import FeaturedProductsSection from "./FeaturedProductsSection.astro";
 import LeadCaptureSection from "./LeadCaptureSection.astro";
 import BranchesSection from "./BranchesSection.astro";
@@ -69,13 +71,54 @@ const rimCopy = isArabic ? {
   empty: `No ${name} rims are listed online right now. Message us on WhatsApp for current ${name} rim sizes and pricing.`,
 };
 const copy = isTyre ? tyreCopy : rimCopy;
+const productsFirst = isTyre && brand.slug === "yokohama";
+const brandLogo = productsFirst ? products?.find((product) => product.brands?.logo_url)?.brands?.logo_url : undefined;
 ---
 <BaseLayout title={copy.title} description={copy.description} noindex={noindex}>
   <main>
-    <SeoPageHero imageKey={isTyre ? "tyres_dubai_hero" : "rims_dubai_hero"} branch="dubai"
-      badge={copy.badge} title={copy.heading} subtitle={copy.hero} bullets={copy.bullets} />
+    {productsFirst ? (
+      <section data-brand-compact-intro class="border-b border-white/10 bg-[#101019] px-4 pb-4 pt-5 text-white sm:px-8 sm:py-6 lg:px-12">
+        <div class="mx-auto max-w-7xl">
+          {brandLogo && (
+            <img src={getOptimizedImageUrl(brandLogo, 180)} alt={name} width="105" height="33"
+              class="h-[33px] w-[105px] rounded-md bg-white object-contain px-2 py-1.5" />
+          )}
+          <h1 class="mt-2 text-[23px] font-black leading-tight sm:text-4xl">{copy.heading}</h1>
+          <p class="mt-1 text-sm text-slate-300">
+            {isArabic ? "قارن المقاسات والأسعار والتوفر في الفرعين." : "Compare sizes, prices and availability at both branches."}
+          </p>
+        </div>
+      </section>
+    ) : (
+      <SeoPageHero imageKey={isTyre ? "tyres_dubai_hero" : "rims_dubai_hero"} branch="dubai"
+        badge={copy.badge} title={copy.heading} subtitle={copy.hero} bullets={copy.bullets} />
+    )}
     <FeaturedProductsSection catalogProducts={products ?? []} badge={copy.badge} title={copy.listing}
-      subtitle={copy.subtitle} emptyText={copy.empty} />
+      subtitle={copy.subtitle} emptyText={copy.empty} compactCatalog={productsFirst} />
+    {productsFirst && (
+      <section data-brand-size-finder class="bg-[#101019] px-4 py-7 text-white sm:px-8 lg:px-12">
+        <div class="mx-auto max-w-7xl">
+          <div class="max-w-xl">
+            <HeroSizeSearchBox defaultBranch="dubai" />
+          </div>
+        </div>
+      </section>
+    )}
+    {productsFirst && (
+      <section class="bg-[#151520] px-4 py-7 text-white sm:px-8 lg:px-12">
+        <div class="mx-auto max-w-7xl space-y-3">
+          <h2 class="text-2xl font-black">{isArabic ? "المقاسات والخدمات" : "Sizes and services"}</h2>
+          <p class="max-w-2xl text-slate-300">{copy.hero}</p>
+          <p class="max-w-2xl text-slate-300">{copy.subtitle}</p>
+          <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {copy.bullets.map((bullet) => <li><span aria-hidden="true" class="text-amber-300">✓ </span>{bullet}</li>)}
+          </ul>
+          <a href="#branches" class="inline-block font-bold text-amber-300 underline underline-offset-4">
+            {isArabic ? "عناوين الفروع وساعات العمل" : "View branches and opening hours"}
+          </a>
+        </div>
+      </section>
+    )}
     {brandContent && <BrandContentSection brandName={name} content={brandContent} />}
     {arabicGuide && (
       <section class="bg-white px-5 py-16 sm:px-8 lg:px-12">

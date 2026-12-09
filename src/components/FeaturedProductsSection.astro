@@ -19,6 +19,7 @@ interface Props {
   title?: string;
   subtitle?: string;
   emptyText?: string;
+  compactCatalog?: boolean;
 }
 
 const {
@@ -32,6 +33,7 @@ const {
   title,
   subtitle,
   emptyText,
+  compactCatalog = false,
 } = Astro.props;
 
 const isArabic = Astro.url.pathname.startsWith("/ar");
@@ -348,7 +350,7 @@ function renderCard(product: any) {
       </div>
 
       <div class="relative mt-1 px-5">
-        <a href="${escapeHtml(productUrl)}" class="block h-44 w-full overflow-hidden">
+        <a href="${escapeHtml(productUrl)}" class="block ${compactCatalog ? "h-[132px] sm:h-44" : "h-44"} w-full overflow-hidden">
           <img
             src="${escapeHtml(optimizedImageUrl)}"
             ${optimizedImageSrcSet ? `srcset="${escapeHtml(optimizedImageSrcSet)}" sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 25vw"` : ""}
@@ -466,27 +468,28 @@ const gridHtml = visibleProducts.map(renderCard).join("");
 const hasProducts = visibleProducts.length > 0;
 
 const bodyHtml = hasProducts
-  ? `<div class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">${gridHtml}</div>`
+  ? `<div class="${compactCatalog ? "mt-3 sm:mt-5" : "mt-10"} grid gap-6 md:grid-cols-2 xl:grid-cols-4">${gridHtml}</div>`
   : `<div class="mt-10 rounded-[2rem] border border-white/10 bg-white/10 p-8 text-center font-bold text-slate-300">${escapeHtml(fetchError || text.empty)}</div>`;
 ---
 
-<section class="relative overflow-hidden bg-slate-950 px-5 py-16 text-white sm:px-8 lg:px-12">
+<section data-brand-products={compactCatalog ? "" : undefined}
+  class:list={["relative overflow-hidden bg-slate-950 text-white sm:px-8 lg:px-12", compactCatalog ? "px-4 pb-7 pt-4 sm:pb-12 sm:pt-6" : "px-5 py-16"]}>
   <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.14),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(239,68,68,0.12),transparent_35%)]"></div>
 
   <div class="relative mx-auto max-w-7xl">
-    <div data-animate class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div data-animate={compactCatalog ? undefined : ""} class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        <span class="inline-flex rounded-full bg-amber-400 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-slate-950">
+        {!compactCatalog && <span class="inline-flex rounded-full bg-amber-400 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-slate-950">
           {text.badge}
-        </span>
+        </span>}
 
-        <h2 class="mt-5 text-3xl font-black leading-tight sm:text-4xl">
+        <h2 class:list={["font-black leading-tight", compactCatalog ? "text-[22px] sm:text-3xl" : "mt-5 text-3xl sm:text-4xl"]}>
           {text.title}
         </h2>
 
-        <p class="mt-4 max-w-2xl text-base font-semibold leading-8 text-slate-400">
+        {!compactCatalog && <p class="mt-4 max-w-2xl text-base font-semibold leading-8 text-slate-400">
           {text.subtitle}
-        </p>
+        </p>}
       </div>
     </div>
 
