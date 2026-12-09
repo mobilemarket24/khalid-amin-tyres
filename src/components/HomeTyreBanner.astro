@@ -1,42 +1,147 @@
 ---
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
+import { getSiteText } from "../lib/siteContent";
+import { getWhatsAppUrl } from "../utils/whatsapp";
 const { arabic = false } = Astro.props;
+const root = arabic ? "/ar/" : "/";
+const locale = arabic ? {
+  cities: "دبي والشارقة", first: "إطارات وجنوط", second: "لكل طريق.",
+  intro: "من مشاوير كل يوم إلى الكثبان. اعثر على الإطارات المناسبة وتصفّح تشكيلتنا من الجنوط.",
+  find: "ابحث حسب مقاس الإطار", rims: "تصفّح الجنوط", size: "اعثر على مقاس إطارك",
+  compare: "قارن الموديلات والأسعار حسب المقاس.", tabby: "اسألنا عن الدفع مع",
+  contact: "تواصل مع الفرع المفضّل عبر واتساب", dubai: "دبي", sharjah: "الشارقة",
+  discover: "استكشف خالد أمين للإطارات", premium: "إطارات مختارة", offroad: "جنوط للطرق الوعرة", fitting: "تركيب الإطارات وضبط الزوايا",
+  alt: "سيارة دفع رباعي على الكثبان الرملية", credit: "تصوير ميتش زافيري",
+  inquiry: "مرحباً، أريد الاستفسار عن أسعار الإطارات وتوفرها.",
+} : {
+  cities: "Dubai & Sharjah", first: "Tyres & Wheels", second: "for every drive.",
+  intro: "From the daily drive to the dunes. Find the right tyres and explore our wheel collection.",
+  find: "Find Tyres by Size", rims: "Explore Rims", size: "Find your tyre size",
+  compare: "Compare models and prices by size.", tabby: "Ask us about paying with",
+  contact: "Ask your preferred branch on WhatsApp", dubai: "Dubai", sharjah: "Sharjah",
+  discover: "Explore Khalid Amin Tyres", premium: "Premium tyres", offroad: "Off-road rims", fitting: "Fitting & alignment",
+  alt: "A 4×4 driving across sand dunes", credit: "Photo: Mitesh Zaveri",
+  inquiry: "Hi, I need tyre prices and availability from Khalid Amin Tyres.",
+};
+// Keep saved owner edits while replacing only the former stock homepage copy.
+async function edited(key: string, fallback: string, previous: string[]) {
+  const value = (await getSiteText(key, fallback)).trim();
+  const clean = (copy: string) => copy.replace(/\s+/g, " ").trim();
+  return !value || previous.some(copy => clean(value) === clean(copy)) ? fallback : value;
+}
+const [heroFirst, heroSecond, heroIntro] = await Promise.all([
+  arabic ? edited("home_ar_hero_title", locale.first, ["إطارات ورنقات في دبي والشارقة", "إطارات وجنوط في دبي والشارقة"]) : edited("home_hero_title_line1", locale.first, ["Tyres & Rims"]),
+  arabic ? Promise.resolve(locale.second) : edited("home_hero_title_line2", locale.second, ["in Dubai & Sharjah"]),
+  arabic ? edited("home_ar_hero_subtitle", locale.intro, [
+    "اختر مقاس الإطار، وقارن الموديلات والأسعار، ثم تواصل مع الفرع المناسب لك. للاستفسار عن الرنقات، أرسل مقاس الرنق أو موديل السيارة عبر واتساب.",
+    "اختر مقاس الإطار، مقاس الرنق أو موديل السيارة واحصل على سعر اليوم بسرعة عبر واتساب.",
+  ]) : edited("home_hero_subtitle", locale.intro, [
+    "Choose your tyre size, compare models and prices, then contact your preferred branch. For rims, send us your rim size or car model on WhatsApp.",
+    "Choose your tyre size, rim size or car model and get today's pricing on WhatsApp.",
+  ]),
+]);
+const cards = [
+  {label: locale.premium, href: "#tyres", image: "/images/home-tyre-tread-720.webp"},
+  {label: locale.offroad, href: root + "rims/", image: "/images/wheels/method-1056-silver-17x8-5-5x127-et0.jpg"},
+  {label: locale.fitting, href: "#services", image: "/images/workshop/sharjah.webp"},
+];
 ---
-<section class="hero relative isolate overflow-hidden bg-[#10151d] text-white">
-  <!-- Stock photograph by Rob Wingate, Unsplash CTwQiFlpgrM. -->
-  <img class="tread" alt="" width="1600" height="1066" fetchpriority="high"
-    src="/images/home-tyre-tread-1600.webp"
-    srcset="/images/home-tyre-tread-720.webp 720w, /images/home-tyre-tread-1600.webp 1600w"
-    sizes="(max-width: 740px) 100vw, 72vw" />
-  <div class="shade"></div>
-  <div class="relative mx-auto max-w-7xl px-4 pb-9 pt-8 sm:px-8 lg:px-12">
-    <div class="intro"><slot name="intro" /></div>
-    <div class="finder mt-4 max-w-[460px] rounded-3xl border border-white/20 bg-[#10151d]/95 p-3">
-      <HeroSizeSearchBox />
-      <p class="mt-3 flex items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-sm font-bold text-slate-900">
-        <span>{arabic ? "اسألنا عن الدفع مع" : "Ask us about paying with"}</span>
-        <img src="/images/tabby-badge.svg" alt={arabic ? "تابي" : "Tabby"} width="92" height="36" />
-      </p>
+<section class="dune-hero" data-home-dune>
+  <img class="dune-art" alt={locale.alt} width="1440" height="1800" fetchpriority="high"
+    src="/images/home-dune-1440.webp"
+    srcset="/images/home-dune-720.webp 720w, /images/home-dune-1440.webp 1440w"
+    sizes="(max-width: 730px) 100vw, 67vw" />
+  <div class="wrap dune-copy">
+    <p class="eyebrow">{locale.cities}</p>
+    <h1>{heroFirst}<br/><em>{heroSecond}</em></h1>
+    <p class="intro">{heroIntro}</p>
+    <div class="buttons">
+      <a class="cta main-cta" href="#tyres">{locale.find}</a>
+      <a class="cta" href={root + "rims/"}>{locale.rims}</a>
     </div>
-    <div class="max-w-xl"><slot name="details" /></div>
+  </div>
+  <a class="credit" href="https://unsplash.com/photos/a-jeep-driving-through-sand-dunes-in-the-desert-uV6UgAL3rKo">{locale.credit}</a>
+</section>
+<section class="finder">
+  <div class="wrap finder-layout">
+    <div><h2>{locale.size}</h2><p>{locale.compare}</p></div>
+    <HeroSizeSearchBox compactHome />
+    <p class="tabby"><span>{locale.tabby}</span><img src="/images/tabby-badge.svg" alt={arabic ? "تابي" : "Tabby"} width="65" height="25"/></p>
+  </div>
+</section>
+<div class="wrap contact-row">
+  <span>{locale.contact}</span>
+  <div>
+    <a href={getWhatsAppUrl("dubai", locale.inquiry)} target="_blank" rel="noopener noreferrer">{locale.dubai}</a>
+    <a href={getWhatsAppUrl("sharjah", locale.inquiry)} target="_blank" rel="noopener noreferrer">{locale.sharjah}</a>
+  </div>
+</div>
+<section class="wrap paths">
+  <h2>{locale.discover}</h2>
+  <div class="cards">
+    {cards.map(({label,href,image}) => (
+      <a href={href} class="path-card">
+        <img src={image} alt="" loading="lazy" decoding="async" width="640" height="360" />
+        <span>{label}</span>
+      </a>
+    ))}
   </div>
 </section>
 <style>
-  .tread { position:absolute; inset-block-start:0; inset-inline-end:0; width:74%; height:100%; object-fit:cover; object-position:52% center; }
-  .shade { position:absolute; inset:0; background:linear-gradient(90deg,#10151d 25%,#10151de8 36%,#10151d20 68%); }
-  :global([dir="rtl"]) .shade { background:linear-gradient(270deg,#10151d 25%,#10151de8 36%,#10151d20 68%); }
-  .finder :global([data-hero-size-search]) { margin-bottom:0; padding:.5rem; }
-  .finder :global([data-hero-size-search] > div) { padding:1rem; }
-  .finder :global([data-hero-panel="tyre"] select) { min-height:44px; }
-  @media(max-width:740px) {
-    .finder { padding:.5rem; }
-    .finder :global([data-hero-size-search] > div) { padding:.75rem; }
-    .finder :global([data-hero-size-search] .mb-5) { margin-bottom:.65rem; }
-    .finder :global([data-hero-size-search] .mt-2) { margin-top:.3rem; }
-    .finder :global([data-hero-size-search] p) { line-height:1.35; }
-
-    .tread { width:100%; height:240px; object-position:center 43%; }
-    .hero .shade { background:linear-gradient(180deg,#10151d33,#10151da8 115px,#10151d 235px); }
-    .intro :global(h1) { font-size:1.9rem; margin-top:.5rem; }
+  .wrap{width:min(calc(100% - 100px),1420px);margin-inline:auto}
+  .dune-hero{isolation:isolate;position:relative;overflow:hidden;background:#151513;color:#f7f5ee}
+  .dune-art{position:absolute;inset-block:0;inset-inline-end:0;z-index:-2;width:67%;height:100%;object-fit:cover;object-position:50% 55%;filter:saturate(.88) contrast(1.08)}
+  .dune-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#141412 2%,#141412 28%,#141412e8 39%,#17161460 55%,transparent 76%),linear-gradient(0deg,#14141270,transparent 35%)}
+  :global([dir="rtl"]) .dune-hero::after{transform:scaleX(-1)}
+  .dune-copy{min-height:530px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-block:55px 76px}
+  .eyebrow{color:#ffce32;font-size:.8125rem;letter-spacing:.2em;font-weight:800;text-transform:uppercase;margin-bottom:15px;display:flex;align-items:center;gap:9px}
+  .eyebrow::before{content:"";width:17px;height:3px;background:#ffce32}
+  h1{font:950 clamp(2.875rem,6vw,6.19rem)/.9 Arial,sans-serif;letter-spacing:-.064em;text-transform:uppercase;margin-bottom:17px}
+  h1 em{font-style:normal;color:#ffce32}
+  :global([dir="rtl"]) h1{font-family:inherit;font-size:clamp(2.7rem,6vw,5.2rem);letter-spacing:0;line-height:1.1}
+  :global([dir="rtl"]) .eyebrow{letter-spacing:0}
+  .intro{max-width:365px;color:#e1ddd4;font-size:1.0625rem;margin-bottom:24px}
+  .buttons{display:flex;flex-wrap:wrap;gap:10px}
+  .cta{display:inline-flex;min-height:47px;padding-inline:17px;align-items:center;justify-content:center;font-weight:800;font-size:.875rem;border:1px solid #ffffff68;background:#111211bb;color:#fff;border-radius:3px}
+  .main-cta{background:#ffce32;color:#16130c;border-color:#ffce32}
+  .cta:hover{filter:brightness(1.12)}
+  .credit{position:absolute;inset-inline-end:14px;bottom:8px;color:#fff;font-size:.69rem;background:#151513bf;padding:3px 6px}
+  .finder{background:#242420;border-top:3px solid #ffce32;color:#f7f5ee}
+  .finder-layout{display:grid;grid-template-columns:.95fr 2.35fr .8fr;align-items:center;gap:22px;padding-block:19px}
+  .finder h2{font-size:1.56rem;line-height:1.08;margin-bottom:4px;font-weight:800}
+  .finder p{color:#dedbd0;font-size:.875rem}
+  .tabby{display:flex;align-items:center;gap:8px;padding-inline-start:14px;border-inline-start:1px solid #ffffff2b}
+  .tabby img{width:65px;height:auto}
+  .finder :global([data-hero-size-search]),.finder :global([data-hero-size-search] > div){background:transparent;border:0;box-shadow:none;padding:0;margin:0;border-radius:0;backdrop-filter:none}
+  .finder :global([data-hero-tabs]){display:flex;gap:8px;margin-bottom:7px}
+  .finder :global([data-hero-tab]){font-size:.8rem;line-height:1;padding:6px 11px;min-height:28px;border-radius:3px;scroll-margin-top:105px}
+  .finder :global([data-hero-tab][aria-pressed="true"]){background:#ffce32;color:#15130e}
+  .finder :global([data-hero-panel="tyre"]:not(.hidden)){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+  .finder :global([data-hero-panel="tyre"] > *){margin-block:0}
+  .finder :global([data-hero-panel] select){color:#fff;background:#171716;border:1px solid #625f55;border-radius:3px;padding:7px;min-height:43px}
+  .finder :global([data-hero-panel] label){font-size:.77rem;text-transform:none;letter-spacing:0;color:#e7e3d7;margin-bottom:4px}
+  .finder :global([data-hero-send-tyre]){min-height:43px;padding:5px 13px;font-size:.875rem;background:#ffce32;border-radius:3px}
+  .finder :global(button:focus-visible),.finder :global(select:focus-visible),.cta:focus-visible{outline:3px solid #ffce32;outline-offset:3px}
+  .contact-row{padding-block:15px;border-bottom:1px solid #ffffff26;font-size:.875rem;color:#ddd9cf;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+  .contact-row div{display:flex;gap:15px}
+  .contact-row a{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+  .paths{padding-block:29px 38px;color:#f7f5ee}
+  .paths h2{font-size:clamp(1.56rem,3vw,2.68rem);font-weight:900;line-height:1.13;margin-bottom:13px}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .path-card{height:180px;position:relative;isolation:isolate;overflow:hidden;background:#222;display:flex;align-items:end;padding:15px 17px;border:1px solid #ffffff26;font-weight:900;font-size:1.25rem}
+  .path-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+  .path-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0d0d0de8,transparent 85%)}
+  .path-card:hover{border-color:#ffce32}
+  @media(max-width:1040px){.wrap{width:calc(100% - 56px)}.finder-layout{grid-template-columns:1fr 2fr;gap:12px}.tabby{border:0;padding:0}.dune-copy{min-height:480px}}
+  @media(max-width:730px){
+    .wrap{width:calc(100% - 32px)}.dune-art{inset:0 0 auto;width:100%;height:255px;object-position:50% 51%}
+    .dune-hero::after,:global([dir="rtl"]) .dune-hero::after{transform:none;background:linear-gradient(0deg,#151513 48%,#15151328 69%,transparent 81%)}
+    .dune-copy{min-height:0;padding-block:179px 26px}.credit{top:7px;bottom:auto;inset-inline-end:7px}
+    .eyebrow{font-size:.69rem;margin-bottom:10px}.dune-hero h1{font-size:clamp(2.2rem,11.2vw,4.125rem);margin-bottom:12px}
+    :global([dir="rtl"]) .dune-hero h1{font-size:clamp(2.05rem,10vw,3.9rem)}
+    .intro{font-size:.94rem;margin-bottom:13px;max-width:300px}.cta{min-height:43px;padding-inline:12px}
+    .finder-layout{grid-template-columns:1fr;padding-block:16px}.finder h2{font-size:1.44rem}.tabby img{width:59px}
+    .finder :global([data-hero-panel="tyre"]:not(.hidden)){grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr;gap:9px}.path-card{height:122px}.paths{padding-block:23px}
   }
 </style>

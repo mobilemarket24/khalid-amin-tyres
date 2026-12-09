@@ -1,27 +1,14 @@
-﻿---
-import BranchCallLink from "../../components/BranchCallLink.astro";
-import { business } from "../../data/business";
+---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import EidAlEtihadBanner from "../../components/EidAlEtihadBanner.astro";
 import HomeTyreBanner from "../../components/HomeTyreBanner.astro";
-import DynamicSiteText from "../../components/DynamicSiteText.astro";
 import ServicesSection from "../../components/ServicesSection.astro";
 import FeaturedProductsSection from "../../components/FeaturedProductsSection.astro";
 import LeadCaptureSection from "../../components/LeadCaptureSection.astro";
 import BranchesSection from "../../components/BranchesSection.astro";
 import FAQSection from "../../components/FAQSection.astro";
 import FinalCtaSection from "../../components/FinalCtaSection.astro";
-import { getWhatsAppUrl } from "../../utils/whatsapp";
 
-const sharjahWhatsApp = getWhatsAppUrl(
-  "sharjah",
-  "Hi, I need tyre price and availability from Khalid Amin Tyres Sharjah."
-);
-
-const dubaiWhatsApp = getWhatsAppUrl(
-  "dubai",
-  "Hi, I need tyre price and availability from Khalid Amin Tyres Dubai."
-);
 ---
 
 <BaseLayout
@@ -32,126 +19,7 @@ const dubaiWhatsApp = getWhatsAppUrl(
 >
   <main>
     <EidAlEtihadBanner lang="ar" />
-    <HomeTyreBanner arabic>
-      <div slot="intro">
-        <DynamicSiteText
-            textKey="home_ar_hero_badge"
-            fallback="إطارات فاخرة • رنقات • فرعين"
-            as="div"
-            class="inline-flex rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-xs font-black uppercase tracking-[0.24em] text-amber-300 backdrop-blur-xl"
-          />
-
-          <DynamicSiteText
-            textKey="home_ar_hero_title"
-            fallback="إطارات ورنقات في دبي والشارقة"
-            as="h1"
-            class="mt-6 max-w-3xl text-4xl font-black leading-[1.08] sm:text-5xl lg:text-7xl"
-          />
-      </div>
-      <div slot="details">
-        <DynamicSiteText
-            textKey="home_ar_hero_subtitle"
-            fallback="اختر مقاس الإطار، وقارن الموديلات والأسعار، ثم تواصل مع الفرع المناسب لك. للاستفسار عن الرنقات، أرسل مقاس الرنق أو موديل السيارة عبر واتساب."
-            replacedCopy="اختر مقاس الإطار، مقاس الرنق أو موديل السيارة واحصل على سعر اليوم بسرعة عبر واتساب."
-            as="p"
-            class="mt-6 max-w-xl text-lg font-semibold leading-9 text-slate-200"
-          />
-
-          <div class="mt-6 grid max-w-xl gap-3 text-sm font-semibold text-slate-100 sm:grid-cols-2">
-            <div class="flex items-center gap-3">
-              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[10px] font-black text-slate-950">
-                ✓
-              </span>
-
-              <DynamicSiteText
-                textKey="home_ar_hero_bullet_1"
-                fallback="إطارات فاخرة"
-                as="span"
-              />
-            </div>
-
-            <div class="flex items-center gap-3">
-              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[10px] font-black text-slate-950">
-                ✓
-              </span>
-
-              <DynamicSiteText
-                textKey="home_ar_hero_bullet_2"
-                fallback="رنقات وألوي ويلز"
-                as="span"
-              />
-            </div>
-
-            <div class="flex items-center gap-3">
-              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[10px] font-black text-slate-950">
-                ✓
-              </span>
-
-              <DynamicSiteText
-                textKey="home_ar_hero_bullet_3"
-                fallback="تركيب وميزان"
-                as="span"
-              />
-            </div>
-
-            <div class="flex items-center gap-3">
-              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[10px] font-black text-slate-950">
-                ✓
-              </span>
-
-              <DynamicSiteText
-                textKey="home_ar_hero_bullet_4"
-                fallback="رد سريع عبر واتساب"
-                as="span"
-              />
-            </div>
-          </div>
-
-          <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-            <a
-              href={sharjahWhatsApp}
-              target="_blank"
-              rel="noreferrer"
-              class="rounded-2xl bg-amber-400 px-7 py-4 text-center font-black text-slate-950 shadow-xl shadow-amber-400/20 transition hover:bg-amber-300"
-            >
-              واتساب الشارقة
-              <span class="block text-xs font-black opacity-80"><bdi dir="ltr">{business.branches.sharjah.whatsappLocal}</bdi></span>
-            </a>
-
-            <a
-              href={dubaiWhatsApp}
-              target="_blank"
-              rel="noreferrer"
-              class="rounded-2xl bg-red-500 px-7 py-4 text-center font-black text-white shadow-xl shadow-red-500/20 transition hover:bg-red-400"
-            >
-              واتساب دبي
-              <span class="block text-xs font-black opacity-90"><bdi dir="ltr">{business.branches.dubai.whatsappLocal}</bdi></span>
-            </a>
-          </div>
-
-          <div class="mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
-            <div class="rounded-[1.6rem] border border-white/10 bg-[#0e0e12]/65 p-5 backdrop-blur-xl">
-              <p class="text-xs font-black uppercase tracking-[0.22em] text-amber-300">
-                فرع الشارقة
-              </p>
-              <BranchCallLink branch="sharjah" />
-              <p class="mt-2 text-sm font-semibold text-slate-300">
-                {business.branches.sharjah.hoursAr}
-              </p>
-            </div>
-
-            <div class="rounded-[1.6rem] border border-white/10 bg-[#0e0e12]/65 p-5 backdrop-blur-xl">
-              <p class="text-xs font-black uppercase tracking-[0.22em] text-red-300">
-                فرع دبي
-              </p>
-              <BranchCallLink branch="dubai" />
-              <p class="mt-2 text-sm font-semibold text-slate-300">
-                مفتوح 9:00 صباحاً - 2:00 بعد منتصف الليل
-              </p>
-            </div>
-          </div>
-      </div>
-    </HomeTyreBanner>
+    <HomeTyreBanner arabic />
 
     <ServicesSection />
     <FeaturedProductsSection />
