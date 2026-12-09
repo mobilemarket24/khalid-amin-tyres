@@ -1,4 +1,5 @@
 ---
+import GoogleAnalytics from "./GoogleAnalytics.astro";
 import { business } from "../data/business";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 
@@ -52,6 +53,11 @@ const copy = {
     msg:'مرحباً فرع الشارقة، أود التحقق من مقاس إطارات نيسان باترول من ملصق باب السائق.'}
 };
 const t = copy[lang];
+const description = arabic
+  ? "دليل مقاسات إطارات نيسان باترول في الشارقة. تحقّق من فئة السيارة وملصق باب السائق قبل اختيار الإطار."
+  : "Nissan Patrol tyre sizes in Sharjah. Compare example Patrol grades and confirm the correct size on your driver's door label before choosing tyres.";
+const canonicalUrl = arabic ? arabicUrl : english;
+const socialImage = new URL("/og-image.jpg", Astro.site!);
 const productPath = (arabic ? "/ar" : "") + "/products/bridgestone-dueler-h-t-d684-275-60r20-115h-2026/";
 const grades = [
   ["XE", "265/70R18"],
@@ -66,7 +72,18 @@ const whatsapp = getWhatsAppUrl("sharjah", t.msg);
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{t.title}</title>
-  <meta name="description" content={t.intro} />
+  <meta name="description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={business.displayName} />
+  <meta property="og:title" content={t.title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalUrl.href} />
+  <meta property="og:locale" content={arabic ? "ar_AE" : "en_AE"} />
+  <meta property="og:locale:alternate" content={arabic ? "en_AE" : "ar_AE"} />
+  <meta property="og:image" content={socialImage.href} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={socialImage.href} />
+  <GoogleAnalytics />
   <link rel="canonical" href={arabic ? arabicUrl : english} />
   <link rel="alternate" hreflang="en-AE" href={english} />
   <link rel="alternate" hreflang="ar-AE" href={arabicUrl} />

@@ -22,7 +22,7 @@ const message = ar
         <a class="mt-6 inline-block rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950" href={getWhatsAppUrl(branch, message)}>{content.action}</a>
       </div>
       <figure class="flex flex-col">
-        <img class="h-56 w-full flex-1 object-cover md:min-h-80" src={`/images/workshop/${branch}.webp`} alt="" width={branch === "dubai" ? 860 : 960} height={branch === "dubai" ? 690 : 752} />
+        <img class="h-56 w-full flex-1 object-cover md:min-h-80" src={`/images/workshop/${branch}.webp`} alt={branch === "dubai" ? (ar ? "يد فني ترتدي قفازاً قرب جنط سيارة" : "A technician’s gloved hand beside a car wheel") : ""} width={branch === "dubai" ? 860 : 960} height={branch === "dubai" ? 690 : 752} />
         <figcaption class="bg-black px-4 py-2 text-sm">{ar ? "صورة توضيحية لأعمال على عجلة سيارة. لا تُظهر فرعنا أو عملية ضبط الزوايا." : "Illustrative wheel-service photo. Our branch and the alignment procedure are not pictured."}</figcaption>
       </figure>
     </div>
