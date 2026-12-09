@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {handler} from "../netlify/functions/payment-link-request.mjs";
+const input={requestId:"32e5970f-335d-490d-9b66-1a1948e81723",name:"Example Customer",phone:"٠٥٠ ٠٠٠ ٠٠٠٠",language:"en",quantity:4,consent:true,website:""};
+const submit=(body, origin="https://khalidamintyres.com")=>handler({httpMethod:"POST",headers:{origin},body:JSON.stringify(body)});
+test("unpaid request records only one new Sharjah lead; payment fields cannot be injected",async()=>{
+ process.env.PUBLIC_SUPABASE_URL="https://db.invalid";process.env.PUBLIC_SUPABASE_ANON_KEY="fixture-only";
+ const writes=new Map();const calls=[];
+ let productAvailable=true;
+ globalThis.fetch=async(url,opts)=>{
+  calls.push(new URL(url).pathname);
+  if(url.includes("/products?"))return Response.json([{id:"product-one",title:"Yokohama ES32",size_display:"195/65R15",price:230,product_branch_availability:[{branch_id:"sharjah",availability_status:productAvailable?"in_stock":"out_of_stock"}]}]);
+  assert.equal(new URL(url).pathname,"/rest/v1/leads");
+  const entry=JSON.parse(opts.body);
+  if(writes.has(entry.id))return Response.json({code:"23505",message:'duplicate key value violates unique constraint "leads_pkey"'},{status:409});
+  writes.set(entry.id,entry);return new Response(null,{status:201});
+ };
+ const submitted=await submit({...input,status:"paid",invoice_id:"bad",price:1,branch_id:"dubai"});
+ assert.equal(submitted.statusCode,200);
+ assert.equal(JSON.parse(submitted.body).reference,"PL-32E5970F335D");
+ const lead=writes.get(input.requestId);
+ assert.equal(lead.status,"new"); assert.equal(lead.branch_id,"sharjah");
+ assert.equal(lead.phone,"971500000000"); assert.equal(lead.invoice_id,undefined); assert.equal(lead.price,undefined);
+ assert.match(lead.message,/Payment not collected/);
+ assert.equal((await submit(input)).statusCode,200);
+ assert.equal(writes.size,1);
+ assert.equal((await submit({...input,consent:false})).statusCode,400);
+ assert.equal((await submit({...input,phone:"555"})).statusCode,400);
+ assert.equal((await submit(input,"https://wrong.invalid")).statusCode,403);
+ productAvailable=false;
+ assert.equal((await submit(input)).statusCode,409);
+ assert.ok(calls.every(path=>["/rest/v1/leads","/rest/v1/products"].includes(path)));
+});

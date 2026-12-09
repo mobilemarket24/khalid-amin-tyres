@@ -1,5 +1,6 @@
 ---
 import { pilotTyreGuide } from "../utils/tyreSizeGuide";
+import PaymentLinkRequest from "./PaymentLinkRequest.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BranchesSection from "./BranchesSection.astro";
 import FinalCtaSection from "./FinalCtaSection.astro";
@@ -440,6 +441,10 @@ const breadcrumbSchema = {
             </a>
           ))}
         </div>
+
+        {product.slug === "yokohama-bluearth-es32-195-65r15-95v-japan-2026"
+          && hasPrice && ["in_stock", "limited"].includes(availabilityFor("sharjah"))
+          && <PaymentLinkRequest ar={ar} />}
 
         {warranty && (
           <p class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-slate-300">
