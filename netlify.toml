@@ -6,7 +6,7 @@
   NODE_VERSION = "22"
 
 [images]
-  remote_images = ["https://hzkcofnklmwbhcbybstu\\.supabase\\.co/.*"]
+  remote_images = ["https://hzkcofnklmwbhcbybstu\\.supabase\\.co/.*", "https://www\\.yokohama\\.eu/wp-content/uploads/2025/07/514x323_BluEarth_Es_ES32_Angle\\.png$", "https://www\\.y-yokohama\\.com/global/product/tire/images/tires/passenger/advan_sport_v553/tires\\.png$"]
 
 [functions]
   directory = "netlify/functions"

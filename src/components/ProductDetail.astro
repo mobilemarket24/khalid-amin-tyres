@@ -12,6 +12,13 @@ const ar = lang === "ar";
 const homePath = ar ? "/ar/" : "/";
 const canonical = `${SITE_URL}${homePath}products/${product.slug}/`;
 const isRim = product.product_type === "rim";
+const fittingIncluded = !isRim && new Set([
+  "yokohama-bluearth-es32-195-65r15-95v-japan-2026",
+  "yokohama-bluearth-es32-205-55r16-91h-japan-2026",
+  "yokohama-advan-db-v553-225-55r18-98v-japan-2026",
+  "yokohama-bluearth-es32-215-60r17-96h-japan-2026",
+  "yokohama-avid-ascend-lx-215-55r17-94v"
+]).has(product.slug);
 const isTitaniaSet = product.slug === "titania-tba-pm2-17x9-5-5x127-et-38";
 const isSevenSet = product.slug === "7seven-1742-17x9-5x127-et0-matte-black";
 const isFF2131Set = product.slug === "titania-ff2131-u4b-17x9-5x127-et-12";
@@ -193,7 +200,7 @@ const pageTitle = ar && isSilver1063Set ? "جنوط فضية 17×8.5 برمز 10
 const pageDescription = ar && isSilver1063Set ? `جنوط فضية 17×8.5، توزيع 6×139.7 وإزاحة 0 مم. طقم أربعة جنوط برمز 1063 بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isTitaniaPM2NutSet ? `جنوط Titania 5643 PM2-NUT مقاس 17×8.5، توزيع 6×135 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isTitania5643Set ? `جنوط Titania 5643 Xtreme مقاس 17×9، توزيع 6×135 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isMethod1056Set ? `جنوط Method فضية 17×8.5، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، رمز المتجر 1056.` : ar && isFF2131Set ? `جنوط Titania FF2131 U4B مقاس 17×9، توزيع 5×127، إزاحة −12 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. الإطارات غير مشمولة.` : ar && isSevenSet ? `جنوط 7SEVEN 1742 أسود مطفي، مقاس 17×9، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة.` : ar && isTitaniaSet ? `جنوط Titania TBA PM2 مقاس 17×9.5، مسامير 5×127 وإزاحة −38. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. تحقّق من التوافق قبل الطلب.` : ar ? [
   `${heading}.`,
   hasPrice ? `السعر ${priceLabel} ${unit}.` : "",
-  "تحقّق من التوفر في دبي والشارقة.",
+  fittingIncluded ? "متوفر في دبي والشارقة مع تركيب وترصيص مجانيين." : "تحقّق من التوفر في دبي والشارقة.",
 ].filter(Boolean).join(" ") :
   product.meta_description ||
   product.short_description ||
@@ -394,6 +401,9 @@ const breadcrumbSchema = {
             </div>
             {!isRim && (
               <p class="mt-1 text-sm font-bold text-slate-400">{copy("Set of 4:", "طقم من أربعة إطارات:")} {setOfFour}</p>
+            )}
+            {fittingIncluded && (
+              <p class="mt-2 text-sm font-bold text-amber-300">{copy("Free fitting and wheel balancing", "تركيب وترصيص مجاناً")}</p>
             )}
           </div>
         )}
