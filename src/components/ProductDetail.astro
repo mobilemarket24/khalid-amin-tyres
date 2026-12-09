@@ -342,7 +342,7 @@ const breadcrumbSchema = {
                   decoding="async"
                   class="h-16 w-full object-contain"
                 />
-                {(preview || isFourRimSet) && <span class="mt-1 block text-[10px] font-bold leading-tight text-slate-700 sm:text-xs">{preview ? copy("On-car preview", "عرض على سيارة") : copy("Product photo", "صورة المنتج")}</span>}
+                {(preview || isFourRimSet) && <span class="mt-1 block text-[10px] font-bold leading-tight text-slate-700 sm:text-xs">{preview ? (isTitania5643Set ? copy("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي") : copy("On-car preview", "عرض على سيارة")) : copy("Product photo", "صورة المنتج")}</span>}
               </button>
             );})}
           </div>
