@@ -2,10 +2,17 @@
 const { ar, slug, price, branches, fourOnly, productTitle } = Astro.props;
 const t = (a:string,b:string) => ar ? b : a;
 ---
-<details data-website-order data-slug={slug} data-product={productTitle} data-unit={price} data-lang={ar ? "ar" : "en"} class="mt-5 rounded-2xl border border-white/20 bg-white/5 p-4">
- <summary class="cursor-pointer font-black text-amber-300">{t("Place an order", "سجّل طلب شراء")}</summary>
- <p class="mt-3 text-sm text-slate-300">{t("No payment now. Your chosen branch will contact you to confirm stock, payment and fitting.", "لا يُخصم أي مبلغ الآن. يتواصل معك الفرع المختار لتأكيد التوفر والدفع وموعد التركيب.")}</p>
- <form hidden class="mt-4 space-y-3">
+<details data-website-order data-slug={slug} data-product={productTitle} data-unit={price} data-lang={ar ? "ar" : "en"} class="group/order mt-4 rounded-2xl border border-white/15 bg-white/5 p-1.5 open:pb-3">
+ <summary data-place-order class="flex min-h-14 w-full cursor-pointer list-none items-center gap-3 rounded-xl bg-amber-400 px-4 py-3 text-slate-950 shadow-lg shadow-amber-950/25 transition hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 [&::-webkit-details-marker]:hidden">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 shrink-0"><path d="M6 7h12l2 13H4L6 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+  <span class="min-w-0 flex-1">
+   <span class="block text-base font-black">{t("Place an order", "سجّل طلب شراء")}</span>
+   <span class="block text-xs font-semibold text-slate-800">{t("No payment now", "بدون دفع الآن")}</span>
+  </span>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0 transition-transform group-open/order:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
+ </summary>
+ <p class="mt-3 px-2 text-sm text-slate-300">{t("No payment now. Your chosen branch will contact you to confirm stock, payment and fitting.", "لا يُخصم أي مبلغ الآن. يتواصل معك الفرع المختار لتأكيد التوفر والدفع وموعد التركيب.")}</p>
+ <form hidden class="mt-4 space-y-3 px-2">
   <label class="block text-sm">{t("Name", "الاسم")}<input name="name" required maxlength="80" minlength="2" autocomplete="name" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
   <label class="block text-sm">{t("WhatsApp number", "رقم واتساب")}<input name="phone" dir="ltr" type="tel" autocomplete="tel" required maxlength="25" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
   <label class="block text-sm">{t("Branch", "الفرع")}<select name="branch" required class="mt-1 block w-full rounded-lg bg-slate-950 p-2"><option value="">{t("Choose branch", "اختر الفرع")}</option>{branches.map((b:any)=><option value={b.id}>{b.label}</option>)}</select></label>
