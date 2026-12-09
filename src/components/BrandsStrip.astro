@@ -73,8 +73,6 @@ const initialBrands = Object.entries(brandStyles).map(([slug, style]) => ({
 </div>
 
 <script>
-  import { createClient } from "@supabase/supabase-js";
-
   // Badge styling for known brands when no logo is uploaded (mirrors the frontmatter map).
   const brandStyles = {
     michelin:    { color: "#0057A8", bg: "#E8F0FA", short: "M"  },
@@ -95,18 +93,6 @@ const initialBrands = Object.entries(brandStyles).map(([slug, style]) => ({
     fortune:     { color: "#B8860B", bg: "#FBF3DF", short: "FO" },
     vitour:      { color: "#C8102E", bg: "#FAEAEA", short: "V"  },
   };
-
-  const brandsSupabase = createClient(
-    import.meta.env.PUBLIC_SUPABASE_URL,
-    import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-    }
-  );
 
   function escapeHtml(value) {
     return String(value ?? "")
@@ -164,14 +150,27 @@ const initialBrands = Object.entries(brandStyles).map(([slug, style]) => ({
     const track = document.querySelector("[data-brands-track]");
     if (!track) return;
 
-    const { data, error } = await brandsSupabase
-      .from("brands")
-      .select("name, logo_url, sort_order, is_active")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true });
-
-    if (error || !data || data.length === 0) return;
+    // This list is public and read-only. Keep the server-rendered strip on failure.
+    const endpoint = import.meta.env.PUBLIC_SUPABASE_URL;
+    const apiKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+    if (!endpoint || !apiKey) return;
+    let data;
+    try {
+      const url = new URL("/rest/v1/brands", endpoint);
+      url.search = new URLSearchParams({
+        select: "name,logo_url,sort_order,is_active",
+        is_active: "eq.true",
+        order: "sort_order.asc,name.asc",
+      }).toString();
+      const response = await fetch(url, {
+        headers: { apikey: apiKey, ...(apiKey.startsWith("eyJ") ? { Authorization: `Bearer ${apiKey}` } : {}) },
+      });
+      if (!response.ok) return;
+      data = await response.json();
+    } catch {
+      return;
+    }
+    if (!Array.isArray(data) || !data.length) return;
 
     const pills = data.map(pillHtml).join("");
     // Duplicate the set so the marquee scroll stays seamless.

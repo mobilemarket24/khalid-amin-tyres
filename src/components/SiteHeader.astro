@@ -5,6 +5,7 @@ import { business } from "../data/business";
 import { getLocalizedRoutes, localizePath } from "../utils/localizedRoutes";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 import { getBrandsByCategory } from "../lib/brands";
+import { getProductDetailPaths } from "../lib/productDetailPaths";
 
 const isAr = Astro.url.pathname.startsWith("/ar");
 
@@ -12,11 +13,17 @@ const homeUrl = isAr ? "/ar/" : "/";
 const routes = getLocalizedRoutes(Astro.url.pathname);
 const langUrl = routes ? (isAr ? routes.en : routes.ar) : (isAr ? "/" : "/ar/");
 
-// The tyre brand list is managed in Brands and refreshed live below.
-// Rims uses the catalogue filter rather than brand links in the header.
-const tyreBrands = await getBrandsByCategory("tyre");
-
-const tyreBrandLinks = tyreBrands.map((b) => ({ label: b.name, href: `/tyres/${b.slug}/` }));
+// Match the same published catalogue snapshot used by the brand pages.
+const [tyreBrands, productPaths] = await Promise.all([
+  getBrandsByCategory("tyre"),
+  getProductDetailPaths(),
+]);
+const listedTyreBrands = new Set(productPaths.flatMap(({ props: { product } }) =>
+  product.product_type === "tyre" && product.brands?.slug ? [product.brands.slug] : []
+));
+const tyreBrandLinks = tyreBrands
+  .filter((b) => listedTyreBrands.has(b.slug))
+  .map((b) => ({ label: b.name, href: `/tyres/${b.slug}/` }));
 
 const serviceLinks = isAr
   ? [
@@ -171,7 +178,6 @@ const text = isAr
                   ) : <div
                     class={`max-h-[70vh] overflow-auto rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50 ${item.wide ? "grid w-[420px] grid-cols-2 gap-1" : "grid w-56 gap-1"}`}
                     data-brand-list={item.brandType}
-                    data-link-class="rounded-xl px-3 py-2 text-sm font-bold text-slate-300 transition hover:bg-amber-400/10 hover:text-amber-300"
                   >
                     {item.children?.map((child) => (
                       <a
@@ -269,7 +275,6 @@ const text = isAr
                   {item.brandType !== "rims" && <div
                     class="grid grid-cols-2 gap-1"
                     data-brand-list={item.brandType}
-                    data-link-class="rounded-xl px-3 py-3 text-sm font-bold text-slate-300 transition hover:bg-white/10 hover:text-amber-300"
                   >
                     {item.children?.map((child) => (
                       <a
@@ -364,75 +369,4 @@ const text = isAr
     });
   </script>
 
-  <script>
-    // Live tyre brand menu: refresh from Supabase so brands
-    // added or hidden in the admin appear instantly (the dedicated brand pages
-    // themselves are static and regenerate on the next deploy).
-    import { createClient } from "@supabase/supabase-js";
-    import { localizePath } from "../utils/localizedRoutes";
-
-    const headerSupabase = createClient(
-      import.meta.env.PUBLIC_SUPABASE_URL,
-      import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-      }
-    );
-
-    function escapeHtmlAttr(value) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    function brandCategory(b) {
-      const v = String(b.category || "").toLowerCase();
-      return v === "rim" || v === "both" ? v : "tyre";
-    }
-
-    async function refreshBrandMenus() {
-      const lists = Array.from(document.querySelectorAll('[data-brand-list="tyres"]'));
-      if (!lists.length) return;
-
-      // select("*") is resilient whether or not the `category` column exists.
-      const { data, error } = await headerSupabase
-        .from("brands")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true })
-        .order("name", { ascending: true });
-
-      if (error || !data || data.length === 0) return;
-
-      const valid = data.filter((b) => b.slug && b.name);
-      const tyreBrands = valid.filter((b) => {
-        const c = brandCategory(b);
-        return c === "tyre" || c === "both";
-      });
-      lists.forEach((el) => {
-        const items = tyreBrands;
-        // Don't wipe the build-time fallback list if this category has no rows
-        // yet (e.g. before the category column/seed exists).
-        if (!items.length) return;
-
-        const linkClass = el.getAttribute("data-link-class") || "";
-
-        el.innerHTML = items
-          .map(
-            (b) =>
-              `<a href="${escapeHtmlAttr(localizePath(`/tyres/${encodeURIComponent(b.slug)}/`, document.documentElement.lang === "ar"))}" class="${linkClass}">${escapeHtmlAttr(b.name)}</a>`
-          )
-          .join("");
-      });
-    }
-
-    refreshBrandMenus();
-  </script>
 </header>
