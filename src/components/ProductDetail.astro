@@ -1,5 +1,6 @@
 ---
 import { pilotTyreGuide } from "../utils/tyreSizeGuide";
+import WebsiteOrderRequest from "./WebsiteOrderRequest.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BranchesSection from "./BranchesSection.astro";
 import FinalCtaSection from "./FinalCtaSection.astro";
@@ -440,6 +441,12 @@ const breadcrumbSchema = {
             </a>
           ))}
         </div>
+
+        {import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
+          && hasPrice && ["tyre","rim"].includes(product.product_type)
+          && branchBlocks.some((b) => ["in_stock","limited"].includes(b.status))
+          && <WebsiteOrderRequest ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet}
+              branches={branchBlocks.filter((b) => ["in_stock","limited"].includes(b.status)).map((b) => ({id:b.id,label:branchMeta[b.id].label}))} />}
 
         {warranty && (
           <p class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-slate-300">
