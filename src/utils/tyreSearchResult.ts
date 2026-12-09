@@ -47,13 +47,19 @@ export function renderTyreMatches(size: string, matches: TyreMatch[], labels: La
   }).join('<div class="my-3 h-px bg-white/10"></div>');
 }
 
+/** Use the same visibility rule for cards and brand-search empty states. */
+export function isCatalogueTyreAvailable(product: TyreMatch): boolean {
+  return (["sharjah", "dubai"] as const).some((branch) =>
+    ["in_stock", "limited"].includes(product.availability[branch])
+  );
+}
+
 /** The catalogue results pages use the same visual layout as the brand cards. */
 export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boolean, includeHeading = true): string {
   const tr = (en: string, arabic: string) => ar ? arabic : en;
   const branchNames = { sharjah: tr("Sharjah", "الشارقة"), dubai: tr("Dubai", "دبي") };
-  const hasStock = (value?: string) => value === "in_stock" || value === "limited";
   const sorted = matches
-    .filter((p) => (["sharjah", "dubai"] as const).some((b) => hasStock(p.availability[b])))
+    .filter(isCatalogueTyreAvailable)
     .sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
   const safeImage = (image: string): string =>
     /^\/(?![\/\\])/.test(image) || /^https:\/\/[^\s]+$/i.test(image) ? image : "";
