@@ -1,4 +1,5 @@
 const highlights = {
+  "titania-5643-pm2-nut-17x8-5-6x135-et0": { name: "5643 PM2-NUT", finish: "gunmetal" },
   "titania-5643-xtreme-17x9-6x135-et0": { name: "5643 Xtreme", finish: "two" },
   "method-1056-silver-17x8-5-5x127-et0": { name: "Silver 17-Inch", finish: "silver" },
   "7seven-1742-17x9-5x127-et0-matte-black": { name: "1742 Matte Black", finish: "black" },
