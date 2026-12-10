@@ -3,7 +3,7 @@ import BrandLogo from "./BrandLogo.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
 import { business } from "../data/business";
 import { getLocalizedRoutes, localizePath } from "../utils/localizedRoutes";
-import { getWhatsAppUrl } from "../utils/whatsapp";
+import WhatsAppFloating from "./WhatsAppFloating.astro";
 import { getBrandsByCategory } from "../lib/brands";
 import { getProductDetailPaths } from "../lib/productDetailPaths";
 
@@ -103,26 +103,18 @@ const text = isAr
       logoFallback: "خالد أمين تايرز",
       locationKey: "header_ar_location_text",
       locationFallback: "دبي والشارقة",
-      quoteKey: "header_ar_quote_button",
-      quoteFallback: "احصل على السعر",
       langKey: "header_language_en",
       langFallback: "English",
       mobileMenu: "القائمة",
-      whatsappKey: "header_ar_mobile_whatsapp",
-      whatsappFallback: "واتساب",
     }
   : {
       logoKey: "header_logo_text",
       logoFallback: business.name,
       locationKey: "header_location_text",
       locationFallback: "Dubai & Sharjah",
-      quoteKey: "header_quote_button",
-      quoteFallback: "Get Price",
       langKey: "header_language_ar",
       langFallback: "عربي",
       mobileMenu: "Menu",
-      whatsappKey: "header_mobile_whatsapp",
-      whatsappFallback: "WhatsApp",
     };
 ---
 
@@ -202,38 +194,30 @@ const text = isAr
         }
       </nav>
 
-      <div class="hidden items-center gap-3 lg:flex">
+      <div class="flex shrink-0 items-center gap-2 lg:gap-3">
         <a
           data-language-switch
           hreflang={isAr ? "en" : "ar"}
           lang={isAr ? "en" : "ar"}
           href={langUrl}
-          class="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-black text-white transition hover:border-amber-300/50 hover:bg-amber-400/10 hover:text-amber-300"
+          class="hidden rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-black text-white transition hover:border-amber-300/50 hover:bg-amber-400/10 hover:text-amber-300 lg:block"
         >
           <DynamicSiteText textKey={text.langKey} fallback={text.langFallback} as="span" />
         </a>
 
-        <a
-          href={getWhatsAppUrl(
-            "sharjah",
-            isAr ? "مرحبا، أريد معرفة السعر والتوفر." : "Hi, I need price and availability."
-          )}
-          class="rounded-xl bg-amber-400 px-5 py-3 text-sm font-black text-slate-950 shadow-lg shadow-amber-400/20 transition hover:bg-amber-300"
-        >
-          <DynamicSiteText textKey={text.quoteKey} fallback={text.quoteFallback} as="span" />
-        </a>
-      </div>
+        <WhatsAppFloating />
 
-      <button
-        type="button"
-        id="siteMobileMenuButton"
-        class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-2xl font-black text-white lg:hidden"
-        aria-label={text.mobileMenu}
-        aria-controls="siteMobileMenu"
-        aria-expanded="false"
-      >
-        ☰
-      </button>
+        <button
+          type="button"
+          id="siteMobileMenuButton"
+          class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-2xl font-black text-white lg:hidden"
+          aria-label={text.mobileMenu}
+          aria-controls="siteMobileMenu"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+      </div>
     </div>
 
     <div id="siteMobileMenu" class="hidden max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-white/10 py-4 lg:hidden">
@@ -298,7 +282,7 @@ const text = isAr
           )
         }
 
-        <div class="grid grid-cols-2 gap-2 pt-2">
+        <div class="grid gap-2 pt-2">
           <a
             data-language-switch
             hreflang={isAr ? "en" : "ar"}
@@ -309,15 +293,6 @@ const text = isAr
             <DynamicSiteText textKey={text.langKey} fallback={text.langFallback} as="span" />
           </a>
 
-          <a
-            href={getWhatsAppUrl(
-              "sharjah",
-              isAr ? "مرحبا، أريد معرفة السعر والتوفر." : "Hi, I need price and availability."
-            )}
-            class="rounded-2xl bg-amber-400 px-4 py-4 text-center text-sm font-black text-slate-950"
-          >
-            <DynamicSiteText textKey={text.whatsappKey} fallback={text.whatsappFallback} as="span" />
-          </a>
         </div>
       </nav>
     </div>

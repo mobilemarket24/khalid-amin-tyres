@@ -433,7 +433,14 @@ const breadcrumbSchema = {
           && hasPrice && ["tyre","rim"].includes(product.product_type)
           && branchBlocks.some((b) => ["in_stock","limited"].includes(b.status))
           && <WebsiteOrderRequest ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet} productTitle={fullName}
-              branches={branchBlocks.filter((b) => ["in_stock","limited"].includes(b.status)).map((b) => ({id:b.id,label:branchMeta[b.id].label}))} />}
+              branches={branchBlocks.filter((b) => ["in_stock","limited"].includes(b.status)).map((b) => {
+                const stock = product.product_branch_availability?.find((row) => row.branch_id === b.id)?.quantity;
+                return {
+                  id: b.id, label: branchMeta[b.id].label,
+                  stock: typeof stock === "number" && Number.isInteger(stock) && stock >= 0 ? stock : null,
+                  whatsapp: whatsAppUrl(b.id),
+                };
+              })} />}
 
         {isFourRimSet && <dl class="mt-5 grid grid-cols-2 gap-2">
           {specs.filter(([label]) => ["Size", "PCD", "Offset", "Center Bore", "Finish"].includes(label)).map(([label, value]) =>
