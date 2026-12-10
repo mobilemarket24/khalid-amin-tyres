@@ -5,7 +5,6 @@ import "../styles/global.css";
 import { createClient } from "@supabase/supabase-js";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import WhatsAppFloating from "../components/WhatsAppFloating.astro";
 import { business, sharjahOpeningHours } from "../data/business";
 import { getLocalizedRoutes, localizePath } from "../utils/localizedRoutes";
 
@@ -547,7 +546,6 @@ const organizationSchema = {
     <SiteHeader />
     <slot />
     <SiteFooter />
-    <WhatsAppFloating />
     <script>
       (() => {
         const observer = new IntersectionObserver(

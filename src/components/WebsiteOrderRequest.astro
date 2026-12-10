@@ -1,5 +1,14 @@
 ---
+interface Props {
+ ar: boolean;
+ slug: string;
+ price: number;
+ branches: Array<{id: string; label: string; stock: number | null; whatsapp: string}>;
+ fourOnly: boolean;
+ productTitle: string;
+}
 const { ar, slug, price, branches, fourOnly, productTitle } = Astro.props;
+const orderSizes = fourOnly ? [4,8,12,16] : [1,2,4,8,12,16];
 const t = (a:string,b:string) => ar ? b : a;
 ---
 <details data-website-order data-slug={slug} data-product={productTitle} data-unit={price} data-lang={ar ? "ar" : "en"} class="group/order mt-4 rounded-2xl border border-white/15 bg-white/5 p-1.5 open:pb-3">
@@ -13,13 +22,22 @@ const t = (a:string,b:string) => ar ? b : a;
  </summary>
  <p class="mt-3 px-2 text-sm text-slate-300">{t("No payment now. Your chosen branch will contact you to confirm stock, payment and fitting.", "لا يُخصم أي مبلغ الآن. يتواصل معك الفرع المختار لتأكيد التوفر والدفع وموعد التركيب.")}</p>
  <form hidden class="mt-4 space-y-3 px-2">
+  <label class="block text-sm">{t("Branch", "الفرع")}<select name="branch" required class="mt-1 block w-full rounded-lg bg-slate-950 p-2">
+   <option value="">{t("Choose branch", "اختر الفرع")}</option>
+   {branches.map(({id, label, stock, whatsapp}) => <option value={id}
+     data-allowed-units={(stock === null ? orderSizes : orderSizes.filter(u => u <= stock)).join(",")}
+     data-stock-known={String(stock !== null)} data-order-whatsapp={whatsapp}>{label}</option>)}
+  </select></label>
+  <label class="block text-sm">{t(fourOnly ? "Number of rims" : "Quantity", fourOnly ? "عدد الجنوط" : "الكمية")}<select name="units" required disabled aria-describedby="website-order-quantity-hint" class="mt-1 block w-full rounded-lg bg-slate-950 p-2">
+   <option value="">{t("Choose quantity", "اختر الكمية")}</option>
+  </select></label>
+  <p id="website-order-quantity-hint" data-order-quantity-hint class="text-xs text-slate-300" role="status"></p>
+  <a data-order-more hidden target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-amber-300 underline">{t("Need a different quantity? Ask this branch on WhatsApp", "تحتاج كمية مختلفة؟ استفسر من الفرع عبر واتساب")}</a>
   <label class="block text-sm">{t("Name", "الاسم")}<input name="name" required maxlength="80" minlength="2" autocomplete="name" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
   <label class="block text-sm">{t("WhatsApp number", "رقم واتساب")}<input name="phone" dir="ltr" type="tel" autocomplete="tel" required maxlength="25" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
-  <label class="block text-sm">{t("Branch", "الفرع")}<select name="branch" required class="mt-1 block w-full rounded-lg bg-slate-950 p-2"><option value="">{t("Choose branch", "اختر الفرع")}</option>{branches.map((b:any)=><option value={b.id}>{b.label}</option>)}</select></label>
-  <label class="block text-sm">{t("Quantity", "الكمية")}<select name="units" class="mt-1 block w-full rounded-lg bg-slate-950 p-2">{(fourOnly?[4,8,12,16]:[1,2,4,8,12,16]).map(u=><option value={u}>{u}</option>)}</select></label>
   <p data-order-total class="text-lg font-black text-amber-300"></p>
   <label class="flex items-start gap-2 text-sm"><input name="contact" type="checkbox" required />{t("Contact me on WhatsApp about this order.", "أوافق على التواصل عبر واتساب بشأن هذا الطلب.")}</label>
-  <button class="rounded-xl bg-amber-400 px-4 py-2 font-black text-slate-950" type="submit">{t("Submit unpaid order", "إرسال الطلب دون دفع")}</button>
+  <button class="rounded-xl bg-amber-400 px-4 py-2 font-black text-slate-950 disabled:opacity-50" type="submit" disabled>{t("Submit unpaid order", "إرسال الطلب دون دفع")}</button>
  </form>
  <p data-order-status class="mt-2 text-sm text-slate-300" role="status"></p>
  <div data-order-downloads hidden class="mt-3">
@@ -37,12 +55,47 @@ const t = (a:string,b:string) => ar ? b : a;
  for(const root of document.querySelectorAll<HTMLElement>("[data-website-order]")){
   const form=root.querySelector("form");const btn=form?.querySelector("button");
   const status=root.querySelector("[data-order-status]");const total=root.querySelector("[data-order-total]");const units=form?.querySelector<HTMLSelectElement>('[name="units"]');
-  if(!form||!btn||!status||!total||!units||!globalThis.crypto?.randomUUID)continue;
+  const branchSelect=form?.querySelector<HTMLSelectElement>('[name="branch"]');
+  const hint=form?.querySelector("[data-order-quantity-hint]");
+  const more=form?.querySelector<HTMLAnchorElement>("[data-order-more]");
+  if(!form||!btn||!status||!total||!units||!branchSelect||!hint||!more||!globalThis.crypto?.randomUUID)continue;
   const ar=root.dataset.lang==="ar";const id=crypto.randomUUID();
+  const t=(en:string, arabic:string) => ar ? arabic : en;
+  let busy=false;
   const cents=Math.round(Number(root.dataset.unit)*100);
   const quote=()=>cents*Number(units.value)/100;
-  const show=()=>{total.textContent=ar?`الإجمالي: ${quote().toFixed(2)} درهم`:`Order total: AED ${quote().toFixed(2)}`;};
-  show();units.addEventListener("change",show);form.hidden=false;
+  const allowed=()=>branchSelect.selectedOptions[0]?.dataset.allowedUnits?.split(",").filter(Boolean) ?? [];
+  const validQuantity=()=>Boolean(branchSelect.value && units.value && allowed().includes(units.value));
+  const show=()=>{
+   const valid=validQuantity();
+   total.textContent=valid ? t(`Order total: AED ${quote().toFixed(2)}`, `الإجمالي: ${quote().toFixed(2)} درهم`) : "";
+   btn.disabled=busy || !valid;
+  };
+  const updateBranch=()=>{
+   const selected=branchSelect.selectedOptions[0];
+   const quantities=allowed();
+   const previous=units.value;
+   units.replaceChildren(new Option(t("Choose quantity", "اختر الكمية"), ""), ...quantities.map(value=>new Option(value, value)));
+   units.value=quantities.includes(previous) ? previous : "";
+   units.disabled=!branchSelect.value || !quantities.length;
+   const whatsapp=selected?.dataset.orderWhatsapp;
+   more.hidden=!whatsapp;
+   if(whatsapp) more.href=whatsapp;
+   else more.removeAttribute("href");
+   hint.textContent=!branchSelect.value
+    ? t("Choose a branch first to see order quantities.", "اختر الفرع أولاً لعرض الكميات المتاحة للطلب.")
+    : !quantities.length
+      ? t("No quantity can be confirmed online for this branch. Ask the branch directly.", "لا يمكن تأكيد الكمية إلكترونياً لهذا الفرع. استفسر من الفرع مباشرةً.")
+      : selected?.dataset.stockKnown==="false"
+        ? t("The branch will confirm availability for your requested quantity.", "سيؤكد الفرع توفر الكمية المطلوبة.")
+        : previous && !quantities.includes(previous)
+          ? t("Choose a new quantity for this branch.", "اختر كمية جديدة لهذا الفرع.")
+          : "";
+   show();
+  };
+  branchSelect.addEventListener("change",()=>{status.textContent="";updateBranch();});
+  units.addEventListener("change",()=>{status.textContent="";show();});
+  updateBranch();form.hidden=false;
   const downloads=root.querySelector<HTMLElement>("[data-order-downloads]");
   const download=root.querySelector<HTMLAnchorElement>("[data-order-download]");
   const open=root.querySelector<HTMLAnchorElement>("[data-order-open]");
@@ -69,24 +122,34 @@ const t = (a:string,b:string) => ar ? b : a;
    }
   }
   form.addEventListener("submit",async e=>{
-   e.preventDefault();if(btn.disabled||!form.reportValidity())return;btn.disabled=true;
+   e.preventDefault();if(busy||!validQuantity()||!form.reportValidity())return;busy=true;show();
    status.textContent=ar?"جارٍ تسجيل الطلب…":"Submitting order…";
    const v=new FormData(form);
    const phone=String(v.get("phone")).replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c<="٩"?0x660:0x6f0))).replace(/[\s()+-]/g,"").replace(/^00971/,"971").replace(/^05/,"9715");
-   if(!/^9715\d{8}$/.test(phone)){btn.disabled=false;status.textContent=ar?"تحقق من رقم الجوال الإماراتي.":"Check your UAE mobile number.";return;}
+   if(!/^9715\d{8}$/.test(phone)){busy=false;show();status.textContent=ar?"تحقق من رقم الجوال الإماراتي.":"Check your UAE mobile number.";return;}
    const quantity=Number(units.value);
    const expected=quote();
-   const branch=form.querySelector<HTMLSelectElement>('[name="branch"]')?.selectedOptions[0]?.textContent?.trim() ?? "";
+   const branch=branchSelect.selectedOptions[0]?.textContent?.trim() ?? "";
    const customer=String(v.get("name")).trim().replace(/\s+/g," ");
    let saved=false;
+   branchSelect.disabled=true;
+   units.disabled=true;
    try{
     const {data,error}=await db.rpc("website_submit_order",{p_id:id,p_slug:root.dataset.slug,p_branch:v.get("branch"),p_units:quantity,p_name:customer,p_phone:phone,p_language:ar?"ar":"en",p_contact:v.get("contact")==="on",p_expected_total:expected});
+    if(error?.message==="item_unavailable"){
+     status.textContent=t("This quantity could not be confirmed for this branch. Try another quantity or ask this branch on WhatsApp.", "تعذر تأكيد هذه الكمية في هذا الفرع. جرّب كمية أخرى أو استفسر من الفرع عبر واتساب.");
+     return;
+    }
+    if(error?.message==="price_changed"){
+     status.textContent=t("The price has changed. Refresh the page to review the current price before trying again.", "تغير السعر. حدّث الصفحة لمراجعة السعر الحالي قبل إعادة المحاولة.");
+     return;
+    }
     if(error||typeof data!=="string"||!/^WEB-[A-F0-9]{32}$/.test(data))throw Error("request");
     saved=true;form.reset();form.hidden=true;
     status.textContent=ar?`سُجّل الطلب ${data}. لم يُخصم أي مبلغ.`:`Order ${data} received. No payment was taken.`;
     void preparePdf({ ar, ref:data, product:root.dataset.product ?? "", units:quantity, unit:cents/100, total:expected, branch, customer });
    }catch{ status.textContent=ar?"تعذر التسجيل. حدّث الصفحة للتحقق من السعر والتوفر أو تواصل عبر واتساب.":"Could not confirm the order. Retry, or check price and availability with the branch on WhatsApp.";}
-   finally{if(!saved)btn.disabled=false;}
+   finally{if(!saved){busy=false;branchSelect.disabled=false;units.disabled=!allowed().length;show();}}
   });
  }
 </script>
