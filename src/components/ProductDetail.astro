@@ -13,6 +13,7 @@ const ar = lang === "ar";
 const homePath = ar ? "/ar/" : "/";
 const canonical = `${SITE_URL}${homePath}products/${product.slug}/`;
 const isRim = product.product_type === "rim";
+const isTyre = product.product_type === "tyre";
 const fittingIncluded = !isRim && new Set([
   "yokohama-bluearth-es32-195-65r15-95v-japan-2026",
   "yokohama-bluearth-es32-205-55r16-91h-japan-2026",
@@ -311,7 +312,26 @@ const breadcrumbSchema = {
     <section class="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:px-12 lg:py-14">
       <!-- GALLERY -->
       <div>
-        <div class="overflow-hidden rounded-[2rem] border border-white/10 bg-white p-6">
+        <div class:list={["relative overflow-hidden rounded-[2rem] border border-white/10 bg-white p-6", isTyre && "pt-16"]}>
+          {isTyre && (
+            <div data-tyre-photo-badge class="absolute start-4 top-4 z-10 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 shadow-sm">
+              {brand?.logo_url ? (
+                <img
+                  src={getOptimizedImageUrl(brand.logo_url, 200, 80)}
+                  alt={brandName}
+                  width="130"
+                  height="28"
+                  class="h-6 w-auto max-w-[110px]! object-contain"
+                  decoding="async"
+                />
+              ) : brandName ? (
+                <bdi class="min-w-0 truncate text-xs font-black text-slate-800">{brandName}</bdi>
+              ) : null}
+              <span class="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-amber-800">
+                {copy("Tyre", "إطار")}
+              </span>
+            </div>
+          )}
           <img
             id="productMainImage"
             src={optimizedPrimaryImage}
@@ -361,7 +381,7 @@ const breadcrumbSchema = {
 
       <!-- INFO -->
       <div class="flex flex-col">
-        <div class="flex items-center gap-3">
+        {!isTyre && <div class="flex items-center gap-3">
           {brand?.logo_url ? (
             <img
               src={getOptimizedImageUrl(brand.logo_url, 200, 80)}
@@ -378,9 +398,9 @@ const breadcrumbSchema = {
           <span class="rounded-full bg-amber-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-amber-700">
             {ar ? noun : product.product_type || "product"}
           </span>
-        </div>
+        </div>}
 
-        <h1 class="mt-4 text-3xl font-black leading-tight sm:text-4xl">
+        <h1 class:list={["text-3xl font-black leading-tight sm:text-4xl", !isTyre && "mt-4"]}>
           {ar && `${noun} `}<bdi>{fullName}</bdi>
         </h1>
 
