@@ -309,7 +309,7 @@ const breadcrumbSchema = {
     </nav>
 
     {isFourRimSet && <div class="mx-auto max-w-7xl px-5 pt-5 sm:px-8 lg:px-12"><a data-rim-back class="font-bold text-amber-300 hover:underline" href={homePath + "rims/#rim-catalog"}><span aria-hidden="true">{ar ? "→" : "←"}</span> {copy("Back to rims", "العودة إلى الجنوط")}</a></div>}
-    <section class="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:px-12 lg:py-14">
+    <section class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:px-12 lg:py-14">
       <!-- GALLERY -->
       <div>
         <div class:list={["relative overflow-hidden rounded-[2rem] border border-white/10 bg-white p-6", isTyre && "pt-16"]}>
@@ -380,7 +380,7 @@ const breadcrumbSchema = {
       </div>
 
       <!-- INFO -->
-      <div class="flex flex-col">
+      <div class="flex min-w-0 flex-col">
         {!isTyre && <div class="flex items-center gap-3">
           {brand?.logo_url ? (
             <img
