@@ -30,3 +30,5 @@
 
 [context.production.environment]
   PUBLIC_WEBSITE_ORDERS_ENABLED = "true"
+  PUBLIC_WEBSITE_TABBY_BRANCHES = "dubai,sharjah"
+  PUBLIC_WEBSITE_TABBY_ADMIN = "true"

@@ -2,11 +2,12 @@
 import "../../styles/global.css";
 import AdminLayout from "../../layouts/AdminLayout.astro";
 import AdminShell from "../../components/admin/AdminShell.astro";
+const tabbyEnabled = import.meta.env.PUBLIC_WEBSITE_TABBY_ADMIN === "true" || (import.meta.env.PUBLIC_WEBSITE_TABBY_BRANCHES ?? "").split(",").some((id: string) => ["dubai","sharjah"].includes(id.trim()));
 const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
 ---
 <AdminLayout title="Orders & invoices | Khalid Amin Tyres">
  <AdminShell current="orders">
-  <section data-orders data-enabled={String(enabled)} class="space-y-5">
+  <section data-orders data-enabled={String(enabled)} data-tabby={String(tabbyEnabled)} class="space-y-5">
    <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
     <p class="text-xs font-black uppercase tracking-widest text-amber-300">Website sales</p>
     <h2 class="mt-2 text-3xl font-black">Orders &amp; invoices</h2>
@@ -28,14 +29,16 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
      <div class="flex flex-wrap items-center justify-between gap-3"><h3 data-ref class="break-all text-sm font-black text-amber-300"></h3><span data-state class="rounded-lg border border-white/10 px-2 py-1 text-xs font-black"></span></div>
      <p data-product class="mt-1 font-bold"></p><p data-customer class="mt-2 text-sm text-slate-300"></p>
      <p data-summary class="mt-1 font-semibold text-slate-200"></p>
+     <p data-payment-preference hidden class="mt-2 text-sm font-semibold text-amber-300"></p>
      <p data-accounting class="mt-2 text-sm text-slate-300"></p>
      <a data-whatsapp rel="noopener noreferrer" target="_blank" class="mt-3 inline-block rounded-lg border border-white/20 px-3 py-2 text-sm font-bold">Open customer WhatsApp</a>
      <form data-confirm hidden class="mt-4 space-y-2 border-t border-white/10 pt-3">
       <div class="grid gap-2 sm:grid-cols-3">
-       <label class="text-sm">Method<select name="method" class="mt-1 block w-full rounded-lg bg-slate-900 p-2"><option value="geidea">Geidea</option><option value="bank">Bank transfer</option><option value="card">Card terminal</option><option value="cash">Cash</option></select></label>
+       <label class="text-sm">Method<select name="method" class="mt-1 block w-full rounded-lg bg-slate-900 p-2"><option value="geidea">Geidea</option><option value="bank">Bank transfer</option><option value="card">Card terminal</option><option value="cash">Cash</option>{tabbyEnabled && <option value="tabby">Tabby</option>}</select></label>
        <label class="text-sm">Payment reference<input name="reference" required minlength="4" maxlength="80" class="mt-1 block w-full rounded-lg bg-slate-900 p-2" /></label>
-       <label class="text-sm">Received (AED)<input name="amount" type="number" min="0.01" step="0.01" required class="mt-1 block w-full rounded-lg bg-slate-900 p-2" /></label>
+       <label class="text-sm">Customer payment (AED)<input name="amount" type="number" min="0.01" step="0.01" required class="mt-1 block w-full rounded-lg bg-slate-900 p-2" /></label>
       </div>
+      {tabbyEnabled && <p data-tabby-confirm-hint hidden class="text-xs text-slate-300">For Tabby, verify the captured customer amount before fees in the correct store. Enter the Tabby transaction reference, not the bank payout reference.</p>}
       <label class="block text-sm"><input type="checkbox" required /> I verified the payment and matched it to this order.</label>
       <button class="rounded-lg bg-amber-400 px-3 py-2 font-bold text-slate-950">Confirm payment</button>
      </form>
@@ -69,6 +72,7 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
   }
   const {data:role}=await supabase.rpc("website_can_review_orders");
   const reviewer=role===true;
+  const tabbyEnabled=root.dataset.tabby==="true";
   const pageSize=30;let page=0;let epoch=0;
   panel.hidden=false;
   const money=(n:unknown)=>`AED ${Number(n).toFixed(2)}`;
@@ -91,6 +95,11 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
    fill("[data-product]",[order.product_snapshot.title,order.product_snapshot.size,order.product_snapshot.year,order.product_snapshot.sku].filter(Boolean).join(" · "));
    fill("[data-customer]",[order.customer_name,order.phone,order.branch_id==="dubai"?"Dubai":"Sharjah"].join(" · "));
    fill("[data-summary]",`${order.units} × ${money(order.unit_aed)} · Total ${money(order.total_aed)} · ${new Date(order.created_at).toLocaleString("en-AE",{timeZone:"Asia/Dubai"})}`);
+   if(order.requested_payment_method==="tabby"){
+    const preference=frag.querySelector<HTMLElement>("[data-payment-preference]")!;
+    preference.textContent=order.status==="unpaid"?"Tabby link requested. Confirm stock before sending a link.":"Tabby link was requested.";
+    preference.hidden=false;
+   }
    fill("[data-accounting]",order.status!=="paid"?"Not sent to Daftra.":
      [`${order.payment_method} · ref ${order.payment_ref}`,order.daftra_invoice_number?`Daftra #${order.daftra_invoice_number}`:"Ready to record in Daftra"].join(" / "));
    const wa=frag.querySelector<HTMLAnchorElement>("[data-whatsapp]")!;
@@ -98,6 +107,9 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
    const pay=frag.querySelector<HTMLFormElement>("[data-confirm]")!;
    if(reviewer&&order.status==="unpaid"){
     pay.hidden=false;
+    const method=pay.querySelector<HTMLSelectElement>('[name="method"]')!;
+    const tabbyHint=pay.querySelector<HTMLElement>("[data-tabby-confirm-hint]");
+    if(tabbyHint)method.addEventListener("change",()=>{tabbyHint.hidden=method.value!=="tabby";});
     pay.addEventListener("submit",e=>{e.preventDefault();const form=new FormData(pay);
      void action(pay,()=>supabase.rpc("website_confirm_payment",{p_id:order.id,p_method:form.get("method"),p_reference:form.get("reference"),p_amount:Number(form.get("amount"))}));});
    }
@@ -112,7 +124,7 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
   async function load(reset=false){
    if(reset){page=0;list.replaceChildren();} const stamp=++epoch;
    next.hidden=true;status.textContent="Loading orders…";
-   let q=supabase.from("website_orders").select("id,ref,created_at,branch_id,product_snapshot,customer_name,phone,units,unit_aed,total_aed,status,payment_method,payment_ref,daftra_invoice_number").order("created_at",{ascending:false}).order("id",{ascending:false});
+   let q=supabase.from("website_orders").select("id,ref,created_at,branch_id,product_snapshot,customer_name,phone,units,unit_aed,total_aed,status,payment_method,payment_ref,daftra_invoice_number"+(tabbyEnabled?",requested_payment_method":"")).order("created_at",{ascending:false}).order("id",{ascending:false});
    if(branch.value)q=q.eq("branch_id",branch.value);if(filter.value)q=q.eq("status",filter.value);
    try{
     const {data,error}=await q.range(page*pageSize,(page+1)*pageSize-1);
