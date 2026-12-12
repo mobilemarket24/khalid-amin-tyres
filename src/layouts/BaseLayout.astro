@@ -170,6 +170,14 @@ const servicePageMap: Record<
     fallbackDescription:
       "Wheel alignment support in Sharjah from Khalid Amin Tyres to improve tyre life, steering feel and vehicle stability.",
   },
+  "/mobile-tyre-fitting-dubai/": {
+    pageName: "Mobile Tyre Fitting in Dubai",
+    serviceName: "Mobile Tyre Fitting in Dubai",
+    serviceType: "Mobile Tyre Fitting",
+    city: "Dubai",
+    branch: "dubai",
+    fallbackDescription: "Request on-site tyre fitting from our Dubai branch.",
+  },
   "/mobile-tyre-fitting-sharjah/": {
     pageName: "Mobile Tyre Fitting in Sharjah",
     serviceName: "Mobile Tyre Fitting in Sharjah",
@@ -336,7 +344,7 @@ const serviceSchema = servicePage
           availableLanguage: ["English", "Arabic"],
         },
       },
-      ...(servicePath !== "/mobile-tyre-fitting-sharjah/" && { offers: {
+      ...(servicePage.serviceType !== "Mobile Tyre Fitting" && { offers: {
         "@type": "Offer",
         url: canonicalUrl,
         priceCurrency: "AED",

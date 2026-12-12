@@ -1,19 +1,25 @@
 ---
-import { business } from "../data/business";
+import { business, type BranchKey } from "../data/business";
 
-interface Props { full?: boolean; }
-const { full = false } = Astro.props;
+interface Props { full?: boolean; branch?: BranchKey; }
+const { full = false, branch } = Astro.props;
 const ar = Astro.url.pathname.startsWith("/ar/");
-const path = ar ? "/ar/mobile-tyre-fitting-sharjah/" : "/mobile-tyre-fitting-sharjah/";
-const branchPath = ar ? "/ar/tyres-sharjah/" : "/tyres-sharjah/";
+const chosen = branch ?? "sharjah";
+const city = chosen === "dubai" ? "Dubai" : "Sharjah";
+const cityAr = chosen === "dubai" ? "دبي" : "الشارقة";
+const prefix = ar ? "/ar" : "";
+const branchPath = prefix + business.branches[chosen].pageUrl;
 const message = ar
-  ? "مرحباً، أود الاستفسار عن تركيب الإطارات في موقعي بالشارقة. مقاس الإطار: ___. المنطقة: ___."
-  : "Hi, I'd like a quote for mobile tyre fitting in Sharjah. Tyre size: ___. Area: ___.";
-const wa = "https://wa.me/" + business.branches.sharjah.whatsappNumber + "?text=" + encodeURIComponent(message);
-const heading = ar ? "تركيب إطارات متنقل في الشارقة" : "Mobile Tyre Fitting in Sharjah";
+  ? `مرحباً، أود الاستفسار عن تركيب الإطارات في موقعي في ${cityAr}. مقاس الإطار: ___. المنطقة: ___.`
+  : `Hi, I'd like a quote for mobile tyre fitting in ${city}. Tyre size: ___. Area: ___.`;
+const wa = "https://wa.me/" + business.branches[chosen].whatsappNumber + "?text=" + encodeURIComponent(message);
+const heading = ar
+  ? (branch ? `تركيب إطارات متنقل في ${cityAr}` : "تركيب إطارات متنقل في دبي والشارقة")
+  : (branch ? `Mobile Tyre Fitting in ${city}` : "Mobile Tyre Fitting in Dubai & Sharjah");
 const intro = ar
-  ? "مع سيارة الخدمة المجهزة من فرع الشارقة، يمكننا تركيب الإطارات في موقعك. أرسل مقاس الإطار والمنطقة عبر واتساب لنتأكد من التغطية والتوفر والسعر قبل الحجز."
-  : "Our Sharjah branch has an equipped mobile service vehicle and can fit tyres at your location. Send your tyre size and area on WhatsApp so we can confirm coverage, tyre availability and the price before you book.";
+  ? (branch ? `يقدم فرع ${cityAr} خدمة تركيب الإطارات في موقعك بسيارة خدمة مجهزة.` : "نركّب الإطارات في موقعك بسيارة خدمة مجهزة من فرعي دبي والشارقة.") + " أرسل مقاس الإطار والمنطقة عبر واتساب لنتأكد من التغطية والتوفر والسعر قبل الحجز."
+  : (branch ? `Our ${city} branch can fit tyres at your location with an equipped mobile service vehicle.` : "Our Dubai and Sharjah branches can fit tyres at your location with an equipped mobile service vehicle.") + " Share your tyre size and area so we can confirm coverage, availability and your quote before you book.";
+const links: BranchKey[] = branch ? [branch] : ["dubai", "sharjah"];
 const steps = ar ? [
   ["أرسل المقاس والمنطقة", "أرسل مقاس الإطار كما يظهر على جانبه، أو شارك صورة واضحة إذا لم تعرف المقاس."],
   ["اطلب السعر والموعد", "نؤكد توفر الإطارات، وإمكانية الوصول إلى موقعك، والسعر الإجمالي والموعد المتاح."],
@@ -27,14 +33,14 @@ const steps = ar ? [
 <section class={full ? "bg-slate-950 px-5 py-16 text-white sm:px-8 sm:py-24" : "bg-slate-950 px-5 py-10 text-white sm:px-8"} aria-label={heading}>
   <div class="mx-auto max-w-6xl">
     <div class={full ? "max-w-3xl" : "rounded-3xl border border-white/20 bg-white/5 p-6 sm:p-8"}>
-      <p class="mb-3 text-sm font-bold text-amber-300">{ar ? "خدمة متنقلة من فرع الشارقة" : "A mobile service from our Sharjah branch"}</p>
+      <p class="mb-3 text-sm font-bold text-amber-300">{ar ? "خدمة تركيب متنقلة" : "On-site tyre service"}</p>
       {full ? <h1 class="text-4xl font-black leading-tight sm:text-6xl">{heading}</h1> : <h2 class="text-2xl font-black leading-tight sm:text-4xl">{heading}</h2>}
       <p class="mt-4 max-w-2xl text-base leading-8 text-slate-200">{intro}</p>
       <div class="mt-6 flex flex-wrap gap-3">
         {full ? (
           <a href={wa} target="_blank" rel="noopener noreferrer" class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? "اطلب السعر على واتساب الشارقة" : "Request a quote on WhatsApp"}</a>
         ) : (
-          <a href={path} class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? "تعرّف على خدمة التركيب المتنقل" : "See mobile fitting details"}</a>
+          links.map(key => <a href={`${prefix}/mobile-tyre-fitting-${key}/`} class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? (key === "dubai" ? "التركيب المتنقل في دبي" : "التركيب المتنقل في الشارقة") : (key === "dubai" ? "Mobile fitting in Dubai" : "Mobile fitting in Sharjah")}</a>)
         )}
       </div>
     </div>
@@ -44,7 +50,7 @@ const steps = ar ? [
         <ol class="mt-6 grid gap-4 md:grid-cols-3">
           {steps.map(([title, body], i) => <li class="rounded-2xl border border-white/20 bg-white/5 p-5"><span aria-hidden="true" class="font-bold text-amber-300">0{i + 1}</span><h3 class="mt-2 text-lg font-bold">{title}</h3><p class="mt-2 leading-7 text-slate-200">{body}</p></li>)}
         </ol>
-        <a class="mt-8 inline-block text-slate-100 underline underline-offset-4" href={branchPath}>{ar ? "تصفّح الإطارات المتوفرة لدى فرع الشارقة" : "Browse tyres from the Sharjah branch"}</a>
+        <a class="mt-8 inline-block text-slate-100 underline underline-offset-4" href={branchPath}>{ar ? `تصفّح الإطارات لدى فرع ${cityAr}` : `Browse tyres from the ${city} branch`}</a>
       </div>
     )}
   </div>
