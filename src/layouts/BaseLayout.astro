@@ -15,6 +15,7 @@ interface Props {
   lang?: "en" | "ar";
   dir?: "ltr" | "rtl";
   metaTitleKey?: string;
+  preferPageMeta?: boolean;
   metaDescriptionKey?: string;
   image?: string;
   // Listing pages with nothing to show set this; the build also drops
@@ -40,6 +41,7 @@ const {
   title = isAr ? "خالد أمين للإطارات | إطارات وجنوط في دبي والشارقة" : "KHALID AMIN TYRES TR CO LLC | Tyres & Rims in Dubai and Sharjah",
   description = isAr ? "خدمات بيع وتركيب الإطارات والجنوط وترصيص العجلات وضبط الزوايا في فرعي خالد أمين بدبي والشارقة." : "KHALID AMIN TYRES TR CO LLC provides tyres, rims, tyre fitting, wheel balancing and wheel alignment services in Dubai and Sharjah.",
   metaTitleKey,
+  preferPageMeta = false,
   metaDescriptionKey,
   image,
   noindex = false,
@@ -209,7 +211,7 @@ let finalDescription = description;
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
-if (supabaseUrl && supabaseAnonKey && resolvedMetaTitleKey && resolvedMetaDescriptionKey) {
+if (!preferPageMeta && supabaseUrl && supabaseAnonKey && resolvedMetaTitleKey && resolvedMetaDescriptionKey) {
   const metaSupabase = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: false,

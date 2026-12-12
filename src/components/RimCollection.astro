@@ -7,6 +7,8 @@ import { rimHighlights, rimHighlight } from "../lib/rimCollection";
 
 type Branch = "dubai" | "sharjah";
 const { branch, heading } = Astro.props as { branch: Branch | "all"; heading: string };
+const catalogFirst = branch === "sharjah";
+const FilterFrame = catalogFirst ? "details" : "div";
 const ar = Astro.url.pathname.startsWith("/ar/");
 const tr = (en: string, arabic: string) => ar ? arabic : en;
 const prefix = ar ? "/ar" : "";
@@ -28,6 +30,10 @@ const items = paths.map(({ props }) => props.product).filter(p => p.product_type
   const priority = rimHighlights.indexOf(p.slug);
   return { p, highlight, tags, pic, amount, maker, pcd, finish, priority: priority < 0 ? 1000 : priority, diameter: String(p.rim_diameter || "") };
 }).filter(x => x.tags.length).sort((a,b) => a.priority - b.priority || (a.p.sort_order ?? Infinity) - (b.p.sort_order ?? Infinity) || a.p.slug.localeCompare(b.p.slug));
+if (catalogFirst) {
+  const stockRank = (p: any) => ({in_stock: 0, limited: 1, order_only: 2})[(p.product_branch_availability || []).find((a: any) => a.branch_id === "sharjah")?.availability_status as "in_stock" | "limited" | "order_only"] ?? 3;
+  items.sort((a, b) => stockRank(a.p) - stockRank(b.p));
+}
 const filters = [
   { id: "maker", label: tr("Brand","العلامة"), values: items.map(x => x.maker) },
   { id: "diameter", label: tr("Diameter","القطر"), values: items.map(x => x.diameter) },
@@ -42,12 +48,12 @@ const money = (n: number) => tr(`AED ${n.toLocaleString("en-AE")}`, `${n.toLocal
 const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me find a set of wheels and confirm fitment?", "مرحباً، هل يمكنكم مساعدتي في اختيار طقم جنوط والتحقق من توافقه؟"));
 ---
 <div class="rim-collection">
-<section class="hero">
+<section class:list={["hero", { "catalog-first": catalogFirst }]}>
   <img src={getOptimizedImageUrl(hero,1600,78)} srcset={getOptimizedImageSrcSet(hero,[480,768,1200,1600],78)} sizes="100vw" width="1536" height="1024" alt="" fetchpriority="high" />
   <div class="wrap">
-    <p class="eyebrow">{heading}</p>
-    <h1><span class="sr-only">{heading}: </span>{tr("BUILT TO", "جنوط تغيّر")}<br />{tr("STAND OUT.", "إطلالة سيارتك")}</h1>
-    <p class="intro">{tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
+    <p class="eyebrow">{catalogFirst ? tr("SHARJAH · INDUSTRIAL AREA 4", "الشارقة · الصناعية 4") : heading}</p>
+    <h1>{catalogFirst ? heading : <><span class="sr-only">{heading}: </span>{tr("BUILT TO", "جنوط تغيّر")}<br />{tr("STAND OUT.", "إطلالة سيارتك")}</>}</h1>
+    <p class="intro">{catalogFirst ? tr("Compare wheel designs, sizes and prices from our Industrial Area 4 branch.", "قارن تصاميم الجنوط والمقاسات والأسعار لدى فرعنا في الصناعية 4.") : tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
     <a class="button primary" href="#rim-catalog">{tr("Browse the wheels", "تصفّح الجنوط")} <span aria-hidden="true">↓</span></a>
   </div>
   <span class="heroTag">{tr("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي")}</span>
@@ -57,6 +63,8 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
     <div><p class="eyebrow">{tr("THE RIM COLLECTION","مجموعة الجنوط")}</p><h2>{tr("Browse rims","تصفّح الجنوط")}</h2></div>
     <div class="status" aria-live="polite"><span data-rim-count>{count}</span> {tr("options","خيارات")}</div>
   </div>
+  <FilterFrame class:list={[{ "compact-filters": catalogFirst }]}>
+    {catalogFirst && <summary>{tr("Filter by size, brand or branch", "فلترة حسب المقاس أو العلامة أو الفرع")}</summary>}
   <div class="filters">
     <label>{tr("Branch","الفرع")}<select data-branch>
       <option value="all" selected={combined}>{tr("Both branches","الفرعان")}</option>
@@ -71,6 +79,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
     </select></label>)}
     <button type="button" data-reset>{tr("Reset filters","مسح الفلاتر")}</button>
   </div>
+  </FilterFrame>
   <noscript><p><a href={`${prefix}/rims/`}>{tr("Both branches","الفرعان")}</a> · <a href={`${prefix}/rims-dubai/`}>{cities.dubai}</a> · <a href={`${prefix}/rims-sharjah/`}>{cities.sharjah}</a></p></noscript>
   <div class="cards">
     {items.map(({p,highlight,tags,pic,amount,maker,pcd,finish,diameter}) => {
@@ -277,4 +286,13 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
  .rim-collection .intro{margin:10px 0 12px}
  .rim-collection .price{white-space:normal}
 }
+.rim-collection .catalog-first{min-height:246px}
+.rim-collection .catalog-first>.wrap{padding-block:26px}
+.rim-collection .catalog-first h1{font-size:clamp(33px,4.6vw,62px);line-height:1.02;text-transform:none}
+.rim-collection .catalog-first .intro{margin:10px 0 12px}
+.rim-collection .compact-filters{margin-bottom:14px;border:1px solid var(--edge);border-radius:9px;background:var(--ink2)}
+.rim-collection .compact-filters summary{cursor:pointer;min-height:44px;padding:11px 13px;color:var(--gold);font-size:13px;font-weight:800}
+.rim-collection .compact-filters summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rim-collection .compact-filters .filters{border:0;margin:0}
+@media(max-width:560px){.rim-collection .catalog-first{min-height:216px}.rim-collection .catalog-first>.wrap{padding-block:19px 27px}}
 </style>
