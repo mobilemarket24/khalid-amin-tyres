@@ -21,6 +21,7 @@ export function getStaticPaths() {
 
 const { branch, service } = Astro.props;
 const city = localCities[branch];
+const sharjahRims = branch === "sharjah" && service === "rims";
 const copy = arabicLocalPages[branch][service];
 const subject = localServices[service];
 const location = branch === "dubai" ? "القوز الصناعية الأولى" : "المنطقة الصناعية 4";
@@ -32,9 +33,9 @@ const nearbyPages = (Object.keys(localServices) as LocalService[])
 nearbyPages.push({ href: `/ar/${service}-${otherBranch}/`, label: `${subject.name} في ${localCities[otherBranch]}` });
 ---
 
-<BaseLayout lang="ar" title={copy.title} description={copy.description}>
+<BaseLayout lang="ar" preferPageMeta={sharjahRims} title={sharjahRims ? "جنوط ألمنيوم في الشارقة | تصفّح الأطقم | خالد أمين تايرز" : copy.title} description={sharjahRims ? "تصفّح أطقم الجنوط في الصناعية 4 بالشارقة. قارن الصور والمقاسات وأسعار الأطقم المدرجة، وتواصل مع الفرع للتأكد من توافق الجنط مع سيارتك." : copy.description}>
   <main>
-    {service === "rims" ? <RimCollection branch={branch} heading={copy.heading} /> : service === "wheel-alignment" ? <WorkshopIntro branch={branch} /> : <SeoPageHero
+    {service === "rims" ? <RimCollection branch={branch} heading={sharjahRims ? "جنوط ألمنيوم في الشارقة" : copy.heading} /> : service === "wheel-alignment" ? <WorkshopIntro branch={branch} /> : <SeoPageHero
       imageKey={`${subject.imageKey}_${branch}_hero`}
       badge={`فرع ${city} · ${location}`}
       title={copy.heading}
