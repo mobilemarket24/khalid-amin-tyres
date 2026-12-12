@@ -170,6 +170,22 @@ const servicePageMap: Record<
     fallbackDescription:
       "Wheel alignment support in Sharjah from Khalid Amin Tyres to improve tyre life, steering feel and vehicle stability.",
   },
+  "/mobile-tyre-fitting-dubai/": {
+    pageName: "Mobile Tyre Fitting in Dubai",
+    serviceName: "Mobile Tyre Fitting in Dubai",
+    serviceType: "Mobile Tyre Fitting",
+    city: "Dubai",
+    branch: "dubai",
+    fallbackDescription: "Request on-site tyre fitting from our Dubai branch.",
+  },
+  "/mobile-tyre-fitting-sharjah/": {
+    pageName: "Mobile Tyre Fitting in Sharjah",
+    serviceName: "Mobile Tyre Fitting in Sharjah",
+    serviceType: "Mobile Tyre Fitting",
+    city: "Sharjah",
+    branch: "sharjah",
+    fallbackDescription: "Request on-site tyre fitting from our Sharjah branch.",
+  },
   "/wheel-balancing-sharjah/": {
     pageName: "Wheel Balancing Sharjah",
     serviceName: "Wheel Balancing Service in Sharjah",
@@ -235,6 +251,7 @@ const alternateLinks = routes ? [
 const servicePath = routes?.en || normalizedPath;
 const servicePage = servicePageMap[servicePath];
 const arabicServiceTypes: Record<string, string> = {
+  "Mobile Tyre Fitting": "تركيب إطارات متنقل",
   "Tyre Shop": "بيع وتركيب الإطارات",
   "Rims and Alloy Wheels": "جنوط وألوي ويلز",
   "Wheel Alignment": "ضبط زوايا العجلات",
@@ -327,7 +344,7 @@ const serviceSchema = servicePage
           availableLanguage: ["English", "Arabic"],
         },
       },
-      offers: {
+      ...(servicePage.serviceType !== "Mobile Tyre Fitting" && { offers: {
         "@type": "Offer",
         url: canonicalUrl,
         priceCurrency: "AED",
@@ -335,7 +352,7 @@ const serviceSchema = servicePage
         seller: {
           "@id": providerBranchId,
         },
-      },
+      } }),
     }
   : null;
 
