@@ -32,17 +32,33 @@ const steps = ar ? [
 ---
 <section class={full ? "bg-slate-950 px-5 py-16 text-white sm:px-8 sm:py-24" : "bg-slate-950 px-5 py-10 text-white sm:px-8"} aria-label={heading}>
   <div class="mx-auto max-w-6xl">
-    <div class={full ? "max-w-3xl" : "rounded-3xl border border-white/20 bg-white/5 p-6 sm:p-8"}>
+    <div class={full ? "mobile-fitting-hero" : undefined}>
+    <div class={full ? "min-w-0" : "rounded-3xl border border-white/20 bg-white/5 p-6 sm:p-8"}>
       <p class="mb-3 text-sm font-bold text-amber-300">{ar ? "خدمة تركيب متنقلة" : "On-site tyre service"}</p>
       {full ? <h1 class="text-4xl font-black leading-tight sm:text-6xl">{heading}</h1> : <h2 class="text-2xl font-black leading-tight sm:text-4xl">{heading}</h2>}
       <p class="mt-4 max-w-2xl text-base leading-8 text-slate-200">{intro}</p>
       <div class="mt-6 flex flex-wrap gap-3">
         {full ? (
-          <a href={wa} target="_blank" rel="noopener noreferrer" class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? "اطلب السعر على واتساب الشارقة" : "Request a quote on WhatsApp"}</a>
+          <a href={wa} target="_blank" rel="noopener noreferrer" class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? `اطلب السعر عبر واتساب ${cityAr}` : "Request a quote on WhatsApp"}</a>
         ) : (
           links.map(key => <a href={`${prefix}/mobile-tyre-fitting-${key}/`} class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? (key === "dubai" ? "التركيب المتنقل في دبي" : "التركيب المتنقل في الشارقة") : (key === "dubai" ? "Mobile fitting in Dubai" : "Mobile fitting in Sharjah")}</a>)
         )}
       </div>
+    </div>
+    {full && (
+      <figure class="mobile-fitting-photo">
+        <img
+          src="/images/mobile-tyre-fitting-van-1280.webp"
+          srcset="/images/mobile-tyre-fitting-van-640.webp 640w, /images/mobile-tyre-fitting-van-1280.webp 1280w"
+          sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1200px) 48vw, 552px"
+          width="1280"
+          height="960"
+          alt={ar ? "سيارة خدمة تركيب الإطارات المتنقلة من خالد أمين تايرز" : "Khalid Amin Tyres mobile tyre fitting van"}
+          fetchpriority="high"
+          class="block h-auto w-full"
+        />
+      </figure>
+    )}
     </div>
     {full && (
       <div class="mt-14">
@@ -55,3 +71,13 @@ const steps = ar ? [
     )}
   </div>
 </section>
+
+<style>
+  .mobile-fitting-hero { display: grid; align-items: center; gap: 2rem; }
+  .mobile-fitting-photo { min-width: 0; margin: 0; overflow: hidden; border-radius: 1rem; border: 1px solid #ffffff33; background: #0f172a; }
+  .mobile-fitting-photo img { display: block; height: auto; width: 100%; }
+  @media (min-width: 768px) {
+    .mobile-fitting-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) { .mobile-fitting-hero { gap: 3rem; } }
+</style>
