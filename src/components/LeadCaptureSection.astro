@@ -68,6 +68,10 @@ const content = isArabic
       ],
     };
 
+const showMichelinBanner = Astro.url.pathname === "/" || Astro.url.pathname === "/ar/" || Astro.url.pathname === "/ar";
+const michelinPath = isArabic ? "/ar/tyres/michelin/" : "/tyres/michelin/";
+const michelinLabel = isArabic ? "تصفّح إطارات ميشلان" : "Explore Michelin tyres";
+
 const initialType = content.types.find(type => type.value === defaultType) || content.types[0];
 ---
 
@@ -76,6 +80,26 @@ const initialType = content.types.find(type => type.value === defaultType) || co
 
   <div class="relative mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch">
     <!-- IMAGE SIDE -->
+    {showMichelinBanner ? (
+      <a href={michelinPath} data-animate data-michelin-promo
+        class="group flex flex-col items-center self-start gap-4 overflow-hidden rounded-[2rem] border border-white/15 bg-white/5 p-3 shadow-2xl transition-colors hover:border-amber-400/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:p-5"
+        dir={isArabic ? "rtl" : "ltr"}>
+        <img
+          src="/images/michelin-tyres-promo-720.webp"
+          srcset="/images/michelin-tyres-promo-384.webp 384w, /images/michelin-tyres-promo-720.webp 720w"
+          sizes="(max-width: 420px) calc(100vw - 66px), (max-width: 1023px) 352px, 416px"
+          width="720"
+          height="1080"
+          loading="lazy"
+          decoding="async"
+          alt={isArabic ? "إطارات ميشلان بايلوت سبورت 4 إس في دبي والشارقة" : "Michelin Pilot Sport 4 S tyres in Dubai and Sharjah"}
+          class="block h-auto w-full max-w-[22rem] rounded-xl lg:max-w-[26rem]"
+        />
+        <span class="rounded-full bg-amber-400 px-5 py-2.5 text-center text-sm font-extrabold text-slate-950 group-hover:bg-amber-300">
+          {michelinLabel}
+        </span>
+      </a>
+    ) : (
     <div data-animate class="relative min-h-[520px] overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl backdrop-blur-xl">
       <DynamicSiteImage
         imageKey="lead_form_banner"
@@ -110,6 +134,8 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         </div>
       </div>
     </div>
+
+    )}
 
     <!-- FORM SIDE -->
     <div id="contact" data-animate data-animate-delay="2" class="scroll-mt-[5.75rem] rounded-[2rem] border border-white/10 bg-white/5 p-5 shadow-2xl backdrop-blur-xl sm:p-7 lg:p-8" dir={isArabic ? "rtl" : "ltr"}>
