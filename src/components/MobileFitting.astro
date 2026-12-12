@@ -1,0 +1,51 @@
+---
+import { business } from "../data/business";
+
+interface Props { full?: boolean; }
+const { full = false } = Astro.props;
+const ar = Astro.url.pathname.startsWith("/ar/");
+const path = ar ? "/ar/mobile-tyre-fitting-sharjah/" : "/mobile-tyre-fitting-sharjah/";
+const branchPath = ar ? "/ar/tyres-sharjah/" : "/tyres-sharjah/";
+const message = ar
+  ? "مرحباً، أود الاستفسار عن تركيب الإطارات في موقعي بالشارقة. مقاس الإطار: ___. المنطقة: ___."
+  : "Hi, I'd like a quote for mobile tyre fitting in Sharjah. Tyre size: ___. Area: ___.";
+const wa = "https://wa.me/" + business.branches.sharjah.whatsappNumber + "?text=" + encodeURIComponent(message);
+const heading = ar ? "تركيب إطارات متنقل في الشارقة" : "Mobile Tyre Fitting in Sharjah";
+const intro = ar
+  ? "مع سيارة الخدمة المجهزة من فرع الشارقة، يمكننا تركيب الإطارات في موقعك. أرسل مقاس الإطار والمنطقة عبر واتساب لنتأكد من التغطية والتوفر والسعر قبل الحجز."
+  : "Our Sharjah branch has an equipped mobile service vehicle and can fit tyres at your location. Send your tyre size and area on WhatsApp so we can confirm coverage, tyre availability and the price before you book.";
+const steps = ar ? [
+  ["أرسل المقاس والمنطقة", "أرسل مقاس الإطار كما يظهر على جانبه، أو شارك صورة واضحة إذا لم تعرف المقاس."],
+  ["اطلب السعر والموعد", "نؤكد توفر الإطارات، وإمكانية الوصول إلى موقعك، والسعر الإجمالي والموعد المتاح."],
+  ["نركّب الإطارات في موقعك", "بعد الاتفاق، تصل سيارة الخدمة إلى الموقع المتفق عليه لتركيب الإطارات."]
+] : [
+  ["Share your tyre size and area", "Read the size from the tyre sidewall, or share a clear photo if you aren't sure."],
+  ["Confirm the quote and time", "We confirm tyre availability, access to your location, the total price and an available appointment."],
+  ["Get your tyres fitted on site", "Once you confirm the appointment, our equipped vehicle comes to the agreed location to fit your tyres."]
+];
+---
+<section class={full ? "bg-slate-950 px-5 py-16 text-white sm:px-8 sm:py-24" : "bg-slate-950 px-5 py-10 text-white sm:px-8"} aria-label={heading}>
+  <div class="mx-auto max-w-6xl">
+    <div class={full ? "max-w-3xl" : "rounded-3xl border border-white/20 bg-white/5 p-6 sm:p-8"}>
+      <p class="mb-3 text-sm font-bold text-amber-300">{ar ? "خدمة متنقلة من فرع الشارقة" : "A mobile service from our Sharjah branch"}</p>
+      {full ? <h1 class="text-4xl font-black leading-tight sm:text-6xl">{heading}</h1> : <h2 class="text-2xl font-black leading-tight sm:text-4xl">{heading}</h2>}
+      <p class="mt-4 max-w-2xl text-base leading-8 text-slate-200">{intro}</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        {full ? (
+          <a href={wa} target="_blank" rel="noopener noreferrer" class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? "اطلب السعر على واتساب الشارقة" : "Request a quote on WhatsApp"}</a>
+        ) : (
+          <a href={path} class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? "تعرّف على خدمة التركيب المتنقل" : "See mobile fitting details"}</a>
+        )}
+      </div>
+    </div>
+    {full && (
+      <div class="mt-14">
+        <h2 class="text-2xl font-bold sm:text-3xl">{ar ? "كيف تحجز تركيب الإطارات في موقعك؟" : "How to book mobile tyre fitting"}</h2>
+        <ol class="mt-6 grid gap-4 md:grid-cols-3">
+          {steps.map(([title, body], i) => <li class="rounded-2xl border border-white/20 bg-white/5 p-5"><span aria-hidden="true" class="font-bold text-amber-300">0{i + 1}</span><h3 class="mt-2 text-lg font-bold">{title}</h3><p class="mt-2 leading-7 text-slate-200">{body}</p></li>)}
+        </ol>
+        <a class="mt-8 inline-block text-slate-100 underline underline-offset-4" href={branchPath}>{ar ? "تصفّح الإطارات المتوفرة لدى فرع الشارقة" : "Browse tyres from the Sharjah branch"}</a>
+      </div>
+    )}
+  </div>
+</section>

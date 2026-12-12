@@ -1,4 +1,5 @@
 ---
+import MobileFitting from "../../components/MobileFitting.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import RimCollection from "../../components/RimCollection.astro";
 import WorkshopIntro from "../../components/WorkshopIntro.astro";
@@ -59,6 +60,8 @@ nearbyPages.push({ href: `/ar/${service}-${otherBranch}/`, label: `${subject.nam
         emptyText={`لا توجد خيارات معروضة حالياً. تواصل مع فرع ${city} على واتساب للاستفسار عن المقاس المطلوب.`}
       />
     )}
+
+    {service === "tyres" && branch === "sharjah" && <MobileFitting />}
 
     <section class="bg-white px-5 py-14 text-slate-900 sm:px-8">
       <div class="mx-auto max-w-5xl">

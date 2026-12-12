@@ -1,4 +1,5 @@
 ---
+import MobileFitting from "../components/MobileFitting.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SeoPageHero from "../components/SeoPageHero.astro";
 import FeaturedProductsSection from "../components/FeaturedProductsSection.astro";
@@ -45,6 +46,8 @@ const localContent = getLocalContent("sharjah", "tyres");
       subtitle="Browse active tyre options available for Sharjah customers, including tyre size, year, origin, vehicle type and direct WhatsApp pricing."
       emptyText="No active Sharjah tyres are available right now. Please contact us on WhatsApp for current stock."
     />
+
+    <MobileFitting />
 
     <p class="bg-white px-5 py-4 text-center"><a class="font-bold text-slate-800 underline" href="/tyres-sharjah/nissan-patrol/">Check your Nissan Patrol tyre size in Sharjah</a></p>
 
