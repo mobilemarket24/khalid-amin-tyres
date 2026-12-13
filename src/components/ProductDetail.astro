@@ -55,6 +55,10 @@ const images = (product.product_images || [])
 const isOnCarPreview = (url: string) => url.includes("/on-car/");
 const actualImages = images.filter((img) => !isOnCarPreview(img.image_url));
 const primaryImage = images[0]?.image_url || "/images/hero-banner.webp";
+const hasModelPhoto = isTyre && primaryImage.startsWith("/images/tyres/");
+const cataloguePhotos = hasModelPhoto
+  ? actualImages.filter((img) => !img.image_url.startsWith("/tyre-cards/"))
+  : actualImages;
 const optimizedPrimaryImage = getOptimizedImageUrl(primaryImage, 1200, 78);
 const optimizedPrimaryImageSrcSet = getOptimizedImageSrcSet(
   primaryImage,
@@ -222,7 +226,9 @@ const productSchema = {
   name: heading,
   url: canonical,
   description: pageDescription,
-  image: actualImages.length ? actualImages.map((i) => i.image_url) : [`${SITE_URL}/og-image.jpg`],
+  image: cataloguePhotos.length ? cataloguePhotos.map((i) =>
+    i.image_url.startsWith("/") ? SITE_URL + i.image_url : i.image_url
+  ) : [`${SITE_URL}/og-image.jpg`],
   sku: product.sku || undefined,
   mpn: product.model || undefined,
   category: typeLabel,
@@ -350,10 +356,19 @@ const breadcrumbSchema = {
           />
         </div>
 
+        {hasModelPhoto && (
+          <p class="mt-3 text-center text-sm text-slate-300" data-model-photo-note>
+            {copy("Photo of the tyre model. Sidewall markings may vary by size and version.",
+              "الصورة توضح موديل الإطار. قد تختلف الكتابات على جانبه بحسب المقاس والإصدار.")}
+          </p>
+        )}
+
         {images.length > 1 && (
           <div class:list={["mt-4 grid gap-3", isFourRimSet ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-4"]}>
             {images.slice(0, 8).map((img, index) => {
               const preview = isOnCarPreview(img.image_url);
+              const caption = hasModelPhoto && (img.image_url.startsWith("/tyre-cards/")
+                ? copy("Specifications", "المواصفات") : copy("Model photo", "صورة الموديل"));
               const thumbAlt = preview ? copy("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي") : ar ? `${primaryAlt}، الصورة ${index + 1}` : img.alt_text || primaryAlt;
               return (
               <button
@@ -364,7 +379,7 @@ const breadcrumbSchema = {
                 class={`thumb overflow-hidden rounded-2xl border bg-white p-2 transition ${
                   index === 0 ? "border-amber-400" : "border-white/10 hover:border-white/30"
                 }`}
-                aria-label={preview ? thumbAlt : ar ? `عرض الصورة ${index + 1}` : `View image ${index + 1}`}
+                aria-label={caption || (preview ? thumbAlt : ar ? `عرض الصورة ${index + 1}` : `View image ${index + 1}`)}
               >
                 <img
                   src={getOptimizedImageUrl(img.image_url, 180, 76)}
@@ -375,6 +390,7 @@ const breadcrumbSchema = {
                   decoding="async"
                   class="h-16 w-full object-contain"
                 />
+                {caption && <span class="mt-1 block break-words text-[11px] font-semibold text-slate-700">{caption}</span>}
                 {(preview || isFourRimSet) && <span class="mt-1 block text-[10px] font-bold leading-tight text-slate-700 sm:text-xs">{preview ? ((isTitania5643Set || isTitaniaPM2NutSet || isSilver1063Set) ? copy("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي") : copy("On-car preview", "عرض على سيارة")) : copy("Product photo", "صورة المنتج")}</span>}
               </button>
             );})}
