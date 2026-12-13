@@ -1,8 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
-
-// سایز تایرهای موجود را در زمان build از Supabase می‌خواند تا جستجوی سایز
-// آبشاری (عرض → فقط ارتفاع‌های موجود → فقط رینگ‌های موجود) و نمایش موجودی
-// واقعی ممکن شود. نتیجه در سطح ماژول memoize می‌شود (یک کوئری برای کل build).
+import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference.ts";
+import { normalizeTyreSize } from "../utils/tyreResultsRoute.ts";
+import { getProductDetailPaths } from "./productDetailPaths.ts";
 
 export interface TyreMatch {
   slug: string;
@@ -33,58 +31,31 @@ export interface TyreSizeIndex {
   matches: Record<string, TyreMatch[]>;
 }
 
-let promise: Promise<TyreSizeIndex> | null = null;
+type Product = Awaited<ReturnType<typeof getProductDetailPaths>>[number]["props"]["product"];
 
-function parseSize(p: any): { w: number; h: number; r: number } | null {
-  const s = String(p.size_display || "");
-  const m = s.match(/(\d{2,3})\s*\/\s*(\d{2,3})\s*[rR]?\s*(\d{2})/);
-  if (m) return { w: Number(m[1]), h: Number(m[2]), r: Number(m[3]) };
-
-  const w = Number(p.tire_width);
-  const h = Number(p.tire_profile);
-  const r = Number(p.tire_rim_diameter);
-  if (w && h && r) return { w, h, r: Math.round(r) };
-
-  return null;
+function productSize(product: Product): string {
+  // The admin can save a display size without the three optional numeric fields.
+  const display = String(product.size_display ?? "").trim()
+    .replace(/\s+(?:\(?\d{2,3}(?:\/\d{2,3})?[A-Z]\)?\s*)?(?:XL|RF|RFT)?$/i, "");
+  const { tire_width: width, tire_profile: profile, tire_rim_diameter: rim } = product;
+  return normalizeTyreSize(display) || normalizeTyreSize(`${width}/${profile}R${rim}`);
 }
 
-async function load(): Promise<TyreSizeIndex> {
-  const empty: TyreSizeIndex = { widths: [], tree: {}, matches: {} };
-
-  const url = import.meta.env.PUBLIC_SUPABASE_URL;
-  const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return empty;
-
-  const supabase = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-
-  const { data, error } = await supabase
-    .from("products")
-    .select(`
-      slug, title, size_display, manufacture_year,
-      tire_width, tire_profile, tire_rim_diameter,
-      price, price_aed, price_visible, product_type, status,
-      origin, vehicle_type, season, load_index, speed_rating, run_flat, warranty_text,
-      brands ( name, slug, logo_url ),
-      product_images ( image_url, alt_text, is_primary ),
-      product_branch_availability ( branch_id, availability_status )
-    `)
-    .eq("status", "active")
-    .eq("product_type", "tyre");
-
-  if (error || !data) return empty;
-
-  const setTree: Record<string, Record<string, Set<number>>> = {};
-  const matches: Record<string, TyreMatch[]> = {};
-
-  for (const p of data) {
-    const size = parseSize(p);
-    if (!size) continue;
-    const { w, h, r } = size;
-
-    (setTree[w] ??= {});
-    (setTree[w][h] ??= new Set<number>()).add(r);
+export function buildTyreSizeIndex(products: readonly Product[]): TyreSizeIndex {
+  // Start with enquiry sizes, then add exact catalogue combinations. Do not
+  // mutate the reference or generate a cross-product of unrelated dimensions.
+  const tree: TyreSizeIndex["tree"] = structuredClone(TYRE_SIZE_REFERENCE);
+  const matches: TyreSizeIndex["matches"] = {};
+  for (const p of products) {
+    if (p.product_type !== "tyre" || p.status !== "active" || !p.slug) continue;
+    const key = productSize(p);
+    if (!key) {
+      console.warn(`[tyre-search] Unrecognized size for ${p.slug}`);
+      continue;
+    }
+    const [w, h, rim] = key.split(/[\/R]/);
+    const rims = ((tree[w] ??= {})[h] ??= []);
+    if (!rims.includes(Number(rim))) rims.push(Number(rim));
 
     const images = p.product_images || [];
     const primary = images.find((i: any) => i.is_primary) || images[0];
@@ -96,7 +67,6 @@ async function load(): Promise<TyreSizeIndex> {
       availability[row.branch_id] = row.availability_status;
     }
 
-    const key = `${w}/${h}R${r}`;
     (matches[key] ??= []).push({
       slug: p.slug,
       title: p.title,
@@ -119,22 +89,18 @@ async function load(): Promise<TyreSizeIndex> {
     });
   }
 
-  const tree: Record<string, Record<string, number[]>> = {};
-  for (const w of Object.keys(setTree)) {
-    tree[w] = {};
-    for (const h of Object.keys(setTree[w])) {
-      tree[w][h] = [...setTree[w][h]].sort((a, b) => a - b);
-    }
+  for (const profiles of Object.values(tree)) {
+    for (const rims of Object.values(profiles)) rims.sort((a, b) => a - b);
   }
-
-  const widths = Object.keys(setTree)
-    .map(Number)
-    .sort((a, b) => a - b);
-
+  const widths = Object.keys(tree).map(Number).sort((a, b) => a - b);
   return { widths, tree, matches };
 }
 
+// Share one paginated snapshot with the product pages and brand listings.
+// A failed catalogue fetch fails the build instead of publishing empty results.
+let index: Promise<TyreSizeIndex> | undefined;
 export function getTyreSizeIndex(): Promise<TyreSizeIndex> {
-  if (!promise) promise = load();
-  return promise;
+  return index ??= getProductDetailPaths().then(paths =>
+    buildTyreSizeIndex(paths.map(({ props }) => props.product))
+  );
 }

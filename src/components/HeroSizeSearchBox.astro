@@ -1,5 +1,5 @@
 ﻿---
-import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference";
+import { getTyreSizeIndex } from "../lib/tyreSizes";
 import { normalizeTyreBrand, tyreResultsPath } from "../utils/tyreResultsRoute";
 
 interface Props {
@@ -71,12 +71,9 @@ const t = isAr
     };
 
 // The same size selector and results page are used wherever this form appears.
-const tyreTree = TYRE_SIZE_REFERENCE;
+const { tree: tyreTree, widths: availWidths } = await getTyreSizeIndex();
 const tyreDataJson = JSON.stringify(tyreTree).replace(/</g, "\\u003c");
 
-const availWidths = Object.keys(tyreTree)
-  .map(Number)
-  .sort((a, b) => a - b);
 const hasSizes = availWidths.length > 0;
 const defWidth = availWidths.includes(215) ? 215 : availWidths[0];
 const defHeights =
@@ -91,16 +88,6 @@ const defRims =
     ? tyreTree[defWidth]?.[defHeight] || []
     : [];
 const defRim = defRims.includes(17) ? 17 : defRims[0];
-
-
-const tyreWidths = [
-  145, 155, 165, 175, 185, 195, 205, 215, 225, 235, 245, 255, 265, 275, 285,
-  295, 305, 315, 325, 335, 345,
-];
-
-const tyreHeights = [25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85];
-
-const tyreRimSizes = [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
 
 const rimDiameters = [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
 

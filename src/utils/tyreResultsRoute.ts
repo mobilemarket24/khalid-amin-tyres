@@ -2,9 +2,15 @@ export function tyreResultsPath(ar: boolean): string {
   return ar ? "/ar/tyre-results/" : "/tyre-results/";
 }
 
-export function normalizeTyreSize(value: string | null): string {
-  const size = (value || "").trim().toUpperCase();
-  return /^\d{3}\/\d{2}R\d{2}$/.test(size) ? size : "";
+// Normalize dimensions only. Keep the original tyre specification on each product.
+export function normalizeTyreSize(value: string | null | undefined): string {
+  const size = (value ?? "").trim().toUpperCase()
+    .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0));
+  // Accept e.g. LT285/70R17, 285/35 ZR22, 285/35/22 and 285 35 22.
+  // A fractional rim (e.g. 22.5) must never be truncated to another size.
+  const match = size.match(/^(?:LT|ST|P)?\s*([1-9]\d{2})(?:\s*[/\-]\s*|\s+)([1-9]\d{1,2})(?:\s*(?:Z?R|[/\-])\s*|\s+)([1-9]\d)(?:LT|C)?$/);
+  return match ? `${match[1]}/${match[2]}R${match[3]}` : "";
 }
 
 export function normalizeTyreBrand(value: string | null | undefined): string {
