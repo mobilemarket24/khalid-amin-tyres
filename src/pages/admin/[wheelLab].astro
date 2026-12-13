@@ -2,6 +2,7 @@
 import { getTyreSizeIndex } from '../../lib/tyreSizes';
 import { isCatalogueTyreAvailable } from '../../utils/tyreComparison';
 import { rims } from '../../data/labRims.mjs';
+import patrolScene from '../../assets/patrol-y63-study.webp?url';
 export function getStaticPaths() {
   return process.env.CONTEXT==='deploy-preview' && process.env.HEAD==='preview/wheel-lab-uae'
     ? ['wheel-lab','wheel-lab-ar'].map(wheelLab=>({params:{wheelLab}})) : [];
@@ -48,7 +49,7 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
     <div><small>{t("Staff only","للموظفين فقط")}</small>
       <h2>{t("Sign in with your shop admin account","سجّل الدخول بحساب إدارة المتجر")}</h2>
       <p>{t("Use your Khalid Amin Tyres admin email and password. If you use a password manager, look up khalidamintyres.com.","استخدم بريد وكلمة مرور لوحة إدارة متجر خالد أمين. إذا كنت تستخدم مدير كلمات المرور، ابحث عن khalidamintyres.com.")}</p>
-      <p>{t("You’ll need your Wheel-Size Sandbox API key in the next step. Keep your Wheel-Size password private.","ستحتاج إلى مفتاح Wheel-Size Sandbox API في الخطوة التالية. احتفظ بكلمة مرور Wheel-Size لنفسك.")}</p>
+      <p>{t("Try shop wheels on the Patrol Y63 illustration or your own photo after signing in. Only live Wheel-Size lookups need a Sandbox key.","جرّب جنوط المتجر على نموذج باترول Y63 أو على صورتك بعد تسجيل الدخول. تحتاج إلى مفتاح Sandbox فقط للاستعلام من Wheel-Size.")}</p>
     </div>
     <form id="login" method="post">
       <label>{t("Shop admin email","بريد إدارة المتجر")}<input id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" type="email" required dir="ltr"/></label>
@@ -64,6 +65,9 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
     <noscript>JavaScript is required.</noscript>
   </section>
   <div id="trial" hidden>
+    <div class="actions" id="tryPatrol">
+      <a class="buy" href="#studio">{t("Try wheels on Patrol Y63 without a key ↓","جرّب الجنوط على باترول Y63 بدون مفتاح ↓")}</a>
+    </div>
     <section id="keyPanel" class="card">
       <div><small>Wheel-Size Sandbox</small>
         <h2>{t("Connect for this session","اتصل لهذه الجلسة")}</h2>
@@ -94,6 +98,7 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
       <small>{t("02 / Wheel Configurator","٠٢ / تجربة الجنوط")}</small>
       <h2>{t("Shop wheel gallery","صور جنوط المتجر")}</h2>
       <p id="photoNote" aria-live="polite"></p>
+      <button type="button" id="byYear" hidden>{t("Check this model year for the same generation","البحث في سنة الطراز عن الجيل نفسه")}</button>
       <div id="config" hidden>
         <div class="pair">
           <label>{t("Choose the matching body","اختر الهيكل المطابق")}<select id="body"></select></label>
@@ -106,6 +111,27 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
           <img src={r.path} alt={r.name} loading="lazy" width="140" height="140"/>
           <b>{r.name}</b><span>17″ · {r.pcd}</span></button>)}
       </div>
+      <section id="localStudio" class="studio" data-scene={patrolScene} hidden>
+        <div class="bar">
+          <div>
+            <small>{t("Shop visualisation","معاينة المتجر")}</small>
+            <h3 id="visualTitle" dir="auto"></h3>
+          </div>
+          <button id="original" type="button" hidden>{t("View original","عرض الأصل")}</button>
+        </div>
+        <p id="visualMessage" role="status"></p>
+        <canvas id="scene" dir="ltr" hidden aria-label={t("Side view with the selected shop wheel","منظر جانبي مع الجنط المختار")}></canvas>
+        <div id="adjust" hidden>
+          <label>{t("Wheel size in photo","حجم الجنط في الصورة")}<input type="range" min="45" max="170" value="100" id="scale" dir="ltr"/></label>
+          <button id="position" type="button">{t("Mark centres again","إعادة تحديد المركزين")}</button>
+        </div>
+        <div class="actions">
+          <button type="button" id="usePhoto">{t("Use my car photo","استخدم صورة سيارتي")}</button>
+          <input hidden type="file" accept="image/jpeg,image/png,image/webp" id="localPhoto"/>
+          <button type="button" id="removePhoto" hidden>{t("Remove photo","حذف الصورة")}</button>
+        </div>
+        <p>{t("Use a side view with both wheels visible. The photo stays on your device. This visualisation cannot confirm fitment or actual size.","استخدم صورة جانبية تظهر فيها العجلتان. تبقى الصورة على جهازك. المعاينة للشكل فقط ولا تؤكد المقاس أو التوافق.")}</p>
+      </section>
       <div id="wheelDetail" class="detail" hidden>
         <a id="wheelLink" target="_blank" rel="noopener noreferrer"><img id="wheelPhoto" alt=""/></a>
         <div>
@@ -165,6 +191,8 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
   .card,#status{padding:24px;background:var(--panel);border:1px solid var(--edge);border-radius:15px;position:relative;margin:0 0 16px}
   #gate,#keyPanel{border-top:3px solid var(--gold);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:32px}
   #keyPanel a{display:inline-block;margin-top:10px}
+  #tryPatrol{margin-bottom:16px}
+  #studio{scroll-margin-top:75px}
   #status{position:sticky;top:6px;z-index:3;box-shadow:0 3px 20px #0006;padding:13px 16px;color:#ffe095;background:#342a16}
   #status.bad{background:#421f1c;color:#ffded8}
   .bar,.line{justify-content:space-between}
@@ -199,6 +227,17 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
   .rims{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));margin:18px 0}
   .rims button{padding:6px;font-size:.79rem}
   .rims img{display:block;aspect-ratio:1;width:100%;height:auto;object-fit:contain;background:white;border-radius:5px;margin-bottom:6px}
+  .studio{padding:16px;background:#101210;border:1px solid var(--edge);border-radius:14px;margin-block:16px;scroll-margin-top:90px}
+  .studio h3{margin:3px 0 0;line-height:1.4}
+  .studio button,#byYear{color:var(--gold);background:var(--panel)}
+  #byYear{margin-top:12px}
+  #scene{width:100%;display:block;margin-top:13px;border-radius:8px}
+  #scene.editable{touch-action:none;cursor:crosshair}
+  #visualMessage{color:#ffe3a3}
+  #adjust{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+  #adjust label{flex:1 1 180px}
+  #scale{min-height:25px;padding:0;accent-color:var(--gold);cursor:pointer}
+  .studio .actions{margin-bottom:0}
   .detail{display:grid;grid-template-columns:min(35%,300px) 1fr;gap:20px;align-items:center}
   #wheelPhoto{display:block;aspect-ratio:1;width:100%;object-fit:contain;border-radius:10px;background:white;cursor:zoom-in}
   #choice{margin:4px 0;overflow-wrap:anywhere}

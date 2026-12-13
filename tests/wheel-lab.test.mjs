@@ -122,6 +122,13 @@ test('Patrol Y63 excludes Y62, missing generation, stale years and unrelated mod
   assert.equal(calls.length,2);
   assert.equal(calls[1].url.searchParams.get('generation'),'gen63');
   assert.equal(calls[1].url.searchParams.has('year'),false);
+  assert.equal((await call('yearPhotos',choice)).statusCode,400);
+  const byYear=await call('yearPhotos',{...choice,generation:'gen63'});
+  assert.deepEqual(JSON.parse(byYear.body),{returned:1,rows:[]});
+  assert.equal(calls.length,3);
+  assert.equal(calls[2].url.searchParams.get('year'),'2025');
+  assert.equal(calls[2].url.searchParams.has('generation'),false);
+  assert.deepEqual(project('yearPhotos',rows,{...choice,generation:'gen63'}).map(r=>r.id),['448']);
   assert.deepEqual(project('colours',[{name:'Blue',codes:['#1e4b82',null,'other']}],{}),[{name:'Blue',id:'1e4b82'}]);
 });
 test('one click per photo, fixed diagnostic codes, no upstream details or credentials',async()=>{

@@ -44,6 +44,7 @@ const routes = {
   versions: ['modifications/',{make:slug, model:slug, year}],
   sizes: ['search/by_model/',{make:slug, model:slug, year, modification:slug}],
   photos: ['configurator/templates/',{make:slug, model:slug, generation:slug}],
+  yearPhotos: ['configurator/templates/',{make:slug, model:slug, year}],
   colours: ['configurator/templates/ID/colors/',{template}],
   preview: ['configurator/templates/ID/fit/',{template}],
 };
@@ -108,7 +109,7 @@ export function project(action, rows, params) {
         })).filter(w=>w.front || w.rear)
       }));
   }
-  if (action==='photos') return rows.filter(d=>template(str(d.id)) &&
+  if (action==='photos'||action==='yearPhotos') return rows.filter(d=>template(str(d.id)) &&
     generationId(d) && generationId(d)===params.generation &&
     (!d.generation.start || d.generation.start<=Number(params.year)) &&
     (!d.generation.end || d.generation.end>=Number(params.year)) &&
@@ -186,7 +187,8 @@ export function createHandler(config, send=fetch) {
     const key = preset || (p.action==='connect'?p.key:unpack(h.get('cookie')||'',token,seal));
     if (typeof key!=='string'||!/^[A-Za-z0-9_.~-]{8,256}$/.test(key)) return fail(400,'key');
     if (['sizes','preview'].includes(p.action) && p.confirm!==p.action) return fail(400,'explicit');
-    if(p.action==='photos' && !year(p.year))return fail(400,'request');
+    const templates=p.action==='photos'||p.action==='yearPhotos';
+    if(templates && (!year(p.year)||!slug(p.generation)))return fail(400,'request');
     const url=requestFor(p,key);
     if (!url) return fail(400,'request');
     const image=p.action==='preview';
@@ -225,6 +227,7 @@ export function createHandler(config, send=fetch) {
       if (!Array.isArray(data)) return fail(502,'provider');
       const rows=project(p.action,data,p);
       if (JSON.stringify(rows).includes(key)) return fail(502,'provider');
+      if(templates)return reply(200,{rows,returned:data.length});
       return reply(200,{rows},p.action==='connect' && !preset ? cookie(pack(key,token,seal),lifetime) : undefined);
     } catch(e) {return fail(502,image?(e.name==='TimeoutError'?'photoTimeout':'photoService'):'provider');}
   };

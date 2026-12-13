@@ -3,6 +3,7 @@ import { vehicleFitments, documents } from "../data/vehicleFitments";
 import { rims } from "../data/labRims.mjs";
 import { getWhatsAppUrl } from "./whatsapp";
 import { normalizeTyreSize, tyreResultsUrl } from "./tyreResultsRoute";
+import { sidePreview } from "./sidePreview";
 
 type Item = {id:string; name:string; gen?:string};
 type Spec = {tire:string; rim:string; spec:string};
@@ -32,6 +33,7 @@ function link(target:HTMLElement, label:string, url:string, cls=""){
 export function boot(){
   const ar=document.documentElement.lang==="ar";
   const t=(en:string,arabic:string)=>ar?arabic:en;
+  const local=sidePreview(t);
   const auth=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,{
     auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
   }).auth;
@@ -140,6 +142,7 @@ export function boot(){
   async function exit(){
     if(ending)return;
     ending=true;
+    local.clean();
     window.clearTimeout(timer);
     $("gate").hidden=$("trial").hidden=$("logout").hidden=true;
     message(t("Ending session…","جارٍ إنهاء الجلسة…"));
@@ -156,6 +159,7 @@ export function boot(){
   }
   $("logout").onclick=exit;
   window.addEventListener("pagehide",()=>{
+    local.clean();
     forgetImage();token="";text("key").value=text("password").value="";$("trial").hidden=true;
   });
   window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
@@ -189,6 +193,7 @@ export function boot(){
       window.clearTimeout(timer);
       timer=window.setTimeout(exit,45*60*1000);
       message();
+      if(location.hash==="#studio")$("studio").scrollIntoView({block:"start"});
     });
   };
   function fill(control:HTMLSelectElement, options:Item[],hint=t("Select","اختر")){
@@ -216,6 +221,7 @@ export function boot(){
     forgetImage();
     resetSource();
     if(!keepWheel){
+      local.clean();
       selected="";$("choice").textContent="";
       $("wheelDetail").hidden=true;
       $("wheelPhoto").removeAttribute("src");$("wheelLink").removeAttribute("href");
@@ -231,15 +237,15 @@ export function boot(){
     button("render").hidden=button("render").disabled=!ok;
     const next=button("nextStep");
     next.hidden=!selected || ok;
-    next.textContent=noTemplate?t("Choose another vehicle","اختر سيارة أخرى"):
+    next.textContent=noTemplate?t("Change vehicle for Wheel-Size","تغيير السيارة في Wheel-Size"):
       !version.value?t("Choose vehicle","اختر السيارة"):$("config").hidden?
       t("Check vehicle photos","تحقق من توفر صور السيارة"):t("Choose matching body","اختر الهيكل المطابق");
   }
   function reset(from:number){
     last=undefined;noTemplate=false;clearPhoto();fill(body,[]);
     for(let i=from+1;i<fields.length;i++)fill(fields[i],[]);
-    $("result").hidden=$("config").hidden=true;
-    $("photoNote").textContent=t("Select a wheel to view its photo. For an on-car preview, choose your vehicle above and check vehicle photos.","اختر جنطاً لعرض صورته. للمعاينة على السيارة، اختر السيارة أعلاه وتحقق من توفر الصور.");
+    $("byYear").hidden=$("result").hidden=$("config").hidden=true;
+    $("photoNote").textContent=t("Choose a wheel to try it on your own photo or explore the Patrol Y63 illustration before choosing a vehicle.","اختر جنطاً لتجربته على صورتك أو استعرضه على نموذج باترول Y63 قبل اختيار السيارة.");
     $("result").replaceChildren();$("chosen").textContent="";
     button("search").disabled=!version.value;
     message();
@@ -252,7 +258,7 @@ export function boot(){
       reset(-1);
       const rows=await items("connect",{key});
       if(!rows.length)throw Error("empty");
-      fill(make,rows);$("keyPanel").hidden=true;$("lookup").hidden=false;
+      fill(make,rows);$("keyPanel").hidden=$("tryPatrol").hidden=true;$("lookup").hidden=false;
       message();make.focus();
     });
   };
@@ -390,25 +396,31 @@ export function boot(){
       t("Select the make, model, year and exact engine first.","اختر الشركة والطراز والسنة والمحرك أولاً."),true);
     focus.focus({preventScroll:true});focus.scrollIntoView({block:"center"});
   }
-  function checkPhotos(e:Event){
+  function checkPhotos(e:Event,byYear=false){
     if(!e.isTrusted||busy||ending)return;
     if(!version.value){guideVehicle();return;}
     noTemplate=false;
-    clearPhoto(true);fill(body,[]);$("config").hidden=true;
+    clearPhoto(true);fill(body,[]);$("byYear").hidden=$("config").hidden=true;
     $("photoNote").textContent=t("Checking images for this generation…","جارٍ التحقق من صور هذا الجيل…");
     $("studio").scrollIntoView({block:"start"});
     void run(async()=>{
       const gen=generation();
-      const rows=gen?await items("photos",{...query(),generation:gen}):[];
+      const report:{rows:Item[];returned:number}=gen?
+        await (await call(byYear?"yearPhotos":"photos",{...query(),generation:gen})).json():{rows:[],returned:0};
+      const {rows}=report;
       const options=rows.filter(r=>r.gen===gen);
       $("photoNote").textContent=identity()+" · "+label(version)+" · "+(!gen?
         t("Unable to confirm this generation. Check the exact modification and tyre sizes first.","تعذّر تأكيد الجيل. تحقّق من الفئة ومقاسات الإطارات أولاً."):options.length===1?
         t("One matching body selected. Check the body, then choose a wheel.","تم تحديد الهيكل الوحيد المطابق. تأكد من الهيكل ثم اختر جنطاً."):options.length?
         t("Choose a body for this generation.","اختر هيكل السيارة لهذا الجيل."):
-        t("No matching car photo for this generation. The wheel photos below are from our shop.","لا توجد صورة سيارة مطابقة لهذا الجيل. صور الجنوط أدناه من متجرنا."));
+        t("No matching car photo for this generation. ","لا توجد صورة سيارة مطابقة لهذا الجيل. ")+
+        (report.returned?t("Wheel-Size returned other or unverified templates. ","أعاد Wheel-Size صوراً مختلفة أو غير مؤكدة. "):
+          t("Wheel-Size returned no templates. ","لم يُرجع Wheel-Size أي صور. "))+
+        t("Select a wheel for a local visualisation.","اختر جنطاً للمعاينة على جهازك."));
       fill(body,options);
       $("config").hidden=!options.length;
       noTemplate=!options.length;
+      $("byYear").hidden=!gen||!noTemplate||byYear;
       if(options.length===1){
         body.value=options[0].id;
         $("loadColours").hidden=false;
@@ -418,6 +430,7 @@ export function boot(){
     },"photos");
   }
   button("templates").onclick=checkPhotos;
+  button("byYear").onclick=e=>checkPhotos(e,true);
   button("nextStep").onclick=e=>{
     if(!e.isTrusted||busy||ending)return;
     if(!version.value || noTemplate){guideVehicle();return;}
@@ -456,9 +469,11 @@ export function boot(){
     const mismatch=[last?.pcd,last?.rearPcd].some(code=>code && /^\d+[x×][0-9.]+$/i.test(code) && code.toLowerCase().replace("×","x")!==pcd);
     $("choice").textContent=rim.name+" · "+rim.pcd+(mismatch?t(" · Different bolt pattern. Visual test only."," · نمط البراغي غير مطابق. تجربة شكل فقط."):"");
     setRenderReady();
-    if(noTemplate)rimStatus(t("No matching car photo. This is the shop wheel only.","لا توجد صورة سيارة مطابقة. هذه صورة الجنط فقط."));
+    const patrol=!make.value||(make.value==="nissan"&&model.value==="patrol"&&year.value==="2025"&&/\bY63\b/i.test(label(version))&&!/\bY62\b/i.test(label(version)));
+    local.select(rim,patrol);
+    if(noTemplate)rimStatus(t("No matching Wheel-Size template. The shop visualisation is independent.","لا يوجد قالب مطابق في Wheel-Size. معاينة المتجر مستقلة."));
     else if(!$("config").hidden && !body.value)rimStatus(t("Choose the matching body above to see this wheel on the car.","اختر الهيكل المطابق أعلاه لمعاينة هذا الجنط على السيارة."));
-    $("wheelDetail").scrollIntoView({block:"nearest"});
+    $("localStudio").scrollIntoView({block:"nearest"});
   });
   button("render").onclick=e=>{
     if(!e.isTrusted||busy||ending)return;
