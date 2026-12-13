@@ -364,7 +364,9 @@ const breadcrumbSchema = {
         )}
 
         {images.length > 1 && (
-          <div class:list={["mt-4 grid gap-3", isFourRimSet ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-4"]}>
+          <div class:list={["mt-4 grid gap-3", hasModelPhoto && images.length === 2
+            ? "mx-auto max-w-sm grid-cols-2"
+            : isFourRimSet ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-4"]}>
             {images.slice(0, 8).map((img, index) => {
               const preview = isOnCarPreview(img.image_url);
               const caption = hasModelPhoto && (img.image_url.startsWith("/tyre-cards/")
