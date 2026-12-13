@@ -1,9 +1,5 @@
-// جدول مرجع سایزهای استاندارد/واقعی تایر (بازار امارات: سواری، SUV، 4x4، پرفورمنس).
-// ساختار: عرض (mm) → نسبت ارتفاع (%) → قطرهای رینگ معتبر (اینچ).
-// فقط ترکیب‌های واقعی و ساخته‌شده؛ ترکیب‌های نامعتبر (مثل 215/55R22) عمداً نیستند.
-//
-// برای افزودن سایز جدید، فقط قطر را به آرایه‌ی مربوطه اضافه کن.
-
+// Extra sizes for WhatsApp enquiries, even when there is no matching product.
+// Published tyre sizes are merged automatically by getTyreSizeIndex().
 export const TYRE_SIZE_REFERENCE: Record<number, Record<number, number[]>> = {
   155: { 65: [13, 14], 70: [13], 80: [13] },
   165: { 60: [14, 15], 65: [13, 14, 15], 70: [13, 14], 80: [13] },
