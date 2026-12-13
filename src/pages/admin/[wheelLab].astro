@@ -47,11 +47,18 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
   <section id="gate" class="card">
     <div><small>{t("Staff only","للموظفين فقط")}</small>
       <h2>{t("Sign in with your shop admin account","سجّل الدخول بحساب إدارة المتجر")}</h2>
-      <p>{t("Use your Khalid Amin Tyres admin login. Your Wheel-Size key is requested separately, after verification.","استخدم حساب إدارة متجر خالد أمين. سيُطلب مفتاح Wheel-Size بشكل منفصل بعد التحقق.")}</p>
+      <p>{t("Use your Khalid Amin Tyres admin email and password. If you use a password manager, look up khalidamintyres.com.","استخدم بريد وكلمة مرور لوحة إدارة متجر خالد أمين. إذا كنت تستخدم مدير كلمات المرور، ابحث عن khalidamintyres.com.")}</p>
+      <p>{t("You’ll need your Wheel-Size Sandbox API key in the next step. Keep your Wheel-Size password private.","ستحتاج إلى مفتاح Wheel-Size Sandbox API في الخطوة التالية. احتفظ بكلمة مرور Wheel-Size لنفسك.")}</p>
     </div>
-    <form id="login">
-      <label>{t("Admin email","بريد إدارة المتجر")}<input id="email" autocomplete="username" type="email" required dir="ltr"/></label>
-      <label>{t("Admin password","كلمة مرور إدارة المتجر")}<input type="password" id="password" required autocomplete="current-password" dir="ltr"/></label>
+    <form id="login" method="post">
+      <label>{t("Shop admin email","بريد إدارة المتجر")}<input id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" type="email" required dir="ltr"/></label>
+      <div>
+        <label for="password">{t("Shop admin password","كلمة مرور إدارة المتجر")}</label>
+        <div class="pass-row">
+          <input type="password" id="password" name="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false" autocorrect="off" dir="ltr"/>
+          <button type="button" id="visibility" aria-controls="password" aria-label={t("Show password","إظهار كلمة المرور")}>{t("Show","إظهار")}</button>
+        </div>
+      </div>
       <button class="gold" type="submit">{t("Open private preview","فتح المعاينة الخاصة")}</button>
     </form>
     <noscript>JavaScript is required.</noscript>
@@ -151,6 +158,10 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
   label{display:block;font-size:.86rem;font-weight:bold;min-width:0}
   button,.buy{font-weight:bold;font-size:.9rem}
   form{display:grid;gap:13px;min-width:0}
+  #login>div{min-width:0}
+  .pass-row{display:flex;gap:8px;margin-top:6px}
+  .pass-row input{min-width:0;margin:0}
+  #visibility{min-width:74px;color:var(--gold)}
   button:hover:enabled,button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
   .gold,.buy{display:inline-block;background:var(--gold);color:#191a16;border:0;text-decoration:none}
   .gold:hover:enabled,.buy:hover{color:black;filter:brightness(1.08)}

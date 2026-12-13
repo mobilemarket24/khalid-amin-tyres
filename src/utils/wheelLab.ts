@@ -40,7 +40,10 @@ export function boot(){
   let busy=false;
   const endpoint="/.netlify/functions/wheel-lab";
   const errors:Params={
-    login:t("Check the shop admin email and password.","تحقق من بريد إدارة المتجر وكلمة المرور."),
+    login:t("Email or password didn’t match. Check your saved shop admin login for khalidamintyres.com.","البريد أو كلمة المرور غير صحيحة. تحقق من بيانات دخول إدارة المتجر المحفوظة باسم khalidamintyres.com."),
+    attempts:t("Too many sign-in attempts. Wait a few minutes before trying again.","محاولات دخول كثيرة. انتظر بضع دقائق قبل المحاولة مجدداً."),
+    confirmEmail:t("Confirm the shop admin email before signing in.","أكّد بريد إدارة المتجر قبل تسجيل الدخول."),
+    loginService:t("Shop sign-in is unavailable. Try again later.","تسجيل الدخول إلى المتجر غير متاح حالياً. حاول لاحقاً."),
     role:t("This account does not have shop admin access.","هذا الحساب غير مخوّل لإدارة المتجر."),
     signin:t("Session ended. Sign in again.","انتهت الجلسة. أعد تسجيل الدخول."),
     auth:t("Shop permissions could not be checked. Try again.","تعذر التحقق من صلاحياتك. حاول مجدداً."),
@@ -56,6 +59,14 @@ export function boot(){
   function message(s="",bad=false){
     const m=$("status");m.hidden=!s;m.textContent=s;m.classList.toggle("bad",bad);
   }
+  const password=text("password"),visibility=button("visibility");
+  function reveal(show:boolean){
+    password.type=show?"text":"password";
+    visibility.textContent=show?t("Hide","إخفاء"):t("Show","إظهار");
+    visibility.setAttribute("aria-label",show?t("Hide password","إخفاء كلمة المرور"):t("Show password","إظهار كلمة المرور"));
+  }
+  visibility.onclick=()=>reveal(password.type==="password");
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)reveal(false)});
   async function run(job:()=>Promise<void>){
     if(busy)return;
     busy=true;
@@ -66,7 +77,7 @@ export function boot(){
     catch(e){
       const code=e instanceof Error?e.message:"network";
       if(code==="key" || code==="plan") $("keyPanel").hidden=false;
-      if(code==="signin"){exit();return;}
+      if(code==="signin" && $("gate").hidden){void exit();return;}
       message(errors[code]||errors.network,true);
     } finally{
       busy=false; $("gate").inert=$("trial").inert=false;
@@ -119,12 +130,27 @@ export function boot(){
   $("login").onsubmit=e=>{
     e.preventDefault();
     void run(async()=>{
-      const credentials={email:text("email").value.trim(),password:text("password").value};
-      text("password").value="";
+      const credentials={email:text("email").value.trim(),password:password.value};
+      reveal(false);
+      password.value="";
       const {data,error}=await auth.signInWithPassword(credentials);
-      if(error || !data.session)throw Error("login");
+      if(error){
+        if(error.status===429 || error.code==="over_request_rate_limit")throw Error("attempts");
+        if(error.code==="invalid_credentials" || error.message==="Invalid login credentials")throw Error("login");
+        if(error.code==="email_not_confirmed")throw Error("confirmEmail");
+        if(error.status===0 || error.name==="AuthRetryableFetchError")throw Error("network");
+        throw Error("loginService");
+      }
+      if(!data.session)throw Error("loginService");
       token=data.session.access_token;
-      const access=await (await call("access")).json();
+      let access;
+      try{
+        access=await (await call("access")).json();
+      }catch(e){
+        token="";
+        await auth.signOut({scope:"local"}).catch(()=>{});
+        throw e instanceof Error && e.message==="signin"?Error("auth"):e;
+      }
       $("gate").hidden=$("language").hidden=true;
       $("trial").hidden=$("logout").hidden=false;
       $("keyLabel").hidden=text("key").disabled=!!access.preset;
