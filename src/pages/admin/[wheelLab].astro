@@ -87,7 +87,7 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
       <p id="chosen" dir="auto"></p>
       <div class="actions"><button class="gold" id="search" disabled>{t("Check tyre sizes","تحقق من المقاسات")}</button>
       <button id="templates" disabled>{t("Check vehicle photos","تحقق من توفر صور السيارة")}</button></div>
-      <p>{t("Use the exact engine and generation. A single engine may have several factory wheel sizes.","اختر المحرك والجيل بدقة. قد تتوفر عدة مقاسات أصلية للمحرك نفسه.")}</p>
+      <p>{t("Select the engine and generation first. Check tyre sizes for factory options or check vehicle photos for a wheel preview.","اختر المحرك والجيل أولاً. تحقّق من المقاسات الأصلية أو من صور السيارة لمعاينة الجنوط.")}</p>
     </section>
     <section id="result" class="card" hidden></section>
     <section class="card" id="studio" hidden>
@@ -107,6 +107,10 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
         <p id="choice" dir="auto"></p>
         <p class="note">{t("Appearance only. The photo does not confirm wheel size, PCD, offset, clearance or load suitability.","للمعاينة البصرية فقط. لا تؤكد الصورة توافق القطر أو توزيع البراغي أو الأوفست أو الخلوص أو الحمولة.")}</p>
         <button id="render" class="gold" disabled>{t("Show this wheel on the car","عرض الجنط على السيارة")}</button>
+        <div id="photoFallback" hidden>
+          <label><input id="useUrl" type="checkbox"/>{t("Use the shop image link instead of a JPEG upload for the next preview","استخدم رابط صورة المتجر بدلاً من رفع ملف JPEG في المعاينة التالية")}</label>
+          <p>{t("Each click requests one new preview. There are no automatic retries.","كل ضغطة تطلب معاينة جديدة. لا توجد إعادة محاولة تلقائية.")}</p>
+        </div>
         <figure id="output" hidden><img id="composite" alt={t("Wheel-Size vehicle preview","معاينة السيارة من Wheel-Size")}/><figcaption id="caption" dir="auto"></figcaption></figure>
       </div>
     </section>
@@ -184,6 +188,9 @@ const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' '
   .rims button{padding:6px;font-size:.79rem}
   .rims img{display:block;aspect-ratio:1;width:100%;height:auto;object-fit:contain;background:white;border-radius:5px;margin-bottom:6px}
   #render{margin-top:12px}
+  #photoFallback{margin-top:14px}
+  #photoFallback label{display:flex;align-items:center;gap:10px;cursor:pointer}
+  #useUrl{margin:0;width:20px;min-height:20px;flex-shrink:0;cursor:pointer;accent-color:var(--gold)}
   #output{margin-top:16px}
   #composite{display:block;width:100%;height:auto;object-fit:contain;background:white}
   footer{text-align:center;padding-bottom:30px}

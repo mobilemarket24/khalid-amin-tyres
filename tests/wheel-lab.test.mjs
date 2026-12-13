@@ -6,10 +6,11 @@ import {createHandler,project} from '../private/wheel-server.mjs';
 import {rims} from '../src/data/labRims.mjs';
 
 const origin='https://preview.invalid';
-const cfg={origin,seal:randomBytes(32).toString('hex'),anon:'fake-public',authUrl:'https://auth.invalid'};
+const cfg={origin,seal:randomBytes(32).toString('hex'),anon:'fake-public',authUrl:'https://auth.invalid',
+  uploads:{[rims[0].file]:readFileSync('public'+rims[0].path).toString('base64')}};
 const key=randomBytes(18).toString('hex');
 const choice={make:'nissan',model:'patrol',year:'2025',modification:'abc12345'};
-function setup(role=true){
+function setup(role=true,respond){
   const calls=[];
   let cookie='';
   const handler=createHandler(cfg,async (url,opts)=>{
@@ -20,7 +21,7 @@ function setup(role=true){
     calls.push({url,opts});
     assert.equal(url.origin,'https://api.wheel-size.com');
     assert.equal(url.searchParams.get('user_key'),key);
-    if(opts.method==='PUT')return new Response(Buffer.from('89504e470d0a1a0a1234','hex'));
+    if(opts.method==='PUT')return respond?respond():new Response(Buffer.from('89504e470d0a1a0a1234','hex'));
     if(url.pathname.endsWith('/models/'))return new Response('forbidden '+key,{status:403});
     return Response.json({data:[{slug:'nissan',name:'Nissan'}],meta:{secret:key}});
   });
@@ -85,8 +86,8 @@ test('retain OE classification and staggered axles and ignore unrelated records'
 test('preview only on explicit request, valid colour and exact catalogue image',async()=>{
   const {calls,call}=setup();
   await call('connect',{key});
-  const params={template:'448',color:'1e4b82',rim:rims[0].file};
-  for(const bad of [params,{...params,confirm:'preview',rim:'unknown'},{...params,confirm:'preview',color:'X'}]){
+  const params={template:'448',color:'1e4b82',rim:rims[0].file,source:'file'};
+  for(const bad of [params,{...params,confirm:'preview',source:'unknown'},{...params,confirm:'preview',rim:'unknown'},{...params,confirm:'preview',color:'X'}]){
     assert.equal((await call('preview',bad)).statusCode,400);
   }
   assert.equal(calls.length,1);
@@ -94,13 +95,56 @@ test('preview only on explicit request, valid colour and exact catalogue image',
   assert.equal(calls.length,2);
   assert.equal(calls[1].opts.method,'PUT');
   assert.equal(calls[1].url.pathname,'/v2/configurator/templates/448/fit/');
-  assert.equal(calls[1].url.searchParams.get('url'),'https://khalidamintyres.com'+rims[0].path);
+  assert.equal(calls[1].url.searchParams.has('url'),false);
+  const upload=calls[1].opts.body.get('file');
+  assert.equal(upload.type,'image/jpeg');
+  assert.deepEqual(Buffer.from(await upload.arrayBuffer()),readFileSync('public'+rims[0].path));
+  assert.equal((await call('preview',{...params,source:'url',confirm:'preview'})).statusCode,200);
+  assert.equal(calls[2].url.searchParams.get('url'),'https://khalidamintyres.com'+rims[0].path);
+  assert.equal(calls[2].opts.body,undefined);
   assert.equal(r.headers['Content-Type'],'image/png');
   assert.equal(r.body,Buffer.from('89504e470d0a1a0a1234','hex').toString('base64'));
   for(const rim of rims)assert(readFileSync('public'+rim.path).length<1000000);
 });
-test('templates match the requested model and colours only contain hex codes',()=>{
-  const vehicle={model:{slug:'patrol',name:'Patrol'},id:448};
-  assert.equal(project('photos',[vehicle,{id:22,model:{slug:'wrong'}}],choice).length,1);
+test('Patrol Y63 excludes Y62, missing generation, stale years and unrelated models',async()=>{
+  const vehicle={make:{slug:'nissan'},model:{slug:'patrol',name:'Patrol'},id:448,
+    generation:{name:'VII',platform:'Y63',slug:'gen63',start:2024}};
+  const rows=[vehicle,{...vehicle,id:4366,generation:{platform:'Y62',slug:'gen62'}},
+    {...vehicle,id:3,generation:null},{...vehicle,id:4,generation:{...vehicle.generation,end:2024}},
+    {...vehicle,id:5,model:{slug:'wrong'}}];
+  assert.equal(project('versions',[{...vehicle,slug:'eng38'}],choice)[0].gen,'gen63');
+  assert.deepEqual(project('photos',rows,{...choice,generation:'gen63'}).map(r=>r.id),['448']);
+  assert.deepEqual(project('photos',rows,choice),[]);
+  const {calls,call}=setup();
+  await call('connect',{key});
+  assert.equal((await call('photos',choice)).statusCode,400);
+  await call('photos',{...choice,generation:'gen63'});
+  assert.equal(calls.length,2);
+  assert.equal(calls[1].url.searchParams.get('generation'),'gen63');
+  assert.equal(calls[1].url.searchParams.has('year'),false);
   assert.deepEqual(project('colours',[{name:'Blue',codes:['#1e4b82',null,'other']}],{}),[{name:'Blue',id:'1e4b82'}]);
+});
+test('one click per photo, fixed diagnostic codes, no upstream details or credentials',async()=>{
+  for(const [status,details,error] of [
+    [400,{file:[key]},'photoFile'],[422,{color:key},'photoColor'],[400,{detail:key},'photoRejected'],
+    [403,{message:key},'photoAccess'],[404,{},'photoMissing'],[415,{},'photoFile'],[503,{},'photoService'],
+    [200,{data:{url:'https://example.invalid/'+key}},'photoJson']
+  ]){
+    const {calls,call}=setup(true,()=>Response.json(details,{status}));
+    await call('connect',{key});
+    const r=await call('preview',{template:'4366',rim:rims[0].file,source:'file',confirm:'preview'});
+    assert.deepEqual(JSON.parse(r.body),{upstream:status,error});
+    assert.equal(calls.length,2);
+  }
+});
+test('preserves complete inline image and rejects unsupported payloads',async()=>{
+  const jpeg=cfg.uploads[rims[0].file];
+  for(const payload of [jpeg,'data:image/jpeg;base64,'+jpeg,JSON.stringify({data:{image:jpeg}}),'<html>error</html>']){
+    const {call,calls}=setup(true,()=>new Response(payload));
+    await call('connect',{key});
+    const r=await call('preview',{template:'448',rim:rims[0].file,source:'file',confirm:'preview'});
+    if(payload.startsWith('<'))assert.equal(JSON.parse(r.body).error,'photoFormat');
+    else {assert.equal(r.headers['Content-Type'],'image/jpeg');assert.equal(r.body,jpeg);}
+    assert.equal(calls.length,2);
+  }
 });

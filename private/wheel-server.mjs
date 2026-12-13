@@ -43,7 +43,7 @@ const routes = {
   years: ['years/',{make:slug, model:slug}],
   versions: ['modifications/',{make:slug, model:slug, year}],
   sizes: ['search/by_model/',{make:slug, model:slug, year, modification:slug}],
-  photos: ['configurator/templates/',{make:slug, model:slug, year}],
+  photos: ['configurator/templates/',{make:slug, model:slug, generation:slug}],
   colours: ['configurator/templates/ID/colors/',{template}],
   preview: ['configurator/templates/ID/fit/',{template}],
 };
@@ -60,7 +60,8 @@ function requestFor(params, key) {
   if (action==='preview') {
     const rim = rims.find(r=>r.file===params.rim);
     if (!rim || (params.color && !/^[\da-f]{6}$/i.test(params.color))) return null;
-    url.searchParams.set('url','https://khalidamintyres.com'+rim.path);
+    if(params.source==='url')url.searchParams.set('url','https://khalidamintyres.com'+rim.path);
+    else if(params.source!=='file')return null;
     if (params.color) url.searchParams.set('color',params.color);
   }
   url.searchParams.set('user_key',key);
@@ -75,6 +76,9 @@ const join = a => [...new Set(a.map(str).filter(Boolean))].join(' · ');
 const name = d => str(d.name_en || d.name || d.slug);
 function generation(d) {
   return join([d.generation?.name, d.generation?.platform]);
+}
+function generationId(d){
+  return slug(d.generation?.slug)?d.generation.slug:'';
 }
 function version(d) {
   return join([d.name, d.trim, list(d.trim_levels).join(', '), generation(d), d.body,
@@ -95,7 +99,7 @@ export function project(action, rows, params) {
       (!Array.isArray(d.regions) || !d.regions.length ||
         d.regions.some(r=>/^(medm|middle east)$/i.test(r?.slug || r?.code || r?.name || r))))
       .map(d=>({
-        name:version(d), generation:str(d.generation?.slug),
+        name:version(d), generation:generationId(d),
         pcd:str(d.technical?.bolt_pattern), rearPcd:str(d.technical?.rear_axis_bolt_pattern),
         wheels:(d.wheels||[]).map(w=>({
           oe:w.is_stock===true ? true : w.is_stock===false ? false : null,
@@ -105,15 +109,54 @@ export function project(action, rows, params) {
       }));
   }
   if (action==='photos') return rows.filter(d=>template(str(d.id)) &&
-    (!d.make?.slug||d.make.slug===params.make)&&(!d.model?.slug||d.model.slug===params.model))
-    .map(d=>({id:str(d.id),gen:str(d.generation?.slug),
+    generationId(d) && generationId(d)===params.generation &&
+    (!d.generation.start || d.generation.start<=Number(params.year)) &&
+    (!d.generation.end || d.generation.end>=Number(params.year)) &&
+    d.make?.slug===params.make && d.model?.slug===params.model)
+    .map(d=>({id:str(d.id),gen:generationId(d),
       name:join([d.model?.name,generation(d),d.body?.name,d.body?.type,d.body?.doors_number && d.body.doors_number+' doors','#'+d.id])}));
   if (action==='colours') return rows.flatMap(d=>list(d.codes).map(code=>({
     id:code.replace(/^#/,''), name:name(d)
   })).filter(c=>/^[0-9a-f]{6}$/i.test(c.id)));
-  return rows.map(d=>({id:str(d.slug??d.name),name:action==='versions'?version(d):name(d)}))
+  return rows.map(d=>({id:str(d.slug??d.name),name:action==='versions'?version(d):name(d),
+    ...(action==='versions'?{gen:generationId(d)}:{})}))
     .filter(o=>action==='years'?year(o.id):slug(o.id));
 }
+
+function photoError(status, error){
+  return reply(502,{error,upstream:status});
+}
+function imageType(bytes){
+  if(bytes.subarray(0,3).toString('hex')==='ffd8ff')return 'image/jpeg';
+  if(bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a')return 'image/png';
+  if(bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP')return 'image/webp';
+}
+function imageResponse(raw,status){
+  // Preserve the complete original, including branding. Only inline raster
+  // bytes can reach the browser. Never follow URLs supplied in a response.
+  let bytes=raw;
+  if(raw.length>5900000)return photoError(status,'photoLarge');
+  if(!imageType(bytes)){
+    let data=raw.toString('utf8').trim();
+    if(data.startsWith('{') || data.startsWith('"')){
+      try{
+        const parsed=JSON.parse(data);
+        const result=parsed?.data??parsed;
+        const payload=result?.image??result?.base64??result?.image_base64??result;
+        if(typeof payload!=='string')return photoError(status,'photoJson');
+        data=payload;
+      }catch{return photoError(status,'photoJson');}
+    }
+    data=data.replace(/^data:image\/(?:png|jpeg|webp);base64,/i,'').replace(/\s/g,'');
+    if(!data || /[^A-Za-z0-9+/=]/.test(data))return photoError(status,'photoFormat');
+    bytes=Buffer.from(data,'base64');
+  }
+  if(bytes.length>4300000)return photoError(status,'photoLarge');
+  const type=imageType(bytes);
+  if(!type)return photoError(status,'photoFormat');
+  return {statusCode:200,headers:{...headers,'Content-Type':type},isBase64Encoded:true,body:bytes.toString('base64')};
+}
+
 export function createHandler(config, send=fetch) {
   const {origin,authUrl,anon} = config;
   const seal = Buffer.from(config.seal,'hex');
@@ -143,31 +186,46 @@ export function createHandler(config, send=fetch) {
     const key = preset || (p.action==='connect'?p.key:unpack(h.get('cookie')||'',token,seal));
     if (typeof key!=='string'||!/^[A-Za-z0-9_.~-]{8,256}$/.test(key)) return fail(400,'key');
     if (['sizes','preview'].includes(p.action) && p.confirm!==p.action) return fail(400,'explicit');
+    if(p.action==='photos' && !year(p.year))return fail(400,'request');
     const url=requestFor(p,key);
     if (!url) return fail(400,'request');
+    const image=p.action==='preview';
     try {
-      const image=p.action==='preview';
-      const r=await send(url,{method:image?'PUT':'GET',headers:{Accept:image?'image/*, application/json':'application/json'},
+      let body;
+      if(image && p.source==='file'){
+        const jpeg=config.uploads?.[p.rim];
+        if(!jpeg)return fail(503,'photoFile');
+        body=new FormData();
+        body.append('file',new Blob([Buffer.from(jpeg,'base64')],{type:'image/jpeg'}),p.rim.replace(/\.webp$/,'.jpg'));
+      }
+      const r=await send(url,{method:image?'PUT':'GET',body,headers:{Accept:image?'*/*':'application/json'},
         redirect:'error', signal:AbortSignal.timeout(image?22500:11500)});
       if (!r.ok) {
         if (r.status===429) return fail(429,'quota');
+        if(image){
+          if([401,403].includes(r.status))return photoError(r.status,'photoAccess');
+          if(r.status===404)return photoError(404,'photoMissing');
+          if([413,415].includes(r.status))return photoError(r.status,'photoFile');
+          if([400,422].includes(r.status)){
+            const detail=await r.json().catch(()=>({}));
+            const keys=Object.keys(detail?.errors??detail??{});
+            return photoError(r.status,keys.includes('color')?'photoColor':
+              keys.some(f=>['file','url','rim','image'].includes(f))?'photoFile':'photoRejected');
+          }
+          return photoError(r.status,'photoService');
+        }
         if ([401,403].includes(r.status)) return fail(403,'plan');
         if (r.status===404) return fail(404,'empty');
-        return fail(502, image?'photo':'provider');
+        return fail(502,'provider');
       }
       if (image) {
-        const bytes=Buffer.from(await r.arrayBuffer());
-        const type=bytes.subarray(0,3).toString('hex')==='ffd8ff'?'image/jpeg':
-          bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'?'image/png':
-          bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP'?'image/webp':null;
-        if (!type || bytes.length>4_300_000) return fail(502,'photo');
-        return {statusCode:200,headers:{...headers,'Content-Type':type},isBase64Encoded:true,body:bytes.toString('base64')};
+        return imageResponse(Buffer.from(await r.arrayBuffer()),r.status);
       }
       const {data}=await r.json();
       if (!Array.isArray(data)) return fail(502,'provider');
       const rows=project(p.action,data,p);
       if (JSON.stringify(rows).includes(key)) return fail(502,'provider');
       return reply(200,{rows},p.action==='connect' && !preset ? cookie(pack(key,token,seal),lifetime) : undefined);
-    } catch {return fail(502,'provider');}
+    } catch(e) {return fail(502,image?(e.name==='TimeoutError'?'photoTimeout':'photoService'):'provider');}
   };
 }

@@ -10,6 +10,9 @@ type Pair = {oe:boolean|null; front:Spec|null; rear:Spec|null; single:boolean; x
 type Result = {name:string; pcd:string; rearPcd:string; generation:string; wheels:Pair[]};
 type Stock = Record<string,{price:number|null; branches:string[]}[]>;
 type Params = Record<string,string>;
+class PreviewError extends Error{
+  constructor(code:string,readonly status:number){super(code);}
+}
 const $ = <E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E;
 const field = (id:string)=>$<HTMLSelectElement>(id);
 const button = (id:string)=>$<HTMLButtonElement>(id);
@@ -51,7 +54,17 @@ export function boot(){
     plan:t("Wheel-Size refused this request. Check the key, quota and API permissions.","رفض Wheel-Size الطلب. تحقق من المفتاح والحصة والصلاحيات."),
     quota:t("Wheel-Size limit reached. Try later.","اكتملت حصة Wheel-Size. حاول لاحقاً."),
     empty:t("No matching record. Check the vehicle details.","لا توجد بيانات مطابقة. تحقق من مواصفات السيارة."),
-    photo:t("No composite received. Try another photo or confirm Configurator access.","لم تصل الصورة. جرّب جنطاً آخر أو تحقق من صلاحيات عرض الصور."),
+    photo:t("The browser could not display the returned photo.","تعذّر عرض الصورة في المتصفح."),
+    photoFile:t("The rim photo could not be used. Try the shop link or a different rim.","تعذّر استخدام صورة الجنط. جرّب رابط المتجر أو جنطاً آخر."),
+    photoRejected:t("Wheel-Size rejected the preview request. Try the original colour or switch image source.","رفض Wheel-Size طلب المعاينة. جرّب اللون الأصلي أو غيّر مصدر الصورة."),
+    photoAccess:t("Wheel-Size denied the image request. Check Configurator access for this key.","رفض Wheel-Size طلب الصورة. تحقّق من صلاحية المفتاح لمعاينة الجنوط."),
+    photoMissing:t("Wheel-Size could not find this vehicle template. Tyre results are unchanged.","لم يجد Wheel-Size قالب السيارة هذا. نتائج الإطارات لم تتغيّر."),
+    photoColor:t("The selected paint colour was rejected. Choose Original colour.","تم رفض اللون المحدد. اختر اللون الأصلي."),
+    photoTimeout:t("The wheel preview timed out. No second request was made.","انتهت مهلة معاينة الجنط. لم نرسل طلباً آخر."),
+    photoService:t("No usable response from the wheel preview service. Try later.","تعذر الحصول على رد من خدمة معاينة الجنوط. حاول لاحقاً."),
+    photoJson:t("The preview service returned data without an embedded photo.","أعادت خدمة المعاينة بيانات دون صورة مرفقة."),
+    photoFormat:t("The preview service returned an unsupported image format.","أعادت خدمة المعاينة صورة بصيغة غير مدعومة."),
+    photoLarge:t("The preview exceeds the image delivery limit.","تجاوز حجم صورة المعاينة الحد المسموح به."),
     provider:t("The provider did not return a usable result. Try again manually.","لم تصل نتيجة صالحة من الخدمة. أعد المحاولة يدوياً."),
     request:t("Check the selected vehicle, year and version.","تحقق من السيارة والسنة والفئة."),
     network:t("Could not complete the request. Check your connection and try again.","تعذر إكمال الطلب. تحقق من الاتصال وحاول مجدداً."),
@@ -78,7 +91,9 @@ export function boot(){
       const code=e instanceof Error?e.message:"network";
       if(code==="key" || code==="plan") $("keyPanel").hidden=false;
       if(code==="signin" && $("gate").hidden){void exit();return;}
-      message(errors[code]||errors.network,true);
+      if(["photoRejected","photoFile","photoFormat","photoJson"].includes(code))$("photoFallback").hidden=false;
+      const info=e instanceof PreviewError?" · "+code+" "+e.status+" · #"+body.value+" · "+(text("useUrl").checked?"URL":"JPEG"):"";
+      message((errors[code]||errors.network)+info,true);
     } finally{
       busy=false; $("gate").inert=$("trial").inert=false;
       button("logout").disabled=false;
@@ -91,7 +106,12 @@ export function boot(){
       body:JSON.stringify({action,...data}),
       signal:AbortSignal.timeout(32000)
     });
-    if(!response.ok)throw Error((await response.json()).error||"network");
+    if(!response.ok){
+      const problem=await response.json().catch(()=>({}));
+      const code=Object.hasOwn(errors,problem?.error)?problem.error:"network";
+      if(action==="preview" && Number.isInteger(problem?.upstream))throw new PreviewError(code,problem.upstream);
+      throw Error(code);
+    }
     return response;
   }
   async function items(action:string,data:Params={}):Promise<Item[]>{
@@ -161,14 +181,28 @@ export function boot(){
   };
   function fill(control:HTMLSelectElement, options:Item[],hint=t("Select","اختر")){
     control.replaceChildren(new Option(hint,""));
-    for(const item of options)control.add(new Option(item.name,item.id));
+    for(const item of options){
+      const option=new Option(item.name,item.id);
+      if(item.gen)option.dataset.gen=item.gen;
+      control.add(option);
+    }
     control.disabled=!options.length;
   }
   const label=(f:HTMLSelectElement)=>f.value?f.selectedOptions[0].text:"";
   const identity=()=>[make,model,year].map(label).join(" ");
   const query=()=>({make:make.value,model:model.value,year:year.value});
+  function generation(){
+    const selectedGen=version.selectedOptions[0]?.dataset.gen;
+    if(selectedGen && last?.generation && selectedGen!==last.generation)return "";
+    return selectedGen || last?.generation || "";
+  }
+  function resetSource(){
+    $("photoFallback").hidden=true;
+    text("useUrl").checked=false;
+  }
   function clearPhoto(){
     forgetImage();
+    resetSource();
     selected="";$("choice").textContent="";
     photos.forEach(b=>b.setAttribute("aria-pressed","false"));
     fill(color,[]);button("render").disabled=true;
@@ -179,7 +213,7 @@ export function boot(){
     $("result").hidden=$("studio").hidden=$("config").hidden=true;
     $("result").replaceChildren();$("chosen").textContent="";
     button("search").disabled=!version.value;
-    button("templates").disabled=!year.value;
+    button("templates").disabled=!version.value;
     message();
   }
   $("reset").onclick=()=>{make.value="";reset(0);make.focus()};
@@ -322,15 +356,17 @@ export function boot(){
     });
   };
   button("templates").onclick=e=>{
-    if(!year.value||!e.isTrusted||busy)return;
+    if(!version.value||!e.isTrusted||busy||ending)return;
     clearPhoto();$("config").hidden=$("studio").hidden=true;
     void run(async()=>{
-      const rows=await items("photos",query());
-      const options=rows.filter(r=>!last?.generation || !r.gen || r.gen===last.generation);
+      const gen=generation();
+      const rows=gen?await items("photos",{...query(),generation:gen}):[];
+      const options=rows.filter(r=>r.gen===gen);
       $("studio").hidden=false;
-      $("photoNote").textContent=identity()+" · "+(options.length?
-        t("Match the body and generation visually. Image coverage differs from UAE tyre coverage.","طابق الجيل والهيكل بصرياً. تغطية الصور تختلف عن بيانات إطارات الإمارات."):
-        t("No matching vehicle photo returned. Try another model. Tyre results are unchanged.","لا توجد صورة مطابقة. جرّب طرازاً آخر. نتائج الإطارات لم تتغير."));
+      $("photoNote").textContent=identity()+" · "+label(version)+" · "+(!gen?
+        t("Unable to confirm this generation. Check the exact modification and tyre sizes first.","تعذّر تأكيد الجيل. تحقّق من الفئة ومقاسات الإطارات أولاً."):options.length?
+        t("Choose a body for this generation.","اختر هيكل السيارة لهذا الجيل."):
+        t("No matching photo for this generation. Tyre sizes are available separately.","لم نجد صورة مطابقة لهذا الجيل. يمكن التحقق من المقاسات بشكل منفصل."));
       fill(body,options);
       $("config").hidden=!options.length;
       message();$("studio").scrollIntoView({block:"start"});
@@ -353,7 +389,7 @@ export function boot(){
   color.onchange=()=>{forgetImage();message()};
   photos.forEach(photo=>photo.onclick=()=>{
     if(!body.value){message(t("Choose a vehicle body first.","اختر هيكل السيارة أولاً."),true);body.focus();return;}
-    forgetImage();message();
+    forgetImage();resetSource();message();
     selected=photo.dataset.wheel!;
     photos.forEach(b=>b.setAttribute("aria-pressed",String(b===photo)));
     const rim=rims.find(r=>r.file===selected)!;
@@ -363,17 +399,19 @@ export function boot(){
     button("render").disabled=false;
   });
   button("render").onclick=e=>{
-    if(!e.isTrusted||!body.value||!selected||busy||ending)return;
+    if(!e.isTrusted||!body.value||!selected||busy||ending||!generation()||
+       body.selectedOptions[0]?.dataset.gen!==generation())return;
     forgetImage();
     void run(async()=>{
       message(t("Creating this preview. First use of a photo can take longer…","جارٍ إعداد الصورة. قد تستغرق المعاينة الأولى وقتاً أطول…"));
-      const response=await call("preview",{template:body.value,rim:selected,color:color.value,confirm:"preview"});
+      const response=await call("preview",{template:body.value,rim:selected,color:color.value,
+        source:text("useUrl").checked?"url":"file",confirm:"preview"});
       if(!response.headers.get("Content-Type")?.startsWith("image/"))throw Error("photo");
       imageUrl=URL.createObjectURL(await response.blob());
       const img=$<HTMLImageElement>("composite");img.src=imageUrl;
       try{await img.decode()}catch{forgetImage();throw Error("photo")}
       $("caption").textContent=[identity(),label(body),label(color),$("choice").textContent].filter(Boolean).join(" · ");
-      $("output").hidden=false;
+      $("output").hidden=false;resetSource();
       message();$("output").scrollIntoView({block:"nearest"});
     });
   };
