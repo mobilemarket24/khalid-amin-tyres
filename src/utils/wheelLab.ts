@@ -40,6 +40,7 @@ export function boot(){
   const fields=[make,model,year,version];
   const photos=[...document.querySelectorAll<HTMLButtonElement>("[data-wheel]")];
   let token="", selected="", imageUrl="", last:Result|undefined, timer=0;
+  let noTemplate=false;
   let busy=false;
   const endpoint="/.netlify/functions/wheel-lab";
   const errors:Params={
@@ -80,7 +81,10 @@ export function boot(){
   }
   visibility.onclick=()=>reveal(password.type==="password");
   document.addEventListener("visibilitychange",()=>{if(document.hidden)reveal(false)});
-  async function run(job:()=>Promise<void>){
+  function rimStatus(s="",bad=false){
+    const m=$("renderStatus");m.hidden=!s;m.textContent=s;m.classList.toggle("bad",bad);
+  }
+  async function run(job:()=>Promise<void>,stage:"photos"|"render"|"general"="general"){
     if(busy)return;
     busy=true;
     $("gate").inert=$("trial").inert=true;
@@ -93,7 +97,14 @@ export function boot(){
       if(code==="signin" && $("gate").hidden){void exit();return;}
       if(["photoRejected","photoFile","photoFormat","photoJson"].includes(code))$("photoFallback").hidden=false;
       const info=e instanceof PreviewError?" · "+code+" "+e.status+" · #"+body.value+" · "+(text("useUrl").checked?"URL":"JPEG"):"";
-      message((errors[code]||errors.network)+info,true);
+      const reason=(errors[code]||errors.network)+info;
+      message(reason,true);
+      if(stage==="render")rimStatus(reason,true);
+      if(stage==="photos"){
+        setRenderReady();
+        $("photoNote").textContent=reason+" "+t("You can still open shop wheel photos below.","يمكنك فتح صور جنوط المتجر أدناه.");
+        $("studio").scrollIntoView({block:"start"});
+      }
     } finally{
       busy=false; $("gate").inert=$("trial").inert=false;
       button("logout").disabled=false;
@@ -118,6 +129,7 @@ export function boot(){
     return (await (await call(action,data)).json()).rows;
   }
   function forgetImage(){
+    rimStatus();
     if(imageUrl)URL.revokeObjectURL(imageUrl);
     imageUrl="";
     $("output").hidden=true;
@@ -200,20 +212,36 @@ export function boot(){
     $("photoFallback").hidden=true;
     text("useUrl").checked=false;
   }
-  function clearPhoto(){
+  function clearPhoto(keepWheel=false){
     forgetImage();
     resetSource();
-    selected="";$("choice").textContent="";
-    photos.forEach(b=>b.setAttribute("aria-pressed","false"));
-    fill(color,[]);button("render").disabled=true;
+    if(!keepWheel){
+      selected="";$("choice").textContent="";
+      $("wheelDetail").hidden=true;
+      $("wheelPhoto").removeAttribute("src");$("wheelLink").removeAttribute("href");
+      photos.forEach(b=>b.setAttribute("aria-pressed","false"));
+    }
+    fill(color,[],t("Original colour","اللون الأصلي"));
+    $("loadColours").hidden=$("nextStep").hidden=true;
+    button("render").hidden=button("render").disabled=true;
+  }
+  function setRenderReady(){
+    const ok=!!selected && !!body.value && !!generation() && !$("config").hidden &&
+      body.selectedOptions[0]?.dataset.gen===generation();
+    button("render").hidden=button("render").disabled=!ok;
+    const next=button("nextStep");
+    next.hidden=!selected || ok;
+    next.textContent=noTemplate?t("Choose another vehicle","اختر سيارة أخرى"):
+      !version.value?t("Choose vehicle","اختر السيارة"):$("config").hidden?
+      t("Check vehicle photos","تحقق من توفر صور السيارة"):t("Choose matching body","اختر الهيكل المطابق");
   }
   function reset(from:number){
-    last=undefined;clearPhoto();fill(body,[]);
+    last=undefined;noTemplate=false;clearPhoto();fill(body,[]);
     for(let i=from+1;i<fields.length;i++)fill(fields[i],[]);
-    $("result").hidden=$("studio").hidden=$("config").hidden=true;
+    $("result").hidden=$("config").hidden=true;
+    $("photoNote").textContent=t("Select a wheel to view its photo. For an on-car preview, choose your vehicle above and check vehicle photos.","اختر جنطاً لعرض صورته. للمعاينة على السيارة، اختر السيارة أعلاه وتحقق من توفر الصور.");
     $("result").replaceChildren();$("chosen").textContent="";
     button("search").disabled=!version.value;
-    button("templates").disabled=!version.value;
     message();
   }
   $("reset").onclick=()=>{make.value="";reset(0);make.focus()};
@@ -355,25 +383,51 @@ export function boot(){
       message();section.scrollIntoView({block:"start"});
     });
   };
-  button("templates").onclick=e=>{
-    if(!version.value||!e.isTrusted||busy||ending)return;
-    clearPhoto();$("config").hidden=$("studio").hidden=true;
+  function guideVehicle(){
+    const missing=fields.find(f=>!f.value && !f.disabled);
+    const focus=$("lookup").hidden?(text("key").disabled?button("connectButton"):text("key")):(missing||make);
+    message($("lookup").hidden?t("Connect your Sandbox key to check car photos.","اربط مفتاح Sandbox للتحقق من صور السيارات."):
+      t("Select the make, model, year and exact engine first.","اختر الشركة والطراز والسنة والمحرك أولاً."),true);
+    focus.focus({preventScroll:true});focus.scrollIntoView({block:"center"});
+  }
+  function checkPhotos(e:Event){
+    if(!e.isTrusted||busy||ending)return;
+    if(!version.value){guideVehicle();return;}
+    noTemplate=false;
+    clearPhoto(true);fill(body,[]);$("config").hidden=true;
+    $("photoNote").textContent=t("Checking images for this generation…","جارٍ التحقق من صور هذا الجيل…");
+    $("studio").scrollIntoView({block:"start"});
     void run(async()=>{
       const gen=generation();
       const rows=gen?await items("photos",{...query(),generation:gen}):[];
       const options=rows.filter(r=>r.gen===gen);
-      $("studio").hidden=false;
       $("photoNote").textContent=identity()+" · "+label(version)+" · "+(!gen?
-        t("Unable to confirm this generation. Check the exact modification and tyre sizes first.","تعذّر تأكيد الجيل. تحقّق من الفئة ومقاسات الإطارات أولاً."):options.length?
+        t("Unable to confirm this generation. Check the exact modification and tyre sizes first.","تعذّر تأكيد الجيل. تحقّق من الفئة ومقاسات الإطارات أولاً."):options.length===1?
+        t("One matching body selected. Check the body, then choose a wheel.","تم تحديد الهيكل الوحيد المطابق. تأكد من الهيكل ثم اختر جنطاً."):options.length?
         t("Choose a body for this generation.","اختر هيكل السيارة لهذا الجيل."):
-        t("No matching photo for this generation. Tyre sizes are available separately.","لم نجد صورة مطابقة لهذا الجيل. يمكن التحقق من المقاسات بشكل منفصل."));
+        t("No matching car photo for this generation. The wheel photos below are from our shop.","لا توجد صورة سيارة مطابقة لهذا الجيل. صور الجنوط أدناه من متجرنا."));
       fill(body,options);
       $("config").hidden=!options.length;
+      noTemplate=!options.length;
+      if(options.length===1){
+        body.value=options[0].id;
+        $("loadColours").hidden=false;
+      }
+      setRenderReady();
       message();$("studio").scrollIntoView({block:"start"});
-    });
+    },"photos");
+  }
+  button("templates").onclick=checkPhotos;
+  button("nextStep").onclick=e=>{
+    if(!e.isTrusted||busy||ending)return;
+    if(!version.value || noTemplate){guideVehicle();return;}
+    if($("config").hidden){checkPhotos(e);return;}
+    body.focus({preventScroll:true});body.scrollIntoView({block:"center"});
+    message(t("Choose the matching vehicle body.","اختر هيكل السيارة المطابق."));
   };
-  body.onchange=()=>{
-    clearPhoto();message();
+  function loadColours(e:Event){
+    if(!e.isTrusted||busy||ending)return;
+    clearPhoto(true);setRenderReady();message();
     if(!body.value)return;
     void run(async()=>{
       try{
@@ -385,25 +439,37 @@ export function boot(){
         message(t("Colour list unavailable. You can try the default colour.","تعذّر تحميل الألوان. يمكنك تجربة اللون الأصلي."));
       }
     });
-  };
+  }
+  body.onchange=loadColours;
+  button("loadColours").onclick=loadColours;
   color.onchange=()=>{forgetImage();message()};
   photos.forEach(photo=>photo.onclick=()=>{
-    if(!body.value){message(t("Choose a vehicle body first.","اختر هيكل السيارة أولاً."),true);body.focus();return;}
     forgetImage();resetSource();message();
     selected=photo.dataset.wheel!;
     photos.forEach(b=>b.setAttribute("aria-pressed",String(b===photo)));
     const rim=rims.find(r=>r.file===selected)!;
+    const img=$<HTMLImageElement>("wheelPhoto");
+    img.alt=rim.name;img.src=rim.path;
+    $<HTMLAnchorElement>("wheelLink").href=rim.path;
+    $("wheelDetail").hidden=false;
     const pcd=rim.pcd.replace("×","x");
     const mismatch=[last?.pcd,last?.rearPcd].some(code=>code && /^\d+[x×][0-9.]+$/i.test(code) && code.toLowerCase().replace("×","x")!==pcd);
     $("choice").textContent=rim.name+" · "+rim.pcd+(mismatch?t(" · Different bolt pattern. Visual test only."," · نمط البراغي غير مطابق. تجربة شكل فقط."):"");
-    button("render").disabled=false;
+    setRenderReady();
+    if(noTemplate)rimStatus(t("No matching car photo. This is the shop wheel only.","لا توجد صورة سيارة مطابقة. هذه صورة الجنط فقط."));
+    else if(!$("config").hidden && !body.value)rimStatus(t("Choose the matching body above to see this wheel on the car.","اختر الهيكل المطابق أعلاه لمعاينة هذا الجنط على السيارة."));
+    $("wheelDetail").scrollIntoView({block:"nearest"});
   });
   button("render").onclick=e=>{
-    if(!e.isTrusted||!body.value||!selected||busy||ending||!generation()||
-       body.selectedOptions[0]?.dataset.gen!==generation())return;
+    if(!e.isTrusted||busy||ending)return;
+    if(!body.value||!selected||!generation()||body.selectedOptions[0]?.dataset.gen!==generation()){
+      setRenderReady();
+      rimStatus(t("Please confirm the vehicle and wheel again.","يرجى تأكيد السيارة والجنط مجدداً."),true);return;
+    }
     forgetImage();
     void run(async()=>{
-      message(t("Creating this preview. First use of a photo can take longer…","جارٍ إعداد الصورة. قد تستغرق المعاينة الأولى وقتاً أطول…"));
+      rimStatus(t("Creating this preview. First use of a photo can take longer…","جارٍ إعداد الصورة. قد تستغرق المعاينة الأولى وقتاً أطول…"));
+      $("renderStatus").scrollIntoView({block:"nearest"});
       const response=await call("preview",{template:body.value,rim:selected,color:color.value,
         source:text("useUrl").checked?"url":"file",confirm:"preview"});
       if(!response.headers.get("Content-Type")?.startsWith("image/"))throw Error("photo");
@@ -412,8 +478,8 @@ export function boot(){
       try{await img.decode()}catch{forgetImage();throw Error("photo")}
       $("caption").textContent=[identity(),label(body),label(color),$("choice").textContent].filter(Boolean).join(" · ");
       $("output").hidden=false;resetSource();
-      message();$("output").scrollIntoView({block:"nearest"});
-    });
+      rimStatus();message();$("output").scrollIntoView({block:"nearest"});
+    },"render");
   };
   for(const id of ["city","xe","px","gxr","performance","y21"]){
     const c=vehicleFitments.find(v=>v.id===id)!;
