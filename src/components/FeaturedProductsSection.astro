@@ -1,4 +1,6 @@
 ---
+import { getComparisonGroups } from "../lib/tyreSizes";
+import { compareUrl } from "../utils/tyreComparison";
 import { localizePath } from "../utils/localizedRoutes";
 import { arabicProductValue, arabicWarranty } from "../utils/productArabic";
 import { createClient } from "@supabase/supabase-js";
@@ -324,6 +326,7 @@ function renderCard(product: any) {
     ? getOptimizedImageUrl(brandLogo, 180, 80)
     : "";
 
+  const comparison = product.product_type === "tyre" && groups.get(product.slug);
   const productUrl = localizePath(`/products/${encodeURIComponent(product.slug)}/`, isArabic);
   const arabicTypes: Record<string, string> = {
     tyre: "إطار", rim: "جنط", battery: "بطارية", accessory: "إكسسوار", service: "خدمة",
@@ -397,6 +400,10 @@ function renderCard(product: any) {
         ${renderSpecBadges(product)}
 
         ${renderPrice(product)}
+        ${comparison ? `<a data-compare-size href="${escapeHtml(compareUrl(isArabic, comparison.size, comparison.count, product.slug))}"
+          class="mt-3 flex min-h-10 items-center justify-center rounded-xl border border-amber-400 bg-amber-50 px-2 text-center text-sm font-bold text-slate-900 hover:bg-amber-100">
+          ${isArabic ? "قارن إطارات بهذا المقاس" : "Compare this size"}
+        </a>` : ""}
 
         <div class="mt-auto grid gap-2 pt-4">
           ${
@@ -464,6 +471,7 @@ const visibleProducts = catalogProducts ?? products
   .filter(shouldShowProductForBranch)
   .slice(0, Number(limit || 8));
 
+const groups = visibleProducts.some(p => p.product_type === "tyre") ? await getComparisonGroups() : new Map();
 const gridHtml = visibleProducts.map(renderCard).join("");
 const hasProducts = visibleProducts.length > 0;
 

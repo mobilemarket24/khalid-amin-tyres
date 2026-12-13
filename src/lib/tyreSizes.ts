@@ -1,3 +1,4 @@
+import { compareGroups } from "../utils/tyreComparison.ts";
 import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference.ts";
 import { normalizeTyreSize } from "../utils/tyreResultsRoute.ts";
 import { getProductDetailPaths } from "./productDetailPaths.ts";
@@ -5,6 +6,8 @@ import { getProductDetailPaths } from "./productDetailPaths.ts";
 export interface TyreMatch {
   slug: string;
   title: string;
+  model?: string;
+  xl?: boolean;
   price: number | null;
   priceVisible: boolean;
   image: string;
@@ -70,6 +73,8 @@ export function buildTyreSizeIndex(products: readonly Product[]): TyreSizeIndex 
     (matches[key] ??= []).push({
       slug: p.slug,
       title: p.title,
+      model: p.model || undefined,
+      xl: /\bXL\b/i.test([p.title, p.size_display].join(" ")) || undefined,
       price: p.price_visible === false ? null : (p.price ?? p.price_aed) ?? null,
       priceVisible: p.price_visible !== false,
       image: primary?.image_url || "",
@@ -83,7 +88,7 @@ export function buildTyreSizeIndex(products: readonly Product[]): TyreSizeIndex 
       load: p.load_index ?? undefined,
       speed: p.speed_rating || undefined,
       runFlat: p.run_flat === true || undefined,
-      warranty: p.warranty_text || undefined,
+      warranty: p.warranty_text || (p.warranty_months ? `${p.warranty_months} months warranty` : undefined),
       year: /^(19|20)\d{2}$/.test(String(p.manufacture_year)) ? Number(p.manufacture_year) : undefined,
       availability,
     });
@@ -103,4 +108,12 @@ export function getTyreSizeIndex(): Promise<TyreSizeIndex> {
   return index ??= getProductDetailPaths().then(paths =>
     buildTyreSizeIndex(paths.map(({ props }) => props.product))
   );
+}
+
+
+// All card surfaces use the same availability rules and complete size groups,
+// including brand pages that only render one product from a group.
+let comparisonIndex: Promise<ReturnType<typeof compareGroups>> | undefined;
+export function getComparisonGroups() {
+  return comparisonIndex ??= getTyreSizeIndex().then(({ matches }) => compareGroups(matches));
 }

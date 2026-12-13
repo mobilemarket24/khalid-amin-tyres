@@ -1,0 +1,118 @@
+/* The native dialog keeps keyboard focus and the scrolling comparison separate
+   from the catalogue, the sticky header and the floating WhatsApp menu. */
+html:has(dialog.tc[open]) { overflow:hidden }
+[data-comparison] {
+  --tc-gold:#ffce32;
+  --tc-line:#393939;
+  --tc-base:#161719;
+  --tc-muted:#c1c4c9;
+  --tc-green:#8bf0b5;
+}
+[data-comparison] [hidden] {display:none!important}
+.tc-select, .tc-outline, .tc-gold, .tc-chat a {
+  display:inline-flex; align-items:center; justify-content:center; text-align:center;
+  gap:7px; min-height:40px; padding:7px 14px; font-size:.87rem; line-height:1.25;
+  font-weight:800; border-radius:10px; cursor:pointer; text-decoration:none;
+}
+.tc-select {min-height:38px;border:1px solid #ccd1d7;color:#22252b;font-size:.8rem;padding:6px 10px}
+.tc-select:has(:checked), .tc-select:hover {background:#fff5ce;border-color:#edbb19}
+.tc-select:has(:disabled) {opacity:.55;cursor:not-allowed}
+.tc-select input, .tc-options input {width:17px;height:17px;cursor:pointer;accent-color:#b17d00}
+[data-catalogue-results] article:has([data-compare-item]:checked) {box-shadow:0 0 0 3px #ffce32}
+.tc-tools, .tc-top, .tc-options, .tc-tray, .tc-chat {display:flex;align-items:center;gap:14px}
+.tc-tools {margin-bottom:20px;color:var(--tc-muted);font-size:.85rem}
+.tc-outline {color:var(--tc-gold);border:1px solid #ffce3299;background:#ffce320a}
+.tc-gold {background:var(--tc-gold);color:#141310}
+.tc-gold:disabled {opacity:.55;cursor:default}
+.tc-outline:hover, .tc-gold:not(:disabled):hover {background:#ffdb68;color:#111}
+.tc-tray {
+  position:fixed;inset-inline:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:45;
+  margin-inline:auto;width:fit-content;max-width:calc(100% - 22px);padding:9px 12px;
+  background:#191b20;border:1px solid #6d644c;border-radius:16px;
+  box-shadow:0 6px 35px #0009;color:#fff;font-size:.9rem;font-weight:700;
+}
+.tc-tray .tc-gold {white-space:nowrap}
+[data-compare-reset], [data-compare-edit] {text-decoration:underline;text-underline-offset:3px;min-height:40px;cursor:pointer}
+[data-compare-reset] {color:var(--tc-muted);font-size:.85rem}
+body:has(.tc-tray:not([hidden])) {padding-bottom:96px}
+body:has(.tc-tray:not([hidden])) [data-wa-mini] {inset-block-end:calc(86px + env(safe-area-inset-bottom))}
+[data-comparison] :focus-visible, .tc-select:focus-within {outline:3px solid #de910f;outline-offset:2px}
+dialog.tc {
+  margin:auto;padding:0;width:min(980px,96vw);max-width:none;max-height:94vh;max-height:94dvh;
+  color:#f9fafb;background:var(--tc-base);border:1px solid #555;border-radius:20px;
+  box-shadow:0 24px 80px #0009;overflow:hidden;
+}
+dialog.tc[open] {display:flex;flex-direction:column}
+.tc::backdrop {background:rgba(4,5,8,.8);backdrop-filter:blur(3px)}
+.tc-top {justify-content:space-between;padding:18px 24px 6px;line-height:1.25}
+.tc-top p {color:var(--tc-gold);font-size:.82rem;font-weight:750}
+.tc-top h2 {font-size:1.55rem;font-weight:820;margin-top:5px}
+.tc button {cursor:pointer}
+[data-compare-close], .tc-remove {display:grid;place-items:center;background:#343538;color:white;border-radius:50%;width:40px;height:40px;font-size:24px;line-height:1}
+.tc-options {color:var(--tc-muted);font-size:.85rem;padding:2px 24px 9px;justify-content:space-between}
+.tc-options label {display:flex;align-items:center;gap:8px;cursor:pointer;min-height:38px;color:white}
+[data-compare-edit] {color:var(--tc-gold)}
+.tc-scroll {overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--tc-line);min-height:0}
+.tc-scroll table {width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.9rem;line-height:1.28}
+.tc-scroll :is(th,td) {
+  text-align:center;overflow-wrap:anywhere;vertical-align:middle;
+  padding:11px;border-inline-end:1px solid var(--tc-line);border-bottom:1px solid var(--tc-line);
+}
+.tc-scroll tr>:last-child {border-inline-end:0}
+.tc-scroll th:first-child {width:162px;text-align:start;padding-inline-start:24px;position:sticky;inset-inline-start:0;z-index:1;background:#202125;font-weight:650;color:#e3e5e9}
+.tc-scroll thead th {position:sticky;top:0;z-index:2;background:#202125;vertical-align:top}
+.tc-scroll thead th:first-child {z-index:3;vertical-align:middle}
+.tc-scroll td {font-weight:650}
+.tc-product {display:block}
+.tc-product div {position:relative;background:white;border-radius:10px;height:90px;display:grid;place-items:center;color:#202125;overflow:hidden}
+.tc-product img {height:90px;width:100%;object-fit:contain}
+.tc-product small {position:absolute;bottom:2px;inset-inline-start:5px;background:#fff9;font-size:.62rem;font-weight:500}
+.tc-product bdi {display:flex;align-items:center;justify-content:center;min-height:3.7em;font-size:.84rem;line-height:1.25;margin-block:5px}
+.tc-product:hover bdi {color:var(--tc-gold)}
+.tc-remove {position:absolute;inset-inline-end:14px;top:14px;width:32px;height:32px;background:#e9ebee;color:#15161a;font-size:21px}
+.tc-remove:hover,[data-compare-close]:hover {background:var(--tc-gold);color:#141310}
+.tc-scroll .tc-gold {width:100%;min-height:38px}
+.tc-scroll tbody tr:nth-child(even) td {background:#ffffff05}
+.tc-scroll [data-field=unit] td {font-size:1.28rem;font-weight:850}
+.tc-scroll [data-field=total] td {font-weight:800}
+.tc-scroll .tc-low, .tc-scroll .tc-stock {color:var(--tc-green)}
+.tc-scroll .tc-changed {color:#ffdb74}
+.tc-scroll .tc-low small {display:block;font-size:.7rem;font-weight:650}
+.tc-scroll .tc-unknown {color:#b7bac2}
+.tc-note, [data-compare-equal] {padding:14px 24px;font-size:.8rem;color:var(--tc-muted)}
+.tc-chat {padding:14px 24px;justify-content:flex-end}
+.tc-chat span {font-weight:750;margin-inline-end:auto}
+.tc-chat a {background:#a1ebbd;color:#062817}
+.tc-chat a:hover {background:#c1ffd7}
+@media (max-width:720px) {
+  dialog.tc {width:100vw;max-height:100vh;max-height:100dvh;border-radius:14px;margin:auto 0;border-inline:0}
+  .tc-top {padding:13px 13px 0}
+  .tc-top p {font-size:.74rem}
+  .tc-top h2 {font-size:1.2rem;margin-top:3px}
+  .tc-options {font-size:.76rem;gap:6px;flex-wrap:wrap;padding:0 12px 5px;line-height:1.2}
+  .tc-options [data-swipe] {font-size:.68rem}
+  .tc-scroll table {font-size:.78rem}
+  .tc-scroll table:has(th:nth-child(4)) {min-width:506px}
+  .tc-scroll :is(th,td) {padding:9px 6px}
+  .tc-scroll th:first-child {width:82px;padding-inline-start:9px;font-size:.74rem}
+  .tc-product div,.tc-product img {height:68px}
+  .tc-product bdi {font-size:.72rem;min-height:4em}
+  .tc-remove {top:6px;inset-inline-end:2px;width:30px;height:30px}
+  .tc-scroll .tc-gold {font-size:.78rem;padding:6px}
+  .tc-scroll [data-field=unit] td {font-size:1.05rem}
+  .tc-note {padding:12px}
+  .tc-chat {padding:10px 10px max(10px,env(safe-area-inset-bottom));gap:8px}
+  .tc-chat span {display:none}
+  .tc-chat a {font-size:.78rem;flex:1;padding:8px 4px}
+  .tc-tray {width:calc(100% - 18px);gap:10px;padding:9px;font-size:.78rem}
+  .tc-tray [role=status] {margin-inline-end:auto}
+  .tc-tray .tc-gold,.tc-tools {font-size:.78rem}
+  .tc-tray .tc-gold {padding:8px}
+}
+@media (max-height:590px) {
+  .tc-product div,.tc-top p,[data-swipe] {display:none}
+  .tc-top,.tc-options,.tc-chat {padding-block:3px}
+  .tc-product bdi {padding-inline-end:25px;min-height:0}
+  .tc-scroll thead th {position:relative;top:auto}
+  .tc-scroll thead th:first-child {position:sticky}
+}

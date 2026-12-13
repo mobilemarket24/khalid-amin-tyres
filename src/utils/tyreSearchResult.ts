@@ -1,3 +1,5 @@
+import { candidates, compareUrl, isCatalogueTyreAvailable } from "./tyreComparison";
+export { isCatalogueTyreAvailable };
 import type { TyreMatch } from "../lib/tyreSizes";
 import { localizePath } from "./localizedRoutes";
 import { getWhatsAppUrl } from "./whatsapp";
@@ -47,20 +49,12 @@ export function renderTyreMatches(size: string, matches: TyreMatch[], labels: La
   }).join('<div class="my-3 h-px bg-white/10"></div>');
 }
 
-/** Use the same visibility rule for cards and brand-search empty states. */
-export function isCatalogueTyreAvailable(product: TyreMatch): boolean {
-  return (["sharjah", "dubai"] as const).some((branch) =>
-    ["in_stock", "limited"].includes(product.availability[branch])
-  );
-}
-
 /** The catalogue results pages use the same visual layout as the brand cards. */
-export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boolean, includeHeading = true): string {
+export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boolean, includeHeading = true, sameSizeCount?: number): string {
   const tr = (en: string, arabic: string) => ar ? arabic : en;
   const branchNames = { sharjah: tr("Sharjah", "الشارقة"), dubai: tr("Dubai", "دبي") };
-  const sorted = matches
-    .filter(isCatalogueTyreAvailable)
-    .sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+  const sorted = candidates(matches);
+  const groupSize = sameSizeCount ?? sorted.length;
   const safeImage = (image: string): string =>
     /^\/(?![\/\\])/.test(image) || /^https:\/\/[^\s]+$/i.test(image) ? image : "";
   const amount = (price: number) => price.toLocaleString("en-AE", { maximumFractionDigits: 2 });
@@ -123,7 +117,11 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
     return `<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div class="flex items-center justify-between gap-2 px-5 pt-4">
         ${logo ? `<img data-card-brand-logo src="${html(logo)}" alt="${html(brand)}" width="105" height="24" class="h-6 w-auto max-w-[105px] object-contain" loading="lazy" decoding="async">` : `<span class="text-sm font-black uppercase tracking-widest">${html(brand)}</span>`}
-        <span class="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-amber-800">${tr("Tyre", "إطار")}</span>
+        ${sorted.length > 1
+          ? `<label class="tc-select"><input type="checkbox" data-compare-item value="${html(p.slug)}" aria-label="${html(tr("Compare ", "قارن ") + p.title)}"> ${tr("Compare", "قارن")}</label>`
+          : groupSize > 1
+            ? `<a class="tc-select" href="${html(compareUrl(ar, size, groupSize, p.slug))}">${tr("Compare size", "قارن المقاس")}</a>`
+            : `<span class="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-amber-800">${tr("Tyre", "إطار")}</span>`}
       </div>
       <div class="relative mt-1 px-5">
         ${image ? `<a href="${html(url)}" class="block h-44 overflow-hidden">

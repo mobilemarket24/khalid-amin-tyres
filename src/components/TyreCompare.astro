@@ -1,0 +1,41 @@
+---
+import "../styles/tyreCompare.css";
+const ar = Astro.props.ar === true;
+const t = (en: string, arabic: string) => ar ? arabic : en;
+---
+<div data-comparison hidden data-orders={import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? "on" : "off"}>
+  <div class="tc-tools">
+    <button type="button" class="tc-outline" data-compare-all aria-haspopup="dialog"></button>
+    <span data-compare-guide></span>
+  </div>
+  <div hidden class="tc-tray" data-compare-tray>
+    <div role="status" aria-live="polite" data-compare-status></div>
+    <button type="button" data-compare-reset>{t("Clear", "مسح")}</button>
+    <button type="button" class="tc-gold" data-compare-go aria-haspopup="dialog" disabled></button>
+  </div>
+  <dialog class="tc" aria-labelledby="tyre-compare-title">
+    <div class="tc-top">
+      <div>
+        <p><bdi dir="ltr" data-compare-size-label></bdi> · {t("Prices in AED", "الأسعار بالدرهم")}</p>
+        <h2 id="tyre-compare-title">{t("Compare tyres", "مقارنة الإطارات")}</h2>
+      </div>
+      <button type="button" data-compare-close aria-label={t("Close comparison", "إغلاق المقارنة")} autofocus>×</button>
+    </div>
+    <div class="tc-options">
+      <label><input type="checkbox" data-differences />{t("Differences only", "الفروقات فقط")}</label>
+      <span data-swipe hidden>{t("Swipe for more ↔", "اسحب للمزيد ↔")}</span>
+      <button type="button" data-compare-edit>{t("Change tyres", "تغيير الإطارات")}</button>
+    </div>
+    <div class="tc-scroll" tabindex="0" role="region" aria-labelledby="tyre-compare-title">
+      <table aria-labelledby="tyre-compare-title"></table>
+      <p hidden data-compare-equal>{t("All listed specifications match.", "جميع المواصفات المدرجة متطابقة.")}</p>
+      <p class="tc-note">{t("— means not listed. Check load, speed and vehicle requirements before ordering. Confirm quantities with your branch.",
+        "تعني العلامة — أن المعلومة غير مدرجة. تحقق من الحمولة والسرعة ومتطلبات السيارة قبل الطلب وأكّد الكمية مع الفرع.")}</p>
+    </div>
+    <div class="tc-chat">
+      <span>{t("Ask about these tyres", "استفسر عن هذه الإطارات")}</span>
+      <a data-compare-wa="sharjah" target="_blank" rel="noopener noreferrer">{t("WhatsApp Sharjah", "واتساب الشارقة")}</a>
+      <a data-compare-wa="dubai" target="_blank" rel="noopener noreferrer">{t("WhatsApp Dubai", "واتساب دبي")}</a>
+    </div>
+  </dialog>
+</div>
