@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import TyreCompare from "./TyreCompare.astro";
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getTyreSizeIndex } from "../lib/tyreSizes";
 import { getBrandsByCategory } from "../lib/brands";
@@ -58,6 +59,7 @@ const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search 
           </div>
         </div>
       </section>
+      <TyreCompare ar={ar} />
       <div data-catalogue-results class="catalogue-output grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3" aria-live="polite"></div>
       <script type="application/json" data-results-items set:html={data}></script>
       <script type="application/json" data-results-brands set:html={brandData}></script>
@@ -68,6 +70,8 @@ const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search 
   .catalogue-output > :global(div) { grid-column: 1 / -1; }
 </style>
 <script>
+  import { candidates } from "../utils/tyreComparison";
+  import { setupComparison } from "../utils/comparePanel";
   import { isCatalogueTyreAvailable, renderCatalogueTyres } from "../utils/tyreSearchResult";
   import { normalizeTyreBrand, normalizeTyreSize, tyreResultsPath, tyreResultsUrl } from "../utils/tyreResultsRoute";
   import { getWhatsAppUrl } from "../utils/whatsapp";
@@ -124,7 +128,8 @@ const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search 
     if (unknownBrand) languageParams.set("brand", requestedBrand);
     else if (brandSlug) languageParams.set("brand", brandSlug);
     const languageHref = otherPath + (languageParams.size ? `?${languageParams}` : "");
-    for (const link of document.querySelectorAll<HTMLAnchorElement>(`a[href="${otherPath}"]`)) {
+    const languageLinks = document.querySelectorAll<HTMLAnchorElement>(`a[href="${otherPath}"]`);
+    for (const link of languageLinks) {
       link.setAttribute("href", languageHref);
     }
 
@@ -138,7 +143,19 @@ const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search 
         : tr("Tyres in", "الإطارات بمقاس");
       sizeEl.textContent = size;
       intro?.setAttribute("hidden", "");
-      if (!emptyBrand && !unknownBrand) output.innerHTML = renderCatalogueTyres(size, matches, ar, false);
+      if (!emptyBrand && !unknownBrand) {
+        const sameSize = candidates(data[size] || []);
+        const visible = candidates(matches);
+        output.innerHTML = renderCatalogueTyres(size, visible, ar, false, sameSize.length);
+        if (visible.length > 1) setupComparison(size, visible, ar, languageLinks);
+        if (brand && sameSize.length > visible.length && visible.length > 1) {
+          const all = document.createElement("a");
+          all.href = tyreResultsUrl(ar, size);
+          all.className = "block mt-2 text-amber-300 underline";
+          all.textContent = tr("Compare across all brands", "قارن بين كل العلامات");
+          page.querySelector("[data-results-scope]")?.append(all);
+        }
+      }
     }
 
     if (emptyBrand || unknownBrand) {

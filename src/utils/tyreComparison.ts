@@ -1,0 +1,69 @@
+import type { TyreMatch } from "../lib/tyreSizes";
+import { tyreResultsUrl } from "./tyreResultsRoute.ts";
+
+export const MAX_COMPARE = 3;
+
+export function isCatalogueTyreAvailable(product: TyreMatch): boolean {
+  return (["sharjah", "dubai"] as const).some(branch =>
+    ["in_stock", "limited"].includes(product.availability[branch])
+  );
+}
+
+// Always resolve slugs against the latest visible records for a single size.
+// A bookmarked comparison cannot resurrect unavailable products or old prices.
+export function candidates(products: readonly TyreMatch[]) {
+  const unique = new Map<string, TyreMatch>();
+  for (const p of products) {
+    if (p.slug && isCatalogueTyreAvailable(p)) unique.set(p.slug, p);
+  }
+  return [...unique.values()].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+}
+
+export function initialSelection(choices: TyreMatch[], param: string | null): TyreMatch[] {
+  if (!param || choices.length < 2) return [];
+  if (param === "all") return choices.length <= MAX_COMPARE ? choices.slice() : [];
+  const bySlug = new Map(choices.map(item => [item.slug, item]));
+  const picked: TyreMatch[] = [];
+  for (const slug of new Set(param.split(","))) {
+    const p = bySlug.get(slug);
+    if (p) picked.push(p);
+    if (picked.length === MAX_COMPARE) break;
+  }
+  return picked;
+}
+
+// Start at the featured item when there are too many options to show together.
+export function compareUrl(ar: boolean, size: string, count: number, slug: string) {
+  const base = tyreResultsUrl(ar, size);
+  if (count < 2 || !base) return "";
+  return base + (count <= MAX_COMPARE ? "&compare=all" : "&pick=" + encodeURIComponent(slug));
+}
+
+export function compareGroups(matches: Record<string, TyreMatch[]>) {
+  const groups = new Map<string, { size: string; count: number }>();
+  for (const [size, matchesForSize] of Object.entries(matches)) {
+    const list = candidates(matchesForSize);
+    if (list.length > 1) {
+      for (const item of list) groups.set(item.slug, { size, count: list.length });
+    }
+  }
+  return groups;
+}
+
+// Calculate totals in fils, as in the website order flow. A missing or private
+// price is never zero, never the cheapest, and never included in a difference.
+export function comparisonPrices(items: readonly TyreMatch[]) {
+  const units = items.map(item => {
+    const price = Math.round(Number(item.price) * 100);
+    return item.priceVisible && Number.isSafeInteger(price) && price > 0 ? price : null;
+  });
+  const known = units.filter((n): n is number => n !== null);
+  const low = Math.min(...known);
+  const hasSpread = known.some(n => n !== low);
+  return units.map(unit => ({
+    unit: unit === null ? null : unit / 100,
+    total: unit === null ? null : unit * 4 / 100,
+    difference: unit === null || known.length < 2 ? null : (unit - low) * 4 / 100,
+    lowest: hasSpread && unit === low,
+  }));
+}

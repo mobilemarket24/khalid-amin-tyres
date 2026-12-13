@@ -1,4 +1,6 @@
 ---
+import { getComparisonGroups } from "../lib/tyreSizes";
+import { compareUrl } from "../utils/tyreComparison";
 import { pilotTyreGuide } from "../utils/tyreSizeGuide";
 import WebsiteOrderRequest from "./WebsiteOrderRequest.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -14,6 +16,7 @@ const homePath = ar ? "/ar/" : "/";
 const canonical = `${SITE_URL}${homePath}products/${product.slug}/`;
 const isRim = product.product_type === "rim";
 const isTyre = product.product_type === "tyre";
+const comparison = isTyre ? (await getComparisonGroups()).get(product.slug) : undefined;
 const fittingIncluded = !isRim && new Set([
   "yokohama-bluearth-es32-195-65r15-95v-japan-2026",
   "yokohama-bluearth-es32-205-55r16-91h-japan-2026",
@@ -427,6 +430,13 @@ const breadcrumbSchema = {
               <p class="mt-2 text-sm font-bold text-amber-300">{copy("Free fitting and wheel balancing", "تركيب وترصيص مجاناً")}</p>
             )}
           </div>
+        )}
+
+        {comparison && (
+          <a data-compare-size href={compareUrl(ar, comparison.size, comparison.count, product.slug)}
+            class="mt-4 flex min-h-11 items-center justify-center rounded-xl border border-amber-400/60 px-4 text-center text-sm font-black text-amber-300 hover:bg-amber-400/10">
+            {copy("Compare tyres in this size", "قارن إطارات بهذا المقاس")}
+          </a>
         )}
 
         {import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"

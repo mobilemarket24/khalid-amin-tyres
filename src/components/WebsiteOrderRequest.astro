@@ -12,7 +12,7 @@ const tabbyBranches = (import.meta.env.PUBLIC_WEBSITE_TABBY_BRANCHES ?? "").spli
 const orderSizes = fourOnly ? [4,8,12,16] : [1,2,4,8,12,16];
 const t = (a:string,b:string) => ar ? b : a;
 ---
-<details data-website-order data-slug={slug} data-product={productTitle} data-unit={price} data-lang={ar ? "ar" : "en"} class="group/order mt-4 rounded-2xl border border-white/15 bg-white/5 p-1.5 open:pb-3">
+<details id="order" style="scroll-margin-top:110px" data-website-order data-slug={slug} data-product={productTitle} data-unit={price} data-lang={ar ? "ar" : "en"} class="group/order mt-4 rounded-2xl border border-white/15 bg-white/5 p-1.5 open:pb-3">
  <summary data-place-order class="flex min-h-14 w-full cursor-pointer list-none items-center gap-3 rounded-xl bg-amber-400 px-4 py-3 text-slate-950 shadow-lg shadow-amber-950/25 transition hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 [&::-webkit-details-marker]:hidden">
   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 shrink-0"><path d="M6 7h12l2 13H4L6 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
   <span class="min-w-0 flex-1">
@@ -114,6 +114,10 @@ const t = (a:string,b:string) => ar ? b : a;
   units.addEventListener("change",()=>{status.textContent="";show();});
   payment.addEventListener("change",()=>{status.textContent="";show();});
   updateBranch();form.hidden=false;
+  if(location.hash==="#order" && root instanceof HTMLDetailsElement){
+   root.open=true;
+   root.scrollIntoView({block:"start",behavior:"instant"});
+  }
   const downloads=root.querySelector<HTMLElement>("[data-order-downloads]");
   const download=root.querySelector<HTMLAnchorElement>("[data-order-download]");
   const open=root.querySelector<HTMLAnchorElement>("[data-order-open]");
