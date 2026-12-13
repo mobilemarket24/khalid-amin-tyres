@@ -196,13 +196,13 @@ const examples = [
     .intro p {font-size:.85rem;max-width:70%;text-shadow:0 1px 3px #111}
     .content {margin-top:-48px}
     .panel {padding:15px;margin-bottom:12px;border-radius:12px}
-    .controls {grid-template-columns:1.02fr 1.32fr .92fr;gap:10px 6px}
+    .controls {grid-template-columns:1fr 1.4fr .85fr;gap:10px 6px}
     select {padding:5px 3px;min-height:44px}
     label {font-size:.78rem}
     .samples {gap:5px;font-size:.74rem;margin-top:12px}
     .samples span {flex-basis:70%;order:0}
     .samples button {padding:7px;order:2;min-height:36px}
-    .samples button[data-example] {border-radius:7px;flex:1 0 28%;line-height:1.3}
+    .samples button[data-example] {border-radius:7px;flex:1 0 max(28%,95px);line-height:1.3}
     #reset {order:1}
     .head {display:block}
     #source {display:inline-block;margin-top:9px;font-size:.83rem}
@@ -216,5 +216,9 @@ const examples = [
     .actions svg {flex-shrink:0}
     #axles p,.notice,.contact p {font-size:.83rem}
     .kicker {font-size:.68rem}
+  }
+  @media(max-width:374px) {
+    .controls {grid-template-columns:1fr 1.25fr}
+    .controls label:has(#year) {grid-column:1/-1}
   }
 </style>

@@ -16,7 +16,8 @@ export function startFinder() {
   const languagePath = language.pathname;
   const result = el("result");
   const buttons = document.querySelectorAll<HTMLButtonElement>("[data-example]");
-  const labels = [t("Select make", "اختر الشركة"), t("Select model", "اختر الطراز"), t("Select year", "اختر السنة"), t("Select version", "اختر الفئة")];
+  const choose = t("Select", "اختر");
+  const labels = [choose, choose, choose, t("Select version", "اختر الفئة")];
   const front = t("Front", "أمام");
   const rear = t("Rear", "خلف");
   const together = t("Front & rear", "أمام وخلف");
