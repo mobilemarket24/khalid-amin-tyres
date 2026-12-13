@@ -93,12 +93,22 @@ export function boot(){
     $("composite").removeAttribute("src");
     $("caption").textContent="";
   }
-  function exit(){
+  let ending=false;
+  async function exit(){
+    if(ending)return;
+    ending=true;
+    window.clearTimeout(timer);
+    $("gate").hidden=$("trial").hidden=$("logout").hidden=true;
+    message(t("Ending session…","جارٍ إنهاء الجلسة…"));
+    text("key").value=text("password").value="";
     forgetImage();
-    void fetch(endpoint,{method:"POST",credentials:"same-origin",keepalive:true,
-      headers:{"Content-Type":"application/json","X-Kat-Trial":"1"},body:JSON.stringify({action:"clear"})}).catch(()=>{});
     token="";
-    void auth.signOut({scope:"local"}).catch(()=>{});
+    const clear=fetch(endpoint,{method:"POST",credentials:"same-origin",keepalive:true,
+      headers:{"Content-Type":"application/json","X-Kat-Trial":"1"},body:JSON.stringify({action:"clear"})});
+    await Promise.race([
+      Promise.allSettled([clear,auth.signOut({scope:"local"})]),
+      new Promise(resolve=>window.setTimeout(resolve,5500)),
+    ]);
     location.reload();
   }
   $("logout").onclick=exit;
@@ -269,7 +279,7 @@ export function boot(){
     }
   }
   button("search").onclick=e=>{
-    if(!e.isTrusted||!version.value||busy)return;
+    if(!e.isTrusted||!version.value||busy||ending)return;
     reset(3);
     $("chosen").textContent=identity()+" · "+label(version);
     void run(async()=>{
@@ -327,7 +337,7 @@ export function boot(){
     button("render").disabled=false;
   });
   button("render").onclick=e=>{
-    if(!e.isTrusted||!body.value||!selected||busy)return;
+    if(!e.isTrusted||!body.value||!selected||busy||ending)return;
     forgetImage();
     void run(async()=>{
       message(t("Creating this preview. First use of a photo can take longer…","جارٍ إعداد الصورة. قد تستغرق المعاينة الأولى وقتاً أطول…"));
