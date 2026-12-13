@@ -1,0 +1,220 @@
+---
+import { vehicleFitments } from "../data/vehicleFitments";
+import { getTyreSizeIndex } from "../lib/tyreSizes";
+import { isCatalogueTyreAvailable } from "../utils/tyreSearchResult";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+
+interface Props { ar: boolean }
+const { ar } = Astro.props;
+const t = (en: string, arabic: string) => ar ? arabic : en;
+const { matches } = await getTyreSizeIndex();
+const sizes = new Set(vehicleFitments.flatMap(row => row.rear ? [row.front, row.rear] : [row.front]));
+const stock = Object.fromEntries([...sizes].map(size => {
+  const rows = (matches[size] ?? []).filter(isCatalogueTyreAvailable);
+  const prices = rows.flatMap(row => row.priceVisible && row.price && row.price > 0 ? [row.price] : []);
+  return [size, { count: rows.length, price: prices.length ? Math.min(...prices) : null }];
+}));
+const branches = ["sharjah", "dubai"] as const;
+const help = t("Hello, can you check my factory tyre size?", "مرحباً، هل يمكنكم التأكد من مقاس الإطارات الأصلي لسيارتي؟");
+const title = t("Find tyres by vehicle", "ابحث عن إطارات سيارتك");
+const examples = [
+  ["city", "Patrol SE Platinum City", 2025],
+  ["px", "Camry Petrol XLE", 2026],
+  ["performance", "Model 3 Performance", 2025]
+] as const;
+---
+<!doctype html>
+<html lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,follow" />
+  <meta name="description" content={t("Look up factory tyre sizes for selected UAE models and check our Dubai and Sharjah catalogue.", "اعرف مقاسات الإطارات الأصلية لطرازات مختارة في الإمارات وتصفّح الإطارات المتوفرة في دبي والشارقة.")} />
+  <title>{title} | Khalid Amin Tyres</title>
+</head>
+<body>
+  <header><nav class="wrap">
+    <a class="logo" href={ar ? "/ar/" : "/"}><img src="/images/logo.webp" width="88" height="66" alt="Khalid Amin Tyres" /></a>
+    <a class="bySize" href={ar ? "/ar/#tyres" : "/#tyres"}>{t("Search by size", "البحث بالمقاس")}</a>
+    <a id="language" href={ar ? "/tyres-by-vehicle/" : "/ar/tyres-by-vehicle/"} lang={ar ? "en" : "ar"}>{t("العربية", "English")}</a>
+  </nav></header>
+  <main>
+    <div class="banner"><div class="wrap intro">
+      <div class="kicker">{t("Selected UAE models", "طرازات مختارة بمواصفات الإمارات")}</div>
+      <h1>{title}</h1>
+      <p>{t("Find your factory tyre size even when it’s out of stock.", "اعرف المقاس الأصلي حتى لو لم يتوفر في المتجر.")}</p>
+    </div></div>
+    <div class="wrap content">
+      <section class="panel search" aria-label={title}>
+        <div class="controls">
+          <label>{t("Make", "الشركة")}<select id="make"></select></label>
+          <label>{t("Model", "الطراز")}<select id="model" disabled></select></label>
+          <label>{t("Model year", "سنة الموديل")}<select id="year" disabled></select></label>
+          <label class="trim">{t("Trim & original wheels", "الفئة والجنوط الأصلية")}<select id="grade" disabled></select></label>
+        </div>
+        <div class="samples">
+          <span>{t("Quick search", "بحث سريع")}</span>
+          {examples.map(([id, label, year]) => <button data-example={id} data-year={year} dir="ltr" aria-pressed="false">{label} · {year}</button>)}
+          <button id="reset">{t("Reset", "مسح")}</button>
+        </div>
+      </section>
+      <div aria-live="polite">
+        <div id="choices" class="panel" hidden>
+          <h2>{t("Which version do you drive?", "ما فئة سيارتك؟")}</h2>
+          <p>{t("Choose the version that matches your original wheels. Check the driver’s door label if unsure.", "اختر الفئة المطابقة لجنوطك الأصلية. إذا لم تكن متأكداً، راجع ملصق باب السائق.")}</p>
+          <div id="versions"></div>
+        </div>
+        <section id="result" class="panel" hidden>
+          <div class="head">
+            <div><div class="kicker">{t("Factory tyre size", "مقاس الإطار الأصلي")}</div>
+              <h2 id="vehicle" dir="ltr"></h2>
+              <div id="version" dir="ltr"></div>
+            </div>
+            <a id="source" target="_blank" rel="noopener noreferrer">{t("View specifications ↗", "عرض المواصفات ↗")}</a>
+          </div>
+          <div id="axles"></div>
+          <p class="notice">{t("Check the driver’s door label, load index and speed rating before ordering. Shop results match dimensions only.", "طابق المقاس مع ملصق باب السائق وتحقق من مؤشر الحمولة ورمز السرعة قبل الطلب. نتائج المتجر تطابق الأبعاد فقط.")}</p>
+          <details id="other">
+            <summary>{t("Other factory sizes for this model", "مقاسات المصنع الأخرى لهذا الطراز")}</summary>
+            <p>{t("These belong to other versions or wheels and may require different rims. Ask a branch to verify an alternative for your specific vehicle before fitting.", "هذه مقاسات فئات أو جنوط أخرى وقد تتطلب تغيير الجنوط. تواصل مع الفرع للتأكد من ملاءمة أي بديل لسيارتك قبل التركيب.")}</p>
+            <div id="variants"></div>
+          </details>
+        </section>
+      </div>
+      <section class="panel contact">
+        <div>
+          <h2 id="ask">{t("Can’t find your car?", "لم تجد سيارتك؟")}</h2>
+          <p id="hint">{t("Send a photo of the tyre label inside the driver’s door on WhatsApp.", "أرسل صورة ملصق الإطارات داخل باب السائق عبر واتساب.")}</p>
+          <details id="custom">
+            <summary>{t("Enter vehicle details manually", "أدخل بيانات السيارة يدوياً")}</summary>
+            <label>{t("Make, model, year and trim", "الشركة والطراز والسنة والفئة")}<input id="manual" maxlength="110" dir="auto" placeholder={t("e.g. Lexus LX 600 2024", "مثلاً لكزس LX 600 موديل 2024")} /></label>
+          </details>
+        </div>
+        <div class="actions">
+          {branches.map(branch => <a data-branch={branch} href={getWhatsAppUrl(branch, help)} rel="noopener noreferrer" target="_blank">
+            <svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+              <path d="M21.5 11.7a9.4 9.4 0 0 1-13.8 8.4L2 22l1.8-5.6a9.5 9.5 0 1 1 17.7-4.7Z"/>
+              <path d="M8.2 6.6c-.7 0-1.7 1-1.7 2.4 0 2.8 5.1 8 8.1 8 1 0 2.6-.7 2.6-2.3l-3-1.5-1.1 1c-1.2-.4-3.1-2.2-3.5-3.3l1-1.3-1.3-3Z" fill="currentColor" stroke="none"/>
+            </svg>
+            {branch === "sharjah" ? t("WhatsApp Sharjah", "واتساب الشارقة") : t("WhatsApp Dubai", "واتساب دبي")}
+          </a>)}
+        </div>
+      </section>
+      <footer>{t("Prices and availability reflect our online catalogue. Confirm fitment and quantity with your branch.", "الأسعار والتوفر حسب كتالوج الموقع. تأكد من ملاءمة المقاس والكمية مع الفرع.")}</footer>
+      <noscript>{t("Enable JavaScript for vehicle search, or contact a branch above.", "فعّل جافاسكريبت للبحث أو تواصل مع أحد الفرعين.")}</noscript>
+    </div>
+  </main>
+  <script id="catalogue" type="application/json" set:html={JSON.stringify(stock)}></script>
+  <script>
+    import { startFinder } from "../utils/vehicleFinder";
+    startFinder();
+  </script>
+</body>
+</html>
+
+<style is:global>
+  * {box-sizing:border-box}
+  :root {color-scheme:dark;--gold:#ffce32;--line:#3c3c36;--soft:#c5c5be;font:16px/1.5 Arial,sans-serif;color:#faf9f5;background:#111210}
+  :root[lang=ar] {font-family:Tahoma,Arial,sans-serif}
+  body,h1,h2,p {margin:0}
+  [hidden] {display:none!important}
+  a {color:inherit;text-decoration:none}
+  button,select,input {font:inherit;color:inherit;border:1px solid #55554e;border-radius:7px;background:#161715;padding:8px 12px;cursor:pointer}
+  button:hover,select:enabled:hover,button[aria-pressed=true] {border-color:var(--gold);color:var(--gold)}
+  :focus-visible {outline:3px solid var(--gold);outline-offset:3px}
+  p,#version,#variants small {color:var(--soft);font-size:.93rem}
+  .wrap {width:min(1090px,92%);margin-inline:auto}
+  header {background:#0c0c0b;border-bottom:1px solid #363632}
+  nav,.samples,.head,.contact,.actions,#axles section,#versions {display:flex;align-items:center;gap:12px}
+  nav {height:74px;font-weight:700;font-size:.9rem;gap:26px}
+  .logo {margin-inline-end:auto}
+  .logo img {display:block;border-radius:5px;width:81px;height:auto}
+  #language {padding:6px 15px;border:1px solid #65655e;border-radius:6px}
+  .bySize:hover,#language:hover {color:var(--gold)}
+  .banner {position:relative;background:#151512;isolation:isolate}
+  .banner:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#111210 30%,#111210ed 36%,transparent 78%),linear-gradient(0deg,#111210 0%,transparent 39%),url(/images/home-dune-1440.webp) right 53% / 70% auto no-repeat}
+  [dir=rtl] .banner:before {transform:scaleX(-1)}
+  .intro {padding-block:44px 92px}
+  .kicker {text-transform:uppercase;color:var(--gold);display:flex;gap:9px;align-items:center;font-size:.76rem;font-weight:800}
+  :lang(en) .kicker {letter-spacing:.13em}
+  .kicker:before {content:"";width:24px;height:3px;background:currentColor}
+  h1 {font-size:clamp(2rem,4vw,3.35rem);line-height:1.14;margin:10px 0}
+  :lang(en) h1 {letter-spacing:-.045em}
+  .intro p {font-size:1.05rem;color:#e8e8e3;max-width:49%}
+  .content {margin-top:-61px;position:relative;padding-bottom:24px}
+  .panel {border:1px solid var(--line);background:#1e1f1c;border-radius:15px;padding:24px;margin-bottom:16px}
+  .search {border-top:3px solid var(--gold);box-shadow:0 12px 28px #0003}
+  .controls {display:grid;grid-template-columns:1fr 1.1fr .91fr 1.85fr;gap:14px}
+  label {display:block;min-width:0;font-weight:bold;font-size:.88rem}
+  select,input {display:block;width:100%;font-size:1rem;font-weight:400;min-height:48px;margin-top:6px;background:#10110f;white-space:nowrap;text-overflow:ellipsis}
+  input {cursor:text}
+  select:disabled {opacity:.65;cursor:default}
+  .samples {flex-wrap:wrap;margin-top:18px;gap:8px;font-size:.83rem;color:var(--soft)}
+  .samples span {margin-inline-end:4px}
+  .samples button {background:transparent;font-weight:bold;padding:7px 11px;border-radius:20px}
+  #reset {margin-inline-start:auto;border:0;text-decoration:underline}
+  h2 {font-size:1.4rem;line-height:1.22;margin:5px 0}
+  .head,.contact,#axles section {justify-content:space-between}
+  [dir=rtl] #vehicle,[dir=rtl] #version,[dir=rtl] #variants small {text-align:right}
+  #source,summary {color:var(--gold);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:bold;font-size:.89rem}
+  #source {flex-shrink:0}
+  #axles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:12px;margin:17px 0 12px}
+  #axles section {background:#131411;padding:18px;border-radius:10px;border-inline-start:4px solid var(--gold);gap:14px}
+  #axles strong {display:block;font-size:clamp(1.65rem,2.6vw,2.45rem);line-height:1.26;letter-spacing:-.03em}
+  small,#axles bdi {font-size:.84rem;color:var(--soft);display:block}
+  #axles p {max-width:280px}
+  #axles a,.actions a {padding:11px 16px;min-height:46px;display:flex;gap:7px;align-items:center;justify-content:center;background:var(--gold);font-weight:800;color:#131411;border-radius:7px;font-size:.89rem;text-align:center}
+  #axles a+small {text-align:center;margin-top:5px}
+  .notice {font-size:.88rem}
+  #versions {gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:15px}
+  #versions button {text-align:start;flex:1 0 200px;padding:14px}
+  #versions span {display:block;color:var(--soft);font-size:.89rem;margin-top:5px}
+  details {margin-top:14px}
+  details[open] summary {margin-bottom:12px}
+  #variants>div {margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+  .contact {background:#191a18}
+  .contact h2 {font-size:1.2rem}
+  .contact p {max-width:490px}
+  .actions {flex-shrink:0;gap:9px}
+  .actions a {background:#a3f1c2;color:#0c2b1b}
+  .actions a:hover,#axles a:hover {filter:brightness(1.1)}
+  footer {font-size:.8rem;color:#adada7;text-align:center}
+  @media(max-width:870px) {
+    .controls {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .trim {grid-column:1/-1}
+    .contact {display:block}
+    .actions {margin-top:16px}
+    .actions a {flex:1}
+    .intro p {font-size:.95rem}
+  }
+  @media(max-width:600px) {
+    nav {height:60px;gap:16px;font-size:.82rem}
+    .logo img {width:65px}
+    .banner:before {background-size:100% 100%,100% 100%,78% auto;background-position:right 48%;background-image:linear-gradient(90deg,#111210 22%,#111210ac 51%,#11121011),linear-gradient(0deg,#111210 0%,transparent 54%),url(/images/home-dune-720.webp)}
+    .intro {padding-block:24px 71px}
+    h1 {font-size:1.87rem;max-width:66%;margin:6px 0 8px}
+    .intro p {font-size:.85rem;max-width:70%;text-shadow:0 1px 3px #111}
+    .content {margin-top:-48px}
+    .panel {padding:15px;margin-bottom:12px;border-radius:12px}
+    .controls {grid-template-columns:1.02fr 1.32fr .92fr;gap:10px 6px}
+    select {padding:5px 3px;min-height:44px}
+    label {font-size:.78rem}
+    .samples {gap:5px;font-size:.74rem;margin-top:12px}
+    .samples span {flex-basis:70%;order:0}
+    .samples button {padding:7px;order:2;min-height:36px}
+    .samples button[data-example] {border-radius:7px;flex:1 0 28%;line-height:1.3}
+    #reset {order:1}
+    .head {display:block}
+    #source {display:inline-block;margin-top:9px;font-size:.83rem}
+    h2 {font-size:1.29rem}
+    #axles {gap:8px;margin-top:12px}
+    #axles section {padding:13px;flex-wrap:wrap}
+    #axles strong {font-size:1.58rem}
+    #axles a,.actions a {padding:10px 7px;font-size:.8rem}
+    #axles small,.actions a {font-size:.77rem}
+    .actions a {gap:4px}
+    .actions svg {flex-shrink:0}
+    #axles p,.notice,.contact p {font-size:.83rem}
+    .kicker {font-size:.68rem}
+  }
+</style>
