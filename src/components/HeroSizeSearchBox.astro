@@ -216,6 +216,12 @@ const carMakes = [
       >
         {t.tyreTab}
       </button>
+      {compactHome && (
+        <a href={isAr ? "/ar/tyres-by-vehicle/" : "/tyres-by-vehicle/"}
+          class="inline-flex min-h-7 items-center rounded-[3px] bg-white/10 px-3 text-[.8rem] font-black text-white hover:bg-white/20">
+          {isAr ? "حسب السيارة" : "By vehicle"}
+        </a>
+      )}
 
       <button
         type="button"
