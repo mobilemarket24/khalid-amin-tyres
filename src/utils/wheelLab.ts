@@ -66,7 +66,7 @@ export function boot(){
     catch(e){
       const code=e instanceof Error?e.message:"network";
       if(code==="key" || code==="plan") $("keyPanel").hidden=false;
-      if(code==="signin"){ $("gate").hidden=false;$("trial").hidden=true; }
+      if(code==="signin"){exit();return;}
       message(errors[code]||errors.network,true);
     } finally{
       busy=false; $("gate").inert=$("trial").inert=false;
@@ -167,8 +167,9 @@ export function boot(){
     void run(async()=>{
       const rows=await items(["models","years","versions"][i],query());
       if(i===1)rows.sort((a,b)=>Number(b.id)-Number(a.id));
-      if(i===2)for(const row of rows){
-        if(rows.filter(o=>o.name===row.name).length>1)row.name+=" · "+row.id;
+      if(i===2){
+        const labels=rows.map(o=>o.name);
+        for(const row of rows)if(labels.filter(s=>s===row.name).length>1)row.name+=" · "+row.id;
       }
       fill(fields[i+1],rows);
       if(!rows.length){
@@ -219,6 +220,32 @@ export function boot(){
     }
     contact(row,car,[p.oe===true?t("Factory listing","مقاس المصنع"):t("Possible alternative, verify first","بديل محتمل يحتاج إلى تأكيد"),...lines,flags]);
   }
+  function review(target:HTMLElement,oe:Pair[]){
+    const compact=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
+    const refs=vehicleFitments.filter(c=>compact(c.make)===compact(make.value) &&
+      compact(c.model)===compact(model.value) && c.years.includes(Number(year.value)));
+    if(!refs.length)return;
+    const box=add(target,"div","","option");
+    const pick=add(box,"label",t("Cross-check your exact trim and original wheels","قارن مع الفئة والجنط الأصلي حسب مواصفات الوكيل"));
+    const menu=add(pick,"select");menu.dir="ltr";menu.id="referenceTrim";
+    fill(menu,refs.map(c=>({id:c.id,name:c.trim})),t("Choose a shop reference","اختر الفئة للمقارنة"));
+    const note=add(box,"div");
+    menu.onchange=()=>{
+      note.replaceChildren();
+      const c=refs.find(row=>row.id===menu.value);
+      if(!c)return;
+      const matched=oe.some(p=>{
+        const front=normalizeTyreSize(p.front?.tire);
+        const rear=p.rear?normalizeTyreSize(p.rear.tire):p.single?front:"";
+        return front===c.front && rear===(c.rear||c.front);
+      });
+      add(note,"h3",c.rear?c.front+" / "+c.rear:c.front).dir="ltr";
+      add(note,"p",matched?
+        t("These dimensions appear among the factory options. Check the door label and ratings before fitting.","تظهر هذه الأبعاد ضمن خيارات المصنع. تحقق من ملصق الباب والحمولة والسرعة قبل التركيب."):
+        t("No exact axle match in the factory results. Check the engine, trim and wheel size before relying on this result.","لم تتطابق مقاسات المحورين مع بيانات المصنع. تحقق من المحرك والفئة والجنط قبل اعتماد النتيجة."),matched?"":"note");
+      link(note,t("Check the manufacturer specification ↗","راجع مواصفات المصنع ↗"),documents[c.source]);
+    };
+  }
   function display(target:HTMLElement,r:Result){
     const car=identity()+" · "+r.name;
     add(target,"small","Wheel-Size · MEDM");
@@ -226,6 +253,7 @@ export function boot(){
     if(r.pcd)add(target,"p","PCD · "+[r.pcd,r.rearPcd].filter(Boolean).join(" / ")).dir="ltr";
     add(target,"p",t("Confirm the trim, original rim and door label. Shop links match dimensions only. Verify load and speed ratings before fitting.","تحقق من الفئة والجنط وملصق باب السائق. روابط المتجر تطابق الأبعاد فقط. تحقق من الحمولة والسرعة قبل التركيب."),"note");
     const oe=r.wheels.filter(p=>p.oe===true);
+    review(target,oe);
     add(target,"h3",t("Factory sizes","المقاسات الأصلية")+" ("+oe.length+")");
     if(!oe.length){
       add(target,"p",t("No confirmed factory size for this version.","لا يوجد مقاس أصلي مؤكد لهذه الفئة."));
@@ -316,7 +344,7 @@ export function boot(){
   for(const id of ["city","xe","px","gxr","performance","y21"]){
     const c=vehicleFitments.find(v=>v.id===id)!;
     const car=[c.make,c.model,c.years[0],c.trim].join(" · ");
-    const b=add($("shortcuts"),"button",c.model+" "+c.years[0]+" · "+c.trim.split(" · ").slice(-2,-1)[0]);
+    const b=add($("shortcuts"),"button",c.model+" "+c.years[0]+" · "+(c.trim.startsWith(c.model)?c.trim.split(" · ").at(-1):c.trim.split(" · ").at(-2)));
     b.dir="ltr";
     b.onclick=()=>{
       $("shortcuts").querySelectorAll("button").forEach(n=>n.setAttribute("aria-pressed",String(n===b)));
