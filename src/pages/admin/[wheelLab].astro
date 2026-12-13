@@ -1,0 +1,203 @@
+---
+import { getTyreSizeIndex } from '../../lib/tyreSizes';
+import { isCatalogueTyreAvailable } from '../../utils/tyreComparison';
+import { rims } from '../../data/labRims.mjs';
+export function getStaticPaths() {
+  return process.env.CONTEXT==='deploy-preview' && process.env.HEAD==='preview/wheel-lab-uae'
+    ? ['wheel-lab','wheel-lab-ar'].map(wheelLab=>({params:{wheelLab}})) : [];
+}
+const ar=Astro.params.wheelLab==='wheel-lab-ar';
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const {matches}=await getTyreSizeIndex();
+const catalogue=Object.fromEntries(Object.entries(matches).map(([size,rows])=>[size,
+  rows.filter(isCatalogueTyreAvailable).map(r=>({
+    price:r.priceVisible && r.price && r.price>0 ? r.price : null,
+    branches:['sharjah','dubai'].filter(b=>['in_stock','limited'].includes(r.availability[b]))
+  }))
+]));
+const origin=new URL(process.env.DEPLOY_PRIME_URL!).origin;
+const auth=new URL(import.meta.env.PUBLIC_SUPABASE_URL).origin;
+const csp="default-src 'none'; script-src "+origin+"/_astro/; style-src 'self' 'unsafe-inline'; connect-src 'self' "+auth+"; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'";
+---
+<!doctype html>
+<html lang={ar?'ar':'en'} dir={ar?'rtl':'ltr'}>
+<head>
+  <meta charset="UTF-8"/>
+  <meta http-equiv="Content-Security-Policy" content={csp}/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="robots" content="noindex,nofollow,noarchive"/>
+  <meta name="referrer" content="no-referrer"/>
+  <title>{t("Private tyre & wheel trial","تجربة الإطارات والجنوط")} | Khalid Amin Tyres</title>
+  <link rel="icon" href="/favicon.svg"/>
+</head>
+<body>
+<header><nav class="wrap">
+  <img src="/images/logo.webp" width="72" height="54" alt="Khalid Amin Tyres"/>
+  <span>{t("Private preview","معاينة خاصة")}</span>
+  <a id="language" href={ar?'/admin/wheel-lab/':'/admin/wheel-lab-ar/'}>{ar?'English':'العربية'}</a>
+  <button id="logout" hidden>{t("End session","إنهاء الجلسة")}</button>
+</nav></header>
+<main class="wrap">
+  <div class="hero">
+    <small>{t("Dubai & Sharjah   /   Sandbox","دبي والشارقة   /   بيئة التجربة")}</small>
+    <h1>{t("Tyres by vehicle","إطارات حسب السيارة")}</h1>
+    <p>{t("Check factory sizes, compare shop stock and try our wheels on a car.","تحقق من مقاسات المصنع ومخزون الفرعين وجرّب شكل الجنوط على السيارة.")}</p>
+  </div>
+  <div id="status" role="status" aria-live="polite" hidden></div>
+  <section id="gate" class="card">
+    <div><small>{t("Staff only","للموظفين فقط")}</small>
+      <h2>{t("Sign in with your shop admin account","سجّل الدخول بحساب إدارة المتجر")}</h2>
+      <p>{t("Use your Khalid Amin Tyres admin login. Your Wheel-Size key is requested separately, after verification.","استخدم حساب إدارة متجر خالد أمين. سيُطلب مفتاح Wheel-Size بشكل منفصل بعد التحقق.")}</p>
+    </div>
+    <form id="login">
+      <label>{t("Admin email","بريد إدارة المتجر")}<input id="email" autocomplete="username" type="email" required dir="ltr"/></label>
+      <label>{t("Admin password","كلمة مرور إدارة المتجر")}<input type="password" id="password" required autocomplete="current-password" dir="ltr"/></label>
+      <button class="gold" type="submit">{t("Open private preview","فتح المعاينة الخاصة")}</button>
+    </form>
+    <noscript>JavaScript is required.</noscript>
+  </section>
+  <div id="trial" hidden>
+    <section id="keyPanel" class="card">
+      <div><small>Wheel-Size Sandbox</small>
+        <h2>{t("Connect for this session","اتصل لهذه الجلسة")}</h2>
+        <p>{t("Use the Sandbox API key from Applications. The encrypted session lasts up to 45 minutes. The trial uses the free daily allowance.","استخدم مفتاح Sandbox من قسم Applications. الجلسة مشفرة لمدة تصل إلى ٤٥ دقيقة وتستهلك التجربة من الحصة اليومية المجانية.")}</p>
+        <a href="https://developer.wheel-size.com/" target="_blank" rel="noopener noreferrer">{t("Open developer portal ↗","بوابة المطورين ↗")}</a>
+      </div>
+      <form id="connect" autocomplete="off">
+        <label id="keyLabel">{t("Sandbox API key","مفتاح Sandbox")}<input id="key" type="password" minlength="8" maxlength="256" dir="ltr" autocomplete="off" spellcheck="false" required/></label>
+        <button type="submit" class="gold">{t("Load Middle East makes","عرض الشركات في الشرق الأوسط")}</button>
+      </form>
+    </section>
+    <section class="card" id="lookup" hidden>
+      <div class="bar"><small>{t("01 / Middle East · MEDM","٠١ / الشرق الأوسط · MEDM")}</small><button id="reset">{t("Reset","مسح")}</button></div>
+      <h2>{t("Choose your UAE vehicle","اختر سيارتك بمواصفات الإمارات")}</h2>
+      <div class="fields">
+        <label>{t("Make","الشركة")}<select id="make"></select></label>
+        <label>{t("Model","الطراز")}<select id="model" disabled></select></label>
+        <label>{t("Model year","سنة الموديل")}<select id="year" disabled></select></label>
+        <label>{t("Engine, generation & trim","المحرك والجيل والفئة")}<select id="version" disabled></select></label>
+      </div>
+      <p id="chosen" dir="auto"></p>
+      <div class="actions"><button class="gold" id="search" disabled>{t("Check tyre sizes","تحقق من المقاسات")}</button>
+      <button id="templates" disabled>{t("Check vehicle photos","تحقق من توفر صور السيارة")}</button></div>
+      <p>{t("Use the exact engine and generation. A single engine may have several factory wheel sizes.","اختر المحرك والجيل بدقة. قد تتوفر عدة مقاسات أصلية للمحرك نفسه.")}</p>
+    </section>
+    <section id="result" class="card" hidden></section>
+    <section class="card" id="studio" hidden>
+      <small>{t("02 / Wheel Configurator","٠٢ / تجربة الجنوط")}</small>
+      <h2>{t("Preview a shop wheel","معاينة جنط من المتجر")}</h2>
+      <p id="photoNote"></p>
+      <div id="config" hidden>
+        <div class="pair">
+          <label>{t("Choose the matching body","اختر الهيكل المطابق")}<select id="body"></select></label>
+          <label>{t("Factory colour","لون المصنع")}<select id="color" disabled></select></label>
+        </div>
+        <div class="rims">
+          {rims.map(r=><button data-wheel={r.file} aria-pressed="false" dir="ltr">
+            <img src={r.path} alt={r.name} loading="lazy" width="140" height="140"/>
+            <b>{r.name}</b><span>17″ · {r.pcd}</span></button>)}
+        </div>
+        <p id="choice" dir="auto"></p>
+        <p class="note">{t("Appearance only. The photo does not confirm wheel size, PCD, offset, clearance or load suitability.","للمعاينة البصرية فقط. لا تؤكد الصورة توافق القطر أو توزيع البراغي أو الأوفست أو الخلوص أو الحمولة.")}</p>
+        <button id="render" class="gold" disabled>{t("Show this wheel on the car","عرض الجنط على السيارة")}</button>
+        <figure id="output" hidden><img id="composite" alt={t("Wheel-Size vehicle preview","معاينة السيارة من Wheel-Size")}/><figcaption id="caption" dir="auto"></figcaption></figure>
+      </div>
+    </section>
+    <details class="card" id="reference" open>
+      <summary>{t("Shop reference checks · no API calls","مراجعة بيانات المتجر بدون استهلاك الحصة")}</summary>
+      <p>{t("Use these manufacturer references to compare dimensions with a live result above. They do not come from Wheel-Size.","قارن نتيجة البحث أعلاه بمواصفات الشركة المصنعة. بيانات هذا القسم مستقلة عن Wheel-Size.")}</p>
+      <div class="actions" id="shortcuts"></div>
+      <div id="example"></div>
+    </details>
+    <footer>{t("Private test • No automatic searches or orders. End the session when finished.","اختبار خاص • لا بحث تلقائي ولا تسجيل للطلبات. أنهِ الجلسة عند الانتهاء.")}</footer>
+  </div>
+</main>
+<script type="application/json" id="stock" set:html={JSON.stringify(catalogue)}></script>
+<script>
+  import { boot } from '../../utils/wheelLab';
+  boot();
+</script>
+</body></html>
+<style is:global>
+  *{box-sizing:border-box}
+  :root{color-scheme:dark;--ink:#131411;--panel:#1e201e;--soft:#c2c7c3;--edge:#41443f;--gold:#ffcd32;font:16px/1.5 Arial,Tahoma,sans-serif;color:#fafbf7;background:#10110f}
+  body,h1,h2,h3,p,figure{margin:0}
+  [hidden]{display:none!important}
+  .wrap{max-width:1100px;width:92%;margin:auto}
+  header{background:#090a09;border-bottom:1px solid #333}
+  nav,.bar,.actions,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  nav{min-height:72px;font-size:.85rem;font-weight:bold}
+  nav span{color:var(--gold);margin-inline-end:auto}
+  nav img{border-radius:5px}
+  a,summary{color:var(--gold);font-weight:700;text-underline-offset:3px;cursor:pointer}
+  h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.04em;line-height:1.1;margin:.22em 0}
+  h2{font-size:clamp(1.24rem,3vw,1.65rem);margin:.2em 0;overflow-wrap:anywhere}
+  h3{font-size:1.1rem;margin-block:18px 6px}
+  small{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:800}
+  :lang(ar) h1,:lang(ar) small{letter-spacing:normal}
+  p,footer,figcaption{color:var(--soft);font-size:.91rem;margin-top:8px;overflow-wrap:anywhere}
+  .hero{padding:38px 26px 58px;background:linear-gradient(90deg,#10110f 0%,#10110fe8 34%,#10110f33 100%),linear-gradient(0deg,#10110f,transparent 36%),url(/images/home-dune-1440.webp) center 51%/cover;border-radius:16px;margin:24px 0 -24px}
+  [dir=rtl] .hero{background-image:linear-gradient(270deg,#10110f 0%,#10110fe8 34%,#10110f33 100%),linear-gradient(0deg,#10110f,transparent 36%),url(/images/home-dune-1440.webp)}
+  .hero p{max-width:50%;color:#eee}
+  .card,#status{padding:24px;background:var(--panel);border:1px solid var(--edge);border-radius:15px;position:relative;margin:0 0 16px}
+  #gate,#keyPanel{border-top:3px solid var(--gold);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:32px}
+  #keyPanel a{display:inline-block;margin-top:10px}
+  #status{position:sticky;top:6px;z-index:3;box-shadow:0 3px 20px #0006;padding:13px 16px;color:#ffe095;background:#342a16}
+  #status.bad{background:#421f1c;color:#ffded8}
+  .bar,.line{justify-content:space-between}
+  button,input,select,.buy{font:inherit;padding:10px 14px;background:#101210;color:inherit;border-radius:8px;border:1px solid #555a54;min-height:45px;cursor:pointer}
+  input,select{display:block;width:100%;font-size:1rem;margin-top:6px;text-overflow:ellipsis}
+  input{cursor:text}
+  label{display:block;font-size:.86rem;font-weight:bold;min-width:0}
+  button,.buy{font-weight:bold;font-size:.9rem}
+  form{display:grid;gap:13px;min-width:0}
+  button:hover:enabled,button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+  .gold,.buy{display:inline-block;background:var(--gold);color:#191a16;border:0;text-decoration:none}
+  .gold:hover:enabled,.buy:hover{color:black;filter:brightness(1.08)}
+  button:disabled,select:disabled{opacity:.5;cursor:default}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .fields,.pair{display:grid;grid-template-columns:1fr 1.2fr .8fr 2.2fr;gap:12px;margin:14px 0}
+  .pair{grid-template-columns:1.5fr 1fr}
+  .actions{margin:14px 0 8px}
+  .actions a:not(.buy){color:#97eebe;font-size:.91rem}
+  .line{border-inline-start:4px solid var(--gold);border-radius:8px;background:#111310;padding:14px;margin-top:6px}
+  .line strong{display:block;font-size:1.42rem;letter-spacing:-.02em}
+  .line span,.rims span{font-size:.82rem;color:var(--soft);display:block}
+  .line p{margin:0}
+  .option{border-top:1px solid var(--edge);padding:12px 0;margin-top:8px}
+  .option b{font-size:.88rem;color:#ededde}
+  details:not(.card){margin-top:12px}
+  summary{font-size:1rem}
+  .note{color:#ffe3a3}
+  .rims{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));margin:18px 0}
+  .rims button{padding:6px;font-size:.79rem}
+  .rims img{display:block;aspect-ratio:1;width:100%;height:auto;object-fit:contain;background:white;border-radius:5px;margin-bottom:6px}
+  #render{margin-top:12px}
+  #output{margin-top:16px}
+  #composite{display:block;width:100%;height:auto;object-fit:contain;background:white}
+  footer{text-align:center;padding-bottom:30px}
+  @media(max-width:790px){
+    #gate,#keyPanel{grid-template-columns:1fr;gap:16px}
+    .fields{grid-template-columns:1fr 1.25fr .95fr}
+    .fields label:last-child{grid-column:1/-1}
+    .card{padding:17px}
+    .hero{padding:22px 7px 52px;margin-top:12px}
+    .hero p{max-width:74%;font-size:.86rem}
+    .hero h1{max-width:68%}
+    .fields select{padding:8px 3px}
+    .pair{grid-template-columns:1fr}
+    .actions{gap:10px}
+    .actions button{flex:1 1 140px}
+    nav{gap:8px;min-height:64px}
+    nav img{width:58px;height:auto}
+    .rims{grid-template-columns:repeat(3, minmax(0,1fr))}
+    .rims button{overflow-wrap:anywhere}
+  }
+  @media(max-width:470px){
+    .fields{grid-template-columns:1fr 1fr}
+    .fields label:nth-child(3){grid-column:1/-1}
+    .rims{grid-template-columns:1fr 1fr}
+    nav span{font-size:.75rem}
+    .line{padding:10px}
+  }
+</style>

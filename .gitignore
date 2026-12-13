@@ -25,3 +25,6 @@ pnpm-debug.log*
 lead.id
 lead.status
 {
+
+# Temporary private function generated during the preview build
+/netlify/functions/wheel-lab.mjs
