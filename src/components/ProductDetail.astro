@@ -1,4 +1,5 @@
 ---
+import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
 import { reviewedSizes, sizePath } from "../utils/sizePages";
 import { getComparisonGroups } from "../lib/tyreSizes";
 import { compareUrl } from "../utils/tyreComparison";
@@ -77,7 +78,9 @@ const money = (amount: number) => ar
   ? `${amount.toLocaleString("ar-AE", { numberingSystem: "latn" })} درهم`
   : `AED ${amount.toLocaleString("en-AE")}`;
 const priceLabel = hasPrice ? money(priceValue) : "";
-const setOfFour = hasPrice ? money(priceValue * 4) : "";
+const stockByCity = isTyre ? tyreStock(product) : null;
+const setOfFour = !hasPrice ? "" : stockByCity
+  ? setSummary(stockByCity, priceValue, ar, money) : money(priceValue * 4);
 
 const loadIndex = product.load_index || product.tire_load_index || "";
 const speedRating = product.speed_rating || product.tire_speed_rating || "";
@@ -249,7 +252,7 @@ const yearAnswer = year ? `سنة الإنتاج المسجلة هي ${year}. ي
 const branchAnswer = branchBlocks.map(({ id, status }) => {
   const row = product.product_branch_availability?.find((availability) => availability.branch_id === id);
   const count = status === "in_stock" && row?.quantity > 0 ? ` (الكمية المسجّلة: ${row.quantity})` : "";
-  return `فرع ${branchMeta[id].label}: ${availabilityText(status)}${count}.`;
+  return `فرع ${branchMeta[id].label}: ${stockByCity ? stockLabel(stockByCity[id], ar, status) : availabilityText(status)}${count}.`;
 }).join(" ");
 const storedFaq = Array.isArray(product.faq)
   ? product.faq.filter((q) => q && q.question && q.answer)
@@ -445,7 +448,11 @@ const breadcrumbSchema = {
               <span class="text-xs font-bold text-slate-400">{isFourRimSet ? copy("for four rims", "لطقم من أربعة جنوط") : ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
             </div>
             {!isRim && (
-              <p class="mt-1 text-sm font-bold text-slate-400">{copy("Set of 4:", "طقم من أربعة إطارات:")} {setOfFour}</p>
+              <p class="mt-1 text-sm font-bold text-slate-400">{copy("Set of 4:", "طقم من أربعة إطارات:")} <span
+                data-tyre-set={stockByCity ? setOfFour : undefined}
+                data-sharjah={stockByCity ? setSummary(stockByCity, priceValue, ar, money, "sharjah") : undefined}
+                data-dubai={stockByCity ? setSummary(stockByCity, priceValue, ar, money, "dubai") : undefined}
+              >{setOfFour}</span></p>
             )}
             {fittingIncluded && (
               <p class="mt-2 text-sm font-bold text-amber-300">{copy("Free fitting and wheel balancing", "تركيب وترصيص مجاناً")}</p>
@@ -499,8 +506,8 @@ const breadcrumbSchema = {
                 </svg>
                 {copy("WhatsApp", "واتساب")} {branchMeta[b.id].label}
               </span>
-              <span class={`rounded-full px-3 py-1 text-[11px] font-black ${availabilityClass(b.status)}`}>
-                {availabilityText(b.status)}
+              <span class={`rounded-full px-3 py-1 text-[11px] font-black ${stockByCity ? stockTone(stockByCity[b.id], b.status) : availabilityClass(b.status)}`}>
+                {stockByCity ? stockLabel(stockByCity[b.id], ar, b.status) : availabilityText(b.status)}
               </span>
             </a>
           ))}

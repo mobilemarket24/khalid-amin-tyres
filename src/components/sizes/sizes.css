@@ -35,6 +35,10 @@
 .sizes .hint,.sizes .note{color:var(--sub);margin-top:8px;font-size:.96rem}
 .sizes .note{margin-top:20px;font-size:.84rem}
 .sizes .offers,.sizes .directory{padding-block:34px 50px}
+.sizes .tc-tools{margin:12px 0 0;color:var(--sub);flex-wrap:wrap}
+.sizes .tc-outline{border-color:#bf8f14;color:#4e3800}
+.sizes .tc-select{margin-bottom:8px}
+.sizes .choices article:has([data-compare-item]:checked){box-shadow:0 0 0 3px var(--gold)}
 .sizes .choices,.sizes .size-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
 .sizes .choices article{display:flex;flex-direction:column;background:white;border-radius:18px;border:1px solid var(--line);overflow:hidden;box-shadow:0 3px 8px #18181b06}
 .sizes .visual{display:block;padding:18px 20px 0}

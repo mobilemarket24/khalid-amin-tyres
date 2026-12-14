@@ -1,3 +1,4 @@
+import { setSummary, stockLabel, stockTone } from "./tyreStock";
 import { candidates, compareUrl, isCatalogueTyreAvailable } from "./tyreComparison";
 export { isCatalogueTyreAvailable };
 import type { TyreMatch } from "../lib/tyreSizes";
@@ -23,18 +24,12 @@ function html(value: string): string {
 
 export function renderTyreMatches(size: string, matches: TyreMatch[], labels: Labels, isArabic: boolean): string {
   if (!matches.length) return `<p class="text-slate-300">${html(labels.notListed)}</p>`;
-  const statuses: Record<string, [string, string]> = {
-    in_stock: [labels.inStock, "bg-green-100 text-green-700"],
-    limited: [labels.limited, "bg-amber-100 text-amber-700"],
-    order_only: [labels.orderOnly, "bg-blue-100 text-blue-700"],
-    out_of_stock: [labels.outOfStock, "bg-red-100 text-red-600"],
-  };
-
   return matches.map((product) => {
     const url = localizePath(`/products/${encodeURIComponent(product.slug)}/`, isArabic);
     const price = product.priceVisible && product.price ? product.price.toLocaleString("en-AE") : "";
     const badges = (["sharjah", "dubai"] as const).map((branch) => {
-      const [label, tone] = statuses[product.availability[branch]] || [labels.unknown, "bg-slate-200 text-slate-600"];
+      const label = stockLabel(product.stock[branch], isArabic, product.availability[branch]);
+      const tone = stockTone(product.stock[branch], product.availability[branch]);
       return `<span class="rounded-full px-2.5 py-1 text-[11px] font-black ${tone}">${html(labels[branch])}: ${html(label)}</span>`;
     }).join("");
     return `<div class="flex flex-col gap-2">
@@ -71,15 +66,10 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
           product.year ? tr("Production year: ", "سنة الصنع: ") + product.year : "",
         ].filter(Boolean).join("\n")
       : tr("Hi, do you have tyres in size ", "مرحباً، هل تتوفر لديكم إطارات بمقاس ") + size + tr("?", "؟");
-    const styles = {
-      in_stock: [tr("In stock", "متوفر"), "bg-emerald-100 text-emerald-900"],
-      limited: [tr("Limited", "كمية محدودة"), "bg-amber-100 text-amber-900"],
-      order_only: [tr("By order", "بالطلب"), "bg-blue-100 text-blue-900"],
-      out_of_stock: [tr("Out of stock", "غير متوفر"), "bg-red-100 text-red-900"],
-    } as Record<string, [string, string]>;
     return `<div class="${product ? "grid gap-2" : "grid grid-cols-2 gap-2"}">${(["sharjah", "dubai"] as const).map((branch) => {
       const label = tr("Ask on WhatsApp: ", "استفسر عبر واتساب: ") + branchNames[branch];
-      const [status, tone] = styles[product?.availability[branch] || ""] || [tr("Ask us", "استفسر"), "bg-slate-100 text-slate-800"];
+      const status = product ? stockLabel(product.stock[branch], ar, product.availability[branch]) : "";
+      const tone = product ? stockTone(product.stock[branch], product.availability[branch]) : "";
       const visual = product && branch === "dubai" ? "bg-slate-900 text-white hover:bg-slate-800" : "bg-amber-400 text-slate-950 hover:bg-amber-300";
       const text = product ? tr("WhatsApp ", "واتساب ") + branchNames[branch] : branchNames[branch];
       return `<a class="flex items-center ${product ? "justify-between" : "justify-center"} gap-2 rounded-xl px-4 py-3 text-sm font-black transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${visual}" href="${html(getWhatsAppUrl(branch, message))}" target="_blank" rel="noopener noreferrer" aria-label="${html(product ? label + " (" + status + ")" : label)}">
@@ -138,7 +128,7 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
         </div>
         ${badges || loadFlat ? `<div class="mt-3 flex flex-wrap gap-1.5">${badges}${loadFlat}</div>` : ""}
         <div class="mt-3 border-t border-slate-100 pt-3">
-          ${hasPrice ? `<p class="text-xl font-black text-slate-900">${aed(price)} <span class="text-xs font-bold text-slate-600">/ ${tr("tyre", "إطار")}</span></p><p class="text-xs text-slate-600">${tr("Set of 4:", "طقم 4 إطارات:")} ${aed(price * 4)}</p>` : `<p class="text-sm font-bold text-slate-800">${tr("Ask for price", "استفسر عن السعر")}</p>`}
+          ${hasPrice ? `<p class="text-xl font-black text-slate-900">${aed(price)} <span class="text-xs font-bold text-slate-600">/ ${tr("tyre", "إطار")}</span></p><p class="text-xs text-slate-600">${tr("Set of 4:", "طقم 4 إطارات:")} ${setSummary(p.stock, price, ar, aed)}</p>` : `<p class="text-sm font-bold text-slate-800">${tr("Ask for price", "استفسر عن السعر")}</p>`}
           <p class="mt-2 text-xs font-bold text-amber-800">${tr("Free tyre fitting and wheel balancing", "تركيب الإطارات وترصيص العجلات مجاناً")}</p>
         </div>
         <div class="mt-auto pt-4">${links(p)}</div>

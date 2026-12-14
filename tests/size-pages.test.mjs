@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reviewedSizes, sizePath, sizeGroup, branchStock } from "../src/utils/sizePages.ts";
+import { reviewedSizes, sizePath, sizeGroup } from "../src/utils/sizePages.ts";
 import { getLocalizedRoutes } from "../src/utils/localizedRoutes.ts";
-import { normalizeTyreSize } from "../src/utils/tyreResultsRoute.ts";
+import { branchStock, tyreStock, setSummary, stockLabel } from "../src/utils/tyreStock.ts";
+import { normalizeTyreSize, sizeSearchUrl } from "../src/utils/tyreResultsRoute.ts";
 
 test("One stable URL per reviewed dimension and locale",()=>{
   assert.equal(new Set(reviewedSizes).size,25);
@@ -46,4 +47,35 @@ test("Private prices, repeated listings and missing products cannot create a siz
   assert.equal(get().items.at(-1).set,null);
   assert.equal(get().low,499);
   assert.equal(sizeGroup("275/60R20",[],data).indexable,false);
+});
+
+test("Both home pickers prefer listed sizes, preserving brands, fallback and normalized dimensions", () => {
+  const pages = new Set(reviewedSizes);
+  for (const ar of [false, true]) {
+    const root = ar ? "/ar" : "";
+    for (const size of pages) {
+      assert.equal(sizeSearchUrl(ar, size, pages), sizePath(ar, size));
+    }
+    assert.equal(sizeSearchUrl(ar, "٢٧٥/٦٠ ZR٢٠", pages), root + "/tyres/size/275-60r20/");
+    assert.equal(sizeSearchUrl(ar, "275/60R20", pages, "Davanti"), root + "/tyre-results/?size=275%2F60R20&brand=davanti");
+    assert.equal(sizeSearchUrl(ar, "215/55R17", pages), root + "/tyre-results/?size=215%2F55R17");
+    assert.equal(sizeSearchUrl(ar, "275/60R20", new Set()), root + "/tyre-results/?size=275%2F60R20");
+    assert.equal(sizeSearchUrl(ar, "275/60R20.5", pages), "");
+  }
+});
+
+test("Unknown quantity is not a set, even with an in-stock flag and a public unit price", () => {
+  const unknown = tyreStock(stock(row("sharjah",null),row("dubai",null)));
+  const mixed = tyreStock(stock(row("sharjah",4),row("dubai",null)));
+  const partial = tyreStock(stock(row("sharjah",2),row("dubai",2)));
+  for (const ar of [false,true]) {
+    const check = ar ? "تحقّق أولاً" : "Check first";
+    assert.equal(setSummary(unknown,589,ar,String),check);
+    assert.equal(setSummary(partial,589,ar,String),check);
+    assert.equal(setSummary(mixed,980,ar,String,"dubai"),check);
+    assert.equal(setSummary(mixed,980,ar,String,"sharjah"),"3920");
+    assert.equal(setSummary(mixed,980,ar,String),ar ? "3920 · الشارقة فقط" : "3920 · Sharjah only");
+    assert.equal(stockLabel(unknown.dubai,ar),ar ? "أكّد الكمية" : "Check quantity");
+    assert.equal(stockLabel(partial.dubai,ar),ar ? "أقل من ٤" : "Under 4");
+  }
 });

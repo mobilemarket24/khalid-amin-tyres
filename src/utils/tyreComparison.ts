@@ -1,12 +1,12 @@
+import type { BranchKey } from "../data/business";
+import { cities, setPrice } from "./tyreStock.ts";
 import type { TyreMatch } from "../lib/tyreSizes";
 import { tyreResultsUrl } from "./tyreResultsRoute.ts";
 
 export const MAX_COMPARE = 3;
 
 export function isCatalogueTyreAvailable(product: TyreMatch): boolean {
-  return (["sharjah", "dubai"] as const).some(branch =>
-    ["in_stock", "limited"].includes(product.availability[branch])
-  );
+  return cities.some(branch => !!product.stock[branch]);
 }
 
 // Always resolve slugs against the latest visible records for a single size.
@@ -52,7 +52,7 @@ export function compareGroups(matches: Record<string, TyreMatch[]>) {
 
 // Calculate totals in fils, as in the website order flow. A missing or private
 // price is never zero, never the cheapest, and never included in a difference.
-export function comparisonPrices(items: readonly TyreMatch[]) {
+export function comparisonPrices(items: readonly TyreMatch[], scope: BranchKey | "all" = "all") {
   const units = items.map(item => {
     const price = Math.round(Number(item.price) * 100);
     return item.priceVisible && Number.isSafeInteger(price) && price > 0 ? price : null;
@@ -60,10 +60,14 @@ export function comparisonPrices(items: readonly TyreMatch[]) {
   const known = units.filter((n): n is number => n !== null);
   const low = Math.min(...known);
   const hasSpread = known.some(n => n !== low);
-  return units.map(unit => ({
+  // Never quote a saving for four when the shopper cannot compare full
+  // sets at a single branch. Unit-price comparisons remain useful.
+  const sharedBranch = cities.some(city => (scope === "all" || city === scope)
+    && items.every((item, i) => units[i] === null || item.stock[city] === "set"));
+  return units.map((unit, i) => ({
     unit: unit === null ? null : unit / 100,
-    total: unit === null ? null : unit * 4 / 100,
-    difference: unit === null || known.length < 2 ? null : (unit - low) * 4 / 100,
+    total: unit === null ? null : setPrice(items[i].stock, unit / 100, scope),
+    difference: !sharedBranch || unit === null || known.length < 2 ? null : (unit - low) * 4 / 100,
     lowest: hasSpread && unit === low,
   }));
 }

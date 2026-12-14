@@ -64,13 +64,13 @@ test("new sizes appear automatically, dedupe in the picker and preserve each mat
 import { candidates, compareGroups, compareUrl, comparisonPrices, initialSelection } from "../src/utils/tyreComparison.ts";
 
 function listed(slug, price = 100, extra = {}) {
-  return { slug, price, priceVisible: true, availability: { sharjah: "in_stock" }, ...extra };
+  return { slug, price, priceVisible: true, availability: { sharjah: "in_stock" }, stock: { sharjah: "set", dubai: null }, ...extra };
 }
 
 test("comparison is scoped to a published size, with at least two distinct available tyres", () => {
   const a = listed("a");
-  const b = listed("b", 120, { availability: { dubai: "limited" } });
-  const c = listed("c", 130, { availability: { dubai: "order_only", sharjah: "out_of_stock" } });
+  const b = listed("b", 120, { availability: { dubai: "limited" }, stock: { dubai: "limited", sharjah: null } });
+  const c = listed("c", 130, { availability: { dubai: "order_only", sharjah: "out_of_stock" }, stock: { dubai: null, sharjah: null } });
   const groups = compareGroups({ "215/55R17": [a, a, b, c], "235/55R19": [listed("d"), listed("d")] });
   assert.deepEqual([...groups.keys()], ["a", "b"]);
   assert.deepEqual(groups.get("b"), { size: "215/55R17", count: 2 });
@@ -99,4 +99,26 @@ test("four-tyre price gaps use fils and a private or missing price cannot win", 
   assert.ok(ties.every(item => item.difference === 0 && !item.lowest));
   assert.ok(comparisonPrices([listed("x", 0), listed("y", null), listed("z", 20)]).every(p => p.difference === null && !p.lowest));
   assert.equal(comparisonPrices([listed("a", 100.01), listed("b", 100.03)])[1].difference, 0.08);
+});
+
+test("The public search index and comparisons agree on full sets per branch", () => {
+  const product = (slug, price, sharjah, dubai) => tyre(slug, "275/60R20", {
+    price, product_branch_availability: [
+      { branch_id:"sharjah", availability_status:"in_stock", quantity:sharjah },
+      { branch_id:"dubai", availability_status:"in_stock", quantity:dubai },
+    ]
+  });
+  const index = buildTyreSizeIndex([
+    product("davanti",589,null,null), product("split",500,2,2), product("none",400,0,0),
+    product("both",960,4,4), product("one",980,4,null), product("other",900,null,4)
+  ]);
+  const choices = candidates(index.matches["275/60R20"]);
+  assert.deepEqual(choices.map(p=>p.slug),["davanti","split","both","one","other"]);
+  const [check,split,both,one,other] = choices;
+  assert.deepEqual(check.stock,{sharjah:"check",dubai:"check"});
+  assert.deepEqual(comparisonPrices([check,split,both]).map(p=>p.total),[null,null,3840]);
+  assert.ok(comparisonPrices([check,both]).every(p=>p.difference===null));
+  assert.ok(comparisonPrices([one,other]).every(p=>p.difference===null));
+  assert.deepEqual(comparisonPrices([both,one],"dubai").map(p=>p.total),[3840,null]);
+  assert.deepEqual(comparisonPrices([both,one],"sharjah").map(p=>p.difference),[0,80]);
 });

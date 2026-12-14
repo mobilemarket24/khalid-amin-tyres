@@ -1,5 +1,5 @@
 import type { TyreMatch } from "../lib/tyreSizes";
-import type { BranchKey } from "../data/business";
+import { setPrice, tyreStock, type StockSource } from "./tyreStock.ts";
 
 // Stable public URLs for the reviewed first group. Stock changes refresh the
 // listings, but must not create new SEO routes or break saved customer links.
@@ -16,31 +16,19 @@ export function sizePath(ar: boolean, size = "") {
   return size ? base + size.replace("/", "-").toLowerCase() + "/" : base;
 }
 
-type Stock = {branch_id: string; availability_status: string; quantity: number | null};
-type RecordData = {size_display?: string; product_branch_availability?: Stock[] | null};
-export const cities = ["sharjah", "dubai"] as const;
-
-export function branchStock(data: RecordData, branch: BranchKey) {
-  const row = data.product_branch_availability?.find(a => a.branch_id === branch);
-  if (!row || !["in_stock","limited"].includes(row.availability_status)) return null;
-  const qty = row.quantity == null ? null : Number(row.quantity);
-  if (qty !== null && (!Number.isInteger(qty) || qty < 1)) return null;
-  if (qty === null) return "check";
-  if (qty >= 4) return "set";
-  return "limited";
-}
+type RecordData = StockSource & {size_display?: string};
 
 export function sizeGroup(size: string, matches: TyreMatch[], bySlug: Map<string,RecordData>) {
   const seen = new Set<string>();
   const items = matches.flatMap(p => {
     const data = bySlug.get(p.slug);
     if (!data || !p.slug || seen.has(p.slug)) return [];
-    const stock = {sharjah:branchStock(data,"sharjah"), dubai:branchStock(data,"dubai")};
+    const stock = tyreStock(data);
     if (!stock.sharjah && !stock.dubai) return [];
     seen.add(p.slug);
     const fils = Math.round(Number(p.price) * 100);
     const each = p.priceVisible && Number.isSafeInteger(fils) && fils > 0 ? fils / 100 : null;
-    const set = each && cities.some(city => stock[city] === "set") ? fils * 4 / 100 : null;
+    const set = each !== null ? setPrice(stock, each) : null;
     const rating = [p.load,p.speed].filter(Boolean).join("");
     return [{...p, stock, each, set, rating, marking: data.size_display || size}];
   }).sort((a,b) => (a.each ?? Infinity) - (b.each ?? Infinity)

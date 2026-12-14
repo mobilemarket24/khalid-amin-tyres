@@ -73,6 +73,7 @@ const t = (a:string,b:string) => ar ? b : a;
   const paymentChoice=form?.querySelector<HTMLElement>("[data-payment-choice]");
   const tabbyHint=form?.querySelector<HTMLElement>("[data-tabby-hint]");
   if(!payment||!paymentChoice||!tabbyHint)continue;
+  const setLabel=document.querySelector<HTMLElement>("[data-tyre-set]");
   const hint=form?.querySelector("[data-order-quantity-hint]");
   const more=form?.querySelector<HTMLAnchorElement>("[data-order-more]");
   if(!form||!btn||!status||!total||!units||!branchSelect||!hint||!more||!globalThis.crypto?.randomUUID)continue;
@@ -114,7 +115,10 @@ const t = (a:string,b:string) => ar ? b : a;
   const validQuantity=()=>Boolean(branchSelect.value && units.value && allowed().includes(units.value));
   const show=()=>{
    const valid=validQuantity();
-   total.textContent=valid && mobile() ? t(`Tyres only: AED ${quote().toFixed(2)}`, `الإطارات فقط: ${quote().toFixed(2)} درهم`) : valid ? t(`Order total: AED ${quote().toFixed(2)}`, `الإجمالي: ${quote().toFixed(2)} درهم`) : "";
+   const unconfirmedSet = setLabel && Number(units.value) >= 4 && branchSelect.selectedOptions[0]?.dataset.stockKnown === "false";
+   total.textContent=valid && unconfirmedSet
+    ? t(`Tyre estimate: AED ${quote().toFixed(2)} · Confirm quantity with the branch`, `سعر الإطارات التقديري: ${quote().toFixed(2)} درهم · أكّد الكمية مع الفرع`)
+    : valid && mobile() ? t(`Tyres only: AED ${quote().toFixed(2)}`, `الإطارات فقط: ${quote().toFixed(2)} درهم`) : valid ? t(`Order total: AED ${quote().toFixed(2)}`, `الإجمالي: ${quote().toFixed(2)} درهم`) : "";
    btn.disabled=busy || !valid;
    const supportsTabby=branchSelect.selectedOptions[0]?.dataset.tabby==="true";
    if(!supportsTabby)payment.value="";
@@ -125,6 +129,10 @@ const t = (a:string,b:string) => ar ? b : a;
   const initialUnits=fit && new URLSearchParams(location.search).get("units")==="4" ? "4" : "";
   const updateBranch=()=>{
    const selected=branchSelect.selectedOptions[0];
+   if (setLabel) {
+    const city = branchSelect.value;
+    setLabel.textContent = ((city === "dubai" || city === "sharjah") && setLabel.dataset[city]) || setLabel.dataset.tyreSet || "";
+   }
    const quantities=allowed();
    const previous=units.value || initialUnits;
    units.replaceChildren(new Option(t("Choose quantity", "اختر الكمية"), ""), ...quantities.map(value=>new Option(value, value)));

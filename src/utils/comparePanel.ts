@@ -1,3 +1,5 @@
+import type { BranchKey } from "../data/business";
+import { checkSet, setLocation, stockLabel } from "./tyreStock";
 import type { TyreMatch } from "../lib/tyreSizes";
 import { arabicProductValue, arabicWarranty } from "./productArabic";
 import { localizePath } from "./localizedRoutes";
@@ -26,20 +28,22 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
   const checkboxes = document.querySelectorAll<HTMLInputElement>("[data-compare-item]");
   const query = new URLSearchParams(location.search);
   const auto = query.get("compare");
-  const canCompareAll = choices.length <= MAX_COMPARE;
+  let visible = choices;
+  let scope: BranchKey | "all" = "all";
   const price = (value: number) => value.toLocaleString("en-AE", { maximumFractionDigits: 2 });
-  const branchStatus = new Map([
-    ["in_stock", t("In stock", "متوفر")], ["limited", t("Limited", "كمية محدودة")],
-    ["order_only", t("By order", "بالطلب")], ["out_of_stock", t("Out of stock", "غير متوفر")],
-  ]);
   let picked = initialSelection(choices, auto || query.get("pick"));
-  root.hidden = false;
   get("[data-compare-size-label]").textContent = size;
-  all.hidden = !canCompareAll;
-  all.textContent = t("Compare all", "قارن الكل") + " (" + choices.length + ")";
-  get("[data-compare-guide]").textContent = canCompareAll
-    ? t("Or select tyres below", "أو حدد الإطارات أدناه")
-    : t("Select two or three tyres to compare.", "اختر إطارين أو ثلاثة للمقارنة.");
+
+  function updateTools() {
+    const canCompareAll = visible.length <= MAX_COMPARE;
+    root.hidden = visible.length < 2;
+    all.hidden = !canCompareAll;
+    all.textContent = t("Compare all", "قارن الكل") + " (" + visible.length + ")";
+    get("[data-compare-guide]").textContent = canCompareAll
+      ? t("Or select tyres below", "أو حدد الإطارات أدناه")
+      : t("Select two or three tyres to compare.", "اختر إطارين أو ثلاثة للمقارنة.");
+  }
+  updateTools();
 
   // Preserve the exact picks on language change, bookmarking and back from
   // checkout. Never trust URL data for names, prices or inventory.
@@ -90,7 +94,7 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
 
   function draw() {
     table.replaceChildren();
-    const prices = comparisonPrices(picked);
+    const prices = comparisonPrices(picked, scope);
     const header = table.createTHead().insertRow();
     add(header, "th", t("Tyre", "الإطار")).scope = "col";
     picked.forEach((p, i) => {
@@ -136,7 +140,11 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
       const tr = body.insertRow();
       const texts = values.map(v => v == null || v === "" ? "—" : format(String(v)));
       tr.dataset.field = key;
-      const same = new Set(texts).size === 1;
+      const same = new Set(texts.map((value, i) => {
+        if (key !== "total") return value;
+        if (prices[i].total === null) return prices[i].unit === null ? value : checkSet(ar);
+        return scope === "all" ? value + setLocation(picked[i].stock, ar) : value;
+      })).size === 1;
       tr.dataset.same = String(same);
       add(tr, "th", label).scope = "row";
       texts.forEach((value, i) => {
@@ -145,10 +153,18 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
         if (value === "—") cell.className = "tc-unknown";
         if (key === "unit" || key === "total" || key === "delta") {
           printed.dir = "ltr";
-          if (prices[i].lowest) cell.className = "tc-low";
+          if (prices[i].lowest && (key === "unit" || prices[i].difference !== null)) cell.className = "tc-low";
+          if (key === "total" && prices[i].unit !== null && prices[i].total === null) {
+            printed.dir = "auto";
+            printed.textContent = checkSet(ar);
+          }
+          if (key === "total" && scope === "all" && prices[i].total !== null) {
+            const city = setLocation(picked[i].stock, ar);
+            if (city) add(cell, "small", " · " + city);
+          }
           if (key === "unit" && prices[i].lowest) add(cell, "small", t("Lowest listed", "أقل سعر معروض"));
         } else if (key === "dubai" || key === "sharjah") {
-          if (picked[i].availability[key] === "in_stock") cell.className = "tc-stock";
+          if (picked[i].stock[key] === "set") cell.className = "tc-stock";
         } else if (!same && value !== "—") cell.className = "tc-changed";
       });
     }
@@ -156,7 +172,7 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
     const money = (v: string) => price(Number(v));
     row("unit", t("Per tyre", "سعر الإطار"), prices.map(p => p.unit), money);
     row("total", t("Set of 4", "طقم 4 إطارات"), prices.map(p => p.total), money);
-    if (prices.some(p => p.lowest)) {
+    if (prices.some(p => p.difference !== null && p.lowest)) {
       row("delta", t("Extra for 4 vs lowest", "فرق الطقم عن الأقل"), prices.map(p => p.difference), v => v === "0" ? "0" : "+" + money(v));
     }
     row("year", t("Year made", "سنة الصنع"), picked.map(p => p.year));
@@ -170,7 +186,7 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
     if (picked.some(p => p.warranty)) row("warranty", t("Warranty", "الضمان"), picked.map(p => p.warranty), v => ar ? arabicWarranty(v) : v);
     for (const branch of ["sharjah", "dubai"] as const) {
       row(branch, branch === "sharjah" ? t("Sharjah", "الشارقة") : t("Dubai", "دبي"),
-        picked.map(p => branchStatus.get(p.availability[branch])));
+        picked.map(p => stockLabel(p.stock[branch], ar, p.availability[branch])));
     }
 
     const message = [
@@ -200,18 +216,19 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
 
   function edit() {
     dialog.close();
-    const next = [...checkboxes].find(el => !el.checked && !el.disabled) || checkboxes[0];
+    const shown = [...checkboxes].filter(el => visible.some(p => p.slug === el.value));
+    const next = shown.find(el => !el.checked && !el.disabled) || shown[0];
     next?.focus({ preventScroll: true });
     next?.scrollIntoView({ block: "center" });
   }
 
   for (const input of checkboxes) {
     input.onchange = () => {
-      picked = choices.filter(p => [...checkboxes].some(el => el.checked && el.value === p.slug)).slice(0, MAX_COMPARE);
+      picked = visible.filter(p => [...checkboxes].some(el => el.checked && el.value === p.slug)).slice(0, MAX_COMPARE);
       refresh();
     };
   }
-  all.onclick = () => { if (canCompareAll) { picked = choices.slice(); open(); } };
+  all.onclick = () => { if (visible.length <= MAX_COMPARE) { picked = visible.slice(); open(); } };
   go.onclick = open;
   get("[data-compare-reset]").onclick = () => { picked = []; refresh(); };
   get("[data-compare-edit]").onclick = edit;
@@ -221,4 +238,18 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
   window.addEventListener("resize", () => { if (dialog.open) showSwipeHint(); });
   if (auto && picked.length >= 2) open();
   else refresh();
+
+  // The size landing page can narrow the same catalogue by branch and sets.
+  return (branch: BranchKey | "all", slugs: ReadonlySet<string>) => {
+    scope = branch;
+    visible = choices.filter(item => slugs.has(item.slug));
+    picked = picked.filter(item => visible.includes(item));
+    for (const box of checkboxes) {
+      const label = box.closest("label");
+      if (label) label.hidden = visible.length < 2;
+    }
+    updateTools();
+    refresh();
+    if (dialog.open) draw();
+  };
 }

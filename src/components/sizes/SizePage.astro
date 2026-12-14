@@ -1,6 +1,8 @@
 ---
+import TyreCompare from "../TyreCompare.astro";
 import Frame from "./Frame.astro";
-import { sizePath, cities, type SizeGroup } from "../../utils/sizePages";
+import { checkSet, cities, setLocation, stockLabel } from "../../utils/tyreStock";
+import { sizePath, type SizeGroup } from "../../utils/sizePages";
 import { business, type BranchKey } from "../../data/business";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
 import { arabicProductValue, arabicWarranty } from "../../utils/productArabic";
@@ -42,11 +44,6 @@ const ask=(city:BranchKey,p?:typeof items[number])=>getWhatsAppUrl(city,[
   t("Can you confirm fitment, quantity and the final price including installation?","هل يمكن تأكيد الملاءمة والكمية والسعر النهائي مع التركيب؟"),
   new URL(p?detail(p.slug):sizePath(ar,size),Astro.site!).href
 ].filter(Boolean).join("\n"));
-const stockLabel={
-  set:t("4+ in stock","٤ أو أكثر"),
-  limited:t("Under 4","أقل من ٤"),
-  check:t("Check quantity","أكّد الكمية"),
-};
 const faq=[
  [t("What does "+size+" mean?","ماذا يعني مقاس "+size+"؟"),
   t("The nominal width is "+width+" mm. The sidewall height is "+ratio+"% of that width, about "+Number((width*ratio/100).toFixed(1))+" mm. The tyre fits a "+rim+"-inch wheel.",
@@ -80,10 +77,14 @@ const faq=[
       </div>}
     </div>
     <p class="hint">{t("Free fitting and balancing at the branch. Check the load and speed ratings before you order.","تركيب وترصيص مجاناً في الفرع. تأكد من مؤشر الحمولة ورمز السرعة قبل الطلب.")}</p>
+    {items.length > 1 && <>
+      <TyreCompare ar={ar} />
+      <script type="application/json" data-size-choices set:html={JSON.stringify(items).replace(/</g, "\\u003c")} />
+    </>}
     <div class:list={["choices",{four:items.length===4}]}>
       {items.map((p,i)=>{
         const product=detail(p.slug);
-        const setCities=cities.filter(c=>p.stock[c]==="set");
+        const location=setLocation(p.stock,ar);
         const warranty=ar?arabicWarranty(p.warranty):p.warranty;
         const image=/^(?:\/(?![\\/])|https:\/\/)/i.test(p.image)?p.image:null;
         return <article data-item={p.slug} data-dubai={p.stock.dubai} data-sharjah={p.stock.sharjah}>
@@ -111,14 +112,18 @@ const faq=[
             <p class="care">{[warranty,p.origin && (ar?arabicProductValue(p.origin):p.origin)].filter(Boolean).join(" · ")}</p>
             <dl>
               <div><dt>{t("Per tyre","للإطار")}</dt><dd>{p.each?cash(p.each):t("Enquire","استفسر")}</dd></div>
-              <div><dt>{t("Set of 4","طقم ٤")}</dt><dd data-set-price data-check={t("Check first","تحقّق أولاً")} data-price={p.set?cash(p.set):undefined}>{p.set?cash(p.set):t("Check first","تحقّق أولاً")}</dd>
-              {p.set && setCities.length===1 && <small data-set-city>{cityName(setCities[0])} {t("only","فقط")}</small>}</div>
+              <div><dt>{t("Set of 4","طقم ٤")}</dt><dd data-set-price data-check={checkSet(ar)} data-price={p.set?cash(p.set):undefined}>{p.set?cash(p.set):checkSet(ar)}</dd>
+              {p.set && location && <small data-set-city>{location}</small>}</div>
             </dl>
+            {items.length > 1 && <label class="tc-select" hidden>
+              <input type="checkbox" data-compare-item value={p.slug} aria-label={t("Compare ","قارن ") + p.title} />
+              {t("Compare","قارن")}
+            </label>}
             <a class="detail" data-action="product" href={product}>{t("View tyre","عرض الإطار")} <span aria-hidden="true">{ar?"←":"→"}</span></a>
             <div class="contact">
               {cities.map(city=><a data-city={city} data-action="whatsapp" href={ask(city,p)} target="_blank" rel="noopener noreferrer">
                 <span>{t("WhatsApp ","واتساب ")}{cityName(city)} ↗</span>
-                <small class:list={{ready:p.stock[city]==="set"}}>{p.stock[city]?stockLabel[p.stock[city]!]:t("Enquire","استفسر")}</small>
+                <small class:list={{ready:p.stock[city]==="set"}}>{stockLabel(p.stock[city],ar,p.availability[city])}</small>
               </a>)}
             </div>
           </div>
@@ -153,6 +158,7 @@ const faq=[
   </section>
 </Frame>
 <script>
+  import { setupComparison } from "../../utils/comparePanel";
   for (const image of document.querySelectorAll<HTMLImageElement>(".sizes .photo img")) {
     const fallback=()=>{image.hidden=true};
     image.addEventListener("error",fallback);
@@ -163,8 +169,12 @@ const faq=[
     const city=filters.querySelector<HTMLSelectElement>("[data-branch]")!;
     const sets=filters.querySelector<HTMLInputElement>("[data-sets]")!;
     const cards=document.querySelectorAll<HTMLElement>(".sizes [data-item]");
+    const page = filters.closest<HTMLElement>("[data-size-page]")!;
+    const choices = page.querySelector("[data-size-choices]")?.textContent;
+    const compare = choices ? setupComparison(page.dataset.sizePage!, JSON.parse(choices),
+      page.lang === "ar", document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]")) : null;
     const refresh=()=>{
-      let n=0;
+      const visible = new Set<string>();
       for (const card of cards) {
         const branches=city.value==="any"?["dubai","sharjah"]:[city.value];
         card.hidden=!branches.some(b=>sets.checked ? card.dataset[b]==="set" : !!card.dataset[b]);
@@ -173,10 +183,11 @@ const faq=[
         amount.textContent=(available && amount.dataset.price) || amount.dataset.check || "";
         const caption=card.querySelector<HTMLElement>("[data-set-city]");
         if (caption) caption.hidden=city.value!=="any";
-        if(!card.hidden) n++;
+        if(!card.hidden) visible.add(card.dataset.item!);
       }
-      document.querySelector<HTMLElement>(".sizes [data-count]")!.textContent=String(n);
-      document.querySelector<HTMLElement>(".sizes .empty")!.hidden=n>0;
+      compare?.(city.value === "sharjah" || city.value === "dubai" ? city.value : "all", visible);
+      document.querySelector<HTMLElement>(".sizes [data-count]")!.textContent=String(visible.size);
+      document.querySelector<HTMLElement>(".sizes .empty")!.hidden=visible.size>0;
     };
     filters.hidden=false;
     filters.addEventListener("change",refresh);
