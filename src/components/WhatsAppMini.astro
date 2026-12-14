@@ -4,23 +4,24 @@ import { getWhatsAppUrl } from "../utils/whatsapp";
 
 const ar = /^\/ar(?:\/|$)/.test(Astro.url.pathname);
 const intro = ar ? "مرحبا، أريد معرفة السعر والتوفر." : "Hi, I need price and availability.";
+const battery = /\/car-battery-dubai\/?$/.test(Astro.url.pathname);
 const branches = [
   { id: "dubai" as const, label: ar ? "دبي" : "Dubai" },
   { id: "sharjah" as const, label: ar ? "الشارقة" : "Sharjah" },
-];
+].filter(b => !battery || b.id === "dubai");
 ---
 
 <details class="wa-mini" data-wa-mini data-safe="false" dir={ar ? "rtl" : "ltr"}>
-  <summary class="wa-mini-button" aria-label={ar ? "واتساب: اختر الفرع" : "WhatsApp: choose a branch"}>
+  <summary class="wa-mini-button" aria-label={battery ? (ar ? "واتساب دبي" : "WhatsApp Dubai") : ar ? "واتساب: اختر الفرع" : "WhatsApp: choose a branch"}>
     <svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor" aria-hidden="true">
       <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.532 5.86L.054 23.454a.5.5 0 0 0 .492.546.499.499 0 0 0 .139-.02l5.789-1.534A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 0 1-4.964-1.344l-.356-.211-3.688.977.983-3.596-.232-.368A9.818 9.818 0 0 1 2.182 12C2.182 6.574 6.574 2.182 12 2.182S21.818 6.574 21.818 12 17.426 21.818 12 21.818z"/>
       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.478-1.654-1.775-.173-.297-.018-.458.13-.606.134-.133.298-.347.447-.52.149-.173.198-.297.298-.496.099-.198.05-.372-.025-.521-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.064 2.876 1.213 3.074c.148.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.57-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
     </svg>
   </summary>
   <div class="wa-mini-options">
-    <p>{ar ? "اختر الفرع" : "Choose a branch"}</p>
+    <p>{battery ? (ar ? "بطاريات دبي" : "Dubai batteries") : ar ? "اختر الفرع" : "Choose a branch"}</p>
     {branches.map(({ id, label }) => (
-      <a href={getWhatsAppUrl(id, intro)} data-wa-mini-branch={id}>
+      <a href={getWhatsAppUrl(id, battery ? (ar ? "أود الاستفسار عن بطارية سيارتي في دبي." : "I need help with a car battery in Dubai.") : intro)} data-wa-mini-branch={id}>
         <strong>{label}</strong><bdi dir="ltr">{business.branches[id].whatsappLocal}</bdi>
       </a>
     ))}

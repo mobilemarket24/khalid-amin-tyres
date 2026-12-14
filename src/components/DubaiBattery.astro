@@ -1,42 +1,352 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { business } from "../data/business";
+import { batteries, batteryBrands, capacities } from "../data/dubaiBatteries";
 import { getWhatsAppUrl } from "../utils/whatsapp";
+import Icon from "./workshop/Icon.astro";
+import BranchReviews from "./BranchReviews.astro";
 interface Props { lang: "en" | "ar" }
 const { lang } = Astro.props;
 const ar = lang === "ar";
-const heading = ar ? "فحص بطارية السيارة في دبي" : "Car battery checks in Dubai";
-const title = heading + (ar ? " | القوز · خالد أمين تايرز" : " | Al Quoz · Khalid Amin Tyres");
-const description = ar ? "استفسر من ورشة خالد أمين تايرز في شارع المنارة بالقوز عن فحص البطارية وخيارات الاستبدال. أرسل بيانات سيارتك واذكر ما إذا كانت تعمل عند التشغيل." : "Ask the Dubai workshop on Al Manara Street about battery checks and replacement options. Share your vehicle details and whether the car starts.";
-const check = getWhatsAppUrl("dubai", ar ? "مرحباً فريق دبي، أود الاستفسار عن فحص البطارية. ماركة السيارة والموديل: … سنة الصنع: … هل تعمل السيارة عند التشغيل؟ … ما ألاحظه: …" : "Hello Dubai team, I’d like to ask about a battery check. Make and model: … Year: … Does the car start? … What I notice: …");
-const quote = getWhatsAppUrl("dubai", ar ? "مرحباً فريق دبي، ما سعر البطارية البديلة المناسبة لسيارتي؟ الماركة والموديل: … سنة الصنع: … يرجى تأكيد التوافق والتوفر والسعر." : "Hello Dubai team, could you quote a replacement battery? Make and model: … Year: … Please confirm compatibility, availability and price.");
-const photo = "/images/dubai-battery.webp";
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const dubai = business.branches.dubai;
+const title = t("Car battery replacement in Dubai | Khalid Amin Tyres","تبديل بطارية السيارة في دبي | خالد أمين تايرز");
+const description = t("Get a car battery fitted at your location in Dubai or in Al Quoz. Free battery testing and installation with an 18-month battery warranty. Request a quote.",
+"بدّل بطارية سيارتك في موقعك بدبي أو في ورشة القوز. فحص وتركيب مجاناً وضمان ١٨ شهراً على البطارية. اطلب السعر المناسب لسيارتك.");
+const wa=getWhatsAppUrl("dubai", t("Hello, I need help with a car battery in Dubai.","مرحباً، أحتاج إلى مساعدة بخصوص بطارية سيارتي في دبي."));
+const tel="tel:+"+dubai.whatsappNumber;
+// Make each brand discoverable before the customer expands the range.
+const highlights=batteryBrands.map(brand=>batteries.find(item=>item.brand===brand)!);
+const range=[...highlights,...batteries.filter(item=>!highlights.includes(item))];
+const maxYear=new Date().getUTCFullYear()+1;
+const faqs=[
+ [t("Can you come to my car in Dubai?","هل تصلون إلى موقعي في دبي؟"),t("Yes. Tell us your area in Dubai. We’ll confirm coverage, timing and the total price before dispatch. You can share a pin in WhatsApp.","نعم، اذكر منطقتك في دبي لنؤكد التغطية والوقت والتكلفة الإجمالية قبل إرسال الفني. يمكنك مشاركة موقعك عبر واتساب.")],
+ [t("How do I know which battery fits?","كيف أعرف البطارية المناسبة؟"),t("Send the make, model and year of your car. A photo of the battery label helps us check the code and specifications. Capacity alone doesn’t confirm fit.","أرسل نوع السيارة والموديل وسنة الصنع. تساعدنا صورة ملصق البطارية الحالية على التحقق من الرمز والمواصفات، فالسعة وحدها لا تكفي لتحديد الملاءمة.")],
+ [t("What is free?","ما الخدمات المجانية؟"),t("Battery testing and installation are free. Ask for the battery price and any call-out fee for your area before confirming.","فحص البطارية وتركيبها مجاناً. اسأل عن سعر البطارية وأي رسوم انتقال إلى منطقتك قبل التأكيد.")],
+ [t("How long is the battery warranty?","كم مدة ضمان البطارية؟"),t("We offer an 18-month battery warranty through our Dubai branch. Ask for the terms for your selected battery before purchase.","نقدم ضماناً لمدة ١٨ شهراً على البطارية من فرع دبي. اطلب شروط ضمان البطارية المختارة قبل الشراء.")],
+ [t("Does the Sharjah branch offer this service?","هل تتوفر الخدمة في فرع الشارقة؟"),t("Battery service is available only through our Dubai branch, at your location in Dubai or at our Al Quoz 1 workshop.","خدمة البطاريات متوفرة من فرع دبي فقط، في موقعك بدبي أو في ورشة القوز الصناعية ١.")]
+];
+const schema={"@context":"https://schema.org","@type":"Service",name:title.split(" |")[0],description,
+  serviceType:t("Mobile and in-store car battery replacement","تبديل بطارية السيارة في الموقع وفي الفرع"),
+  provider:{"@id":"https://khalidamintyres.com/#dubai-branch"},areaServed:{"@type":"City",name:t("Dubai","دبي")},
+  url:"https://khalidamintyres.com"+Astro.url.pathname};
 ---
-<BaseLayout {lang} {title} {description} image={photo}>
-  <main class="bg-[#101117] px-5 py-10 text-white sm:px-8 lg:py-16">
-    <div class="mx-auto max-w-7xl">
-      <a class="mb-5 inline-flex min-h-11 items-center text-amber-300 underline underline-offset-4" href={ar ? "/ar/#services" : "/#services"}>{ar ? "خدماتنا" : "Our services"}</a>
-      <section class="grid overflow-hidden rounded-3xl bg-[#21232d] md:grid-cols-2">
-        <div class="p-6 sm:p-10 lg:p-14">
-          <p class="font-bold text-amber-300">{ar ? "دبي · القوز ١" : "Dubai · Al Quoz 1"}</p>
-          <h1 class="mt-4 text-4xl font-black leading-tight lg:text-6xl">{heading}</h1>
-          <p class="mt-5 max-w-xl text-lg leading-8 text-slate-200">{ar ? "هل تدور السيارة بصعوبة أو لا تعمل عند التشغيل؟ أخبر فريق القوز بما تلاحظه عند محاولة تشغيلها، واستفسر عن فحص البطارية قبل زيارة الورشة." : "Does your car start slowly, or not at all? Tell our Al Quoz team what happens when you try to start it. Ask about a battery check before visiting the workshop."}</p>
-          <a class="mt-6 inline-block rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950" href={check}>{ar ? "استفسر من فرع دبي عن فحص البطارية" : "Ask Dubai about a battery check"}</a>
+<BaseLayout {lang} {title} {description} image="/images/dubai-battery.webp" preferPageMeta>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)}></script>
+  <main class="battery" data-battery data-phone={dubai.whatsappNumber} lang={lang}>
+    <section class="hero">
+      <div class="wrap split">
+        <div class="intro">
+          <div class="kicker"><Icon name="battery"/>{t("Dubai only   /   Al Quoz 1","دبي فقط   /   القوز ١")}</div>
+          <h1>{t("Car battery","تبديل بطارية السيارة")}<em>{t("replacement","في دبي")}</em></h1>
+          <p>{t("Mobile service at your location in Dubai or at our Al Quoz workshop.","نصل إليك في دبي، أو تفضل بزيارتنا في ورشة القوز.")}</p>
+          <div class="benefits">
+            <span>{t("Free testing","فحص مجاني")}</span><span>{t("Free fitting","تركيب مجاني")}</span><span>{t("18-month warranty","ضمان ١٨ شهراً")}</span>
+          </div>
+          <div class="scene" aria-hidden="true"><img src="/images/service-batteries.webp" alt="" width="960" height="640" fetchpriority="high"/></div>
+          <a href={tel} class="urgent" data-call>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h4l1 5-3 2q2 5 7 7l2-3 5 1v4q0 3-4 2A19 19 0 0 1 3 7q-1-4 2-4Z"/></svg>
+            <span>{t("Car won’t start? Call Dubai","سيارتك لا تعمل؟ اتصل بدبي")}</span><bdi dir="ltr">{dubai.whatsappLocal}</bdi>
+          </a>
         </div>
-        <figure class="relative min-h-60"><img src={photo} width="1050" height="701" alt={ar ? "أقطاب بطارية تحت غطاء محرك سيارة" : "Battery terminals under a car bonnet"} class="absolute inset-0 h-full w-full object-cover" /><figcaption class="absolute bottom-3 start-3 rounded-lg bg-black/85 px-3 py-1 text-xs text-white">{ar ? "صورة توضيحية" : "Illustrative stock photo"} · <bdi>Vladimir Srajber / Pexels</bdi></figcaption></figure>
-      </section>
-      <div class="mt-5 grid gap-5 md:grid-cols-2">
-        <section class="rounded-2xl bg-[#21232d] p-6">
-          <h2 class="text-2xl font-bold">{ar ? "تريد معرفة سعر بطارية بديلة؟" : "Looking for a replacement price?"}</h2>
-          <p class="mt-3 leading-7 text-slate-200">{ar ? "أرسل ماركة السيارة والموديل وسنة الصنع. إذا كانت لديك صورة لملصق البطارية فأرفقها ليتأكد الفريق من الملاءمة والتوفر والسعر." : "Share the make, model and year. If you have a photo of the battery label, include it so the team can confirm compatibility, availability and price."}</p>
-          <a href={quote} class="mt-3 inline-flex min-h-11 items-center font-bold text-amber-300 underline underline-offset-4">{ar ? "استفسر عن سعر بطارية بديلة" : "Ask for a replacement battery quote"}</a>
-        </section>
-        <section class="rounded-2xl bg-[#21232d] p-6">
-          <h2 class="text-2xl font-bold">{ar ? "ورشة دبي" : "Dubai workshop"}</h2>
-          <p class="mt-3 leading-7 text-slate-200">{ar ? "شارع المنارة، القوز الصناعية ١، دبي" : "Al Manara Street, Al Quoz Industrial Area 1, Dubai"}</p>
-          <bdi>{business.branches.dubai.whatsappLocal}</bdi>
-        </section>
+        <div class="card" id="battery-request" tabindex="-1">
+          <div class="eyeline">{t("Dubai battery service","خدمة البطاريات في دبي")}</div>
+          <h2>{t("Where do you need us?","أين تحتاج الخدمة؟")}</h2>
+          <noscript><a href={wa}>{t("Contact Dubai on WhatsApp","تواصل مع فرع دبي عبر واتساب")}</a></noscript>
+          <form method="post" hidden data-enquiry>
+            <fieldset class="places">
+              <legend class="sr-only">{t("Where","مكان الخدمة")}</legend>
+              <label><input type="radio" name="service" value="mobile" checked/><span><Icon name="pin"/>{t("At my location","في موقعي")}</span></label>
+              <label><input type="radio" name="service" value="shop"/><span><Icon name="tool"/>{t("Al Quoz workshop","ورشة القوز")}</span></label>
+            </fieldset>
+            <label data-area>{t("Area in Dubai","المنطقة في دبي")}<input dir="auto" required name="area" autocomplete="off" maxlength="60" placeholder={t("e.g. Business Bay","مثلاً الخليج التجاري")}/></label>
+            <p hidden data-shop>{t("Al Manara Street, Al Quoz Industrial Area 1","شارع المنارة، القوز الصناعية ١")} · <a href={dubai.mapUrl} target="_blank" rel="noopener noreferrer">{t("Directions ↗","الاتجاهات ↖")}</a></p>
+            <label>{t("What do you need?","كيف نساعدك؟")}
+              <select name="reason">
+                <option value="replace">{t("Battery replacement quote","سعر تبديل البطارية")}</option>
+                <option value="start">{t("My car won’t start","السيارة لا تعمل")}</option>
+                <option value="check">{t("Free battery test","فحص البطارية مجاناً")}</option>
+              </select>
+            </label>
+            <div class="car">
+              <label>{t("Car make & model","نوع السيارة والموديل")}<input name="car" dir="auto" maxlength="72" required placeholder={t("e.g. Nissan Patrol","مثلاً نيسان باترول")}/></label>
+              <label>{t("Year (optional)","السنة (اختياري)")}<select name="year"><option value="">{t("Year","السنة")}</option>{Array.from({length:maxYear-1979},(_,i)=><option>{maxYear-i}</option>)}</select></label>
+            </div>
+            <div data-selected hidden><bdi dir="ltr"></bdi><button type="button" data-clear>{t("Remove","حذف")}</button></div>
+            <a class="pick" href="#range">{t("Know your battery code? Browse options ↓","هل تعرف رمز البطارية؟ تصفّح الخيارات ↓")}</a>
+            <button class="action" type="submit">{t("Review my request →","مراجعة الطلب ←")}</button>
+            <p class="hint" data-info>{t("We confirm the price and any call-out fee before dispatch.","نؤكد السعر وأي رسوم انتقال قبل إرسال الفني.")}</p>
+          </form>
+          <div data-review hidden>
+            <p class="draft" dir="auto"></p>
+            <button type="button" data-edit>{t("Edit request","تعديل الطلب")}</button>
+            <a data-wa target="_blank" class="action" rel="noopener noreferrer">{t("Open WhatsApp · Dubai","افتح واتساب دبي")}</a>
+            <p class="hint">{t("Attach a battery label photo or location pin in WhatsApp, then press send.","يمكنك إرفاق صورة ملصق البطارية أو مشاركة موقعك في واتساب ثم الضغط على إرسال.")}</p>
+            <details>
+              <summary>{t("Prefer a call from our Dubai team?","تفضل اتصالاً من فرع دبي؟")}</summary>
+              <form data-callback method="post">
+                <label>{t("UAE mobile","رقم جوال إماراتي")}<input type="tel" inputmode="tel" name="phone" dir="ltr" autocomplete="tel" required maxlength="25" placeholder="05X XXX XXXX" /></label>
+                <label class="consent"><input type="checkbox" name="consent" required/>{t("I agree that the Dubai branch can contact me about this request.","أوافق على تواصل فرع دبي معي بخصوص هذا الطلب.")}</label>
+                <button type="submit" class="action">{t("Request a callback","اطلب اتصالاً")}</button>
+              </form>
+            </details>
+          </div>
+          <p role="status" data-result></p>
+        </div>
       </div>
-    </div>
+    </section>
+    <section class="wrap range" id="range">
+      <div class="eyeline">{t("Dubai battery range","بطاريات فرع دبي")}</div>
+      <h2>{t("Find your battery code","ابحث عن رمز بطاريتك")}</h2>
+      <p>{t("Match the label on your battery. Our team checks compatibility, stock and price for your car.","ابحث عن الرمز المدوّن على بطاريتك. يتحقق فريقنا من الملاءمة والتوفر والسعر لسيارتك.")}</p>
+      <div class="filters" hidden>
+        <label>{t("Code or brand","الرمز أو الماركة")}<input type="search" dir="auto" placeholder={t("e.g. 105D31L or Bosch","مثلاً 105D31L أو Bosch")} maxlength="48" /></label>
+        <label>{t("Brand","الماركة")}<select name="brand"><option value="">{t("All brands","كل الماركات")}</option>{batteryBrands.map(b=><option dir="ltr">{b}</option>)}</select></label>
+        <label>{t("Capacity","السعة")}<select name="capacity"><option value="">{t("All sizes","الكل")}</option>{capacities.map(c=><option value={c} dir="ltr">{c} Ah</option>)}</select></label>
+      </div>
+      <div class="stats" hidden><span role="status"></span><button type="button" data-reset>{t("Reset filters","مسح الفلاتر")}</button></div>
+      <div class="results">
+        {range.map(({model,brand,ah})=><article data-brand={brand} data-capacity={ah??""}>
+          <div><strong dir="ltr">{brand}</strong>{ah&&<span dir="ltr">{ah} Ah</span>}</div>
+          <h3 dir="ltr">{model}</h3>
+          <button type="button" data-choose={brand+" "+model+(ah?" · "+ah+" Ah":"")} hidden>{t("Check fit & price ↗","تحقق من الملاءمة والسعر ↖")}</button>
+        </article>)}
+      </div>
+      <p hidden data-empty>{t("No matching reference. Ask our team to check your car instead.","لم نجد رمزاً مطابقاً. أرسل بيانات سيارتك لفريقنا.")}</p>
+      <div class="more"><button type="button" data-more hidden>{t("Show more options","عرض المزيد")}</button><a href="#battery-request">{t("Help me choose ↑","ساعدني في الاختيار ↑")}</a></div>
+    </section>
+    <section class="wrap faq">
+      <div>
+        <div class="eyeline">{t("Before you book","قبل طلب الخدمة")}</div>
+        <h2>{t("Battery service in Dubai","خدمة البطاريات في دبي")}</h2>
+        {faqs.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+      <aside>
+        <img src="/images/branch-dubai-night.jpg.webp" alt={t("Dubai workshop at night","ورشة دبي ليلاً")} width="680" height="510" loading="lazy"/>
+        <div><h3>{t("Al Quoz 1 · Dubai","القوز ١ · دبي")}</h3><p>{t("Al Manara Street, Al Quoz Industrial Area 1","شارع المنارة، القوز الصناعية ١")}</p><div><a href={tel} data-call><bdi dir="ltr">{dubai.whatsappLocal}</bdi></a><a href={dubai.mapUrl} target="_blank" rel="noopener noreferrer">{t("Get directions ↗","الاتجاهات ↖")}</a></div></div>
+      </aside>
+    </section>
+    <BranchReviews branch="dubai"/>
   </main>
 </BaseLayout>
+<script>
+ import { searchCode, batteryMessage, type BatteryRequest } from "../utils/battery";
+ import { uaePhone } from "../utils/fitting";
+
+ const root=document.querySelector<HTMLElement>("[data-battery]");
+ if(root) initBattery(root);
+ function initBattery(box:HTMLElement){
+   const ar=box.lang==="ar";
+   const t=(en:string,arabic:string)=>ar?arabic:en;
+   const get=<T extends HTMLElement=HTMLElement>(selector:string)=>box.querySelector<T>(selector)!;
+   const field=(name:string)=>get<HTMLInputElement>('[name="'+name+'"]');
+   const card=get(".card"),title=get(".card h2"),firstTitle=title.textContent;
+   const form=get<HTMLFormElement>("[data-enquiry]"),review=get("[data-review]");
+   const request=get<HTMLFormElement>("[data-callback]"),send=get<HTMLAnchorElement>("[data-wa]");
+   const shop=get("[data-shop]"),area=field("area"),car=field("car"),phone=field("phone");
+   const result=get("[data-result]"),note=get("[data-info]"),fee=note.textContent;
+   let battery="",message="",busy=false,confirmed=false;
+   const mobile=()=>get<HTMLInputElement>('[name="service"]:checked').value==="mobile";
+   function track(event:string){
+     try{(window as any).gtag?.("event",event,{form_name:"dubai_battery",branch:"dubai",language:box.lang,service_mode:mobile()?"mobile":"shop",reason:field("reason").value});}catch{}
+   }
+   function syncPlace(){
+     area.disabled=get("[data-area]").hidden=!mobile();
+     shop.hidden=mobile();
+     note.textContent=mobile()?fee:t("We’ll confirm price and availability before your visit.","نؤكد لك السعر والتوفر قبل زيارتك.");
+   }
+   function goToCard(){
+     card.focus({preventScroll:true});
+     card.scrollIntoView({block:"start"});
+   }
+   function updateChoice(value:string){
+     battery=value;
+     get("[data-selected]").hidden=!battery;
+     get("[data-selected] bdi").textContent=battery;
+   }
+   function edit(){
+     if(busy)return;
+     title.textContent=firstTitle;
+     form.hidden=false;review.hidden=true;result.textContent="";
+     get<HTMLDetailsElement>(".card details").open=false;
+     request.reset();phone.setCustomValidity("");confirmed=false;
+     goToCard();
+   }
+   get("[data-clear]").onclick=()=>updateChoice("");
+   get("[data-edit]").onclick=edit;
+   box.querySelectorAll("[name=service]").forEach(el=>el.addEventListener("change",syncPlace));
+   for(const el of [area,car,phone])el.oninput=()=>el.setCustomValidity("");
+   box.querySelectorAll("[data-call]").forEach(el=>el.addEventListener("click",()=>track("battery_call_click")));
+   send.onclick=()=>track("battery_whatsapp_click");
+   form.onsubmit=e=>{
+     e.preventDefault();
+     for(const el of [area,car]){
+       if(!el.disabled&&(el.value.trim().length<2||/[<>]/.test(el.value))){
+         el.setCustomValidity(t("Please check this entry.","يرجى التحقق من هذه الخانة."));el.reportValidity();return;
+       }
+     }
+     message=batteryMessage({ar,service:mobile()?"mobile":"shop",reason:field("reason").value as BatteryRequest["reason"],
+       car:car.value,year:field("year").value,area:area.value,battery});
+     get(".draft").textContent=message;
+     send.href="https://wa.me/"+box.dataset.phone+"?text="+encodeURIComponent(message);
+     title.textContent=t("Review your request","راجع طلبك");
+     form.hidden=true;review.hidden=false;
+     goToCard();track("battery_request_review");
+   };
+   request.onsubmit=async e=>{
+     e.preventDefault();
+     if(confirmed||busy||review.hidden||!message||!field("consent").checked)return;
+     const number=uaePhone(phone.value);
+     if(!number){phone.setCustomValidity(t("Enter a UAE mobile number.","أدخل رقم جوال إماراتياً صحيحاً."));phone.reportValidity();return;}
+     const buttons=box.querySelectorAll<HTMLButtonElement>("[data-callback] button,[data-edit],[data-choose]");
+     busy=true;buttons.forEach(b=>b.disabled=true);
+     result.textContent=t("Sending…","جارٍ الإرسال…");
+     try{
+       const {createClient}=await import("@supabase/supabase-js");
+       const client=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+         {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+       const {error}=await client.from("leads").insert({
+         phone:number,whatsapp:number,branch_id:"dubai",lead_type:"battery",status:"new",priority:"normal",
+         language:box.lang,source_page:location.pathname,
+         message:t("Battery callback requested","طلب اتصال بخصوص البطارية")+"\n"+message
+       }).abortSignal(AbortSignal.timeout(12000));
+       if(error)throw error;
+       confirmed=true;review.hidden=true;request.reset();
+       title.textContent=t("Request received","تم استلام طلبك");
+       result.textContent=t("The Dubai branch will call to confirm the details.","سيتصل بك فرع دبي لتأكيد التفاصيل.");
+       goToCard();track("generate_lead");
+     }catch{
+       result.textContent=t("Receipt couldn’t be confirmed. You can use WhatsApp or call Dubai.","تعذر تأكيد الاستلام. يمكنك التواصل عبر واتساب أو الاتصال بفرع دبي.");
+     }finally{busy=false;buttons.forEach(b=>b.disabled=false)}
+   };
+   const items=Array.from(box.querySelectorAll<HTMLElement>("[data-brand]"));
+   const search=get<HTMLInputElement>('[type="search"]'),brand=field("brand"),cap=field("capacity");
+   const more=get<HTMLButtonElement>("[data-more]");
+   let limit=8;
+   function refresh(){
+     const terms=search.value.split(/\s+/).map(searchCode).filter(Boolean);
+     let n=0;
+     for(const item of items){
+       const matches=(!brand.value||item.dataset.brand===brand.value)&&(!cap.value||item.dataset.capacity===cap.value)
+         &&terms.every(part=>searchCode(item.querySelector<HTMLElement>("[data-choose]")!.dataset.choose!.replace("·","")).includes(part));
+       item.hidden=!matches||++n>limit;
+     }
+     get(".stats span").textContent=t("Matching options","الخيارات المطابقة")+" · "+n.toLocaleString(ar?"ar":"en");
+     get("[data-empty]").hidden=n!==0;more.hidden=n<=limit;
+   }
+   for(const btn of box.querySelectorAll<HTMLButtonElement>("[data-choose]")){
+     btn.hidden=false;
+     btn.onclick=()=>{if(!busy){updateChoice(btn.dataset.choose!);edit();track("battery_option_selected")}};
+   }
+   more.onclick=()=>{limit+=8;refresh()};
+   const filter=()=>{limit=8;refresh()};
+   search.oninput=brand.onchange=cap.onchange=filter;
+   get("[data-reset]").onclick=()=>{search.value=brand.value=cap.value="";filter()};
+   get(".filters").hidden=get(".stats").hidden=false;
+   syncPlace();refresh();form.hidden=false;
+ }
+</script>
+<style>
+ @font-face{font-family:BatteryDisplay;src:url(/fonts/kat-workshop/heading.woff) format('woff');font-weight:700;font-display:swap}
+ .battery{--sun:#ffca24;--ink:#121418;--gray:#4e555f;--rule:#d7d8d9;background:#f6f5f1;color:var(--ink)}
+ [hidden]{display:none!important}
+ a:not(.action):not(.urgent),button:not(.action){font-weight:750;text-decoration:underline;text-underline-offset:4px}
+ button,summary{cursor:pointer}button:disabled{cursor:wait;opacity:.65}
+ :is(a,button,select,input,summary):focus-visible{outline:3px solid #bc8500;outline-offset:3px}
+ .wrap{width:min(1150px,91%);margin:auto}
+ .hero{background:#0c0e11;color:white}
+ .split{display:grid;grid-template-columns:1.03fr 1fr;gap:6%;padding-block:46px 54px}
+ .intro{display:flex;flex-direction:column;isolation:isolate;position:relative;min-width:0}
+ .kicker,.eyeline{display:flex;align-items:center;gap:10px;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:1.8px}
+ .kicker{color:var(--sun);margin-top:4px;white-space:pre}
+ .eyeline{color:#805e06;font-size:12px}.eyeline:before{content:"";width:23px;height:3px;background:var(--sun)}
+ h1{font:700 clamp(58px,6.85vw,94px)/.95 BatteryDisplay,sans-serif;text-transform:uppercase;letter-spacing:-1px;margin:15px 0}
+ h1 em{display:block;color:var(--sun);font-style:normal}
+ .intro>p{font-size:1.07rem;color:#eee;max-width:445px;line-height:1.5}
+ .benefits{display:flex;gap:7px 19px;flex-wrap:wrap;font-size:14px;font-weight:750;margin-block:17px 0}
+ .benefits span:before{content:"✓";color:var(--sun);margin-inline-end:6px;font-weight:900}
+ .scene{position:relative;flex:1;isolation:isolate;min-height:216px;max-height:330px;overflow:hidden;border-radius:0 0 14px 14px;margin-top:2px}
+ .scene img{position:absolute;width:164%;max-width:none;height:auto;left:-57%;bottom:0;transform:translateY(26%)}
+ .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0c0e11,transparent 28%,transparent 80%,#0c0e11d9)}
+ .urgent{display:flex;align-items:center;font-weight:bold;gap:10px;font-size:16px;min-height:53px;border:1px solid #46474a;background:#191b1e;border-radius:12px;padding:8px 15px;flex-wrap:wrap}
+ .urgent svg,.urgent bdi{color:var(--sun)}.urgent bdi{margin-inline-start:auto}
+ .urgent:hover{border-color:var(--sun)}
+ .card{padding:32px;align-self:start;background:white;color:var(--ink);border-radius:20px;box-shadow:0 20px 54px #0003;min-width:0;scroll-margin-top:100px}
+ .card:focus{outline:none}
+ h2{font-size:clamp(32px,3vw,42px);font-weight:850;letter-spacing:-1.3px;line-height:1.22;margin:12px 0}
+ .card h2{font-size:clamp(26px,2.3vw,34px);margin:12px 0 23px}
+ form{display:grid;gap:16px}
+ label{font-weight:bold;font-size:14px;display:block;min-width:0}
+ input:not([type=radio],[type=checkbox]),select{display:block;width:100%;min-width:0;height:48px;padding:0 13px;font-size:16px;margin-top:6px;border-radius:9px;border:1px solid #c7cacf;background:white;font-weight:400;color:var(--ink)}
+ .places,.car{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .places label{position:relative;cursor:pointer}
+ .places input{position:absolute;opacity:0}
+ .places span{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;text-align:center;border:1px solid var(--rule);min-height:54px;padding:7px;line-height:1.35}
+ .places :global(svg){width:19px;flex-shrink:0}
+ .places input:checked+span{background:#151619;color:white;border-color:#151619}
+ .places input:checked+span :global(svg){color:var(--sun)}
+ .places input:focus-visible+span{outline:3px solid #b58400;outline-offset:2px}
+ .car{grid-template-columns:1fr 32%;gap:12px}
+ .pick,.hint,[data-edit],.consent{font-size:13px}.hint{color:var(--gray);text-align:center}
+ .action{background:var(--sun);border-radius:10px;min-height:53px;display:flex;align-items:center;justify-content:center;width:100%;font-weight:800}
+ .action:hover{background:#ffdb64}
+ [data-selected],[data-result]:not(:empty),[data-shop]{background:#fff3cd;border-radius:9px;font-size:14px;padding:13px}
+ [data-selected]{display:flex;align-items:center;gap:9px;justify-content:space-between}
+ [data-result]:not(:empty){margin-top:12px}
+ .draft{padding:17px;background:#f2f3ee;border-radius:10px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+ [data-edit]{padding-block:15px}
+ [data-review] .hint{margin-block:14px}
+ .consent{display:flex;gap:10px;align-items:center}.consent input{width:18px;height:18px;flex-shrink:0;accent-color:#151619}
+ .range,.faq{padding-block:52px;scroll-margin-top:72px}
+ .range>p,.faq p{color:var(--gray);line-height:1.66}
+ .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:25px 0 12px}
+ .stats,article>div,aside>div>div{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+ .stats{font-size:14px;margin-bottom:8px}.stats button,.more>*{padding-block:12px}
+ .results{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+ article{min-width:0;padding:17px 18px 11px;background:white;border:1px solid #dfded9;border-radius:14px;display:flex;flex-direction:column}
+ article>div{font-size:17px}article span{font-size:13px;font-weight:800;padding:4px 8px;border-radius:6px;background:#fff0bc}
+ article h3{margin:15px 0 10px;font-weight:600;color:var(--gray);font-size:14px;overflow-wrap:anywhere}
+ article button{align-self:flex-start;margin-top:auto;padding:11px 0;font-size:14px}
+ article:hover{border-color:#d0a30b}
+ .more{display:flex;align-items:center;gap:24px;margin-top:20px;flex-wrap:wrap}
+ .more button{color:white;background:#17191b;padding:13px 20px;border-radius:9px;text-decoration:none}
+ .faq{display:grid;grid-template-columns:1.13fr 1fr;gap:7%;border-top:1px solid var(--rule)}
+ details{border-top:1px solid var(--rule);padding:16px 0}
+ .faq h2{margin-bottom:22px}
+ summary{font-weight:750}
+ details p,[data-callback]{margin-top:12px}
+ aside{background:white;border-radius:15px;border:1px solid var(--rule);overflow:hidden;align-self:center}
+ aside img{width:100%;height:212px;object-fit:cover;object-position:50% 55%}
+ aside>div{padding:21px}aside h3{font-size:21px;font-weight:800}aside>div>div{margin-top:16px}
+ :lang(ar):is(.kicker,.eyeline,h1,h2){letter-spacing:0}
+ :lang(ar) h1{font-family:inherit;font-size:clamp(34px,3.6vw,51px);font-weight:800;line-height:1.45}
+ :lang(ar) h2{line-height:1.42}
+ :lang(ar) article h3{text-align:right}
+ @media(max-width:1050px){
+ .split{gap:4%;grid-template-columns:.96fr 1.08fr}.card{padding:24px 19px}.places span{font-size:13px}
+ .urgent{font-size:14px}.benefits{font-size:13px;gap:7px 12px}
+ .results{grid-template-columns:repeat(3,1fr)}
+ }
+ @media(max-width:830px){
+ .split,.faq{display:block}.split{padding:0 0 27px}
+ .intro{padding:18px 0 15px}
+ .kicker{font-size:11px;letter-spacing:1px;margin:0}.kicker :global(svg){width:21px}
+ h1{font-size:clamp(42px,11.3vw,64px);margin:9px 0 10px}
+ .intro>p{font-size:14px;width:75%;line-height:1.52}
+ .benefits{font-size:12px;gap:6px 11px;margin:12px 0}
+ .benefits span:before{margin-inline-end:3px}
+ .scene{position:absolute;z-index:-1;inset:0 -4.94%;margin:0;min-height:0;max-height:none;border-radius:0}
+ .scene img{width:170%;left:auto;right:-7%;bottom:auto;top:50%;transform:translateY(-44%)}
+ .scene:after{background:linear-gradient(90deg,#0c0e11,#0c0e11c9 38%,#0c0e1133 83%),linear-gradient(0deg,#0c0e11 18%,transparent 70%,#0c0e1144)}
+ .urgent{gap:6px;min-height:45px;border-radius:9px;padding:8px 11px;font-size:13px}.urgent svg{width:16px}
+ .card{border-radius:15px;padding:22px 18px}.eyeline{font-size:11px}.card h2{margin:9px 0 16px;font-size:25px}form{gap:12px}
+ .places span{min-height:48px}.car{gap:9px;grid-template-columns:1fr 33%}
+ label{font-size:13px}.range,.faq{padding-block:34px}.faq aside{margin-top:20px}
+ .results{grid-template-columns:repeat(2,1fr)}
+ .filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}
+ :lang(ar) h1{font-size:clamp(26px,6.7vw,39px)}
+ :lang(ar) .scene{transform:scaleX(-1)}
+ }
+ @media(max-width:520px){article{padding:12px 10px 8px}article>div{font-size:15px}article h3,article button{font-size:13px}.results{gap:9px}.more{font-size:14px;gap:13px}.places :global(svg){display:none}}
+ @media(max-width:380px){.benefits{font-size:11px}.urgent{font-size:12px}.card{padding:18px 13px}.car{grid-template-columns:1fr 36%}.places span{font-size:12px}.more{font-size:13px}.more button{padding:12px}}
+</style>

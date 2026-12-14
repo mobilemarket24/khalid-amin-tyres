@@ -35,7 +35,7 @@ const content = isArabic
       types: [
         { value: "tyre", label: "إطارات", placeholder: "مثال: 275/60R20 أو Land Cruiser 2023" },
         { value: "rim", label: "رنقات", placeholder: "مثال: R20 للاند كروزر أو نيسان باترول" },
-        { value: "battery", label: "بطارية", placeholder: "مثال: بطارية لكزس LX570 2020" },
+        { value: "battery", label: "بطارية · دبي", placeholder: "مثال: بطارية لكزس LX570 2020" },
         { value: "service", label: "خدمة", placeholder: "مثال: ميزان، ترصيص، تبديل إطارات" },
       ],
     }
@@ -63,7 +63,7 @@ const content = isArabic
       types: [
         { value: "tyre", label: "Tyres", placeholder: "Example: 275/60R20 or Land Cruiser 2023" },
         { value: "rim", label: "Rims", placeholder: "Example: R20 for Land Cruiser or Nissan Patrol" },
-        { value: "battery", label: "Battery", placeholder: "Example: Battery for Lexus LX570 2020" },
+        { value: "battery", label: "Battery · Dubai", placeholder: "Example: Battery for Lexus LX570 2020" },
         { value: "service", label: "Service", placeholder: "Example: balancing, alignment, tyre fitting" },
       ],
     };
@@ -270,7 +270,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         {Astro.url.pathname.startsWith("/ar/") ? "متابعة عبر واتساب" : "Continue in WhatsApp"}
       </a>
       <div class="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/15 pt-3">
-        <BranchCallLink branch="sharjah" />
+        <div data-lead-sharjah><BranchCallLink branch="sharjah" /></div>
         <BranchCallLink branch="dubai" />
       </div>
     </div>
@@ -318,6 +318,12 @@ const initialType = content.types.find(type => type.value === defaultType) || co
     };
 
     const form = document.getElementById("leadRequestForm");
+    const branchSelect = document.querySelector<HTMLSelectElement>("#leadBranch")!;
+    const sharjahContact = document.querySelector<HTMLElement>("[data-lead-sharjah]")!;
+    let preferredBranch = branchSelect.value;
+    branchSelect.addEventListener("change", () => {
+      if (!branchSelect.disabled) preferredBranch = branchSelect.value;
+    });
     const requestTypeInput = document.getElementById("leadRequestType");
     const detailsInput = document.getElementById("leadDetails");
     const statusBox = document.getElementById("leadStatus");
@@ -349,6 +355,10 @@ const initialType = content.types.find(type => type.value === defaultType) || co
       const placeholder = button.dataset.placeholder;
 
       requestTypeInput.value = selectedType;
+      const dubaiOnly = selectedType === "battery";
+      branchSelect.value = dubaiOnly ? "dubai" : preferredBranch;
+      branchSelect.disabled = dubaiOnly;
+      sharjahContact.hidden = dubaiOnly;
       detailsInput.placeholder = placeholder;
 
       typeButtons.forEach((item) => {
@@ -364,6 +374,8 @@ const initialType = content.types.find(type => type.value === defaultType) || co
     typeButtons.forEach((button) => {
       button.addEventListener("click", () => setActiveType(button));
     });
+
+    if (requestTypeInput.value === "battery") setActiveType(typeButtons.find(b => b.dataset.leadType === "battery"));
 
     function normalizeWhatsAppNumber(value) {
       const digits = String(value || "")
@@ -478,7 +490,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         rawWhatsapp: String(formData.get("whatsapp") || "").trim(),
         requestType: String(formData.get("request_type") || "tyre").trim(),
         details: String(formData.get("details") || "").trim(),
-        branch: String(formData.get("branch") || "sharjah").trim(),
+        branch: formData.get("request_type") === "battery" ? "dubai" : String(formData.get("branch") || "sharjah").trim(),
         note: String(formData.get("note") || "").trim(),
       };
 
@@ -500,6 +512,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         setTimeout(() => {
           window.open(whatsappUrl, "_blank");
           form.reset();
+          preferredBranch = branchSelect.value;
 
           const initialButton = typeButtons.find(button => button.dataset.leadType === form.dataset.defaultType);
           if (initialButton) setActiveType(initialButton);

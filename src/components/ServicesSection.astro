@@ -50,11 +50,11 @@ const services = isArabic
       },
       {
         imageKey: "services_batteries_image",
-        fallbackImage: "/images/service-batteries.webp",
+        fallbackImage: "/images/dubai-battery.webp",
         titleKey: "services_ar_batteries_title",
         descKey: "services_ar_batteries_desc",
         fallbackTitle: "بطاريات",
-        fallbackDesc: "دعم فحص وتبديل البطاريات للسيارات بسرعة من الفريق.",
+        fallbackDesc: "تبديل البطارية في موقعك بدبي أو في ورشة القوز. الفحص والتركيب مجاناً.",
         label: "BATTERY",
         accent: "cyan",
       },
@@ -116,12 +116,12 @@ const services = isArabic
       },
       {
         imageKey: "services_batteries_image",
-        fallbackImage: "/images/service-batteries.webp",
+        fallbackImage: "/images/dubai-battery.webp",
         titleKey: "services_batteries_title",
         descKey: "services_batteries_desc",
         fallbackTitle: "Batteries",
         fallbackDesc:
-          "Battery support for cars with fast checking and replacement assistance.",
+          "Mobile battery replacement in Dubai or at our Al Quoz workshop. Free testing and installation.",
         label: "BATTERY",
         accent: "cyan",
       },
@@ -199,7 +199,9 @@ const services = isArabic
             class="group overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-xl"
           >
             <div class="relative h-56 overflow-hidden rounded-t-[2rem] bg-slate-100">
-              <DynamicSiteImage
+              {service.imageKey === "services_batteries_image" ? (
+                <img src={service.fallbackImage} alt={isArabic ? "بطارية سيارة" : "Car battery"} width="1050" height="701" loading="lazy" class="h-full w-full object-cover" />
+              ) : <DynamicSiteImage
                 imageKey={service.imageKey}
                 fallbackSrc={service.fallbackImage}
                 alt={service.fallbackTitle}
@@ -211,7 +213,7 @@ const services = isArabic
                 fallbackWidth={960}
                 fallbackHeight={640}
                 class="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
-              />
+              />}
 
               <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-black/70"></div>
 
@@ -239,7 +241,7 @@ const services = isArabic
 
             <div class="p-6">
               <DynamicSiteText
-                textKey={service.descKey}
+                textKey={service.imageKey === "services_batteries_image" ? service.descKey + "_dubai" : service.descKey}
                 fallback={service.fallbackDesc}
                 as="p"
                 class="min-h-[84px] text-sm font-semibold leading-7 text-slate-500"
@@ -248,7 +250,7 @@ const services = isArabic
               {service.imageKey === "services_batteries_image" && (
                 <a class="inline-flex min-h-11 items-center font-bold text-slate-800 underline underline-offset-4"
                    href={isArabic ? "/ar/car-battery-dubai/" : "/car-battery-dubai/"}>
-                  {isArabic ? "فحص البطارية في دبي" : "Dubai battery checks"}
+                  {isArabic ? "تبديل بطارية السيارة في دبي" : "Car battery replacement in Dubai"}
                 </a>
               )}
               <div class="mt-5 h-px w-full bg-slate-100"></div>
