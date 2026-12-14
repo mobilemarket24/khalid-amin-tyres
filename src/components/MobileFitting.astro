@@ -1,4 +1,6 @@
 ---
+import FittingGuide from "./FittingGuide.astro";
+import QuickQuote from "./QuickQuote.astro";
 import { business, type BranchKey } from "../data/business";
 
 interface Props { full?: boolean; branch?: BranchKey; }
@@ -30,7 +32,7 @@ const steps = ar ? [
   ["Get your tyres fitted on site", "Once you confirm the appointment, our equipped vehicle comes to the agreed location to fit your tyres."]
 ];
 ---
-<section class={full ? "bg-slate-950 px-5 py-16 text-white sm:px-8 sm:py-24" : "bg-slate-950 px-5 py-10 text-white sm:px-8"} aria-label={heading}>
+<section class={full ? "bg-slate-950 px-5 py-9 text-white sm:px-8 sm:py-16" : "bg-slate-950 px-5 py-10 text-white sm:px-8"} aria-label={heading}>
   <div class="mx-auto max-w-6xl">
     <div class={full ? "mobile-fitting-hero" : undefined}>
     <div class={full ? "min-w-0" : "rounded-3xl border border-white/20 bg-white/5 p-6 sm:p-8"}>
@@ -39,7 +41,10 @@ const steps = ar ? [
       <p class="mt-4 max-w-2xl text-base leading-8 text-slate-200">{intro}</p>
       <div class="mt-6 flex flex-wrap gap-3">
         {full ? (
-          <a href={wa} target="_blank" rel="noopener noreferrer" class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? `اطلب السعر عبر واتساب ${cityAr}` : "Request a quote on WhatsApp"}</a>
+          <Fragment>
+          <button type="button" data-quick-open aria-haspopup="dialog" class="cursor-pointer rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar?"طلب سعر سريع":"Quick quote"}</button>
+          <a href={wa} target="_blank" rel="noopener noreferrer" class="inline-block rounded-xl border border-white/40 px-5 py-3 font-black text-white">{ar ? `واتساب ${cityAr}` : "WhatsApp "+city}</a>
+          </Fragment>
         ) : (
           links.map(key => <a href={`${prefix}/mobile-tyre-fitting-${key}/`} class="inline-block rounded-xl bg-amber-400 px-5 py-3 font-black text-slate-950">{ar ? (key === "dubai" ? "التركيب المتنقل في دبي" : "التركيب المتنقل في الشارقة") : (key === "dubai" ? "Mobile fitting in Dubai" : "Mobile fitting in Sharjah")}</a>)
         )}
@@ -71,6 +76,7 @@ const steps = ar ? [
     )}
   </div>
 </section>
+{full && <Fragment><QuickQuote branch={chosen}/><FittingGuide branch={chosen}/></Fragment>}
 
 <style>
   .mobile-fitting-hero { display: grid; align-items: center; gap: 2rem; }

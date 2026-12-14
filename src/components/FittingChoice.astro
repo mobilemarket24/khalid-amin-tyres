@@ -1,0 +1,36 @@
+---
+const { ar } = Astro.props;
+const t = (en:string, arabic:string) => ar ? arabic : en;
+---
+<fieldset data-fitting class="fit-box">
+ <legend>{t("Where should we fit your tyres?", "أين تفضّل تركيب الإطارات؟")}</legend>
+ <div class="fit-pair">
+  <label class="option"><input type="radio" name="fitting" value="branch" checked/>{t("At the branch","في الفرع")}</label>
+  <label class="option"><input type="radio" name="fitting" value="mobile"/>{t("At my location","في موقعي")}</label>
+ </div>
+ <div data-area hidden>
+  <label>{t("Area or neighbourhood","المنطقة أو الحي")}
+   <input type="text" name="area" dir="auto" disabled minlength="2" maxlength="64" placeholder={t("e.g. Al Majaz or Al Quoz","مثلاً المجاز أو القوز")} />
+  </label>
+  <p>{t("Tyres only in the total below. The branch will confirm coverage and any call-out fee before you agree.","المجموع أدناه للإطارات فقط. سيؤكد الفرع تغطية منطقتك وأي رسوم للزيارة قبل موافقتك.")}</p>
+ </div>
+ <div class="fit-pair">
+  <label>{t("Date (optional)","التاريخ (اختياري)")}<input type="date" name="day" dir="ltr" /></label>
+  <label>{t("Time (UAE)","بتوقيت الإمارات")}<select dir="ltr" name="time" disabled><option value="">{t("Any time","بالتنسيق")}</option></select></label>
+ </div>
+ <p data-slot-hint role="status"></p>
+</fieldset>
+<style>
+ .fit-box{margin:18px 0;border-block:1px solid #ffffff25;padding:14px 0;color:#f6f5f2;min-width:0}
+ .fit-box legend{font-size:.94rem;font-weight:750;padding-inline-end:8px}
+ .fit-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .fit-box label{display:block;font-size:.875rem;min-width:0}
+ .fit-box .option{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:48px;padding:8px 10px;border:1px solid #52535c;border-radius:9px;margin-bottom:12px;font-weight:700}
+ .option:has(:checked){color:#ffcf51;border-color:#ffca39;background:#ffc6350e}
+ .option input{accent-color:#ffc632}
+ .fit-box input:not([type=radio]),.fit-box select{color-scheme:dark;min-height:46px;width:100%;min-width:0;display:block;padding:8px;margin-top:5px;font:inherit;color:#fff;background:#0a0b12;border:1px solid #ffffff35;border-radius:9px}
+ .fit-box select:disabled{opacity:.6}
+ .fit-box p{font-size:.81rem;line-height:1.5;color:#dadbe3;margin-top:7px}
+ [data-area]{margin-bottom:12px}
+ @media(max-width:440px){.fit-box input[type=date]{font-size:13px;padding:4px}.fit-box .option{font-size:13px;padding-inline:6px}}
+</style>

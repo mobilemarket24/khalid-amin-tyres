@@ -31,6 +31,8 @@ const serviceLinks = isAr
       { label: "ضبط الزوايا - الشارقة", href: "/wheel-alignment-sharjah/" },
       { label: "ميزان العجلات - دبي", href: "/wheel-balancing-dubai/" },
       { label: "ميزان العجلات - الشارقة", href: "/wheel-balancing-sharjah/" },
+      { label: "تركيب متنقل - الشارقة", href: "/mobile-tyre-fitting-sharjah/" },
+      { label: "تركيب متنقل - دبي", href: "/mobile-tyre-fitting-dubai/" },
       { label: "تركيب الإطارات", href: "/ar/#services" },
       { label: "البطاريات", href: "/ar/#services" },
     ]
@@ -39,6 +41,8 @@ const serviceLinks = isAr
       { label: "Wheel Alignment - Sharjah", href: "/wheel-alignment-sharjah/" },
       { label: "Wheel Balancing - Dubai", href: "/wheel-balancing-dubai/" },
       { label: "Wheel Balancing - Sharjah", href: "/wheel-balancing-sharjah/" },
+      { label: "Mobile Fitting - Sharjah", href: "/mobile-tyre-fitting-sharjah/" },
+      { label: "Mobile Fitting - Dubai", href: "/mobile-tyre-fitting-dubai/" },
       { label: "Tyre Fitting", href: "/#services" },
       { label: "Batteries", href: "/#services" },
     ];
@@ -109,7 +113,7 @@ const text = isAr
     }
   : {
       logoKey: "header_logo_text",
-      logoFallback: business.name,
+      logoFallback: business.displayName,
       locationKey: "header_location_text",
       locationFallback: "Dubai & Sharjah",
       langKey: "header_language_ar",

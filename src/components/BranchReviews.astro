@@ -1,0 +1,49 @@
+---
+import type {BranchKey} from "../data/business";
+interface Props {branch?:BranchKey}
+const {branch}=Astro.props;
+const ar=Astro.url.pathname.startsWith("/ar/");
+const t=(en:string,arabic:string)=>ar?arabic:en;
+// Selected excerpts from the branches' Google Business Profiles, checked 2026-12-14.
+// Keep the original language, date and listing identity. Stars refer to each review only.
+const reviews=[
+ {key:"sharjah",place:t("Sharjah · Khalid Amin Tyres","الشارقة · خالد أمين للإطارات"),cid:"6387947483801144602",name:"Bardia",date:"2026-11-23",
+  quote:"They offer a wide selection of quality tyres and rims, and the team is knowledgeable, helpful, and efficient.",
+  translation:"لديهم تشكيلة واسعة من الإطارات والجنوط عالية الجودة، والفريق خبير ومتعاون وكفؤ."},
+ {key:"dubai",place:t("Dubai · Al Faris Al Malaki","دبي · الفارس الملكي"),cid:"9922167339440460112",name:"Dinesh",date:"2026-12-10",
+  quote:"Best Auto service provider. Definitely visit them👏", translation:"أفضل مقدم لخدمات السيارات. أنصح بزيارتهم بالتأكيد 👏"}
+].filter(r=>!branch||r.key===branch);
+---
+<section class="opinions" aria-label={t("Google reviews","تقييمات Google")}>
+ <div>
+  <p class="tag">{t("Selected Google reviews","تقييمات مختارة من Google")}</p>
+  <h2>{t("In our customers’ words","بكلمات عملائنا")}</h2>
+  <div class:list={["opinions-grid",{single:branch}]}>
+   {reviews.map(r=><figure>
+     <figcaption><b>{r.place}</b><span aria-label={t("5 out of 5","٥ من ٥")}>★★★★★</span></figcaption>
+     <blockquote>{ar?r.translation:r.quote}</blockquote>
+     {ar&&<details><summary>عرض النص الأصلي بالإنجليزية</summary><p lang="en" dir="ltr">{r.quote}</p></details>}
+     <footer>
+       <span><bdi>{r.name}</bdi> · <time datetime={r.date}>{new Date(r.date).toLocaleDateString(ar?"ar-AE":"en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}</time></span>
+       <a href={"https://maps.google.com/maps?cid="+r.cid} target="_blank" rel="noopener noreferrer">{t("All reviews on Google","جميع التقييمات على Google")} ↗</a>
+     </footer>
+   </figure>)}
+  </div>
+ </div>
+</section>
+<style>
+ .opinions{background:#111113;padding:clamp(32px,5vw,68px) max(5%,20px);color:#faf9f5}
+ .opinions>div{max-width:1250px;margin:auto}
+ .tag{font-size:.82rem;text-transform:uppercase;font-weight:800;color:#ffce32}
+ h2{font-size:clamp(1.7rem,3.6vw,2.7rem);font-weight:850;line-height:1.18;margin:6px 0 22px}
+ .opinions-grid{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ figure{display:flex;flex-direction:column;border-top:1px solid #ffffff42;padding:22px 0 0;gap:15px}
+ figcaption,footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+ figcaption span{color:#ffcc3a;letter-spacing:3px}
+ blockquote{font-size:clamp(1.1rem,1.7vw,1.35rem);line-height:1.5;max-width:68ch}
+ footer,details{margin-top:auto;font-size:.88rem;color:#d3d3d4}
+ summary{cursor:pointer}
+ footer a{text-decoration:underline;text-underline-offset:4px;color:#fff}
+ .single{grid-template-columns:1fr}
+ @media(max-width:740px){.opinions-grid{grid-template-columns:1fr}}
+</style>

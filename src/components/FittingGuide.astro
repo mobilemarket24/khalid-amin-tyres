@@ -1,0 +1,68 @@
+---
+import {business,type BranchKey} from "../data/business";
+import BranchReviews from "./BranchReviews.astro";
+interface Props {branch:BranchKey}
+const {branch}=Astro.props;
+const ar=Astro.url.pathname.startsWith("/ar/");
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const dubai=branch==="dubai";
+const city=dubai?t("Dubai","دبي"):t("Sharjah","الشارقة");
+const area=dubai?t("Al Quoz 1, Al Manara Road","القوز ١، شارع المنارة"):t("Industrial Area 4","المنطقة الصناعية ٤");
+const prefix=ar?"/ar":"";
+const other=dubai?"sharjah":"dubai";
+const faqs=[
+ [t("What does a mobile visit cost?","كم تكلف الزيارة المتنقلة؟"),
+ t("The listed product price is for the tyres. Tell us the quantity and your neighbourhood so we can quote the total, including any visit charge, before you decide. Free in-store fitting and balancing apply at the branch.",
+ "السعر المعروض للمنتج يخص الإطارات. أرسل العدد واسم المنطقة لنحدد الإجمالي شاملاً أي رسوم للزيارة قبل موافقتك. التركيب والترصيص المجانيان متاحان في الفرع.")],
+ [t("Can you fit tyres at my home or office?","هل يمكن تركيب الإطارات في المنزل أو العمل؟"),
+ dubai?t("Send the community or building name in Dubai. For an office tower or basement, include the entrance height limit and any visitor access rules. Our Al Quoz team will confirm access or suggest an alternative.",
+ "أرسل اسم المبنى أو المجمع في دبي. إذا كانت السيارة في برج أو موقف سفلي فأخبرنا بحد ارتفاع المدخل وشروط دخول الزوار. يتحقق فريق القوز من إمكانية الوصول أو يقترح بديلاً.")
+ :t("Send the neighbourhood and nearest landmark in Sharjah. For a warehouse or factory, mention the gate or visitor pass requirements. Our Industrial Area 4 team will check access and coverage before confirming.",
+ "أرسل اسم المنطقة وأقرب معلم في الشارقة. في المستودعات والمصانع، اذكر رقم البوابة أو شروط تصريح الدخول. يتحقق فريق الصناعية ٤ من إمكانية الوصول والتغطية قبل التأكيد.")],
+ [t("How can I request a time?","كيف أطلب موعداً؟"),
+ t("Choose a tyre, open Place an order, select "+city+" and pick At my location. Enter your area, date and preferred UAE time. The appointment is only booked after the branch confirms it with you.",
+ "اختر الإطار واضغط على سجّل طلب شراء، ثم اختر فرع "+city+" وخيار في موقعي. حدّد المنطقة والتاريخ والوقت المفضّل بتوقيت الإمارات. يتم الحجز بعد تأكيد الفرع معك.")],
+ [t("What if I don’t know my tyre size?","ماذا أفعل إذا لم أعرف مقاس الإطار؟"),
+ t("Send a photo of the markings on the tyre sidewall, for example 275/60R20. Include both front and rear sizes if they differ.",
+ "أرسل صورة واضحة للأرقام المكتوبة على جانب الإطار مثل 275/60R20. إذا اختلف مقاس الإطارات الأمامية والخلفية فأرسل كليهما.")],
+ [t("Can I request wheel balancing at my location?","هل يمكن طلب ترصيص العجلات في موقعي؟"),
+ t("Mention balancing when you request a mobile quote. The branch will confirm what the van can do for your wheels and what is included. For wheel alignment, contact our workshop in "+area+".",
+ "اذكر الترصيص عند طلب السعر ليتأكد الفرع من ملاءمة معدات السيارة لعجلاتك وما يشمله العرض. لضبط الزوايا تواصل مع ورشتنا في "+area+".")],
+];
+const url="https://khalidamintyres.com"+Astro.url.pathname;
+const schema={"@context":"https://schema.org","@type":"Service",url,
+  name:t("Mobile tyre fitting in ","تركيب إطارات متنقل في ")+city,
+  serviceType:t("Mobile tyre fitting","تركيب الإطارات المتنقل"),
+  areaServed:{"@type":"City",name:city},
+  provider:{"@type":"AutoRepair",name:business.displayName+" · "+city,telephone:"+"+business.branches[branch].whatsappNumber,
+   url:"https://khalidamintyres.com"+prefix+business.branches[branch].pageUrl}};
+---
+<script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")}></script>
+<section class="guide">
+ <div>
+  <aside>
+    <p>{city} · {area}</p>
+    <h2>{t("Before we visit","قبل الزيارة")}</h2>
+    <a href={prefix+"/wheel-balancing-"+branch+"/"}>{t("Wheel balancing","ترصيص العجلات")}</a>
+    <a href={prefix+"/wheel-alignment-"+branch+"/"}>{t("Wheel alignment","ضبط زوايا العجلات")}</a>
+    <a href={prefix+"/mobile-tyre-fitting-"+other+"/"}>{dubai?t("Mobile fitting in Sharjah","تركيب متنقل في الشارقة"):t("Mobile fitting in Dubai","تركيب متنقل في دبي")}</a>
+  </aside>
+  <div>
+   {faqs.map(([q,a],i)=><details open={i===0}><summary>{q}</summary><p>{a}</p></details>)}
+   <button type="button" data-quick-open aria-haspopup="dialog">{t("Get my mobile quote","اطلب سعر التركيب المتنقل")}</button>
+  </div>
+ </div>
+</section>
+<BranchReviews branch={branch}/>
+<style>
+ .guide{padding:clamp(36px,5vw,72px) max(5%,20px);background:#f4f3ef;color:#151515}
+ .guide>div{display:grid;grid-template-columns:1fr 1.7fr;gap:32px;max-width:1152px;margin:auto}
+ aside p{color:#735212;font-size:.88rem;font-weight:bold}
+ h2{font-size:clamp(2rem,3vw,3rem);line-height:1.15;font-weight:850;margin:8px 0 20px}
+ a{display:block;width:fit-content;padding-block:9px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+ details{border-top:1px solid #17171440;padding-block:17px}
+ summary{font-size:1.08rem;font-weight:750;cursor:pointer}
+ details p{margin-top:10px;color:#434344;line-height:1.66}
+ button{padding:13px 22px;background:#ffca32;color:#141414;border-radius:10px;font-weight:800;margin-top:10px;cursor:pointer}
+ @media(max-width:740px){.guide>div{grid-template-columns:1fr;gap:17px}aside a{display:inline-block;font-size:.89rem;margin-inline-end:14px}h2{margin-bottom:6px}}
+</style>
