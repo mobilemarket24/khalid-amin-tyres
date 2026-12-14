@@ -1,0 +1,251 @@
+---
+import "./guide.css";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BranchReviews from "../BranchReviews.astro";
+import Icon from "../workshop/Icon.astro";
+import Finder from "./Finder.astro";
+import { business, type BranchKey } from "../../data/business";
+import { patrolSizes } from "../../data/patrol";
+import { patrolOptions } from "../../utils/patrol";
+import { getProductDetailPaths } from "../../lib/productDetailPaths";
+import { getTyreSizeIndex } from "../../lib/tyreSizes";
+import { getWhatsAppUrl } from "../../utils/whatsapp";
+
+interface Props { branch: BranchKey }
+const {branch}=Astro.props;
+const ar=Astro.url.pathname.startsWith("/ar/");
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const root=ar?"/ar":"";
+const dubai=branch==="dubai";
+const shop=business.branches[branch];
+const city=t(shop.shortLabel,dubai?"دبي":"الشارقة");
+const district=dubai?t("Al Quoz 1","القوز ١"):t("Industrial Area 4","الصناعية ٤");
+const address=dubai?t("Al Manara Street, Al Quoz Industrial Area 1, Dubai","شارع المنارة، القوز الصناعية الأولى، دبي"):t("Industrial Area 4, Sharjah","المنطقة الصناعية ٤، الشارقة");
+const other=dubai?"sharjah":"dubai";
+const otherCity=dubai?t("Sharjah","الشارقة"):t("Dubai","دبي");
+const parent=root+shop.pageUrl;
+const path=parent+"nissan-patrol/";
+const abs=(p:string)=>new URL(p,Astro.site!).href;
+const title=t(`Nissan Patrol Tyres in ${city} | Sizes & Prices`,`إطارات نيسان باترول في ${city} | المقاسات والأسعار`);
+const description=t(`Check Nissan Patrol Y62 and Y63 tyre sizes, compare prices for one or four tyres at our ${district} branch in ${city}, and ask about mobile fitting.`,`راجع مقاسات إطارات نيسان باترول Y62 وY63 وقارن سعر الإطار والطقم في فرع ${district} في ${city}. استفسر عن التركيب في موقعك أو في الفرع.`);
+const hello=t(`Hello ${city} team. I need tyres for a Nissan Patrol.`,`مرحباً فرع ${city}، أحتاج إطارات لنيسان باترول.`);
+const confirm=t("Please check compatibility, availability and the total fitted price.","يرجى تأكيد الملاءمة والتوفر والسعر الإجمالي مع التركيب.");
+const wa=(message:string)=>getWhatsAppUrl(branch,hello+" "+message);
+const help=wa(t("Can you check the size and ratings from my door label?","هل يمكنكم التحقق من المقاس والحمولة والسرعة من صورة ملصق الباب؟"));
+const mobile=wa(t(`Can you confirm mobile fitting coverage, cost and times in ${city}? I’ll share my area and tyre label.`,`هل يمكن تأكيد تغطية التركيب المتنقل في ${city} والتكلفة والمواعيد؟ سأرسل المنطقة وصورة الملصق.`));
+const [paths,index]=await Promise.all([getProductDetailPaths(),getTyreSizeIndex()]);
+const products=paths.map(p=>p.props.product);
+const groups=patrolSizes.map(size=>({size,rows:patrolOptions(index.matches[size]||[],products,branch)}));
+const rows=groups.flatMap(g=>g.rows);
+const costs=(value:number)=>t("AED ","")+value.toLocaleString("en-AE",{maximumFractionDigits:2})+t(""," د.إ");
+const detail=(slug:string)=>root+"/products/"+slug+"/";
+const crumbs=[{name:t("Home","الرئيسية"),url:root+"/"},{name:t("Tyres in "+city,"إطارات "+city),url:parent},{name:t("Nissan Patrol","نيسان باترول"),url:path}];
+const canonical=abs(path);
+const graph=[
+ {"@type":"WebPage","@id":canonical+"#webpage",breadcrumb:{"@id":canonical+"#breadcrumb"},inLanguage:ar?"ar-AE":"en-AE",
+  about:{"@id":canonical+"#fitting"},...(rows.length?{mainEntity:{"@id":canonical+"#options"}}:{})},
+ {"@type":"BreadcrumbList","@id":canonical+"#breadcrumb",itemListElement:crumbs.map((c,i)=>({"@type":"ListItem",position:i+1,name:c.name,item:abs(c.url)}))},
+ {"@type":"Service","@id":canonical+"#fitting",name:t("Nissan Patrol tyre fitting in "+city,"تركيب إطارات نيسان باترول في "+city),provider:{"@id":abs("/#"+branch+"-branch")},areaServed:{"@type":"City",name:city},url:canonical},
+ ...(rows.length?[{"@type":"ItemList","@id":canonical+"#options",numberOfItems:rows.length,itemListElement:rows.map((row,i)=>({"@type":"ListItem",position:i+1,name:row.title,url:abs(detail(row.slug))}))}]:[])
+];
+const faqs=[
+ [t("Where can I find my tyre size?","أين أجد مقاس الإطار؟"),t("Open the driver’s door and check the label on the door frame. Compare it with the tyre sidewall. If they differ, share both photos with the branch before ordering.","افتح باب السائق وابحث عن الملصق على إطار الباب. قارن المقاس بما هو مكتوب على جانب الإطار، وإذا اختلفا أرسل الصورتين للفرع قبل الطلب.")],
+ [t("Do all Platinum City models use the same tyres?","هل تستخدم كل فئات بلاتينيوم سيتي المقاس نفسه؟"),t("No. The 2023 Nissan guide lists 275/60R20 for LE Platinum City. The newer Patrol range lists 275/50R22 for LE Platinum City. Check the generation, wheel and exact vehicle specification.","لا. يذكر دليل نيسان لعام 2023 مقاس 275/60R20 لفئة LE Platinum City، بينما تذكر مواصفات الجيل الجديد مقاس 275/50R22 لهذه الفئة. تأكد من الجيل والجنط ومواصفات سيارتك.")],
+ [t("What do the numbers and letters after the size mean?","ماذا تعني الأرقام والحروف بعد المقاس؟"),t("In 115H, 115 is the load index and H is the speed rating. A tyre marked 119T has a different rating for each. Have the branch check both against your vehicle requirements.","في الرمز 115H، الرقم 115 هو مؤشر الحمولة والحرف H هو رمز السرعة. يختلف كلاهما في الرمز 119T. اطلب من الفرع مطابقة الاثنين مع متطلبات سيارتك.")],
+ [t("What does the year next to a tyre mean?","ماذا تعني السنة بجانب الإطار؟"),t("It’s the production year of the tyre. A 2025 and a 2026 listing can have the same dimensions and different prices. Ask us to confirm the date code on your set.","هي سنة صنع الإطار. قد يتطابق مقاس إطارَي 2025 و2026 ويختلف السعر. اطلب من الفرع تأكيد رمز تاريخ الإنتاج على الطقم.")],
+ [t("Can you fit the tyres at my location in "+city+"?","هل يمكن تركيب الإطارات في موقعي في "+city+"؟"),dubai?t("Send our Al Quoz team your area and parking access details. We’ll check van access and agree on the total cost and a time with you before dispatch.","أرسل لفريق القوز اسم المنطقة وتفاصيل الدخول إلى الموقف. نتحقق من إمكانية وصول سيارة الخدمة ونتفق على الموعد والتكلفة الإجمالية قبل التحرك."):t("Share your area and a location pin with Industrial Area 4. Our Sharjah team will confirm coverage, timing and any mobile service charge before the visit.","أرسل اسم منطقتك وموقعك لفرع الصناعية ٤. يؤكد فريق الشارقة التغطية والموعد وأي رسوم للخدمة المتنقلة قبل الزيارة.")],
+];
+---
+<BaseLayout {title} {description} lang={ar?"ar":"en"} image="/images/patrol-uae.webp" preferPageMeta>
+  <script type="application/ld+json" set:html={JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c")} />
+  <main class="patrol" data-patrol={branch} lang={ar?"ar":"en"}>
+    <section class="cover">
+      <div class="wrap">
+        <nav aria-label={t("Breadcrumbs","مسار التنقل")}>
+          {crumbs.map((c,i)=>i<2?<><a href={c.url}>{c.name}</a><span aria-hidden="true">/</span></>:<span aria-current="page">{c.name}</span>)}
+        </nav>
+        <div class="hero">
+          <div class="headline">
+            <p class="tag"><Icon name="pin"/>{city} · {district}</p>
+            <h1>{t("Nissan Patrol","إطارات نيسان باترول")}<em>{t("Tyres in "+city,"في "+city)}</em></h1>
+            <p class="intro">{dubai?t("Compare tyre prices at Al Quoz 1. Choose workshop fitting on Al Manara Street or request a mobile visit in Dubai.","قارن أسعار الإطارات في القوز ١. اختر التركيب في ورشتنا بشارع المنارة أو اطلب الخدمة المتنقلة في دبي."):t("Find your size and compare prices at Industrial Area 4. Visit the Sharjah shop or arrange fitting at your location.","اعرف مقاسك وقارن الأسعار في الصناعية ٤. تفضّل بزيارة فرع الشارقة أو اطلب تركيب الإطارات في موقعك.")}</p>
+            <div class="controls">
+              <a class="cta" href="#finder">{t("Find my size","اعرف مقاسي")} <span aria-hidden="true">↓</span></a>
+              <a class="ghost" href="#prices" data-all>{t("Compare prices","قارن الأسعار")}</a>
+            </div>
+          </div>
+          <figure>
+            <img src="/images/patrol-uae.webp" srcset="/images/patrol-uae-768.webp 768w, /images/patrol-uae.webp 1536w" sizes="(max-width: 840px) 100vw, 58vw" width="1536" height="1024" fetchpriority="high" alt={t("White Nissan Patrol at the edge of the dunes, illustration","صورة توضيحية لنيسان باترول أبيض عند الكثبان الرملية")} />
+          </figure>
+        </div>
+        <div class="quick">
+          <b>{t("Know your size?","تعرف المقاس؟")}</b>
+          {groups.map(({size,rows})=><a href={"#tyres-"+size.slice(-2)} data-jump={size}><bdi>{size}</bdi><span>{rows.length?t("Compare","قارن"):t("Enquire","استفسر")} {ar?"↙":"↘"}</span></a>)}
+        </div>
+      </div>
+    </section>
+    <Finder {ar} {city} {help} />
+    <section class="pricing" id="prices" aria-labelledby="compare-title" tabindex="-1">
+      <div class="wrap">
+        <p class="tag">{t("Branch catalogue","كتالوج الفرع")} · {city}</p>
+        <div class="between">
+          <h2 id="compare-title">{t("Compare tyre prices","قارن أسعار الإطارات")}</h2>
+          <a class="textlink" href="#prices" data-all data-reset hidden>{t("Show all sizes","عرض كل المقاسات")}</a>
+        </div>
+        <p class="sub">{t("These are size matches. Confirm load and speed ratings and physical stock with the branch before ordering. The year shown is the tyre production year.","الخيارات مرتّبة حسب المقاس. تأكد من الحمولة والسرعة والتوفر الفعلي مع الفرع قبل الطلب. السنة المعروضة هي سنة إنتاج الإطار.")}</p>
+        <div class="groups">
+        {groups.slice().sort((a,b)=>Number(!a.rows.length)-Number(!b.rows.length)).map(({size,rows})=>(
+          <section class:list={["group",{empty:!rows.length}]} data-group={size} id={"tyres-"+size.slice(-2)}>
+            <h3><bdi>{size}</bdi><small>{t(size.slice(-2)+"″ wheel","جنط "+size.slice(-2)+" بوصة")}</small></h3>
+            {rows.length>0?<table>
+              <caption class="sr-only">{t("Tyres by size in ","إطارات حسب المقاس في ")}{city} · {size}</caption>
+              <thead><tr>
+                <th scope="col">{t("Brand & model","الماركة والموديل")}</th>
+                <th scope="col">{t("Year","الإنتاج")}</th>
+                <th scope="col">{t("Load / speed","حمولة / سرعة")}</th>
+                <th scope="col">{t("Per tyre","للإطار")}</th>
+                <th scope="col">{t("Set of four","طقم ٤")}</th>
+                <th scope="col">{t("Enquiry","استفسار")}</th>
+              </tr></thead>
+              <tbody>{rows.map(row=>{
+                const link=detail(row.slug);
+                const rating=[row.load,row.speed].filter(Boolean).join("");
+                const model=[row.brandName,row.model].filter(Boolean).join(" ");
+                return <tr>
+                  <th scope="row"><a href={link}><bdi>{row.model?model:row.title}</bdi> ↗</a>
+                    {row.verify&&<small>{t("Confirm quantity","تأكد من الكمية")}</small>}
+                  </th>
+                  <td data-label={t("Year","الإنتاج")}><bdi>{row.year||"—"}</bdi></td>
+                  <td data-label={t("Load / speed","حمولة / سرعة")}><bdi>{rating||"—"}</bdi></td>
+                  <td data-label={t("Per tyre","للإطار")}><bdi>{row.each?costs(row.each):t("Ask","استفسر")}</bdi></td>
+                  <td class="set" data-label={t("Set of four","طقم ٤")}><bdi>{row.set?costs(row.set):t("Check first","تحقق أولاً")}</bdi></td>
+                  <td><a class="quote" data-quote={size} href={wa([row.title,confirm,abs(link)].join("\n"))} target="_blank" rel="noopener noreferrer">{t("WhatsApp","واتساب")} ↗</a></td>
+                </tr>
+              })}</tbody>
+            </table>:<>
+              <p>{t("No priced option listed here. Send a photo of the door label for a stock check.","لا يوجد خيار مسعّر هنا. أرسل صورة ملصق الباب للتحقق من التوفر.")}</p>
+              <a class="textlink" data-quote={size} href={wa(size+" · "+confirm)} target="_blank" rel="noopener noreferrer">{t("Check availability","استفسر عن التوفر")} ↗</a>
+            </>}
+          </section>
+        ))}
+        </div>
+        <p class="fine">{t("Set prices are four times the listed unit price. Confirm the final quote and any mobile fitting charge with "+city+".","سعر الطقم يساوي سعر الإطار مضروباً في أربعة. تأكد من السعر النهائي وأي رسوم للتركيب المتنقل مع فرع "+city+".")}</p>
+      </div>
+    </section>
+    <section class="notes">
+      <div class="wrap">
+        <p class="tag">{t("Choosing a tread","اختيار نقشة الإطار")}</p>
+        <h2>{t("Where do you drive?","أين تقود غالباً؟")}</h2>
+        <div class="pair">
+          <article>
+            <h3>{t("City & highway","المدينة والطرق السريعة")} <bdi>H/T</bdi></h3>
+            <p>{dubai?t("If most of your kilometres are on Sheikh Zayed Road and city streets, ask about road noise, wet braking and comfort. Compare highway tyres with the same dimensions and approved ratings.","إذا كانت معظم رحلاتك على شارع الشيخ زايد وداخل المدينة، اسأل عن هدوء الإطار والفرملة على الطرق المبتلة والراحة. قارن إطارات الطرق بالمقاس والتصنيفات المعتمدة."):t("For the Sharjah–Dubai commute, ask about road noise and ride comfort on the highway. Compare the braking characteristics of the models you’re considering, as well as the price.","للتنقل اليومي بين الشارقة ودبي، اسأل عن هدوء الإطار وراحة القيادة على الطرق السريعة. قارن أداء الفرملة بين الخيارات إلى جانب السعر.")}</p>
+          </article>
+          <article>
+            <h3>{t("Mixed surfaces","طرق معبّدة ومسارات ترابية")} <bdi>A/T</bdi></h3>
+            <p>{t("For regular gravel or unpaved trips, ask about an all-terrain pattern. Explain how often you leave the road and what you carry. Check the exact load and speed ratings even if the tyre size matches.","إذا كنت تسلك طرقاً حصوية أو ترابية بانتظام، اسأل عن إطارات لجميع التضاريس. أخبرنا بنوع المسار وتكرار الرحلات والحمولة. تأكد من مؤشر الحمولة ورمز السرعة حتى عند تطابق المقاس.")}</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="visit">
+      <div class="wrap pair">
+        <div class="location">
+          <img src={dubai?business.images.dubaiNight:business.images.exteriorDay} alt={t("Our "+district+" shop","واجهة فرع "+district)} loading="lazy" width="640" height="360"/>
+          <div>
+            <p class="tag">{t("Fitting in "+city,"تركيب الإطارات في "+city)}</p>
+            <h2>{district}</h2>
+            <p>{address}</p>
+            <div class="contacts">
+              <a href={"tel:+"+shop.whatsappNumber}><bdi>{shop.whatsappLocal}</bdi></a>
+              <a href={shop.mapUrl} target="_blank" rel="noopener noreferrer">{t("Directions","الاتجاهات")} ↗</a>
+            </div>
+            <div class="controls">
+              <a class="cta" data-mobile href={mobile} target="_blank" rel="noopener noreferrer">{t("Ask for mobile fitting","اطلب التركيب المتنقل")} ↗</a>
+              <a class="textlink" href={root+"/mobile-tyre-fitting-"+branch+"/"}>{t("How it works","كيف تتم الخدمة؟")}</a>
+            </div>
+          </div>
+        </div>
+        <div class="questions">
+          <h2>{t("Patrol tyre questions","أسئلة عن إطارات الباترول")}</h2>
+          {faqs.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
+          <a class="textlink" href={root+"/tyres-"+other+"/nissan-patrol/"}>{t("Nissan Patrol tyres in "+otherCity,"إطارات نيسان باترول في "+otherCity)} {ar?"←":"→"}</a>
+        </div>
+      </div>
+    </section>
+    <BranchReviews {branch} />
+  </main>
+</BaseLayout>
+<script>
+  function setupPatrol(root:HTMLElement) {
+    const find=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
+    const year=find<HTMLSelectElement>("[data-year]");
+    const grade=find<HTMLSelectElement>("[data-grade]");
+    const check=find<HTMLInputElement>("[data-check]");
+    const groups=Array.from(root.querySelectorAll<HTMLElement>("[data-group]"));
+    const items=Array.from(root.querySelectorAll<HTMLElement>("[data-example]"));
+    const help=find<HTMLAnchorElement>("[data-help]");
+    const links=[help,...root.querySelectorAll<HTMLAnchorElement>("[data-quote],[data-mobile]")];
+    const defaults=links.map(a=>a.href);
+    function track(event:string,size="") {
+      const g=(window as Window & {gtag?: (...args:unknown[])=>void}).gtag;
+      if(typeof g==="function")g("event",event,{branch:root.dataset.patrol,language:root.lang,tyre_size:size});
+    }
+    function filter(size:string) {
+      for(const group of groups) group.hidden=Boolean(size)&&group.dataset.group!==size;
+      find("[data-reset]").hidden=!size;
+    }
+    function update(){
+      const ref=grade.selectedOptions[0]?.dataset.size||"";
+      const unknown=grade.value==="other"||year.value==="other";
+      const verified=Boolean(ref&&check.checked);
+      find("[data-unknown]").hidden=!unknown;
+      find("[data-initial]").hidden=Boolean(ref||unknown);
+      find("[data-reference]").hidden=!ref;
+      find("[data-spec]").textContent=ref;
+      find("[data-target]").textContent=ref;
+      find("[data-match]").hidden=!verified;
+      filter(verified?ref:"");
+      links.forEach((link,i)=>{
+        const url=new URL(defaults[i]);
+        if(verified && (!link.dataset.quote||link.dataset.quote===ref)) {
+          url.searchParams.set("text",url.searchParams.get("text")+"\n"+[year.selectedOptions[0].text,grade.value,ref].join(" · "));
+        }
+        link.href=url.href;
+      });
+    }
+    function changeYear(){
+      const family=year.selectedOptions[0]?.dataset.generation;
+      grade.querySelectorAll("option[data-size]").forEach(option=>option.remove());
+      grade.value="";
+      grade.disabled=!family;
+      for(const item of items.filter(item=>item.dataset.range===family)) {
+        // The current range includes later additions. Only offer documented early Y63 grades for 2025.
+        if(year.value==="2025" && ["PRO-4X","NISMO"].includes(item.textContent||""))continue;
+        const option=new Option(item.textContent||"");
+        option.dataset.size=item.dataset.size!;
+        grade.add(option,grade.options.length-1);
+      }
+      check.checked=false;
+      update();
+    }
+    year.onchange=changeYear;
+    grade.onchange=()=>{check.checked=false;update()};
+    check.onchange=update;
+    find("[data-match]").onclick=()=>track("patrol_size_confirmed",grade.selectedOptions[0]?.dataset.size);
+    for(const link of root.querySelectorAll<HTMLAnchorElement>("[data-jump],[data-all]")){
+      if(link.dataset.jump)link.setAttribute("href","#prices");
+      link.onclick=()=>{
+        const size=link.dataset.jump||"";
+        if(!size||size!==grade.selectedOptions[0]?.dataset.size){check.checked=false;update()}
+        filter(size);
+        track("patrol_compare",size);
+      };
+    }
+    links.forEach(link=>link.addEventListener("click",()=>track(link.hasAttribute("data-mobile")?"patrol_mobile_fitting":"patrol_whatsapp",link.dataset.quote||"")));
+    window.addEventListener("pageshow",event=>{if(event.persisted){check.checked=false;update()}});
+    changeYear();
+    find("[data-lookup]").hidden=false;
+  }
+  document.querySelectorAll<HTMLElement>("[data-patrol]").forEach(setupPatrol);
+</script>

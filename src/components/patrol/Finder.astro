@@ -1,0 +1,79 @@
+---
+import { patrolRanges, patrolSizes, patrolSources } from "../../data/patrol";
+interface Props { ar:boolean; help:string; city:string }
+const {ar,help,city}=Astro.props;
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const current=ar?patrolSources.Y63.replace("en.nissan","ar.nissan"):patrolSources.Y63;
+---
+<section class="finder" id="finder">
+  <div class="wrap">
+    <div>
+      <p class="tag">{t("Factory specifications","مواصفات المصنع")}</p>
+      <h2>{t("Which size fits your Patrol?","ما مقاس إطار الباترول؟")}</h2>
+      <p class="sub">{t("Check the label inside the driver’s door. A previous owner may have changed the wheels, so the size on the current tyre alone isn’t enough.","راجع الملصق داخل باب السائق. قد يكون المالك السابق غيّر الجنوط، لذلك لا تعتمد على مقاس الإطار المركّب وحده.")}</p>
+    </div>
+    <div class="lookup" data-lookup hidden>
+      <div class="inputs">
+        <label>{t("Generation & model year","الجيل وسنة الموديل")}
+          <select data-year autocomplete="off">
+            <option value="">{t("Select your Patrol","اختر سيارتك")}</option>
+            {patrolRanges.flatMap(range=>range.years.map(year=><option value={year} data-generation={range.generation}>{range.generation} · {year}</option>))}
+            <option value="other">{t("Other year or modified","سنة أخرى أو جنوط معدّلة")}</option>
+          </select>
+        </label>
+        <label>{t("Grade","الفئة")}
+          <select data-grade disabled autocomplete="off">
+            <option value="">{t("Select grade","اختر الفئة")}</option>
+            <option value="other">{t("Other or unsure","فئة أخرى أو غير متأكد")}</option>
+          </select>
+        </label>
+      </div>
+      <p class="guide" data-initial>{t("Choose a listed example or ask the branch to check a photo of your label.","اختر من الأمثلة المدرجة أو أرسل صورة الملصق ليتحقق منها الفرع.")}</p>
+      <div aria-live="polite">
+        <div data-reference hidden>
+          <p class="guide">{t("Nissan reference size","المقاس المرجعي من نيسان")} <bdi class="metric" data-spec></bdi></p>
+          <label class="tick"><input data-check type="checkbox" autocomplete="off" />{t("This size matches my vehicle label or official documents.","يُطابق المقاس ملصق سيارتي أو وثائقها الرسمية.")}</label>
+          <a href="#prices" data-match class="cta" hidden>{t("See options for","عرض خيارات")} <bdi data-target></bdi> {ar?"←":"→"}</a>
+        </div>
+        <p data-unknown hidden class="guide">{t("We can’t verify this configuration here. Send the door label and a photo of the current sidewall. Mention any wheel changes.","لا نملك مواصفات مؤكدة لهذه السيارة. أرسل صورة ملصق الباب وجانب الإطار الحالي، واذكر أي تغيير في الجنوط.")}</p>
+      </div>
+      <a href={help} data-help class="textlink" target="_blank" rel="noopener noreferrer">{t("Ask "+city+" on WhatsApp","اسأل فرع "+city+" عبر واتساب")} ↗</a>
+      <small>{t("Review the draft and attach your photos in WhatsApp.","راجع الرسالة وأرفق الصور في واتساب قبل الإرسال.")}</small>
+    </div>
+    <div class="reference">
+      <h3>{t("Selected UAE grades by wheel size","أمثلة لفئات الإمارات حسب مقاس الجنط")}</h3>
+      {patrolRanges.map((range,i)=><details open={i===0}>
+        <summary><bdi>{range.generation} · {range.years.slice().reverse().join("–")}</bdi></summary>
+        {patrolSizes.map(size=>range.grades[size] && <div class="size-row"><bdi>{size}</bdi><span dir="ltr">{range.grades[size]!.map(grade=><span data-example data-range={range.generation} data-size={size}>{grade}</span>)}</span></div>)}
+        <a class="textlink" href={i===0?current:patrolSources.Y62} target="_blank" rel="noopener noreferrer">{i===0?t("Nissan Dubai specifications","مواصفات نيسان دبي"):t("Nissan Middle East · 2023 PDF","نيسان الشرق الأوسط · كتيّب 2023") } ↗</a>
+      </details>)}
+      <p class="guide">{t("These are examples from the linked ranges. Equipment can vary by model year and market. Confirm size, load index and speed rating before ordering.","هذه أمثلة من المواصفات المرتبطة أعلاه. قد تختلف التجهيزات حسب السنة والسوق. تأكد من المقاس ومؤشر الحمولة ورمز السرعة قبل الطلب.")}</p>
+    </div>
+  </div>
+</section>
+<style>
+ .finder{background:#f7f5ef;color:#141519;padding:52px 0}
+ .finder .wrap{display:grid;gap:24px 7%;grid-template-columns:1.05fr 1fr;align-items:start}
+ .reference{grid-row:1/3;grid-column:2}
+ .lookup{border-inline-start:3px solid #ebb014;padding-inline-start:20px}
+ .inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .inputs label{min-width:0;font-weight:700;font-size:.83rem}
+ select{display:block;min-height:46px;width:100%;background:#fff;color:#17181c;border:1px solid #c8c6be;border-radius:8px;padding:7px;font-size:1rem;font-weight:500;margin-top:6px}
+ select:disabled{opacity:.58}
+ .guide,small{font-size:.9rem;line-height:1.55;color:#555650;display:block;margin-top:12px}
+ small{font-size:.77rem;margin-top:3px}
+ .metric{font-size:1.25rem;color:#111;font-weight:850;display:inline-block;margin-inline-start:8px}
+ .tick{display:flex;align-items:start;gap:9px;cursor:pointer;font-size:.95rem;padding-top:10px}
+ .tick input{flex:none;width:19px;height:19px;accent-color:#17181c;margin-block-start:2px}
+ .lookup .cta{margin-top:16px}
+ .textlink{display:inline-block;margin-top:13px}
+ .reference h3{font-size:1.14rem;font-weight:800;line-height:1.45;margin:0 0 10px}
+ details{border-bottom:1px solid #ccc9c0;padding:0 0 13px}
+ summary{cursor:pointer;font-weight:800;padding:12px 0 2px}
+ .size-row{display:flex;gap:15px;padding:11px 0;border-bottom:1px solid #dfddd5;line-height:1.55;font-size:.91rem;align-items:baseline}
+ .size-row bdi{flex:0 0 106px;font-weight:800}
+ .size-row span[dir]{color:#4d4e50}
+ [data-example]:not(:last-child)::after{content:"  ·  ";color:#976002}
+ @media(max-width:840px){.finder .wrap{display:flex;flex-direction:column;align-items:stretch}.finder{padding:34px 0}.lookup{padding-inline-start:12px}.size-row{gap:7px}}
+ @media(max-width:510px){.inputs{grid-template-columns:1fr}}
+</style>
