@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { sizePath } from "../../utils/sizePages";
+import "./sizes.css";
+
+interface Props {
+  title:string; description:string; size?:string; noindex:boolean;
+  links:{name:string;url:string}[];
+}
+const {title,description,size,noindex,links}=Astro.props;
+const ar=Astro.url.pathname.startsWith("/ar/");
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const abs=(url:string)=>new URL(url,Astro.site!).href;
+const url=abs(sizePath(ar,size));
+const crumbs=[
+  {name:t("Home","الرئيسية"),url:ar?"/ar/":"/"},
+  {name:t("Tyres by size","الإطارات حسب المقاس"),url:sizePath(ar)},
+  ...(size?[{name:size,url:sizePath(ar,size)}]:[])
+];
+const graph=[
+  {"@type":"CollectionPage","@id":url+"#webpage",url,name:title,inLanguage:ar?"ar-AE":"en-AE",
+   breadcrumb:{"@id":url+"#breadcrumb"},...(links.length?{mainEntity:{"@id":url+"#list"}}:{})},
+  {"@type":"BreadcrumbList","@id":url+"#breadcrumb",itemListElement:crumbs.map((c,i)=>({
+    "@type":"ListItem",position:i+1,name:c.name,item:abs(c.url)
+  }))},
+  ...(links.length?[{"@type":"ItemList","@id":url+"#list",numberOfItems:links.length,
+    itemListElement:links.map((link,i)=>({"@type":"ListItem",position:i+1,name:link.name,url:abs(link.url)}))}]:[])
+];
+---
+<BaseLayout {title} {description} {noindex} preferPageMeta lang={ar?"ar":"en"} image="/images/home-tyre-tread-1600.webp">
+  <script type="application/ld+json" set:html={JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c")} />
+  <main class="sizes" data-size-page={size||"directory"} lang={ar?"ar":"en"}>
+    <header class="mast">
+      <img src="/images/home-tyre-tread-720.webp" srcset="/images/home-tyre-tread-720.webp 720w, /images/home-tyre-tread-1600.webp 1600w" sizes="(min-width:900px) 55vw,100vw" alt="" width="720" height="480" fetchpriority="high" />
+      <div class="shell">
+        <nav class="trail" aria-label={t("Breadcrumbs","مسار التنقل")}>
+          {crumbs.map((c,i)=>i===crumbs.length-1?<bdi aria-current="page">{c.name}</bdi>:<><a href={c.url}>{c.name}</a><span aria-hidden="true">/</span></>)}
+        </nav>
+        <slot name="headline" />
+      </div>
+    </header>
+    <slot />
+  </main>
+</BaseLayout>
+<script>
+  const page = document.querySelector<HTMLElement>("[data-size-page]");
+  page?.addEventListener("click", event => {
+    const a = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[data-action]");
+    if (!a) return;
+    const gtag = (window as Window & {gtag?:(...args:unknown[])=>void}).gtag;
+    gtag?.("event","tyre_size_"+a.dataset.action,{
+      tyre_size:a.dataset.size || page.dataset.sizePage,
+      language:page.lang, branch:a.dataset.city,
+      item_id:a.closest<HTMLElement>("[data-item]")?.dataset.item
+    });
+  });
+</script>

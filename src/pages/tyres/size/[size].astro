@@ -1,0 +1,6 @@
+---
+import SizePage from "../../../components/sizes/SizePage.astro";
+import { sizePagePaths } from "../../../lib/sizeDirectory";
+export function getStaticPaths() { return sizePagePaths(); }
+---
+<SizePage group={Astro.props.group} />

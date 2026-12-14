@@ -1,4 +1,5 @@
 ---
+import { reviewedSizes, sizePath } from "../utils/sizePages";
 import { getComparisonGroups } from "../lib/tyreSizes";
 import { compareUrl } from "../utils/tyreComparison";
 import { pilotTyreGuide } from "../utils/tyreSizeGuide";
@@ -426,7 +427,9 @@ const breadcrumbSchema = {
         </h1>
 
         {product.size_display && (
-          <p class="mt-2 text-2xl font-black tracking-tight text-amber-300"><bdi>{product.size_display}</bdi></p>
+          <p class="mt-2 text-2xl font-black tracking-tight text-amber-300">{comparison && reviewedSizes.includes(comparison.size)
+            ? <a class="underline decoration-amber-300/40 underline-offset-4" href={sizePath(ar,comparison.size)}><bdi>{product.size_display}</bdi> <small class="text-sm">{copy("See all brands", "عرض كل العلامات")}</small></a>
+            : <bdi>{product.size_display}</bdi>}</p>
         )}
 
         {summary && (
