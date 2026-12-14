@@ -11,6 +11,7 @@ const navItems = [
   { key: "brands", label: "Brands", href: "/admin/brands/" },
   { key: "branches", label: "Branches", href: "/admin/branches/" },
   ...(import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? [{key:"orders",label:"Orders & invoices",href:"/admin/orders/"}] : []),
+  { key: "customers", label: "Customers", href: "/admin/customers/" },
   { key: "leads", label: "Leads", href: "/admin/leads/" },
   { key: "site-images", label: "Site Images", href: "/admin/site-images/" },
   { key: "site-texts", label: "Site Texts", href: "/admin/site-texts/" },
@@ -18,7 +19,7 @@ const navItems = [
 ---
 
 <div class="min-h-screen bg-[#0a0a0e] text-white">
-  <aside class="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-white/10 bg-[#0e0e12]/95 p-5 backdrop-blur-xl lg:block">
+  <aside class="fixed inset-y-0 left-0 z-40 hidden w-72 overflow-y-auto border-r border-white/10 bg-[#0e0e12]/95 p-5 backdrop-blur-xl lg:block">
     <a href="/admin/dashboard/" class="block rounded-[1.5rem] border border-white/10 bg-white/5 p-5">
       <p class="text-xs font-black uppercase tracking-[0.25em] text-amber-300">
         Admin Panel
@@ -60,19 +61,19 @@ const navItems = [
     <button
       id="adminLogoutBtn"
       type="button"
-      class="absolute bottom-5 left-5 right-5 rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-black text-red-200 transition hover:bg-red-500/25"
+      class="mt-5 w-full rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-black text-red-200 transition hover:bg-red-500/25"
     >
       Logout
     </button>
   </aside>
 
   <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0e0e12]/95 px-4 py-4 backdrop-blur-xl lg:hidden">
-    <div class="flex items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
       <a href="/admin/dashboard/" class="font-black text-white">
         Khalid Amin Admin
       </a>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           id="adminPublishBtnMobile"
           type="button"
@@ -82,7 +83,7 @@ const navItems = [
         </button>
 
         <select
-          id="mobileAdminNav"
+          id="mobileAdminNav" aria-label="Admin pages"
           class="rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-sm font-bold text-white"
         >
           {
@@ -92,6 +93,7 @@ const navItems = [
               </option>
             ))
           }
+          <option value="#logout">Logout</option>
         </select>
       </div>
     </div>
@@ -118,6 +120,11 @@ const navItems = [
     if (mobileAdminNav) {
       mobileAdminNav.addEventListener("change", (event) => {
         const target = event.target;
+        if (!(target instanceof HTMLSelectElement)) return;
+        if (target.value === "#logout") {
+          logoutBtn?.click();
+          return;
+        }
         if (target.value && target.value !== "#") {
           window.location.href = target.value;
         }
