@@ -15,9 +15,10 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
    </div>
    {!enabled && <p class="text-amber-200">Website orders are not enabled.</p>}
    <div data-order-panel hidden class="space-y-4">
-    <div class="grid gap-3 md:grid-cols-3">
+    <div class="grid gap-3 md:grid-cols-4">
      <label class="text-sm">Branch<select name="branch" class="mt-1 block w-full rounded-lg bg-slate-900 p-3"><option value="">Both branches</option><option value="dubai">Dubai</option><option value="sharjah">Sharjah</option></select></label>
      <label class="text-sm">Payment<select name="status" class="mt-1 block w-full rounded-lg bg-slate-900 p-3"><option value="">All orders</option><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></label>
+     <label class="text-sm">Fitting<select name="fitFilter" class="mt-1 block w-full rounded-lg bg-slate-900 p-3"><option value="">All requests</option><option value="mobile">Mobile fitting</option><option value="branch">In-store fitting</option></select></label>
      <button type="button" data-refresh class="self-end rounded-xl border border-white/20 p-3">Refresh orders</button>
     </div>
     <div data-order-list class="grid gap-4"></div>
@@ -29,6 +30,7 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
      <div class="flex flex-wrap items-center justify-between gap-3"><h3 data-ref class="break-all text-sm font-black text-amber-300"></h3><span data-state class="rounded-lg border border-white/10 px-2 py-1 text-xs font-black"></span></div>
      <p data-product class="mt-1 font-bold"></p><p data-customer class="mt-2 text-sm text-slate-300"></p>
      <p data-summary class="mt-1 font-semibold text-slate-200"></p>
+     <p data-fit-preview hidden class="mt-2 break-words rounded-xl bg-slate-900 p-3 text-sm text-amber-200"></p>
      <p data-payment-preference hidden class="mt-2 text-sm font-semibold text-amber-300"></p>
      <p data-accounting class="mt-2 text-sm text-slate-300"></p>
      <a data-whatsapp rel="noopener noreferrer" target="_blank" class="mt-3 inline-block rounded-lg border border-white/20 px-3 py-2 text-sm font-bold">Open customer WhatsApp</a>
@@ -53,6 +55,7 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
  </AdminShell>
 </AdminLayout>
 <script>
+ import {fittingLabel} from "../../utils/fitting";
  import {supabase,verifyAdminAccess} from "../../lib/supabase";
  const root=document.querySelector<HTMLElement>("[data-orders]");
  if(root?.dataset.enabled==="true") boot(root);
@@ -64,6 +67,7 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
   const next=root.querySelector<HTMLButtonElement>("[data-next]")!;
   const branch=root.querySelector<HTMLSelectElement>('[name="branch"]')!;
   const filter=root.querySelector<HTMLSelectElement>('[name="status"]')!;
+  const fitFilter=root.querySelector<HTMLSelectElement>('[name="fitFilter"]')!;
   const result=await verifyAdminAccess();
   if(result!=="admin"){
    status.textContent="Sign in with a site administrator account to view orders.";
@@ -95,6 +99,12 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
    fill("[data-product]",[order.product_snapshot.title,order.product_snapshot.size,order.product_snapshot.year,order.product_snapshot.sku].filter(Boolean).join(" · "));
    fill("[data-customer]",[order.customer_name,order.phone,order.branch_id==="dubai"?"Dubai":"Sharjah"].join(" · "));
    fill("[data-summary]",`${order.units} × ${money(order.unit_aed)} · Total ${money(order.total_aed)} · ${new Date(order.created_at).toLocaleString("en-AE",{timeZone:"Asia/Dubai"})}`);
+   if(order.fitting_request){
+    const preview=frag.querySelector<HTMLElement>("[data-fit-preview]")!;
+    preview.textContent=fittingLabel(order.fitting_request)+" · UAE time. Confirm appointment with customer."+
+      (order.fitting_request.mode==="mobile" ? " Confirm coverage and any call-out charge separately. Total is for tyres only." : "");
+    preview.hidden=false;
+   }
    if(order.requested_payment_method==="tabby"){
     const preference=frag.querySelector<HTMLElement>("[data-payment-preference]")!;
     preference.textContent=order.status==="unpaid"?"Tabby link requested. Confirm stock before sending a link.":"Tabby link was requested.";
@@ -124,7 +134,8 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
   async function load(reset=false){
    if(reset){page=0;list.replaceChildren();} const stamp=++epoch;
    next.hidden=true;status.textContent="Loading orders…";
-   let q=supabase.from("website_orders").select("id,ref,created_at,branch_id,product_snapshot,customer_name,phone,units,unit_aed,total_aed,status,payment_method,payment_ref,daftra_invoice_number"+(tabbyEnabled?",requested_payment_method":"")).order("created_at",{ascending:false}).order("id",{ascending:false});
+   let q=supabase.from("website_orders").select("id,ref,created_at,branch_id,fitting_request,product_snapshot,customer_name,phone,units,unit_aed,total_aed,status,payment_method,payment_ref,daftra_invoice_number"+(tabbyEnabled?",requested_payment_method":"")).order("created_at",{ascending:false}).order("id",{ascending:false});
+   if(fitFilter.value)q=q.eq("fitting_request->>mode",fitFilter.value);
    if(branch.value)q=q.eq("branch_id",branch.value);if(filter.value)q=q.eq("status",filter.value);
    try{
     const {data,error}=await q.range(page*pageSize,(page+1)*pageSize-1);
@@ -135,7 +146,7 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
     if(data?.length===pageSize){page++;next.hidden=false;}
    }catch{if(stamp===epoch)status.textContent="Could not load orders. Try refreshing.";}
   }
-  branch.onchange=filter.onchange=()=>{void load(true);};
+  branch.onchange=fitFilter.onchange=filter.onchange=()=>{void load(true);};
   root.querySelector("[data-refresh]")?.addEventListener("click",()=>void load(true));
   next.onclick=()=>void load();
   await load(true);

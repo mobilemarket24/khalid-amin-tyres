@@ -1,0 +1,140 @@
+---
+import {business, type BranchKey} from "../data/business";
+interface Props { branch?: BranchKey; }
+const {branch} = Astro.props;
+const ar=Astro.url.pathname.startsWith("/ar/");
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const mobile=Boolean(branch);
+---
+<dialog data-quick-dialog aria-labelledby="quick-title" lang={ar?"ar":"en"}>
+  <button type="button" data-close aria-label={t("Close","إغلاق")}>×</button>
+  <p class="kicker">{mobile?t("Mobile fitting","تركيب متنقل"):t("Dubai & Sharjah","دبي والشارقة")}</p>
+  <h2 id="quick-title">{t("Get a tyre quote","اطلب سعر الإطارات")}</h2>
+  <p class="note">{t("We’ll check stock and reply on WhatsApp.","نتحقق من المخزون ونرد عليك عبر واتساب.")}</p>
+  <form data-fast-quote method="post" data-dubai={business.branches.dubai.whatsappNumber} data-sharjah={business.branches.sharjah.whatsappNumber}>
+    <label>{t("Tyre size or vehicle model and year","مقاس الإطار أو طراز السيارة وسنتها")}
+      <input name="details" required dir="auto" maxlength="60" minlength="3" placeholder={t("275/60R20 or Patrol 2024","275/60R20 أو باترول 2024")} />
+    </label>
+    <label>{t("UAE WhatsApp number","رقم واتساب إماراتي")}
+      <input name="phone" type="tel" inputmode="tel" dir="ltr" required maxlength="25" autocomplete="tel" placeholder="05X XXX XXXX" />
+    </label>
+    <div class="pair">
+      <label>{t("Branch","الفرع")}
+        <select name="branch" required>
+          <option value="sharjah" selected={branch!=="dubai"}>{t("Sharjah","الشارقة")}</option>
+          <option value="dubai" selected={branch==="dubai"}>{t("Dubai","دبي")}</option>
+        </select>
+      </label>
+      <label>{t("Fitting","التركيب")}
+        <select name="mode">
+          <option value="branch" selected={!mobile}>{t("In store","في الفرع")}</option>
+          <option value="mobile" selected={mobile}>{t("At my location","في موقعي")}</option>
+        </select>
+      </label>
+    </div>
+    <label data-neighbourhood hidden={!mobile}>{t("Area or neighbourhood","المنطقة أو الحي")}
+      <input name="area" dir="auto" minlength="2" maxlength="64" required={mobile} disabled={!mobile} placeholder={t("e.g. Al Majaz","مثلاً المجاز")}/>
+    </label>
+    <p class="note">{t("By requesting a quote, you agree that the branch can contact you about this enquiry. No payment required.","بطلب السعر توافق على أن يتواصل معك الفرع بخصوص استفسارك. لا يلزم الدفع.")}</p>
+    <button type="submit">{t("Request my quote","أرسل طلب السعر")}</button>
+  </form>
+  <p role="status" data-result></p>
+  <a data-follow hidden rel="noopener noreferrer" target="_blank">{t("Continue on WhatsApp","متابعة عبر واتساب")}</a>
+</dialog>
+<script>
+ import { uaePhone } from "../utils/fitting";
+ const dialog=document.querySelector<HTMLDialogElement>("[data-quick-dialog]");
+ const form=dialog?.querySelector<HTMLFormElement>("[data-fast-quote]");
+ if(dialog && form){
+  const ar=dialog.lang==="ar";
+  const t=(en:string,arabic:string)=>ar?arabic:en;
+  const input=(name:string)=>form.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+  const details=input("details"), phone=input("phone"), area=input("area");
+  const mode=form.querySelector<HTMLSelectElement>('[name="mode"]')!;
+  const submit=form.querySelector("button")!;
+  const status=dialog.querySelector<HTMLElement>("[data-result]")!;
+  const follow=dialog.querySelector<HTMLAnchorElement>("[data-follow]")!;
+  const toggleArea=()=>{
+    const mobile=mode.value==="mobile";
+    area.required=mobile;area.disabled=!mobile;
+    area.closest("label")!.hidden=!mobile;
+  };
+  mode.addEventListener("change",toggleArea);
+  toggleArea();
+  document.querySelectorAll<HTMLElement>("[data-quick-open]").forEach(button=>button.addEventListener("click",()=>{
+    dialog.showModal();
+    if(!form.hidden) details.focus();
+  }));
+  dialog.querySelector("[data-close]")?.addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("close",()=>{
+    if(!form.hidden)return;
+    form.reset();
+    form.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLButtonElement>("input,select,button")
+      .forEach(el=>el.disabled=false);
+    toggleArea();
+    form.hidden=false;
+    follow.hidden=true;
+    follow.removeAttribute("href");
+    status.textContent="";
+  });
+  form.addEventListener("input",()=>{
+    [phone,details,area].forEach(i=>i.setCustomValidity(""));
+    if(!submit.disabled){status.textContent="";follow.hidden=true;}
+  });
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(submit.disabled)return;
+    const number=uaePhone(phone.value);
+    const size=details.value.trim();
+    const locationText=mode.value==="mobile"?area.value.trim():"";
+    if(!number) phone.setCustomValidity(t("Enter your UAE mobile number.","أدخل رقم جوال إماراتي صحيحاً."));
+    if(size.length<3||/[<>]/.test(size))details.setCustomValidity(t("Enter your tyre size or vehicle.","أدخل المقاس أو طراز السيارة."));
+    if(mode.value==="mobile" && (locationText.length<2 || /[<>]/.test(locationText)))area.setCustomValidity(t("Enter your area.","أدخل منطقتك."));
+    if(!form.reportValidity())return;
+    const branch=new FormData(form).get("branch")==="dubai"?"dubai":"sharjah";
+    const place=locationText?t("Mobile fitting","تركيب متنقل")+" · "+locationText:t("In-store fitting","تركيب في الفرع");
+    const message=[t("Please quote tyres for","أرغب في معرفة سعر الإطارات"),size,place].join("\n");
+    follow.href="https://wa.me/"+form.dataset[branch]+"?text="+encodeURIComponent(message);
+    const controls=Array.from(form.querySelectorAll("input,select,button"));
+    controls.forEach(el=>el.disabled=true);
+    follow.hidden=true;
+    status.textContent=t("Sending…","جارٍ الإرسال…");
+    try{
+      const {createClient}=await import("@supabase/supabase-js");
+      const client=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+        {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+      const {error}=await client.from("leads").insert({
+        phone:number,whatsapp:number,branch_id:branch,lead_type:"tyre",status:"new",priority:"normal",
+        language:ar?"ar":"en",source_page:location.pathname,message,tyre_size:/^\d{3}\s*[/ -]\s*\d{2}/.test(size)?size:null,
+      }).abortSignal(AbortSignal.timeout(12000));
+      if(error)throw error;
+      form.hidden=true;
+      status.textContent=t("Request received. The branch will contact you on WhatsApp.","استلمنا طلبك وسيتواصل معك الفرع عبر واتساب.");
+      // Analytics must never turn a saved enquiry into a failed one.
+      try { (window as any).gtag?.("event","generate_lead",{branch,fitting:mode.value,form_name:"tyre_quote"}); } catch {}
+    }catch{
+      controls.forEach(el=>el.disabled=false);
+      toggleArea();
+      status.textContent=t("We couldn't confirm receipt. Send the details directly on WhatsApp.","تعذر تأكيد استلام الطلب. أرسل التفاصيل مباشرة عبر واتساب.");
+    }
+    follow.hidden=false;
+    follow.focus();
+  });
+ }
+</script>
+<style>
+ dialog{margin:auto;width:min(94vw,464px);max-height:90dvh;padding:clamp(19px,4vw,32px);border:1px solid #ffffff35;border-radius:20px;background:#111216;color:#fff;box-shadow:0 24px 94px #0009}
+ dialog::backdrop{background:#05070bd9;backdrop-filter:blur(4px)}
+ .kicker{font-weight:800;color:#ffce32;font-size:.8rem;text-transform:uppercase}
+ h2{margin:6px 0;font-weight:850;line-height:1.12;font-size:1.8rem;padding-inline-end:16px}
+ .note{font-size:.84rem;color:#c9cbd3;line-height:1.55}
+ form .note{margin-top:15px}
+ label:not([hidden]){display:block;font-size:.87rem;font-weight:650;margin-top:14px;min-width:0}
+ input,select{background:#08090c;border:1px solid #ffffff40;border-radius:8px;padding:10px;font-size:16px;font-weight:450;width:100%;display:block;margin-top:5px;min-height:46px}
+ .pair{display:grid;grid-template-columns:.9fr 1.1fr;gap:9px}
+ [data-close]{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;font-size:26px;color:white;cursor:pointer}
+ [type=submit],a:not([hidden]){display:block;text-align:center;font-size:1rem;border-radius:8px;width:100%;padding:13px;margin-top:16px;color:#100f0d;background:#ffce32;font-weight:800;cursor:pointer}
+ [role=status]:not(:empty){margin-top:14px;color:#ffdd7d}
+ input:focus,select:focus{outline:2px solid #ffce32}
+ :disabled{opacity:.65}
+</style>

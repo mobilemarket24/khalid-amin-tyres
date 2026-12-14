@@ -1,5 +1,7 @@
 ---
+import FittingChoice from "./FittingChoice.astro";
 interface Props {
+ isTyre: boolean;
  ar: boolean;
  slug: string;
  price: number;
@@ -7,7 +9,7 @@ interface Props {
  fourOnly: boolean;
  productTitle: string;
 }
-const { ar, slug, price, branches, fourOnly, productTitle } = Astro.props;
+const { isTyre, ar, slug, price, branches, fourOnly, productTitle } = Astro.props;
 const tabbyBranches = (import.meta.env.PUBLIC_WEBSITE_TABBY_BRANCHES ?? "").split(",").map((id: string) => id.trim()).filter((id: string) => id === "dubai" || id === "sharjah");
 const orderSizes = fourOnly ? [4,8,12,16] : [1,2,4,8,12,16];
 const t = (a:string,b:string) => ar ? b : a;
@@ -17,10 +19,11 @@ const t = (a:string,b:string) => ar ? b : a;
   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 shrink-0"><path d="M6 7h12l2 13H4L6 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
   <span class="min-w-0 flex-1">
    <span class="block text-base font-black">{t("Place an order", "سجّل طلب شراء")}</span>
-   <span class="block text-xs font-semibold text-slate-800">{t("No payment now", "بدون دفع الآن")}</span>
+   <span class="block text-xs font-semibold text-slate-800">{isTyre ? t("Branch or mobile fitting · No payment now","تركيب في الفرع أو في موقعك · بدون دفع الآن") : t("No payment now", "بدون دفع الآن")}</span>
   </span>
   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0 transition-transform group-open/order:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
  </summary>
+ {isTyre && <p class="mt-3 px-2 text-base font-bold"><bdi>{productTitle}</bdi></p>}
  <p class="mt-3 px-2 text-sm text-slate-300">{t("No payment now. Your chosen branch will contact you to confirm stock, payment and fitting.", "لا يُخصم أي مبلغ الآن. يتواصل معك الفرع المختار لتأكيد التوفر والدفع وموعد التركيب.")}</p>
  <form hidden class="mt-4 space-y-3 px-2">
   <label class="block text-sm">{t("Branch", "الفرع")}<select name="branch" required class="mt-1 block w-full rounded-lg bg-slate-950 p-2">
@@ -34,6 +37,7 @@ const t = (a:string,b:string) => ar ? b : a;
   </select></label>
   <p id="website-order-quantity-hint" data-order-quantity-hint class="text-xs text-slate-300" role="status"></p>
   <a data-order-more hidden target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-amber-300 underline">{t("Need a different quantity? Ask this branch on WhatsApp", "تحتاج كمية مختلفة؟ استفسر من الفرع عبر واتساب")}</a>
+  {isTyre && <FittingChoice ar={ar} />}
   <label class="block text-sm">{t("Name", "الاسم")}<input name="name" required maxlength="80" minlength="2" autocomplete="name" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
   <label class="block text-sm">{t("WhatsApp number", "رقم واتساب")}<input name="phone" dir="ltr" type="tel" autocomplete="tel" required maxlength="25" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
   <label data-payment-choice hidden class="block text-sm">{t("Payment preference", "طريقة الدفع المفضّلة")}
@@ -58,6 +62,7 @@ const t = (a:string,b:string) => ar ? b : a;
  <p data-order-pdf-status class="mt-2 text-sm text-slate-300" role="status"></p>
 </details>
 <script>
+ import { fittingWindow, fittingLabel, uaePhone, type Fitting } from "../utils/fitting";
  import { createClient } from "@supabase/supabase-js";
  const db=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  for(const root of document.querySelectorAll<HTMLElement>("[data-website-order]")){
@@ -73,6 +78,35 @@ const t = (a:string,b:string) => ar ? b : a;
   if(!form||!btn||!status||!total||!units||!branchSelect||!hint||!more||!globalThis.crypto?.randomUUID)continue;
   const ar=root.dataset.lang==="ar";const id=crypto.randomUUID();
   const t=(en:string, arabic:string) => ar ? arabic : en;
+  const fit=form.querySelector<HTMLFieldSetElement>("[data-fitting]");
+  const day=fit?.querySelector<HTMLInputElement>('[name="day"]');
+  const time=fit?.querySelector<HTMLSelectElement>('[name="time"]');
+  const area=fit?.querySelector<HTMLInputElement>('[name="area"]');
+  const note=fit?.querySelector<HTMLElement>('[data-slot-hint]');
+  const mobile=()=>fit?.querySelector<HTMLInputElement>('[value="mobile"]')?.checked===true;
+  function updateFitting(){
+   if(!fit || !day || !time || !area || !note) return;
+   const atHome=mobile();
+   fit.querySelector<HTMLElement>("[data-area]")!.hidden=!atHome;
+   area.disabled=!atHome;
+   area.required=atHome;
+   const slots=fittingWindow(day.value);
+   day.min=slots.min;
+   day.max=slots.max;
+   const previous=time.value;
+   time.replaceChildren(new Option(day.value?t("Choose time","اختر الوقت"):t("Arrange later","بالتنسيق"),""),...slots.times.map(t=>new Option(t,t)));
+   time.value=slots.times.includes(previous)?previous:"";
+   time.disabled=!day.value || slots.times.length===0;
+   time.required=!!day.value;
+   const unavailable=!!day.value && !slots.times.length;
+   note.textContent=unavailable ? t("No more times for this date. Choose another day.","لا توجد أوقات متبقية في هذا اليوم. اختر يوماً آخر.")
+     :t("Your branch will confirm the appointment. Leave the date blank to arrange it later.","يؤكد الفرع الموعد معك. اترك التاريخ فارغاً للتنسيق لاحقاً.");
+   day.setCustomValidity(unavailable?note.textContent:"");
+  }
+  area?.addEventListener("input",()=>area.setCustomValidity(""));
+  day?.addEventListener("change",updateFitting);
+  fit?.querySelectorAll('[name="fitting"]').forEach(el=>el.addEventListener("change",()=>{updateFitting();show();}));
+  updateFitting();
   let busy=false;
   const cents=Math.round(Number(root.dataset.unit)*100);
   const quote=()=>cents*Number(units.value)/100;
@@ -80,7 +114,7 @@ const t = (a:string,b:string) => ar ? b : a;
   const validQuantity=()=>Boolean(branchSelect.value && units.value && allowed().includes(units.value));
   const show=()=>{
    const valid=validQuantity();
-   total.textContent=valid ? t(`Order total: AED ${quote().toFixed(2)}`, `الإجمالي: ${quote().toFixed(2)} درهم`) : "";
+   total.textContent=valid && mobile() ? t(`Tyres only: AED ${quote().toFixed(2)}`, `الإطارات فقط: ${quote().toFixed(2)} درهم`) : valid ? t(`Order total: AED ${quote().toFixed(2)}`, `الإجمالي: ${quote().toFixed(2)} درهم`) : "";
    btn.disabled=busy || !valid;
    const supportsTabby=branchSelect.selectedOptions[0]?.dataset.tabby==="true";
    if(!supportsTabby)payment.value="";
@@ -88,10 +122,11 @@ const t = (a:string,b:string) => ar ? b : a;
    payment.disabled=busy || !supportsTabby;
    tabbyHint.hidden=!supportsTabby || payment.value!=="tabby";
   };
+  const initialUnits=fit && new URLSearchParams(location.search).get("units")==="4" ? "4" : "";
   const updateBranch=()=>{
    const selected=branchSelect.selectedOptions[0];
    const quantities=allowed();
-   const previous=units.value;
+   const previous=units.value || initialUnits;
    units.replaceChildren(new Option(t("Choose quantity", "اختر الكمية"), ""), ...quantities.map(value=>new Option(value, value)));
    units.value=quantities.includes(previous) ? previous : "";
    units.disabled=!branchSelect.value || !quantities.length;
@@ -123,7 +158,7 @@ const t = (a:string,b:string) => ar ? b : a;
   const open=root.querySelector<HTMLAnchorElement>("[data-order-open]");
   const retry=root.querySelector<HTMLButtonElement>("[data-order-pdf-retry]");
   const pdfStatus=root.querySelector<HTMLElement>("[data-order-pdf-status]");
-  async function preparePdf(confirmed: {ref:string;product:string;units:number;unit:number;total:number;branch:string;customer:string;ar:boolean}) {
+  async function preparePdf(confirmed: {ref:string;product:string;units:number;unit:number;total:number;branch:string;customer:string;ar:boolean;fitting:Fitting|null}) {
    if (!download || !open || !downloads || !retry || !pdfStatus) return;
    retry.hidden=true;
    pdfStatus.textContent=ar?"جارٍ تجهيز الفاتورة الأولية…":"Preparing your pro forma PDF…";
@@ -145,12 +180,18 @@ const t = (a:string,b:string) => ar ? b : a;
   }
   form.addEventListener("submit",async e=>{
    e.preventDefault();if(busy||!validQuantity()||!form.reportValidity())return;
+   updateFitting();
+   if(area && mobile() && (area.value.trim().length<2 || !/[a-z0-9ء-ي]/i.test(area.value) || /[<>]/.test(area.value))){
+    area.setCustomValidity(t("Enter a valid area.","أدخل اسم المنطقة."));area.reportValidity();return;
+   }
+   if(!form.reportValidity())return;
+   const fitting:Fitting|null=fit?{mode:mobile()?"mobile":"branch",area:mobile()?area!.value.trim():null,day:day?.value||null,time:time?.value||null}:null;
    const wantsTabby=payment.value==="tabby" && !payment.disabled;
+   const v=new FormData(form);
    busy=true;show();
    status.textContent=ar?"جارٍ تسجيل الطلب…":"Submitting order…";
-   const v=new FormData(form);
-   const phone=String(v.get("phone")).replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c<="٩"?0x660:0x6f0))).replace(/[\s()+-]/g,"").replace(/^00971/,"971").replace(/^05/,"9715");
-   if(!/^9715\d{8}$/.test(phone)){busy=false;show();status.textContent=ar?"تحقق من رقم الجوال الإماراتي.":"Check your UAE mobile number.";return;}
+   const phone=uaePhone(String(v.get("phone")));
+   if(!phone){busy=false;show();status.textContent=ar?"تحقق من رقم الجوال الإماراتي.":"Check your UAE mobile number.";return;}
    const quantity=Number(units.value);
    const expected=quote();
    const branch=branchSelect.selectedOptions[0]?.textContent?.trim() ?? "";
@@ -158,8 +199,18 @@ const t = (a:string,b:string) => ar ? b : a;
    let saved=false;
    branchSelect.disabled=true;
    units.disabled=true;
+   if(fit)fit.disabled=true;
    try{
-    const {data,error}=await db.rpc(wantsTabby?"website_submit_order_v2":"website_submit_order",{...(wantsTabby?{p_preference:"tabby"}:{}),p_id:id,p_slug:root.dataset.slug,p_branch:v.get("branch"),p_units:quantity,p_name:customer,p_phone:phone,p_language:ar?"ar":"en",p_contact:v.get("contact")==="on",p_expected_total:expected});
+    const args={p_id:id,p_slug:root.dataset.slug,p_branch:v.get("branch"),p_units:quantity,p_name:customer,p_phone:phone,
+      p_language:ar?"ar":"en",p_contact:v.get("contact")==="on",p_expected_total:expected};
+    const {data,error}=fitting
+      ? await db.rpc("website_submit_order_v3",{...args,p_preference:wantsTabby?"tabby":null,p_fitting:fitting.mode,
+          p_area:fitting.area,p_day:fitting.day,p_time:fitting.time})
+      : await db.rpc(wantsTabby?"website_submit_order_v2":"website_submit_order",{...args,...(wantsTabby?{p_preference:"tabby"}:{})});
+    if(error?.message==="invalid_fitting"){
+      status.textContent=t("Check your area and choose a future time in the UAE.","تحقّق من المنطقة واختر موعداً قادماً بتوقيت الإمارات.");
+      return;
+    }
     if(error?.message==="item_unavailable"){
      status.textContent=t("This quantity could not be confirmed for this branch. Try another quantity or ask this branch on WhatsApp.", "تعذر تأكيد هذه الكمية في هذا الفرع. جرّب كمية أخرى أو استفسر من الفرع عبر واتساب.");
      return;
@@ -176,11 +227,12 @@ const t = (a:string,b:string) => ar ? b : a;
     if(error||typeof data!=="string"||!/^WEB-[A-F0-9]{32}$/.test(data))throw Error("request");
     saved=true;form.reset();form.hidden=true;
     status.textContent=wantsTabby
-     ? t(`Order ${data} received. Tabby requested; no payment was taken.`, `سُجّل الطلب ${data} وطُلِب الدفع عبر تابي. لم يُخصم أي مبلغ.`)
+     ? t(`Order ${data} received. Tabby requested. No payment was taken.`, `سُجّل الطلب ${data} وطُلِب الدفع عبر تابي. لم يُخصم أي مبلغ.`)
      : t(`Order ${data} received. No payment was taken.`, `سُجّل الطلب ${data}. لم يُخصم أي مبلغ.`);
-    void preparePdf({ ar, ref:data, product:root.dataset.product ?? "", units:quantity, unit:cents/100, total:expected, branch, customer });
+    if(fitting)status.textContent+=" "+fittingLabel(fitting,ar)+t(". Awaiting branch confirmation.",". بانتظار تأكيد الفرع.");
+    void preparePdf({ fitting, ar, ref:data, product:root.dataset.product ?? "", units:quantity, unit:cents/100, total:expected, branch, customer });
    }catch{ status.textContent=ar?"تعذر التسجيل. حدّث الصفحة للتحقق من السعر والتوفر أو تواصل عبر واتساب.":"Could not confirm the order. Retry, or check price and availability with the branch on WhatsApp.";}
-   finally{if(!saved){busy=false;branchSelect.disabled=false;units.disabled=!allowed().length;show();}}
+   finally{if(!saved){if(fit)fit.disabled=false;busy=false;branchSelect.disabled=false;units.disabled=!allowed().length;show();}}
   });
  }
 </script>

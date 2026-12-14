@@ -1,4 +1,6 @@
-type OrderSummary = { ar: boolean; ref: string; product: string; units: number; unit: number; total: number; branch: string; customer: string };
+import {fittingLabel, type Fitting} from "./fitting";
+
+type OrderSummary = { fitting?: Fitting | null; ar: boolean; ref: string; product: string; units: number; unit: number; total: number; branch: string; customer: string };
 
 const encoder = new TextEncoder();
 function a4(jpeg: Uint8Array<ArrayBuffer>, width: number, height: number): Blob {
@@ -72,10 +74,14 @@ export async function websiteOrderPdf(order: OrderSummary): Promise<Blob> {
   line(label("Product", "المنتج"), order.product, 591, true);
   line(label("Quantity × unit price", "الكمية × سعر الوحدة"), order.units + " × " + money(order.unit), 671, true);
   rect(54, 755, w - 108, 137, "#f3f3f4");
-  line(label("Order total · unpaid", "إجمالي الطلب · غير مدفوع"), money(order.total), 803, true);
+  line(order.fitting?.mode==="mobile" ? label("Tyres only · unpaid", "الإطارات فقط · غير مدفوع") : label("Order total · unpaid", "إجمالي الطلب · غير مدفوع"), money(order.total), 803, true);
   text(label("This is not a tax invoice or payment receipt.", "هذه ليست فاتورة ضريبية ولا إيصال دفع."), 950, { size: 20, weight: 700 });
   text(label("The branch will contact you to confirm stock, payment and fitting.", "سيتواصل معك الفرع لتأكيد التوفر والدفع والتركيب."), 991, { size: 18, fill: muted });
-  text("khalidamintyres.com", 1056, { size: 19, ltr: true });
+  if(order.fitting){
+    text(fittingLabel(order.fitting,ar), 1034, {size:18,weight:700});
+    text(order.fitting.mode==="mobile" ? label("Time and any mobile fee subject to confirmation.", "الموعد وأي رسوم للزيارة بانتظار التأكيد.") : label("Appointment subject to confirmation.", "الموعد بانتظار التأكيد."),1064,{size:16,fill:muted});
+  }
+  text("khalidamintyres.com", 1100, { size: 19, ltr: true });
   const photo = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Could not render summary")), "image/jpeg", 0.89));
   return a4(new Uint8Array(await photo.arrayBuffer()), canvas.width, canvas.height);
