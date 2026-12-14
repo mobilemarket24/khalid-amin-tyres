@@ -1,0 +1,134 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { business } from "../../data/business";
+import { repairs, workshopPath, type TextPair } from "../../data/dubaiWorkshop";
+import BranchReviews from "../BranchReviews.astro";
+import Enquiry from "./Enquiry.astro";
+import Icon from "./Icon.astro";
+interface Props { repair?: (typeof repairs)[number] }
+const {repair} = Astro.props;
+const ar = Astro.url.pathname.startsWith("/ar/");
+const t = (en:string, arabic:string) => ar ? arabic : en;
+const read = (text: TextPair) => text[ar ? 1 : 0];
+const root = (ar ? "/ar" : "") + workshopPath;
+const branch = business.branches.dubai;
+const heading = repair ? read(repair.heading) : t("Car service & repair","صيانة وإصلاح السيارات");
+const title = heading + t(" in Dubai | Al Quoz • Khalid Amin Tyres"," في دبي | القوز • خالد أمين");
+const description = repair ? read(repair.summary) : t(
+  "Ask our Al Quoz workshop in Dubai about engine, gearbox and A/C repairs, brakes, suspension, diagnostics or scheduled servicing. Get a quote on WhatsApp.",
+  "تواصل مع ورشتنا في القوز ١ بدبي لصيانة المحرك والقير والتعليق والفرامل والمكيّف وفحص الكمبيوتر والصيانة الدورية. اطلب السعر عبر واتساب."
+);
+const domain = "https://khalidamintyres.com";
+const url = domain + Astro.url.pathname;
+const schema = {
+  "@context":"https://schema.org", "@type":"Service", "@id":url+"#service", url,
+  name:title.split(" |")[0], serviceType:heading, description,
+  provider:{"@id":domain+"/#dubai-branch"}, areaServed:{"@type":"City",name:t("Dubai","دبي")},
+  ...(!repair && {hasOfferCatalog:{"@type":"OfferCatalog",name:heading,
+    itemListElement:repairs.map(r=>({"@type":"Offer",itemOffered:{"@type":"Service",name:read(r.heading),url:domain+root+r.slug+"/"}}))}})
+};
+---
+<BaseLayout lang={ar?"ar":"en"} title={title} description={description} image="/images/ferrari-service-bay.jpg.webp" preferPageMeta>
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")}></script>
+ <main class="workshop">
+  <section class="intro">
+   <div class="inside stage">
+    <div class="visual">
+     <div class="eyebrow"><Icon name="pin"/>{t("Dubai  /  Al Quoz 1","دبي  /  القوز ١")}</div>
+     <h1 class:list={{long:!!repair}}>{repair?heading:t("Car service","صيانة سيارتك")}<em>{t("in Al Quoz","في القوز")}</em></h1>
+     <p>{repair?description:t("Specialist care for German, luxury, Japanese and American cars.","ورشة متخصصة في صيانة السيارات الألمانية والفاخرة واليابانية والأمريكية.")}</p>
+     {!repair && <a class="browse" href="#services">{t("Browse all 8 services ↓","تصفّح الخدمات الثماني ↓")}</a>}
+     {repair && <a class="browse" href={root+"#services"}>{t("← All workshop services","جميع خدمات الورشة ←")}</a>}
+     <figure><img src="/images/ferrari-service-bay.jpg.webp" alt={t("Red Ferrari in a workshop bay","سيارة فيراري حمراء داخل الورشة")} width="382" height="510" fetchpriority="high"/></figure>
+    </div>
+    <Enquiry ar={ar} initial={repair?.slug}/>
+   </div>
+  </section>
+  {repair && <section class="inside guidance">
+    <div><p class="over">{t("Before your visit","قبل زيارتك")}</p><h2>{read(repair.question)}</h2><p>{read(repair.answer)}</p></div>
+    <aside><Icon name={repair.icon}/><h3>{t("Useful details for your quote","معلومات تساعدنا في التسعير")}</h3><p>{read(repair.prompt)}</p>
+      <a href="#workshop-quote">{t("Start your enquiry ↑","ابدأ طلبك ↑")}</a>
+    </aside>
+  </section>}
+  <section class="inside menu" id="services">
+   <p class="over">{t("Al Quoz workshop","ورشة القوز")}</p>
+   <h2>{repair?t("Explore other services","خدمات أخرى"):t("Car repairs & maintenance","إصلاح وصيانة السيارات")}</h2>
+   <div class="list">
+    {repairs.filter(r=>r.slug!==repair?.slug).map(r=>
+      <a href={root+r.slug+"/"}><Icon name={r.icon}/><span>{read(r.heading)}</span><b aria-hidden="true">{ar?"↖":"↗"}</b></a>
+    )}
+   </div>
+  </section>
+  <section class="inside expertise">
+    <div>
+      <p class="over">{t("Our specialisms","تخصصات الورشة")}</p>
+      <h2>{t("Which car do you drive?","ما نوع سيارتك؟")}</h2>
+      <h3>{t("German & luxury cars","السيارات الألمانية والفاخرة")}</h3>
+      <p>{t("Include the trim and engine if you know them. These help us identify the right parts and service requirements for your model.","اذكر الفئة ونوع المحرك إن أمكن لنتحقق من القطع المناسبة ومتطلبات الصيانة لموديل سيارتك.")}</p>
+      <h3>{t("Japanese & American cars","السيارات اليابانية والأمريكية")}</h3>
+      <p>{t("Tell us the model year, mileage and whether the car is GCC-spec or imported, if known. We’ll check the details before quoting.","اذكر سنة الصنع وقراءة العداد وما إذا كانت السيارة خليجية أو مستوردة إن أمكن. نراجع المواصفات قبل التسعير.")}</p>
+      <a href="#workshop-quote">{t("Tell us about your car ↑","أرسل مواصفات سيارتك ↑")}</a>
+    </div>
+    <div class="location">
+      <img src={business.images.dubaiNight} alt={t("Dubai branch at night","واجهة فرع دبي ليلاً")} width="600" height="330" loading="lazy"/>
+      <div><h3>{t("Visit us in Al Quoz 1","تفضل بزيارتنا في القوز ١")}</h3>
+      <p>{t("Al Manara Street, Al Quoz Industrial Area 1, Dubai","شارع المنارة، القوز الصناعية ١، دبي")}</p>
+      <div class="actions"><a href={"tel:+"+branch.whatsappNumber}><bdi dir="ltr">{branch.whatsappLocal}</bdi></a>
+      <a target="_blank" rel="noopener noreferrer" href={branch.mapUrl}>{t("Get directions ↗","الاتجاهات ↖")}</a></div></div>
+    </div>
+  </section>
+  <BranchReviews branch="dubai"/>
+ </main>
+</BaseLayout>
+<style>
+ @font-face{font-family:WorkshopDisplay;src:url(/fonts/kat-workshop/heading.woff) format('woff');font-display:swap;font-weight:700}
+ .workshop{background:#f6f5f1;color:#141519;--yellow:#ffca25}
+ .inside{width:min(1140px,91%);margin-inline:auto}
+ .intro{background:#0e0f10;color:#fff}
+ .stage{display:grid;grid-template-columns:1fr 1.08fr;gap:6%;align-items:stretch;padding-block:42px 54px}
+ .visual{min-width:0;display:flex;flex-direction:column;position:relative}
+ .eyebrow,.over{display:flex;gap:9px;align-items:center;text-transform:uppercase;font-size:.8rem;letter-spacing:1.6px;font-weight:800;color:var(--yellow)}
+ .eyebrow{margin-top:10px}.eyebrow :global(svg){width:19px}
+ h1{font:700 clamp(68px,7.5vw,104px)/.94 WorkshopDisplay,sans-serif;letter-spacing:-1px;margin:15px 0 18px;text-transform:uppercase}
+ h1.long{font-size:clamp(46px,5.1vw,72px)}
+ h1 em{display:block;font-style:normal;color:var(--yellow)}
+ .visual p{color:#d6d7d9;max-width:460px;font-size:1.065rem;line-height:1.6}
+ .browse{color:var(--yellow);margin-top:15px;font-weight:700;font-size:.94rem;width:fit-content}
+ .visual figure{position:relative;min-height:270px;flex:1;overflow:hidden;border-radius:0 0 14px 14px;margin-top:6px}
+ figure img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:50% 78%}
+ figure:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e0f10 0%,#0e0f10a6 13%,transparent 42%,transparent 80%,#0e0f1070)}
+ .menu,.expertise,.guidance{padding-block:48px;scroll-margin-top:78px}
+ .over{color:#775807;font-size:.76rem}.over:before{content:"";display:inline-block;height:3px;width:19px;background:#eeb500}
+ h2{font-size:clamp(1.8rem,3.1vw,2.6rem);line-height:1.22;font-weight:850;letter-spacing:-.035em;margin:10px 0 24px}
+ .list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .list a{display:grid;grid-template-columns:1fr 18px;align-items:center;padding:18px;background:#fff;border:1px solid #dcdbd6;gap:21px 7px;border-radius:13px;transition:background .2s;font-size:1.05rem;font-weight:bold;line-height:1.3}
+ .list a:hover,.list a:focus-visible{background:var(--yellow);outline-offset:2px}
+ .list b{grid-area:1/2;font-size:1.2rem}.list span{grid-column:1/-1;align-self:start}
+ .list :global(svg),aside :global(svg){width:30px;height:30px}
+ .expertise,.guidance{border-top:1px solid #d9d8d4;display:grid;grid-template-columns:1.05fr 1fr;gap:8%}
+ h3{font-size:1.2rem;font-weight:800;margin-block:21px 6px}
+ .expertise p:not(.over),.guidance p:not(.over){color:#484c50;line-height:1.72}
+ .expertise a,.guidance a{display:inline-block;font-weight:bold;text-decoration:underline;text-underline-offset:4px;margin-block-start:20px}
+ .location,aside{background:white;border:1px solid #dedcd8;border-radius:15px;overflow:hidden;align-self:center}
+ .location>div,aside{padding:23px}
+ .location img{object-fit:cover;object-position:50% 55%;width:100%;height:215px}
+ .location h3{margin-top:0}.actions{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+ :global(html[dir=rtl]) h1{font-family:inherit;font-size:clamp(42px,5.1vw,68px);line-height:1.37}
+ :global(html[dir=rtl]) h1.long{font-size:clamp(36px,4vw,54px)}
+ :global(html[dir=rtl]) :is(h1,h2,.eyebrow,.over){letter-spacing:0}
+ :global(html[dir=rtl]) h2{line-height:1.46}
+ @media(max-width:1000px){.stage{grid-template-columns:1fr 1.28fr;gap:4%}.list{grid-template-columns:repeat(2,1fr)}.visual p{font-size:1rem}}
+ @media(max-width:760px){
+  .stage,.expertise,.guidance{display:block}.stage{padding:0 0 25px}
+  .visual{padding:18px 0 20px;isolation:isolate}.visual p{font-size:14px;line-height:1.48;max-width:77%;color:#fff}
+  .visual h1,.visual h1.long{font-size:clamp(40px,10.8vw,64px);margin:9px 0 13px;max-width:81%}
+  .eyebrow{margin:0;font-size:.69rem;letter-spacing:1px}.browse{font-size:.83rem;margin-top:10px}
+  .visual figure{position:absolute;inset:0 -4.94%;margin:0;border-radius:0;z-index:-1;min-height:0}
+  .visual figure img{object-position:35% 73%}
+  figure:after{background:linear-gradient(90deg,#0e0f10 1%,#0e0f10df 29%,#0e0f1080 55%,transparent 98%),linear-gradient(0deg,#0e0f10 2%,transparent 68%,#0e0f1066)}
+  :global(html[dir=rtl]) figure:after{transform:scaleX(-1)}
+  :global(html[dir=rtl]) .visual h1,:global(html[dir=rtl]) .visual h1.long{font-size:clamp(28px,7.5vw,42px)}
+  .guidance,.menu,.expertise{padding-block:30px}.location,aside{margin-top:25px}
+  .list{gap:9px}.list a{padding:13px;font-size:.91rem}.list :global(svg){width:24px;height:24px}
+ }
+</style>

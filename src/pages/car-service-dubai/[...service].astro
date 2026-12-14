@@ -1,0 +1,12 @@
+---
+import WorkshopPage from "../../components/workshop/WorkshopPage.astro";
+import { repairs } from "../../data/dubaiWorkshop";
+
+export function getStaticPaths() {
+  return [
+    { params: { service: undefined }, props: { repair: undefined } },
+    ...repairs.map(repair => ({ params: { service: repair.slug }, props: { repair } })),
+  ];
+}
+---
+<WorkshopPage repair={Astro.props.repair} />

@@ -1,0 +1,224 @@
+---
+import { business } from "../../data/business";
+import { repairs, symptoms } from "../../data/dubaiWorkshop";
+import Icon from "./Icon.astro";
+interface Props {ar: boolean; initial?: string}
+const {ar,initial} = Astro.props;
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const maxYear=new Date().getUTCFullYear()+1;
+const branch=business.branches.dubai;
+---
+<section data-garage data-target={branch.whatsappNumber} id="workshop-quote" lang={ar?"ar":"en"} tabindex="-1">
+ <noscript><a href={"https://wa.me/"+branch.whatsappNumber}>{t("Ask the Dubai workshop on WhatsApp","تواصل مع ورشة دبي عبر واتساب")}</a></noscript>
+ <form hidden method="post" autocomplete="off">
+  <div class="steps"><div class="tag"></div><div class="meter" aria-hidden="true"><b></b><b></b><b></b></div></div>
+  <div data-step="1">
+   <h2>{t("What does your car need?","ماذا تحتاج سيارتك؟")}</h2>
+   <div class="seg">
+    <button type="button" data-mode="problem" aria-pressed={!initial}>{t("Describe a problem","عندي مشكلة")}</button>
+    <button type="button" data-mode="service" aria-pressed={!!initial}>{t("Choose a service","أعرف الخدمة")}</button>
+   </div>
+   <div class="options" data-list="problem" hidden={!!initial}>
+    {symptoms.map(([icon,en,arabic])=><button type="button" aria-pressed="false" data-option={icon}><Icon name={icon}/><span>{t(en,arabic)}</span></button>)}
+   </div>
+   <div class="options" data-list="service" hidden={!initial}>
+    {repairs.map(r=><button type="button" aria-pressed={r.slug===initial} data-option={r.slug} data-prompt={r.prompt[ar?1:0]}><Icon name={r.icon}/><span>{r.name[ar?1:0]}</span></button>)}
+   </div>
+   <div class="row">
+    <label>{t("Make & model","نوع السيارة والموديل")}
+     <input name="vehicle" dir="auto" required minlength="2" maxlength="70" placeholder={t("e.g. Nissan Patrol","مثلاً نيسان باترول")}/>
+    </label>
+    <label>{t("Model year","سنة الصنع")}
+     <select name="year" required>
+      <option value="">{t("Year","السنة")}</option>
+      {Array.from({length:maxYear-1979},(_,i)=><option>{maxYear-i}</option>)}
+      <option>{t("Earlier","أقدم")}</option>
+     </select>
+    </label>
+   </div>
+   <button type="submit" class="next">{t("Continue →","متابعة ←")}</button>
+  </div>
+  <div data-step="2" hidden>
+   <h2>{t("Plan your visit","خطط لزيارتك")}</h2>
+   <div class="summary"><div><b data-choice></b><p data-car dir="auto"></p></div>
+    <button type="button" data-back>{t("Edit","تعديل")}</button>
+   </div>
+   <label>{t("More details (optional)","تفاصيل إضافية (اختياري)")}<textarea name="note" dir="auto" maxlength="280"></textarea></label>
+   <label>{t("Preferred visit","موعد الزيارة المفضّل")}
+    <select name="visit">
+     <option value="">{t("Arrange with the workshop","بالتنسيق مع الورشة")}</option>
+     <option>{t("Morning","صباحاً")}</option><option>{t("Afternoon","بعد الظهر")}</option><option>{t("Evening","مساءً")}</option>
+    </select>
+   </label>
+   <button type="submit" class="next">{t("Review my request →","مراجعة طلبي ←")}</button>
+  </div>
+  <div data-step="3" hidden>
+   <h2>{t("Your workshop request","طلبك لورشة القوز")}</h2>
+   <div class="bubble" data-draft dir="auto"></div>
+   <button type="button" data-back>{t("Edit details","تعديل التفاصيل")}</button>
+   <button type="button" class="next" data-chat>{t("Open WhatsApp · Dubai","افتح واتساب دبي")}</button>
+   <p class="sub">{t("Press send in WhatsApp to share your message.","اضغط على إرسال داخل واتساب لمشاركة رسالتك.")}</p>
+   <details>
+    <summary>{t("Prefer the workshop to contact you?","تفضّل أن تتواصل الورشة معك؟")}</summary>
+    <fieldset disabled>
+     <label>{t("UAE mobile number","رقم جوال إماراتي")}<input dir="ltr" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="05X XXX XXXX" required /></label>
+     <label class="consent"><input type="checkbox" name="consent" required />{t("I agree that the Dubai workshop can contact me about this request.","أوافق على تواصل ورشة دبي معي بخصوص هذا الطلب.")}</label>
+     <button class="next" type="submit">{t("Request a callback","اطلب اتصالاً")}</button>
+    </fieldset>
+   </details>
+  </div>
+  <p class="sub" data-note>{t("No payment now. The workshop confirms pricing and visit time.","بدون دفع الآن. تؤكد الورشة السعر ووقت الزيارة معك.")}</p>
+  <p role="status" data-status></p>
+ </form>
+</section>
+<script>
+ import {uaePhone} from "../../utils/fitting";
+ const garage=document.querySelector<HTMLElement>("[data-garage]");
+ if(garage) setup(garage);
+ function setup(box:HTMLElement){
+  const ar=box.lang==="ar";
+  const t=(en:string,arabic:string)=>ar?arabic:en;
+  const form=box.querySelector("form")!;
+  const field=(name:string)=>form.querySelector<HTMLInputElement>('[name="'+name+'"]')!;
+  const vehicle=field("vehicle"),year=field("year"),visit=field("visit"),note=field("note"),phone=field("phone");
+  const status=box.querySelector<HTMLElement>("[data-status]")!;
+  const draft=box.querySelector<HTMLElement>("[data-draft]")!;
+  const contact=box.querySelector("details")!;
+  const request=box.querySelector("fieldset")!;
+  const modes=Array.from(box.querySelectorAll<HTMLButtonElement>("[data-mode]"));
+  const lists=Array.from(box.querySelectorAll<HTMLElement>("[data-list]"));
+  const buttons=Array.from(box.querySelectorAll<HTMLButtonElement>("[data-option]"));
+  const current=()=>buttons.find(b=>b.getAttribute("aria-pressed")==="true"&&!b.closest("[hidden]"));
+  let step=1,busy=false,finished=false;
+  let topic="",kind="",message="";
+  function track(event:string){
+   try{(window as any).gtag?.("event",event,{form_name:"dubai_workshop",branch:"dubai",language:box.lang,category:kind,topic});}catch{}
+  }
+  function changeStep(to:number){
+   step=to;
+   status.textContent="";
+   box.querySelectorAll<HTMLElement>("[data-step]").forEach(s=>s.hidden=Number(s.dataset.step)!==step);
+   box.querySelector<HTMLElement>(".tag")!.textContent=[
+    t("01  /  Your car","١  /  سيارتك"), t("02  /  Visit details","٢  /  تفاصيل الزيارة"),t("03  /  Review","٣  /  المراجعة")
+   ][step-1];
+   box.querySelectorAll(".meter b").forEach((el,i)=>el.classList.toggle("done",i<step));
+   contact.open=false;request.disabled=true;
+  }
+  function move(to:number){
+   changeStep(to);
+   box.focus({preventScroll:true});
+   if(box.getBoundingClientRect().top<78 || innerWidth<761)box.scrollIntoView({block:"start"});
+  }
+  modes.forEach(b=>b.addEventListener("click",()=>{
+   modes.forEach(m=>m.setAttribute("aria-pressed",String(m===b)));
+   lists.forEach(list=>list.hidden=list.dataset.list!==b.dataset.mode);
+   status.textContent="";
+  }));
+  buttons.forEach(b=>b.addEventListener("click",()=>{
+   b.parentElement!.querySelectorAll("button").forEach(el=>el.setAttribute("aria-pressed",String(el===b)));
+   status.textContent="";
+  }));
+  box.querySelectorAll("[data-back]").forEach(el=>el.addEventListener("click",()=>{if(!busy)move(step-1);}));
+  contact.addEventListener("toggle",()=>request.disabled=!contact.open||busy||finished||step!==3);
+  [vehicle,phone].forEach(el=>el.addEventListener("input",()=>el.setCustomValidity("")));
+  box.querySelector("[data-chat]")!.addEventListener("click",()=>{
+   if(busy||!message||step!==3)return;
+   window.open("https://wa.me/"+box.dataset.target+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
+   track("workshop_whatsapp_click");
+  });
+  form.addEventListener("submit",async e=>{
+   e.preventDefault();
+   if(busy||finished)return;
+   if(step===1){
+    const b=current();
+    if(!b){status.textContent=t("Choose a problem or service.","اختر المشكلة أو الخدمة.");return;}
+    if(vehicle.value.trim().length<2||/[<>]/.test(vehicle.value)){
+     vehicle.setCustomValidity(t("Enter your car make and model.","أدخل نوع السيارة والموديل."));vehicle.reportValidity();return;
+    }
+    kind=b.closest<HTMLElement>("[data-list]")!.dataset.list!;
+    topic=b.dataset.option!;
+    box.querySelector("[data-choice]")!.textContent=b.innerText.trim();
+    box.querySelector("[data-car]")!.textContent=vehicle.value.trim()+" · "+year.value;
+    note.placeholder=b.dataset.prompt||t("When did the problem start?","متى ظهرت المشكلة؟");
+    move(2);
+    track("workshop_vehicle_completed");
+   }else if(step===2){
+    message=[t("Hello, Khalid Amin Tyres in Al Quoz.","مرحباً فريق خالد أمين في القوز،"),
+      vehicle.value.trim()+" · "+year.value, box.querySelector("[data-choice]")!.textContent,
+      note.value.trim(),visit.value?t("Preferred visit — ","موعد مقترح — ")+visit.value:"",
+      t("Please confirm availability, expected cost and a suitable time.","يرجى تأكيد التوفر والتكلفة المتوقعة والوقت المناسب.")].filter(Boolean).join("\n");
+    draft.textContent=message; move(3); track("workshop_request_review");
+   }else if(step===3 && contact.open && !request.disabled && field("consent").checked){
+    const number=uaePhone(phone.value);
+    if(!number){phone.setCustomValidity(t("Enter a UAE mobile number.","أدخل رقم جوال إماراتياً صحيحاً."));phone.reportValidity();return;}
+    busy=true;
+    request.disabled=true;
+    box.querySelectorAll<HTMLButtonElement>("button").forEach(b=>b.disabled=true);
+    status.textContent=t("Sending…","جارٍ الإرسال…");
+    try {
+     const {createClient}=await import("@supabase/supabase-js");
+     const db=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+      {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+     const {error}=await db.from("leads").insert({
+      phone:number,whatsapp:number,branch_id:"dubai",lead_type:"service",status:"new",priority:"normal",
+      language:box.lang,source_page:location.pathname,message:t("Dubai workshop · Callback requested","ورشة دبي · طلب اتصال")+"\n"+message
+     }).abortSignal(AbortSignal.timeout(12000));
+     if(error)throw error;
+     finished=true;form.reset();
+     box.querySelector<HTMLElement>('[data-step="3"]')!.hidden=true;
+     box.querySelector<HTMLElement>("[data-note]")!.hidden=true;
+     status.textContent=t("Request received. The Dubai workshop will contact you to confirm the visit.","تم استلام طلبك. ستتواصل معك ورشة دبي لتأكيد الزيارة.");
+     track("generate_lead");
+    }catch{
+     status.textContent=t("We couldn't confirm receipt. You can still contact the Dubai workshop on WhatsApp.","تعذر تأكيد استلام الطلب. يمكنك متابعة الطلب عبر واتساب دبي.");
+    }finally{
+     busy=false;
+     if(!finished){
+      request.disabled=!contact.open;
+      box.querySelectorAll<HTMLButtonElement>("button").forEach(b=>b.disabled=false);
+     }
+    }
+   }
+  });
+  changeStep(1);form.hidden=false;
+ }
+</script>
+<style>
+ section{background:white;color:#151618;padding:30px 32px;border-radius:18px;box-shadow:0 16px 48px #0002;min-width:0;scroll-margin-top:104px;align-self:start;--line:#d8d9dc;--muted:#525960}
+ section:focus{outline:0}
+ button,summary{cursor:pointer}
+ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ad8000;outline-offset:2px}
+ button:disabled{opacity:.55;cursor:wait}
+ [hidden]{display:none!important}
+ .steps,.tag,.meter,.summary,.next,.seg,.options button,.consent{display:flex;align-items:center}
+ .steps,.summary{justify-content:space-between;gap:12px}
+ .tag{font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;font-size:12px;gap:8px;color:#775807}
+ .tag:before{content:"";width:20px;height:3px;background:var(--yellow)}
+ .meter{gap:5px}.meter b{width:20px;height:5px;border-radius:3px;background:#e1e2e2}.meter .done{background:var(--yellow)}
+ h2{font-size:clamp(25px,2.3vw,33px);line-height:1.24;letter-spacing:-1px;margin:12px 0 18px;font-weight:850}
+ .seg{border-radius:10px;padding:4px;gap:5px;background:#efefed}
+ .seg button{border-radius:7px;min-height:42px;font-size:14px;font-weight:bold;color:#555961;flex:1}
+ .seg button[aria-pressed=true]{background:#191a1d;color:white}
+ .options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 20px}
+ .options button{gap:10px;font-size:14px;text-align:start;font-weight:bold;border:1px solid var(--line);min-height:57px;border-radius:10px;padding:9px 12px;line-height:1.3}
+ .options :global(svg){flex-shrink:0}
+ .options button:hover{background:#f7f6f3}.options button[aria-pressed=true]{background:#fff6db;box-shadow:inset 0 0 0 1px #e4ac0c;border-color:#e4ac0c}
+ .row{gap:12px;display:grid;grid-template-columns:minmax(0,1fr) 30%}
+ label{font-weight:700;font-size:13px;display:block;min-width:0}
+ input:not([type=checkbox]),textarea,select{display:block;border:1px solid #ccced1;border-radius:8px;background:white;min-height:46px;padding:10px;width:100%;margin-top:6px;font-weight:400;font-size:16px}
+ textarea{min-height:110px;resize:vertical;margin-bottom:15px}
+ .next{border-radius:9px;background:var(--yellow);color:#101010;width:100%;min-height:54px;justify-content:center;gap:12px;font-weight:bold;margin-top:20px}.next:hover{background:#ffd75c}
+ .sub{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
+ [data-status]:not(:empty){background:#fff3cc;color:#4e3900;border-radius:9px;margin-top:15px;padding:15px;font-weight:bold}
+ .summary{background:#f5f5f3;padding:17px;border-radius:10px;margin-bottom:22px;overflow-wrap:anywhere}
+ .summary p{font-size:14px;color:#444;margin-top:5px}
+ .bubble{background:#f0f4ef;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;line-height:1.7;margin-bottom:12px}
+ [data-back],summary{font-size:14px;text-decoration:underline;text-underline-offset:4px;font-weight:700;padding:8px 0}
+ details{margin-top:18px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ fieldset{margin-top:12px}.consent{gap:10px;margin-top:15px;cursor:pointer}.consent input{width:18px;height:18px;flex-shrink:0;accent-color:#111}
+ :lang(ar):is(.tag,h2){letter-spacing:0;line-height:1.5}
+ :lang(ar).options button{line-height:1.5}
+ @media(max-width:1000px){section{padding:23px 18px}.options button{font-size:13px;padding:9px 7px;gap:7px}.options :global(svg){width:21px}}
+ @media(max-width:760px){section{padding:22px 16px 18px;border-radius:15px}.tag{font-size:11px}.seg button{font-size:13px}.row{grid-template-columns:1fr 31%;gap:8px}.sub{font-size:12px}h2{margin:10px 0 14px;font-size:24px}.options{margin-block:11px 14px;gap:7px}.options button{min-height:49px;padding-block:6px}.next{font-size:15px;margin-top:16px}}
+ @media(max-width:380px){.options button{font-size:12px;gap:5px}.options :global(svg){width:18px}label{font-size:12px}section{padding:19px 13px}.seg button{font-size:12px}}
+</style>

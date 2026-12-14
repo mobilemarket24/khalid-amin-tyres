@@ -76,6 +76,7 @@ const navGroups: NavGroup[] = isAr
       { labelKey: "header_ar_nav_home", fallbackLabel: "الرئيسية", href: "/ar/" },
       { labelKey: "header_ar_nav_tyres", fallbackLabel: "الإطارات", href: "/ar/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
       { labelKey: "header_ar_nav_rims", fallbackLabel: "الجنوط", href: "/ar/rims/", brandType: "rims" },
+      { labelKey: "header_ar_nav_workshop", fallbackLabel: "صيانة السيارات", href: "/car-service-dubai/" },
       { labelKey: "header_ar_nav_services", fallbackLabel: "الخدمات", href: "/ar/#services", children: serviceLinks },
       { labelKey: "header_ar_nav_branches", fallbackLabel: "الفروع", href: "/ar/#branches", children: branchLinks },
       { labelKey: "header_ar_nav_faq", fallbackLabel: "الأسئلة", href: "/ar/#faq" },
@@ -85,6 +86,7 @@ const navGroups: NavGroup[] = isAr
       { labelKey: "header_nav_home", fallbackLabel: "Home", href: "/" },
       { labelKey: "header_nav_tyres", fallbackLabel: "Tyres", href: "/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
       { labelKey: "header_nav_rims", fallbackLabel: "Rims", href: "/rims/", brandType: "rims" },
+      { labelKey: "header_nav_workshop", fallbackLabel: "Car Service", href: "/car-service-dubai/" },
       { labelKey: "header_nav_services", fallbackLabel: "Services", href: "/#services", children: serviceLinks },
       { labelKey: "header_nav_branches", fallbackLabel: "Branches", href: "/#branches", children: branchLinks },
       { labelKey: "header_nav_faq", fallbackLabel: "FAQ", href: "/#faq" },
@@ -128,7 +130,7 @@ const text = isAr
       <a href={homeUrl} class="flex items-center gap-3">
         <BrandLogo />
 
-        <div class="hidden sm:block">
+        <div class="hidden sm:block lg:hidden min-[71.25rem]:block">
           <DynamicSiteText
             textKey={text.logoKey}
             fallback={text.logoFallback}
@@ -145,7 +147,7 @@ const text = isAr
         </div>
       </a>
 
-      <nav class="hidden items-center gap-1 lg:flex">
+      <nav class="hidden items-center gap-1 whitespace-nowrap lg:flex">
         {
           navGroups.map((item) =>
             (item.children || item.brandType === "rims") ? (
@@ -153,7 +155,7 @@ const text = isAr
                 <a
                   href={localizePath(item.href, isAr)}
                   data-rim-menu-primary={item.brandType === "rims" ? "desktop" : undefined}
-                  class="flex items-center gap-1 rounded-xl px-3 py-3 text-sm font-black text-slate-200 transition hover:bg-white/10 hover:text-amber-300 xl:px-4"
+                  class="flex items-center gap-1 rounded-xl px-2 py-3 text-sm font-black text-slate-200 transition hover:bg-white/10 hover:text-amber-300 xl:px-3"
                 >
                   <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
                   <span class="text-[10px] opacity-70 transition group-hover:rotate-180">▾</span>
@@ -189,7 +191,7 @@ const text = isAr
             ) : (
               <a
                 href={localizePath(item.href, isAr)}
-                class="rounded-xl px-3 py-3 text-sm font-black text-slate-200 transition hover:bg-white/10 hover:text-amber-300 xl:px-4"
+                class="rounded-xl px-2 py-3 text-sm font-black text-slate-200 transition hover:bg-white/10 hover:text-amber-300 xl:px-3"
               >
                 <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
               </a>

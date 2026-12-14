@@ -1,4 +1,5 @@
 // English public paths are unprefixed. Only these route families have an Arabic counterpart.
+const workshopPath = /^\/car-service-dubai\/(?:[a-z-]+\/)?$/;
 const catalogPath = /^\/(?:products|tyres|rims)\/[^/]+\/$/;
 const localServicePath = /^\/(?:tyres|rims|wheel-alignment|wheel-balancing)-(?:dubai|sharjah)\/$/;
 
@@ -6,7 +7,7 @@ export function getLocalizedRoutes(pathname: string) {
   const normalized = pathname.endsWith("/") ? pathname : pathname + "/";
   const isAr = normalized.startsWith("/ar/");
   const en = isAr ? normalized.slice(3) : normalized;
-  if (en !== "/" && en !== "/rims/" && en !== "/tyre-results/" && en !== "/car-battery-dubai/" && en !== "/mobile-tyre-fitting-sharjah/" && en !== "/mobile-tyre-fitting-dubai/" && !catalogPath.test(en) && !localServicePath.test(en)) return null;
+  if (en !== "/" && en !== "/rims/" && en !== "/tyre-results/" && en !== "/car-battery-dubai/" && en !== "/mobile-tyre-fitting-sharjah/" && en !== "/mobile-tyre-fitting-dubai/" && !workshopPath.test(en) && !catalogPath.test(en) && !localServicePath.test(en)) return null;
   return { en, ar: "/ar" + en, current: normalized, isAr };
 }
 
