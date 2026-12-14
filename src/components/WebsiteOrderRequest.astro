@@ -1,5 +1,6 @@
 ---
 import FittingChoice from "./FittingChoice.astro";
+import { aed, defaultQuantity, orderQuantities, orderQuote, paymentText } from "../utils/tabbyEstimate";
 interface Props {
  isTyre: boolean;
  ar: boolean;
@@ -10,47 +11,114 @@ interface Props {
  productTitle: string;
 }
 const { isTyre, ar, slug, price, branches, fourOnly, productTitle } = Astro.props;
-const tabbyBranches = (import.meta.env.PUBLIC_WEBSITE_TABBY_BRANCHES ?? "").split(",").map((id: string) => id.trim()).filter((id: string) => id === "dubai" || id === "sharjah");
-const orderSizes = fourOnly ? [4,8,12,16] : [1,2,4,8,12,16];
 const t = (a:string,b:string) => ar ? b : a;
+const enabled = (import.meta.env.PUBLIC_WEBSITE_TABBY_BRANCHES ?? "").split(",").map((s:string)=>s.trim());
+const options = branches.map(b => ({...b,tabby: ["sharjah","dubai"].includes(b.id) && enabled.includes(b.id)}));
+const first = options.find(b=>b.stock !== null && b.stock>=4) ??
+              options.find(b=>orderQuantities(b.stock,fourOnly).length) ?? options[0];
+const sizes = orderQuantities(first.stock,fourOnly);
+const initial = defaultQuantity(sizes);
+const quote = orderQuote(Math.round(price * 100),initial,first,fourOnly);
+const check = t("Confirm stock first","أكّد التوفر أولاً");
+const disclaimer = t("Estimate only. Tabby confirms eligibility, dates and any fees.","المبالغ تقديرية. تحدّد تابي الأهلية ومواعيد الدفع وأي رسوم قد تنطبق.");
+const needsCheck = t("The branch will confirm the quantity before arranging a payment link.","سيؤكد الفرع توفر الكمية قبل ترتيب رابط الدفع.");
+const learn = t("View estimated payments","عرض الدفعات التقديرية");
+const review = t("Review order","مراجعة الطلب");
+const stockRequest = t("Request a stock check","طلب التحقق من التوفر");
+const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","الدفعة الثالثة","الدفعة الرابعة"] : ["First payment","Second payment","Third payment","Fourth payment"];
 ---
-<details id="order" style="scroll-margin-top:110px" data-website-order data-slug={slug} data-product={productTitle} data-unit={price} data-lang={ar ? "ar" : "en"} class="group/order mt-4 rounded-2xl border border-white/15 bg-white/5 p-1.5 open:pb-3">
- <summary data-place-order class="flex min-h-14 w-full cursor-pointer list-none items-center gap-3 rounded-xl bg-amber-400 px-4 py-3 text-slate-950 shadow-lg shadow-amber-950/25 transition hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 [&::-webkit-details-marker]:hidden">
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 shrink-0"><path d="M6 7h12l2 13H4L6 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
-  <span class="min-w-0 flex-1">
-   <span class="block text-base font-black">{t("Place an order", "سجّل طلب شراء")}</span>
-   <span class="block text-xs font-semibold text-slate-800">{isTyre ? t("Branch or mobile fitting · No payment now","تركيب في الفرع أو في موقعك · بدون دفع الآن") : t("No payment now", "بدون دفع الآن")}</span>
-  </span>
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0 transition-transform group-open/order:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
- </summary>
- {isTyre && <p class="mt-3 px-2 text-base font-bold"><bdi>{productTitle}</bdi></p>}
- <p class="mt-3 px-2 text-sm text-slate-300">{t("No payment now. Your chosen branch will contact you to confirm stock, payment and fitting.", "لا يُخصم أي مبلغ الآن. يتواصل معك الفرع المختار لتأكيد التوفر والدفع وموعد التركيب.")}</p>
- <form hidden class="mt-4 space-y-3 px-2">
-  <label class="block text-sm">{t("Branch", "الفرع")}<select name="branch" required class="mt-1 block w-full rounded-lg bg-slate-950 p-2">
-   <option value="">{t("Choose branch", "اختر الفرع")}</option>
-   {branches.map(({id, label, stock, whatsapp}) => <option value={id}
-     data-allowed-units={(stock === null ? orderSizes : orderSizes.filter(u => u <= stock)).join(",")}
-     data-tabby={String(tabbyBranches.includes(id))} data-stock-known={String(stock !== null)} data-order-whatsapp={whatsapp}>{label}</option>)}
-  </select></label>
-  <label class="block text-sm">{t(fourOnly ? "Number of rims" : "Quantity", fourOnly ? "عدد الجنوط" : "الكمية")}<select name="units" required disabled aria-describedby="website-order-quantity-hint" class="mt-1 block w-full rounded-lg bg-slate-950 p-2">
-   <option value="">{t("Choose quantity", "اختر الكمية")}</option>
-  </select></label>
-  <p id="website-order-quantity-hint" data-order-quantity-hint class="text-xs text-slate-300" role="status"></p>
-  <a data-order-more hidden target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-amber-300 underline">{t("Need a different quantity? Ask this branch on WhatsApp", "تحتاج كمية مختلفة؟ استفسر من الفرع عبر واتساب")}</a>
-  {isTyre && <FittingChoice ar={ar} />}
-  <label class="block text-sm">{t("Name", "الاسم")}<input name="name" required maxlength="80" minlength="2" autocomplete="name" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
-  <label class="block text-sm">{t("WhatsApp number", "رقم واتساب")}<input name="phone" dir="ltr" type="tel" autocomplete="tel" required maxlength="25" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
-  <label data-payment-choice hidden class="block text-sm">{t("Payment preference", "طريقة الدفع المفضّلة")}
-   <select name="payment_preference" disabled class="mt-1 block w-full rounded-lg bg-slate-950 p-2" aria-describedby="website-order-tabby-hint">
-    <option value="">{t("Arrange payment with the branch", "ترتيب الدفع مع الفرع")}</option>
-    <option value="tabby">{t("Request a Tabby payment link", "طلب رابط دفع من تابي")}</option>
-   </select>
-  </label>
-  <p id="website-order-tabby-hint" data-tabby-hint hidden class="text-xs text-slate-300">{t("No extra charge or payment now. After stock is confirmed, Tabby can send the link by SMS to the mobile number above. Subject to Tabby approval.", "لا رسوم إضافية ولا دفع الآن. بعد تأكيد التوفر، يمكن أن ترسل تابي رابط الدفع برسالة نصية إلى رقم الجوال أعلاه. يخضع الدفع لموافقة تابي.")}</p>
-  <p data-order-total class="text-lg font-black text-amber-300"></p>
-  <label class="flex items-start gap-2 text-sm"><input name="contact" type="checkbox" required />{t("Contact me on WhatsApp about this order.", "أوافق على التواصل عبر واتساب بشأن هذا الطلب.")}</label>
-  <button class="rounded-xl bg-amber-400 px-4 py-2 font-black text-slate-950 disabled:opacity-50" type="submit" disabled>{t("Submit unpaid order", "إرسال الطلب دون دفع")}</button>
+<section id="order" class="kat-order" data-website-order data-slug={slug} data-product={productTitle}
+  data-unit={price} data-lang={ar ? "ar" : "en"} data-four-only={String(fourOnly)} data-stores={JSON.stringify(options)}>
+ <form autocomplete="on" method="post">
+  <fieldset data-selection disabled>
+   <legend>{t("Choose a branch","اختر الفرع")}</legend>
+   <div class="kat-options">
+    {options.map(({id,label})=><label>
+     <input type="radio" name="branch" value={id} checked={id===first.id} required />
+     <span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      {label}
+     </span>
+    </label>)}
+   </div>
+   <div class="kat-quantity">
+    <strong id="kat-qty-label">{t(fourOnly?"Number of rims":"Quantity",fourOnly?"عدد الجنوط":"الكمية")}</strong>
+    <div class="kat-options" role="group" aria-labelledby="kat-qty-label">
+     {orderQuantities(null,fourOnly).map(n=><label hidden={!sizes.includes(n)}>
+      <input name="units" type="radio" value={n} checked={n===initial} disabled={!sizes.includes(n)} required />
+      <span>{n}</span>
+     </label>)}
+    </div>
+   </div>
+   <div class="kat-amount" aria-live="polite" aria-atomic="true">
+    <span data-order-label>{t("Order total","إجمالي الطلب")}</span>
+    <bdi data-order-total>{quote && !quote.check ? aed(quote.total,ar) : t("Check first","تحقّق أولاً")}</bdi>
+   </div>
+   <button class="kat-promo" hidden={!first.tabby || !quote} type="button" data-promo aria-haspopup="dialog" aria-controls="kat-payments">
+    <span class="kat-line">
+     <strong data-plan-text>{quote?.payments ? paymentText(quote.payments,ar) : check}</strong>
+     <img src="/images/tabby-badge.svg" width="74" height="29" alt={t("Tabby","تابي")} />
+    </span>
+    <span data-plan-info>{quote?.check ? needsCheck : disclaimer}</span>
+    <span class="kat-link" data-plan-cta>{quote?.check?t("How it works","كيف يتم الدفع؟"):learn}</span>
+   </button>
+   <p data-order-quantity-hint role="status" hidden></p>
+   <a data-order-more hidden target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-amber-300 underline">{t("Ask the branch about this quantity on WhatsApp","استفسر عن هذه الكمية عبر واتساب")}</a>
+  </fieldset>
+  <details class="group/order" data-review>
+   <summary data-place-order class="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-xl bg-amber-400 px-4 py-3 text-slate-950 hover:bg-amber-300 [&::-webkit-details-marker]:hidden">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 shrink-0"><path d="M6 7h12l2 13H4L6 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+    <span class="min-w-0 flex-1">
+     <strong data-review-label class="block text-base font-black">{quote?.check ? stockRequest : review}</strong>
+     <span class="block text-xs font-semibold text-slate-800">{isTyre ? t("Branch or mobile fitting · No payment now","تركيب في الفرع أو في موقعك · بدون دفع الآن") : t("No payment now","بدون دفع الآن")}</span>
+    </span>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0 transition-transform group-open/order:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
+   </summary>
+   <div data-fields hidden class="mt-4 space-y-3">
+    <p class="font-bold"><bdi>{productTitle}</bdi></p>
+    <p data-review-summary class="text-sm font-bold text-amber-300"></p>
+    <p class="text-sm text-slate-300">{t("The branch will contact you to confirm availability and payment. No payment is taken on this site.","سيتواصل معك الفرع لتأكيد التوفر والدفع. لا يُخصم أي مبلغ عبر الموقع.")}</p>
+    {isTyre && <FittingChoice ar={ar} />}
+    <label class="block text-sm">{t("Name","الاسم")}<input name="name" required maxlength="80" minlength="2" autocomplete="name" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
+    <label class="block text-sm">{t("WhatsApp number","رقم واتساب")}<input name="phone" dir="ltr" type="tel" autocomplete="tel" required maxlength="25" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
+    <fieldset data-payment-choice hidden disabled>
+     <legend>{t("Payment preference","طريقة الدفع المفضّلة")}</legend>
+     <div class="kat-method">
+      <label><input type="radio" name="payment_preference" value="tabby" checked={first.tabby} aria-describedby="kat-terms"/>
+       <strong>{t("Request a Tabby link","طلب رابط دفع من تابي")}</strong>
+       <img src="/images/tabby-badge.svg" width="58" height="23" alt="" />
+      </label>
+      <div data-tabby-hint>
+       <button type="button" class="kat-link" data-breakdown aria-haspopup="dialog" aria-controls="kat-payments">{learn}</button>
+       <p id="kat-terms">{t("Once stock is confirmed, the branch can arrange a payment link by SMS. Tabby confirms approval, dates and any fees. We add no surcharge.","بعد تأكيد التوفر، يمكن للفرع ترتيب إرسال رابط الدفع برسالة نصية. تحدّد تابي الموافقة والمواعيد وأي رسوم. لا يضيف المتجر رسوماً.")}</p>
+      </div>
+     </div>
+     <div class="kat-method"><label><input name="payment_preference" type="radio" value="" checked={!first.tabby}/>{t("Arrange payment with the branch","ترتيب الدفع مع الفرع")}</label></div>
+    </fieldset>
+    <label class="flex items-start gap-2 text-sm"><input name="contact" type="checkbox" required />{t("Contact me on WhatsApp about this order.","أوافق على التواصل عبر واتساب بشأن هذا الطلب.")}</label>
+    <button class="w-full rounded-xl bg-amber-400 px-4 py-3 font-black text-slate-950 disabled:opacity-50" type="submit" disabled>{t("Submit unpaid order","إرسال الطلب دون دفع")}</button>
+    <a data-other-qty hidden target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-amber-300 underline">{t("Need a different quantity? Ask the branch on WhatsApp","تحتاج كمية مختلفة؟ تواصل مع الفرع عبر واتساب")}</a>
+   </div>
+   <noscript>{t("Use WhatsApp below to contact the branch.","تواصل مع الفرع عبر واتساب أدناه.")}</noscript>
+  </details>
  </form>
+ <dialog id="kat-payments" aria-labelledby="kat-title">
+  <div class="kat-line">
+   <img src="/images/tabby-badge.svg" alt={t("Tabby","تابي")} width="76" height="30"/>
+   <button type="button" data-close aria-label={t("Close","إغلاق")}>×</button>
+  </div>
+  <h2 id="kat-title">{t("Estimated payments","الدفعات التقديرية")}</h2>
+  <p><bdi>{productTitle}</bdi></p>
+  <p data-plan-summary></p>
+  <div data-schedule>
+   <ol>{steps.map((step,i)=><li><span style={'--fill:'+(i+1)*25+'%'}></span>{step}<bdi data-instalment></bdi></li>)}</ol>
+   <div class="kat-line kat-sum"><span data-sum-label></span><bdi data-sum></bdi></div>
+   <p>{disclaimer}</p>
+   <p data-visit hidden>{t("Any mobile fitting fee is quoted separately.","تُحدّد أي رسوم للتركيب المتنقل بشكل منفصل.")}</p>
+  </div>
+  <p data-plan-explain>{t("Choose a Tabby link when you review your order. After stock is confirmed, your branch can arrange an SMS link. Review the final terms before paying.","اختر رابط تابي عند مراجعة الطلب. بعد تأكيد التوفر، يمكن للفرع ترتيب إرسال الرابط برسالة نصية. راجع الشروط النهائية قبل الدفع.")}</p>
+  <button type="button" data-continue></button>
+ </dialog>
  <p data-order-status class="mt-2 [overflow-wrap:anywhere] text-sm text-slate-300" role="status"></p>
  <div data-order-downloads hidden class="mt-3">
   <div class="flex flex-wrap items-center gap-3">
@@ -60,187 +128,68 @@ const t = (a:string,b:string) => ar ? b : a;
  </div>
  <button data-order-pdf-retry type="button" hidden class="mt-3 text-sm font-semibold text-amber-300 underline">{t("Retry PDF download", "أعد محاولة تنزيل الملف")}</button>
  <p data-order-pdf-status class="mt-2 text-sm text-slate-300" role="status"></p>
-</details>
+</section>
 <script>
- import { fittingWindow, fittingLabel, uaePhone, type Fitting } from "../utils/fitting";
  import { createClient } from "@supabase/supabase-js";
+ import { setupWebsiteOrder } from "../utils/websiteOrder";
  const db=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  for(const root of document.querySelectorAll<HTMLElement>("[data-website-order]")){
-  const form=root.querySelector("form");const btn=form?.querySelector("button");
-  const status=root.querySelector("[data-order-status]");const total=root.querySelector("[data-order-total]");const units=form?.querySelector<HTMLSelectElement>('[name="units"]');
-  const branchSelect=form?.querySelector<HTMLSelectElement>('[name="branch"]');
-  const payment=form?.querySelector<HTMLSelectElement>('[name="payment_preference"]');
-  const paymentChoice=form?.querySelector<HTMLElement>("[data-payment-choice]");
-  const tabbyHint=form?.querySelector<HTMLElement>("[data-tabby-hint]");
-  if(!payment||!paymentChoice||!tabbyHint)continue;
-  const setLabel=document.querySelector<HTMLElement>("[data-tyre-set]");
-  const hint=form?.querySelector("[data-order-quantity-hint]");
-  const more=form?.querySelector<HTMLAnchorElement>("[data-order-more]");
-  if(!form||!btn||!status||!total||!units||!branchSelect||!hint||!more||!globalThis.crypto?.randomUUID)continue;
-  const ar=root.dataset.lang==="ar";const id=crypto.randomUUID();
-  const t=(en:string, arabic:string) => ar ? arabic : en;
-  const fit=form.querySelector<HTMLFieldSetElement>("[data-fitting]");
-  const day=fit?.querySelector<HTMLInputElement>('[name="day"]');
-  const time=fit?.querySelector<HTMLSelectElement>('[name="time"]');
-  const area=fit?.querySelector<HTMLInputElement>('[name="area"]');
-  const note=fit?.querySelector<HTMLElement>('[data-slot-hint]');
-  const mobile=()=>fit?.querySelector<HTMLInputElement>('[value="mobile"]')?.checked===true;
-  function updateFitting(){
-   if(!fit || !day || !time || !area || !note) return;
-   const atHome=mobile();
-   fit.querySelector<HTMLElement>("[data-area]")!.hidden=!atHome;
-   area.disabled=!atHome;
-   area.required=atHome;
-   const slots=fittingWindow(day.value);
-   day.min=slots.min;
-   day.max=slots.max;
-   const previous=time.value;
-   time.replaceChildren(new Option(day.value?t("Choose time","اختر الوقت"):t("Arrange later","بالتنسيق"),""),...slots.times.map(t=>new Option(t,t)));
-   time.value=slots.times.includes(previous)?previous:"";
-   time.disabled=!day.value || slots.times.length===0;
-   time.required=!!day.value;
-   const unavailable=!!day.value && !slots.times.length;
-   note.textContent=unavailable ? t("No more times for this date. Choose another day.","لا توجد أوقات متبقية في هذا اليوم. اختر يوماً آخر.")
-     :t("Your branch will confirm the appointment. Leave the date blank to arrange it later.","يؤكد الفرع الموعد معك. اترك التاريخ فارغاً للتنسيق لاحقاً.");
-   day.setCustomValidity(unavailable?note.textContent:"");
-  }
-  area?.addEventListener("input",()=>area.setCustomValidity(""));
-  day?.addEventListener("change",updateFitting);
-  fit?.querySelectorAll('[name="fitting"]').forEach(el=>el.addEventListener("change",()=>{updateFitting();show();}));
-  updateFitting();
-  let busy=false;
-  const cents=Math.round(Number(root.dataset.unit)*100);
-  const quote=()=>cents*Number(units.value)/100;
-  const allowed=()=>branchSelect.selectedOptions[0]?.dataset.allowedUnits?.split(",").filter(Boolean) ?? [];
-  const validQuantity=()=>Boolean(branchSelect.value && units.value && allowed().includes(units.value));
-  const show=()=>{
-   const valid=validQuantity();
-   const unconfirmedSet = setLabel && Number(units.value) >= 4 && branchSelect.selectedOptions[0]?.dataset.stockKnown === "false";
-   total.textContent=valid && unconfirmedSet
-    ? t(`Tyre estimate: AED ${quote().toFixed(2)} · Confirm quantity with the branch`, `سعر الإطارات التقديري: ${quote().toFixed(2)} درهم · أكّد الكمية مع الفرع`)
-    : valid && mobile() ? t(`Tyres only: AED ${quote().toFixed(2)}`, `الإطارات فقط: ${quote().toFixed(2)} درهم`) : valid ? t(`Order total: AED ${quote().toFixed(2)}`, `الإجمالي: ${quote().toFixed(2)} درهم`) : "";
-   btn.disabled=busy || !valid;
-   const supportsTabby=branchSelect.selectedOptions[0]?.dataset.tabby==="true";
-   if(!supportsTabby)payment.value="";
-   paymentChoice.hidden=!supportsTabby;
-   payment.disabled=busy || !supportsTabby;
-   tabbyHint.hidden=!supportsTabby || payment.value!=="tabby";
-  };
-  const initialUnits=fit && new URLSearchParams(location.search).get("units")==="4" ? "4" : "";
-  const updateBranch=()=>{
-   const selected=branchSelect.selectedOptions[0];
-   if (setLabel) {
-    const city = branchSelect.value;
-    setLabel.textContent = ((city === "dubai" || city === "sharjah") && setLabel.dataset[city]) || setLabel.dataset.tyreSet || "";
-   }
-   const quantities=allowed();
-   const previous=units.value || initialUnits;
-   units.replaceChildren(new Option(t("Choose quantity", "اختر الكمية"), ""), ...quantities.map(value=>new Option(value, value)));
-   units.value=quantities.includes(previous) ? previous : "";
-   units.disabled=!branchSelect.value || !quantities.length;
-   const whatsapp=selected?.dataset.orderWhatsapp;
-   more.hidden=!whatsapp;
-   if(whatsapp) more.href=whatsapp;
-   else more.removeAttribute("href");
-   hint.textContent=!branchSelect.value
-    ? t("Choose a branch first to see order quantities.", "اختر الفرع أولاً لعرض الكميات المتاحة للطلب.")
-    : !quantities.length
-      ? t("No quantity can be confirmed online for this branch. Ask the branch directly.", "لا يمكن تأكيد الكمية إلكترونياً لهذا الفرع. استفسر من الفرع مباشرةً.")
-      : selected?.dataset.stockKnown==="false"
-        ? t("The branch will confirm availability for your requested quantity.", "سيؤكد الفرع توفر الكمية المطلوبة.")
-        : previous && !quantities.includes(previous)
-          ? t("Choose a new quantity for this branch.", "اختر كمية جديدة لهذا الفرع.")
-          : "";
-   show();
-  };
-  branchSelect.addEventListener("change",()=>{status.textContent="";updateBranch();});
-  units.addEventListener("change",()=>{status.textContent="";show();});
-  payment.addEventListener("change",()=>{status.textContent="";show();});
-  updateBranch();form.hidden=false;
-  if(location.hash==="#order" && root instanceof HTMLDetailsElement){
-   root.open=true;
-   root.scrollIntoView({block:"start",behavior:"instant"});
-  }
-  const downloads=root.querySelector<HTMLElement>("[data-order-downloads]");
-  const download=root.querySelector<HTMLAnchorElement>("[data-order-download]");
-  const open=root.querySelector<HTMLAnchorElement>("[data-order-open]");
-  const retry=root.querySelector<HTMLButtonElement>("[data-order-pdf-retry]");
-  const pdfStatus=root.querySelector<HTMLElement>("[data-order-pdf-status]");
-  async function preparePdf(confirmed: {ref:string;product:string;units:number;unit:number;total:number;branch:string;customer:string;ar:boolean;fitting:Fitting|null}) {
-   if (!download || !open || !downloads || !retry || !pdfStatus) return;
-   retry.hidden=true;
-   pdfStatus.textContent=ar?"جارٍ تجهيز الفاتورة الأولية…":"Preparing your pro forma PDF…";
-   try{
-    const {websiteOrderPdf}=await import("../utils/websiteOrderPdf");
-    const blob=await websiteOrderPdf(confirmed);
-    const url=URL.createObjectURL(blob);
-    download.href=open.href=url;
-    download.download=confirmed.ref+"-unpaid.pdf";
-    downloads.hidden=false;
-    pdfStatus.textContent="";
-    // Preserve the PDF when the browser temporarily puts this page in history cache.
-    addEventListener("pagehide", e=>{if(!e.persisted)URL.revokeObjectURL(url);},{once:true});
-   }catch{
-    pdfStatus.textContent=ar?"تم تسجيل الطلب. تعذر تجهيز الملف.":"Order saved. Could not prepare the PDF.";
-    retry.onclick=()=>void preparePdf(confirmed);
-    retry.hidden=false;
-   }
-  }
-  form.addEventListener("submit",async e=>{
-   e.preventDefault();if(busy||!validQuantity()||!form.reportValidity())return;
-   updateFitting();
-   if(area && mobile() && (area.value.trim().length<2 || !/[a-z0-9ء-ي]/i.test(area.value) || /[<>]/.test(area.value))){
-    area.setCustomValidity(t("Enter a valid area.","أدخل اسم المنطقة."));area.reportValidity();return;
-   }
-   if(!form.reportValidity())return;
-   const fitting:Fitting|null=fit?{mode:mobile()?"mobile":"branch",area:mobile()?area!.value.trim():null,day:day?.value||null,time:time?.value||null}:null;
-   const wantsTabby=payment.value==="tabby" && !payment.disabled;
-   const v=new FormData(form);
-   busy=true;show();
-   status.textContent=ar?"جارٍ تسجيل الطلب…":"Submitting order…";
-   const phone=uaePhone(String(v.get("phone")));
-   if(!phone){busy=false;show();status.textContent=ar?"تحقق من رقم الجوال الإماراتي.":"Check your UAE mobile number.";return;}
-   const quantity=Number(units.value);
-   const expected=quote();
-   const branch=branchSelect.selectedOptions[0]?.textContent?.trim() ?? "";
-   const customer=String(v.get("name")).trim().replace(/\s+/g," ");
-   let saved=false;
-   branchSelect.disabled=true;
-   units.disabled=true;
-   if(fit)fit.disabled=true;
-   try{
-    const args={p_id:id,p_slug:root.dataset.slug,p_branch:v.get("branch"),p_units:quantity,p_name:customer,p_phone:phone,
-      p_language:ar?"ar":"en",p_contact:v.get("contact")==="on",p_expected_total:expected};
-    const {data,error}=fitting
-      ? await db.rpc("website_submit_order_v3",{...args,p_preference:wantsTabby?"tabby":null,p_fitting:fitting.mode,
-          p_area:fitting.area,p_day:fitting.day,p_time:fitting.time})
-      : await db.rpc(wantsTabby?"website_submit_order_v2":"website_submit_order",{...args,...(wantsTabby?{p_preference:"tabby"}:{})});
-    if(error?.message==="invalid_fitting"){
-      status.textContent=t("Check your area and choose a future time in the UAE.","تحقّق من المنطقة واختر موعداً قادماً بتوقيت الإمارات.");
-      return;
-    }
-    if(error?.message==="item_unavailable"){
-     status.textContent=t("This quantity could not be confirmed for this branch. Try another quantity or ask this branch on WhatsApp.", "تعذر تأكيد هذه الكمية في هذا الفرع. جرّب كمية أخرى أو استفسر من الفرع عبر واتساب.");
-     return;
-    }
-    if(error?.message==="tabby_unavailable"){
-     payment.value="";
-     status.textContent=t("Tabby is not available for this branch right now. Choose another branch or arrange payment directly.", "تابي غير متاحة لهذا الفرع حالياً. اختر فرعاً آخر أو رتّب الدفع مباشرةً مع الفرع.");
-     return;
-    }
-    if(error?.message==="price_changed"){
-     status.textContent=t("The price has changed. Refresh the page to review the current price before trying again.", "تغير السعر. حدّث الصفحة لمراجعة السعر الحالي قبل إعادة المحاولة.");
-     return;
-    }
-    if(error||typeof data!=="string"||!/^WEB-[A-F0-9]{32}$/.test(data))throw Error("request");
-    saved=true;form.reset();form.hidden=true;
-    status.textContent=wantsTabby
-     ? t(`Order ${data} received. Tabby requested. No payment was taken.`, `سُجّل الطلب ${data} وطُلِب الدفع عبر تابي. لم يُخصم أي مبلغ.`)
-     : t(`Order ${data} received. No payment was taken.`, `سُجّل الطلب ${data}. لم يُخصم أي مبلغ.`);
-    if(fitting)status.textContent+=" "+fittingLabel(fitting,ar)+t(". Awaiting branch confirmation.",". بانتظار تأكيد الفرع.");
-    void preparePdf({ fitting, ar, ref:data, product:root.dataset.product ?? "", units:quantity, unit:cents/100, total:expected, branch, customer });
-   }catch{ status.textContent=ar?"تعذر التسجيل. حدّث الصفحة للتحقق من السعر والتوفر أو تواصل عبر واتساب.":"Could not confirm the order. Retry, or check price and availability with the branch on WhatsApp.";}
-   finally{if(!saved){if(fit)fit.disabled=false;busy=false;branchSelect.disabled=false;units.disabled=!allowed().length;show();}}
-  });
+   setupWebsiteOrder(root,async (name,args)=>await db.rpc(name,args));
  }
 </script>
+<style>
+ .kat-order,.kat-order details{scroll-margin-top:106px}
+ .kat-order{margin-block-start:20px;min-width:0;color:#f6f6fa}
+ .kat-order [hidden]{display:none!important}
+ .kat-order fieldset{min-width:0}
+ .kat-order legend,.kat-quantity strong{font-weight:700;font-size:.92rem}
+ .kat-order legend{margin-bottom:9px}
+ .kat-options,.kat-quantity,.kat-amount,.kat-line,.kat-method label,.kat-order li{display:flex;align-items:center;gap:10px}
+ .kat-options,.kat-quantity{flex-wrap:wrap}
+ .kat-options label{position:relative;flex:1;cursor:pointer}
+ .kat-options input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+ .kat-options span,.kat-method{border:1px solid #464953;border-radius:11px;background:#15161b}
+ .kat-options span{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;font-size:.94rem;font-weight:700;min-height:46px}
+ .kat-options input:checked+span{border-color:#ffca36;color:#ffca36;background:#ffce3510}
+ .kat-order :focus-visible,.kat-options input:focus-visible+span{outline:3px solid #80aaff;outline-offset:3px}
+ .kat-quantity{margin-block:16px;gap:16px}
+ .kat-quantity .kat-options{gap:7px}
+ .kat-quantity span{min-width:43px;min-height:43px}
+ .kat-amount,.kat-line{justify-content:space-between}
+ .kat-amount{border-top:1px solid #34363e;padding:14px 0;color:#bbc3cf;font-size:.92rem}
+ .kat-amount bdi{font-size:clamp(1.28rem,2.6vw,1.9rem);font-weight:800;color:white;line-height:1.28}
+ .kat-promo{display:block;width:100%;background:#f8fbfa;color:#14191a;text-align:start;border-radius:15px;padding:16px 18px;cursor:pointer}
+ .kat-promo:hover{background:#eafaf1}
+ .kat-line strong{font-weight:800;font-size:1.1rem;line-height:1.42}
+ .kat-order img{flex:none;height:auto}
+ [data-plan-info]{display:block;margin-top:6px;color:#4c555b;font-size:.86rem}
+ .kat-link{display:inline-block;text-decoration:underline;text-underline-offset:3px;font-size:.89rem;font-weight:700;color:#155b4a;margin-top:6px;cursor:pointer}
+ .kat-order details{margin-top:15px}
+ .kat-order [data-order-quantity-hint]{color:#ffca36;margin-bottom:8px}
+ .kat-method{margin-bottom:8px;padding:13px;font-size:.94rem}
+ .kat-method label{cursor:pointer}
+ .kat-method input{accent-color:#44da91;flex:none;width:18px;height:18px}
+ .kat-method:has(:checked){background:#0b251d;border-color:#58d19d}
+ .kat-method .kat-link{color:#75f5b7;text-align:start}
+ .kat-method p{color:#d3e5df;font-size:.865rem;margin-top:7px;line-height:1.6}
+ .kat-order dialog{background:white;color:#14191a;width:min(480px,calc(100% - 24px));margin:auto;max-height:92dvh;border:0;border-radius:22px;padding:clamp(16px,4vw,25px);overflow:auto;overscroll-behavior:contain}
+ .kat-order dialog::backdrop{background:#06070bd6;backdrop-filter:blur(4px)}
+ [data-close]{display:grid;place-items:center;border:1px solid #dfe2e6;border-radius:50%;width:42px;height:42px;font-size:1.3rem;cursor:pointer}
+ .kat-order h2{font-size:1.45rem;font-weight:800;margin:14px 0 8px}
+ .kat-order dialog p{font-size:.91rem;line-height:1.55;color:#4d535b}
+ .kat-order ol{margin-block:14px}
+ .kat-order li{padding:12px 0;gap:12px;font-size:.94rem}
+ .kat-order li+li{border-top:1px solid #e7e9ec}
+ .kat-order li span{border-radius:50%;width:26px;height:26px;flex:none;background:conic-gradient(#1baf75 var(--fill),#e1eee9 0);display:grid;place-items:center}
+ .kat-order li span:after{content:"";width:16px;height:16px;border-radius:50%;background:white}
+ .kat-order li bdi,.kat-sum bdi{margin-inline-start:auto;font-weight:750;white-space:nowrap}
+ .kat-sum{padding:14px;font-size:.94rem;border-radius:10px;background:#edf8f2;margin-bottom:14px}
+ [data-plan-explain]{margin-top:10px}
+ [data-continue]{background:#15161a;color:white;font-weight:750;width:100%;margin-top:16px;border-radius:12px;min-height:48px;cursor:pointer}
+ @media(max-width:480px){
+  .kat-promo{padding:14px}.kat-line img{width:64px}.kat-line strong{font-size:1rem}
+  .kat-method{padding:11px;font-size:.89rem}
+  .kat-quantity{gap:9px}.kat-quantity span{min-width:38px}
+  .kat-order li,.kat-sum{font-size:.84rem;gap:7px}.kat-order li span{width:21px;height:21px}.kat-order li span:after{width:13px;height:13px}
+ }
+</style>

@@ -1,0 +1,421 @@
+import { fittingWindow, fittingLabel, uaePhone, type Fitting } from "./fitting";
+import {
+  aed,
+  defaultQuantity,
+  orderQuantities,
+  orderQuote,
+  paymentText,
+  type OrderBranch,
+} from "./tabbyEstimate";
+
+type Submit = (
+  name: string,
+  args: Record<string, unknown>,
+) => Promise<{ data: unknown; error: { message: string } | null }>;
+
+export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
+  if (!globalThis.crypto?.randomUUID) return;
+  const find = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const form = find<HTMLFormElement>("form");
+  const fields = find("[data-fields]");
+  const selection = find<HTMLFieldSetElement>("[data-selection]");
+  const review = find<HTMLDetailsElement>("[data-review]");
+  const btn = find<HTMLButtonElement>('button[type="submit"]');
+  const status = find("[data-order-status]");
+  const total = find("[data-order-total]");
+  const hint = find("[data-order-quantity-hint]");
+  const more = find<HTMLAnchorElement>("[data-order-more]");
+  const other = find<HTMLAnchorElement>("[data-other-qty]");
+  const branches: OrderBranch[] = JSON.parse(root.dataset.stores!);
+  const controls = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="units"]'));
+  const selected = () =>
+    branches.find((b) => b.id === find<HTMLInputElement>('[name="branch"]:checked').value)!;
+  const selectedUnits = () =>
+    Number(form.querySelector<HTMLInputElement>('[name="units"]:checked')?.value || 0);
+  const paymentChoice = find<HTMLFieldSetElement>("[data-payment-choice]");
+  const tabby = find<HTMLInputElement>('[name="payment_preference"][value="tabby"]');
+  const atBranch = find<HTMLInputElement>('[name="payment_preference"][value=""]');
+  const setLabel = document.querySelector<HTMLElement>("[data-tyre-set]");
+  const promo = find<HTMLButtonElement>("[data-promo]");
+  const modal = find<HTMLDialogElement>("#kat-payments");
+  const fromReview = find<HTMLButtonElement>("[data-breakdown]");
+  const proceed = find<HTMLButtonElement>("[data-continue]");
+  const ar = root.dataset.lang === "ar";
+  const id = crypto.randomUUID();
+  const fourOnly = root.dataset.fourOnly === "true";
+  const t = (en: string, arabic: string) => (ar ? arabic : en);
+  const fit = form.querySelector<HTMLFieldSetElement>("[data-fitting]");
+  const day = fit?.querySelector<HTMLInputElement>('[name="day"]');
+  const time = fit?.querySelector<HTMLSelectElement>('[name="time"]');
+  const area = fit?.querySelector<HTMLInputElement>('[name="area"]');
+  const note = fit?.querySelector<HTMLElement>("[data-slot-hint]");
+  const mobile = () => fit?.querySelector<HTMLInputElement>('[value="mobile"]')?.checked === true;
+  function updateFitting() {
+    if (!fit || !day || !time || !area || !note) return;
+    const atHome = mobile();
+    fit.querySelector<HTMLElement>("[data-area]")!.hidden = !atHome;
+    area.disabled = !atHome;
+    area.required = atHome;
+    const slots = fittingWindow(day.value);
+    day.min = slots.min;
+    day.max = slots.max;
+    const previous = time.value;
+    time.replaceChildren(
+      new Option(day.value ? t("Choose time", "اختر الوقت") : t("Arrange later", "بالتنسيق"), ""),
+      ...slots.times.map((t) => new Option(t, t)),
+    );
+    time.value = slots.times.includes(previous) ? previous : "";
+    time.disabled = !day.value || slots.times.length === 0;
+    time.required = !!day.value;
+    const unavailable = !!day.value && !slots.times.length;
+    note.textContent = unavailable
+      ? t(
+          "No more times for this date. Choose another day.",
+          "لا توجد أوقات متبقية في هذا اليوم. اختر يوماً آخر.",
+        )
+      : t(
+          "Your branch will confirm the appointment. Leave the date blank to arrange it later.",
+          "يؤكد الفرع الموعد معك. اترك التاريخ فارغاً للتنسيق لاحقاً.",
+        );
+    day.setCustomValidity(unavailable ? note.textContent : "");
+  }
+  area?.addEventListener("input", () => area.setCustomValidity(""));
+  day?.addEventListener("change", updateFitting);
+  fit?.querySelectorAll('[name="fitting"]').forEach((el) =>
+    el.addEventListener("change", () => {
+      updateFitting();
+      show();
+    }),
+  );
+  updateFitting();
+  let busy = false;
+  const cents = Math.round(Number(root.dataset.unit) * 100);
+  const current = () => orderQuote(cents, selectedUnits(), selected(), fourOnly);
+  const check = t("Confirm stock first", "أكّد التوفر أولاً");
+  const learn = t("View estimated payments", "عرض الدفعات التقديرية");
+  const request = t("Request a stock check", "طلب التحقق من التوفر");
+  const reviewText = t("Review order", "مراجعة الطلب");
+  const blocked = new Set<string>();
+  let stalePrice = false;
+  function show() {
+    const branch = selected(),
+      qty = selectedUnits(),
+      plan = current();
+    const valid = !!plan && !stalePrice;
+    const payments = valid ? plan.payments : null;
+    const supports = valid && branch.tabby && !blocked.has(branch.id);
+    const known = valid && !plan.check;
+    const line = payments && supports ? paymentText(payments, ar) : "";
+    const summary = [branch.label, t("Qty ", "الكمية ") + qty].join(" · ");
+    const label = mobile() ? t("Tyres only", "الإطارات فقط") : t("Order total", "إجمالي الطلب");
+    const amount = known ? aed(plan.total, ar) : t("Check first", "تحقّق أولاً");
+    selection.disabled = busy;
+    btn.disabled = busy || !valid;
+    if (!supports) atBranch.checked = true;
+    paymentChoice.hidden = !supports;
+    paymentChoice.disabled = busy || !supports;
+    find("[data-tabby-hint]").hidden = !supports || !tabby.checked;
+    find("[data-order-label]").textContent = label;
+    total.textContent = amount;
+    find("[data-review-summary]").textContent = summary + " · " + (known ? label + " · " + amount : check);
+    find("[data-review-label]").textContent = known ? reviewText : request;
+    btn.textContent = busy
+      ? t("Sending…", "جارٍ الإرسال…")
+      : !known
+        ? tabby.checked
+          ? t("Request stock check before Tabby link", "طلب تأكيد التوفر قبل رابط تابي")
+          : request
+        : tabby.checked
+          ? t("Request Tabby link · No payment now", "طلب رابط تابي · بدون دفع الآن")
+          : t("Submit unpaid order", "إرسال الطلب دون دفع");
+    promo.hidden = !supports;
+    find("[data-plan-text]").textContent = line || check;
+    find("[data-plan-info]").textContent = line
+      ? t(
+          "Estimate only. Tabby confirms eligibility, dates and any fees.",
+          "المبالغ تقديرية. تحدّد تابي الأهلية ومواعيد الدفع وأي رسوم قد تنطبق.",
+        )
+      : t(
+          "The branch will confirm the quantity before arranging a payment link.",
+          "سيؤكد الفرع توفر الكمية قبل ترتيب رابط الدفع.",
+        );
+    find("[data-plan-cta]").textContent = line ? learn : t("How it works", "كيف يتم الدفع؟");
+    fromReview.textContent = line ? t("Estimate · ", "تقدير · ") + line : check;
+    find("#kat-title").textContent = line ? t("Estimated payments", "الدفعات التقديرية") : check;
+    find("[data-plan-summary]").textContent = summary;
+    find("[data-schedule]").hidden = !line;
+    find("[data-visit]").hidden = !mobile();
+    find("[data-sum-label]").textContent = label;
+    find("[data-sum]").textContent = line ? amount : "";
+    root.querySelectorAll("[data-instalment]").forEach((row, i) => {
+      row.textContent = payments && supports ? aed(payments[i], ar) : "";
+    });
+    review.hidden = !valid;
+    hint.hidden = valid && (known || supports);
+    hint.textContent = invalidMessage();
+    more.hidden = valid || !branch.whatsapp;
+    function invalidMessage() {
+      if (stalePrice)
+        return t(
+          "Price changed. Refresh the page to check the new price.",
+          "تغير السعر. حدّث الصفحة لمعرفة السعر الجديد.",
+        );
+      if (!plan)
+        return t(
+          "Check this quantity with the branch or choose another quantity.",
+          "تحقّق من الكمية مع الفرع أو اختر كمية أخرى.",
+        );
+      return !known ? check : "";
+    }
+  }
+  function updateBranch(initial = false) {
+    const branch = selected();
+    const available = orderQuantities(branch.stock, fourOnly);
+    const previous = selectedUnits();
+    const requested = initial ? new URLSearchParams(location.search).get("units") : null;
+    const next = initial ? defaultQuantity(available, requested) : previous || defaultQuantity(available);
+    for (const control of controls) {
+      const n = Number(control.value);
+      control.disabled = !available.includes(n);
+      control.closest("label")!.hidden = control.disabled;
+      control.checked = !control.disabled && next === n;
+    }
+    if (setLabel) setLabel.textContent = setLabel.dataset[branch.id] || setLabel.dataset.tyreSet || "";
+    for (const link of [more, other]) {
+      link.hidden = !branch.whatsapp;
+      if (branch.whatsapp) link.href = branch.whatsapp;
+      else link.removeAttribute("href");
+    }
+    show();
+  }
+  selection.addEventListener("change", (e) => {
+    status.textContent = "";
+    if ((e.target as HTMLInputElement).name === "branch") updateBranch();
+    else show();
+  });
+  paymentChoice.addEventListener("change", () => {
+    status.textContent = "";
+    show();
+  });
+  const openPayments = (inside: boolean) => {
+    if (!selected().tabby || blocked.has(selected().id) || !current() || busy || stalePrice) return;
+    proceed.textContent = inside ? t("Back to order", "العودة للطلب") : current()!.check ? request : reviewText;
+    proceed.onclick = () => {
+      modal.close();
+      if (!inside) {
+        review.open = true;
+        find("[data-place-order]").focus({ preventScroll: true });
+        review.scrollIntoView({ block: "start" });
+      }
+    };
+    modal.showModal();
+    modal.scrollTop = 0;
+  };
+  promo.onclick = () => openPayments(false);
+  fromReview.onclick = () => openPayments(true);
+  find("[data-close]").onclick = () => modal.close();
+  modal.addEventListener("click", (e) => {
+    if (e.target !== modal) return;
+    const box = modal.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
+      modal.close();
+  });
+  const downloads = root.querySelector<HTMLElement>("[data-order-downloads]");
+  const download = root.querySelector<HTMLAnchorElement>("[data-order-download]");
+  const open = root.querySelector<HTMLAnchorElement>("[data-order-open]");
+  const retry = root.querySelector<HTMLButtonElement>("[data-order-pdf-retry]");
+  const pdfStatus = root.querySelector<HTMLElement>("[data-order-pdf-status]");
+  async function preparePdf(confirmed: {
+    ref: string;
+    product: string;
+    units: number;
+    unit: number;
+    total: number;
+    branch: string;
+    customer: string;
+    ar: boolean;
+    fitting: Fitting | null;
+  }) {
+    if (!download || !open || !downloads || !retry || !pdfStatus) return;
+    retry.hidden = true;
+    pdfStatus.textContent = ar ? "جارٍ تجهيز الفاتورة الأولية…" : "Preparing your pro forma PDF…";
+    try {
+      const { websiteOrderPdf } = await import("./websiteOrderPdf");
+      const blob = await websiteOrderPdf(confirmed);
+      const url = URL.createObjectURL(blob);
+      download.href = open.href = url;
+      download.download = confirmed.ref + "-unpaid.pdf";
+      downloads.hidden = false;
+      pdfStatus.textContent = "";
+      // Preserve the PDF when the browser temporarily puts this page in history cache.
+      addEventListener(
+        "pagehide",
+        (e) => {
+          if (!e.persisted) URL.revokeObjectURL(url);
+        },
+        { once: true },
+      );
+    } catch {
+      pdfStatus.textContent = ar
+        ? "تم تسجيل الطلب. تعذر تجهيز الملف."
+        : "Order saved. Could not prepare the PDF.";
+      retry.onclick = () => void preparePdf(confirmed);
+      retry.hidden = false;
+    }
+  }
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const quote = current();
+    if (busy || !quote || stalePrice || !review.open || !form.reportValidity()) return;
+    updateFitting();
+    if (
+      area &&
+      mobile() &&
+      (area.value.trim().length < 2 || !/[a-z0-9ء-ي]/i.test(area.value) || /[<>]/.test(area.value))
+    ) {
+      area.setCustomValidity(t("Enter a valid area.", "أدخل اسم المنطقة."));
+      area.reportValidity();
+      return;
+    }
+    if (!form.reportValidity()) return;
+    const fitting: Fitting | null = fit
+      ? {
+          mode: mobile() ? "mobile" : "branch",
+          area: mobile() ? area!.value.trim() : null,
+          day: day?.value || null,
+          time: time?.value || null,
+        }
+      : null;
+    const wantsTabby = tabby.checked && !paymentChoice.disabled && selected().tabby;
+    const v = new FormData(form);
+    busy = true;
+    show();
+    status.textContent = ar ? "جارٍ تسجيل الطلب…" : "Submitting order…";
+    const phone = uaePhone(String(v.get("phone")));
+    if (!phone) {
+      busy = false;
+      show();
+      status.textContent = ar ? "تحقق من رقم الجوال الإماراتي." : "Check your UAE mobile number.";
+      return;
+    }
+    const quantity = selectedUnits();
+    const expected = quote.total / 100;
+    const branch = selected().label;
+    const customer = String(v.get("name")).trim().replace(/\s+/g, " ");
+    let saved = false;
+    fields.inert = true;
+    if (fit) fit.disabled = true;
+    try {
+      const args = {
+        p_id: id,
+        p_slug: root.dataset.slug,
+        p_branch: v.get("branch"),
+        p_units: quantity,
+        p_name: customer,
+        p_phone: phone,
+        p_language: ar ? "ar" : "en",
+        p_contact: v.get("contact") === "on",
+        p_expected_total: expected,
+      };
+      const { data, error } = fitting
+        ? await submit("website_submit_order_v3", {
+            ...args,
+            p_preference: wantsTabby ? "tabby" : null,
+            p_fitting: fitting.mode,
+            p_area: fitting.area,
+            p_day: fitting.day,
+            p_time: fitting.time,
+          })
+        : await submit(wantsTabby ? "website_submit_order_v2" : "website_submit_order", {
+            ...args,
+            ...(wantsTabby ? { p_preference: "tabby" } : {}),
+          });
+      if (error?.message === "invalid_fitting") {
+        status.textContent = t(
+          "Check your area and choose a future time in the UAE.",
+          "تحقّق من المنطقة واختر موعداً قادماً بتوقيت الإمارات.",
+        );
+        return;
+      }
+      if (error?.message === "item_unavailable") {
+        selected().stock = 0;
+        if (setLabel) setLabel.dataset[selected().id] = t("Check first", "تحقّق أولاً");
+        updateBranch();
+        status.textContent = t(
+          "This quantity could not be confirmed for this branch. Check with the branch on WhatsApp or choose another branch.",
+          "تعذر تأكيد هذه الكمية في هذا الفرع. استفسر من الفرع عبر واتساب أو اختر فرعاً آخر.",
+        );
+        return;
+      }
+      if (error?.message === "tabby_unavailable") {
+        blocked.add(selected().id);
+        status.textContent = t(
+          "Tabby is not available for this branch right now. Choose another branch or arrange payment directly.",
+          "تابي غير متاحة لهذا الفرع حالياً. اختر فرعاً آخر أو رتّب الدفع مباشرةً مع الفرع.",
+        );
+        return;
+      }
+      if (error?.message === "price_changed") {
+        stalePrice = true;
+        const catalogPrice = document.querySelector<HTMLElement>("[data-catalog-price]");
+        if (catalogPrice) catalogPrice.hidden = true;
+        status.textContent = t(
+          "The price has changed. Refresh the page to review the current price before trying again.",
+          "تغير السعر. حدّث الصفحة لمراجعة السعر الحالي قبل إعادة المحاولة.",
+        );
+        return;
+      }
+      if (error || typeof data !== "string" || !/^WEB-[A-F0-9]{32}$/.test(data)) throw Error("request");
+      saved = true;
+      form.hidden = true;
+      form.reset();
+      status.textContent = wantsTabby
+        ? t(
+            `Order ${data} received. Tabby requested. No payment was taken.`,
+            `سُجّل الطلب ${data} وطُلِب الدفع عبر تابي. لم يُخصم أي مبلغ.`,
+          )
+        : t(`Order ${data} received. No payment was taken.`, `سُجّل الطلب ${data}. لم يُخصم أي مبلغ.`);
+      if (quote.check)
+        status.textContent += t(
+          " Stock is not reserved. The branch will confirm the quantity.",
+          " لم تُحجز الكمية. سيؤكد الفرع التوفر.",
+        );
+      if (fitting)
+        status.textContent +=
+          " " + fittingLabel(fitting, ar) + t(". Awaiting branch confirmation.", ". بانتظار تأكيد الفرع.");
+      status.scrollIntoView({ block: "center" });
+      void preparePdf({
+        fitting,
+        ar,
+        ref: data,
+        product: root.dataset.product ?? "",
+        units: quantity,
+        unit: cents / 100,
+        total: expected,
+        branch,
+        customer,
+      });
+    } catch {
+      status.textContent = ar
+        ? "تعذر التسجيل. حدّث الصفحة للتحقق من السعر والتوفر أو تواصل عبر واتساب."
+        : "Could not confirm the order. Retry, or check price and availability with the branch on WhatsApp.";
+    } finally {
+      if (!saved) {
+        if (fit) fit.disabled = false;
+        fields.inert = false;
+        busy = false;
+        show();
+      }
+    }
+  });
+  const city = new URLSearchParams(location.search).get("branch");
+  for (const input of form.querySelectorAll<HTMLInputElement>('[name="branch"]')) {
+    if (input.value === city) input.checked = true;
+  }
+  updateBranch(true);
+  fields.hidden = false;
+  if (location.hash === "#order" && !review.hidden) {
+    review.open = true;
+    root.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+}

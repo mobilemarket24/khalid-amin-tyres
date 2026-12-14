@@ -78,7 +78,8 @@ const money = (amount: number) => ar
   ? `${amount.toLocaleString("ar-AE", { numberingSystem: "latn" })} درهم`
   : `AED ${amount.toLocaleString("en-AE")}`;
 const priceLabel = hasPrice ? money(priceValue) : "";
-const stockByCity = isTyre ? tyreStock(product) : null;
+const orderStock = isTyre || isRim ? tyreStock(product) : null;
+const stockByCity = isTyre ? orderStock : null;
 const setOfFour = !hasPrice ? "" : stockByCity
   ? setSummary(stockByCity, priceValue, ar, money) : money(priceValue * 4);
 
@@ -252,7 +253,7 @@ const yearAnswer = year ? `سنة الإنتاج المسجلة هي ${year}. ي
 const branchAnswer = branchBlocks.map(({ id, status }) => {
   const row = product.product_branch_availability?.find((availability) => availability.branch_id === id);
   const count = status === "in_stock" && row?.quantity > 0 ? ` (الكمية المسجّلة: ${row.quantity})` : "";
-  return `فرع ${branchMeta[id].label}: ${stockByCity ? stockLabel(stockByCity[id], ar, status) : availabilityText(status)}${count}.`;
+  return `فرع ${branchMeta[id].label}: ${orderStock ? stockLabel(orderStock[id], ar, status) : availabilityText(status)}${count}.`;
 }).join(" ");
 const storedFaq = Array.isArray(product.faq)
   ? product.faq.filter((q) => q && q.question && q.answer)
@@ -442,7 +443,7 @@ const breadcrumbSchema = {
         )}
 
         {hasPrice && (
-          <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
+          <div data-catalog-price class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
             <div class="flex items-baseline gap-3">
               <span class:list={["text-3xl font-black", isFourRimSet ? "text-amber-300" : "text-white"]}>{isFourRimSet ? setOfFour : priceLabel}</span>
               <span class="text-xs font-bold text-slate-400">{isFourRimSet ? copy("for four rims", "لطقم من أربعة جنوط") : ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
@@ -460,25 +461,26 @@ const breadcrumbSchema = {
           </div>
         )}
 
+        {import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
+          && hasPrice && ["tyre","rim"].includes(product.product_type)
+          && branchBlocks.some((b) => ["in_stock","limited"].includes(b.status))
+          && <WebsiteOrderRequest isTyre={isTyre} ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet} productTitle={fullName}
+              branches={branchBlocks.filter((b) => ["in_stock","limited"].includes(b.status)).map((b) => {
+                const raw = product.product_branch_availability?.find((row) => row.branch_id === b.id)?.quantity;
+                const stock = raw == null ? null : Number(raw);
+                return {
+                  id: b.id, label: branchMeta[b.id].label,
+                  stock: stock === null || (Number.isSafeInteger(stock) && stock >= 0) ? stock : 0,
+                  whatsapp: whatsAppUrl(b.id),
+                };
+              })} />}
+
         {comparison && (
           <a data-compare-size href={compareUrl(ar, comparison.size, comparison.count, product.slug)}
             class="mt-4 flex min-h-11 items-center justify-center rounded-xl border border-amber-400/60 px-4 text-center text-sm font-black text-amber-300 hover:bg-amber-400/10">
             {copy("Compare tyres in this size", "قارن إطارات بهذا المقاس")}
           </a>
         )}
-
-        {import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
-          && hasPrice && ["tyre","rim"].includes(product.product_type)
-          && branchBlocks.some((b) => ["in_stock","limited"].includes(b.status))
-          && <WebsiteOrderRequest isTyre={isTyre} ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet} productTitle={fullName}
-              branches={branchBlocks.filter((b) => ["in_stock","limited"].includes(b.status)).map((b) => {
-                const stock = product.product_branch_availability?.find((row) => row.branch_id === b.id)?.quantity;
-                return {
-                  id: b.id, label: branchMeta[b.id].label,
-                  stock: typeof stock === "number" && Number.isInteger(stock) && stock >= 0 ? stock : null,
-                  whatsapp: whatsAppUrl(b.id),
-                };
-              })} />}
 
         {isFourRimSet && <dl class="mt-5 grid grid-cols-2 gap-2">
           {specs.filter(([label]) => ["Size", "PCD", "Offset", "Center Bore", "Finish"].includes(label)).map(([label, value]) =>
@@ -506,8 +508,8 @@ const breadcrumbSchema = {
                 </svg>
                 {copy("WhatsApp", "واتساب")} {branchMeta[b.id].label}
               </span>
-              <span class={`rounded-full px-3 py-1 text-[11px] font-black ${stockByCity ? stockTone(stockByCity[b.id], b.status) : availabilityClass(b.status)}`}>
-                {stockByCity ? stockLabel(stockByCity[b.id], ar, b.status) : availabilityText(b.status)}
+              <span class={`rounded-full px-3 py-1 text-[11px] font-black ${orderStock ? stockTone(orderStock[b.id], b.status) : availabilityClass(b.status)}`}>
+                {orderStock ? stockLabel(orderStock[b.id], ar, b.status) : availabilityText(b.status)}
               </span>
             </a>
           ))}

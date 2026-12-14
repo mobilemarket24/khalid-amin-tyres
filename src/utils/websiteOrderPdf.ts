@@ -40,8 +40,9 @@ export async function websiteOrderPdf(order: OrderSummary): Promise<Blob> {
   canvas.lang = ar ? "ar" : "en";
   const w = 794, h = 1123;
   canvas.width = w * 2; canvas.height = h * 2;
-  const ctx = canvas.getContext("2d", { alpha: false });
-  if (!ctx) throw new Error("Canvas is unavailable");
+  const context = canvas.getContext("2d", { alpha: false });
+  if (!context) throw new Error("Canvas is unavailable");
+  const ctx = context;
   ctx.scale(2, 2);
   const color = "#242427";
   const muted = "#5a5a61";
