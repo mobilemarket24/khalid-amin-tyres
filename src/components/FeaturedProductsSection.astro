@@ -1,4 +1,5 @@
 ---
+import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
 import { getComparisonGroups } from "../lib/tyreSizes";
 import { compareUrl } from "../utils/tyreComparison";
 import { localizePath } from "../utils/localizedRoutes";
@@ -148,7 +149,8 @@ function renderPrice(product: any) {
   const isTyre = product.product_type === "tyre";
   const isRim = product.product_type === "rim";
   const unit = isTyre ? labels.perTyre : (isRim ? (isArabic ? "للجنط" : "per rim") : (isArabic ? "للوحدة" : "per unit"));
-  const setOfFour = isTyre || isRim ? formatAed(Number(unitPrice) * 4) : "";
+  const setOfFour = isTyre ? setSummary(tyreStock(product), Number(unitPrice), isArabic, formatAed, branch)
+    : isRim ? formatAed(Number(unitPrice) * 4) : "";
   const setLabel = isRim && isArabic ? "طقم 4 جنوط" : labels.setOfFour;
 
   return `
@@ -274,9 +276,10 @@ function buildWhatsAppLink(product: any, branchId: string) {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
-function renderBranchBlock(product: any, branchId: string) {
+function renderBranchBlock(product: any, branchId: "dubai" | "sharjah") {
   const branchRow = getAvailability(product, branchId);
   const status = branchRow?.availability_status || "unknown";
+  const stock = product.product_type === "tyre" ? tyreStock(product) : null;
   const link = buildWhatsAppLink(product, branchId);
   const isDubai = branchId === "dubai";
 
@@ -299,8 +302,8 @@ function renderBranchBlock(product: any, branchId: string) {
         ${escapeHtml(isDubai ? labels.askDubai || "WhatsApp Dubai" : labels.askSharjah || "WhatsApp Sharjah")}
       </span>
 
-      <span class="rounded-full px-2.5 py-1 text-[11px] font-black ${availabilityClass(status)}">
-        ${availabilityText(status)}
+      <span class="rounded-full px-2.5 py-1 text-[11px] font-black ${stock ? stockTone(stock[branchId], status) : availabilityClass(status)}">
+        ${stock ? stockLabel(stock[branchId], isArabic, status) : availabilityText(status)}
       </span>
     </a>
   `;

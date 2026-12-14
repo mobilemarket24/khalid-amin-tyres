@@ -2,7 +2,7 @@
 import Frame from "./Frame.astro";
 import { getSizeDirectory } from "../../lib/sizeDirectory";
 import { sizePath } from "../../utils/sizePages";
-import { tyreResultsUrl } from "../../utils/tyreResultsRoute";
+import { sizeSearchUrl } from "../../utils/tyreResultsRoute";
 const ar=Astro.url.pathname.startsWith("/ar/");
 const t=(en:string,arabic:string)=>ar?arabic:en;
 const {visible, sizes}=await getSizeDirectory();
@@ -19,7 +19,7 @@ const description=t("Find your tyre size, compare brands and prices, and check s
     {sizes.length>0 && <form class="size-search" action={ar?"/ar/tyre-results/":"/tyre-results/"} method="get">
       <select aria-label={t("Choose a tyre size","اختر مقاس الإطار")} name="size" dir="ltr" required>
         <option value="">{t("Choose a size","اختر المقاس")}</option>
-        {sizes.map(s=><option value={s} data-destination={available.has(s)?sizePath(ar,s):tyreResultsUrl(ar,s)}>{s}</option>)}
+        {sizes.map(s=><option value={s} data-destination={sizeSearchUrl(ar,s,available)}>{s}</option>)}
       </select>
       <button class="gold">{t("View tyres","عرض الإطارات")} {ar?"←":"→"}</button>
     </form>}

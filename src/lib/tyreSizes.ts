@@ -1,3 +1,4 @@
+import { tyreStock, type TyreStock } from "../utils/tyreStock.ts";
 import { compareGroups } from "../utils/tyreComparison.ts";
 import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference.ts";
 import { normalizeTyreSize } from "../utils/tyreResultsRoute.ts";
@@ -23,6 +24,7 @@ export interface TyreMatch {
   speed?: string;
   runFlat?: boolean;
   warranty?: string;
+  stock: TyreStock;
   availability: Record<string, string>; // branch_id -> status
 }
 
@@ -90,6 +92,7 @@ export function buildTyreSizeIndex(products: readonly Product[]): TyreSizeIndex 
       runFlat: p.run_flat === true || undefined,
       warranty: p.warranty_text || (p.warranty_months ? `${p.warranty_months} months warranty` : undefined),
       year: /^(19|20)\d{2}$/.test(String(p.manufacture_year)) ? Number(p.manufacture_year) : undefined,
+      stock: tyreStock(p),
       availability,
     });
   }

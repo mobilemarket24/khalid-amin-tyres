@@ -1,3 +1,5 @@
+import { sizePath } from "./sizePages.ts";
+
 export function tyreResultsPath(ar: boolean): string {
   return ar ? "/ar/tyre-results/" : "/tyre-results/";
 }
@@ -23,4 +25,11 @@ export function tyreResultsUrl(ar: boolean, value: string, brand?: string | null
   if (!size) return "";
   const brandSlug = normalizeTyreBrand(brand);
   return `${tyreResultsPath(ar)}?size=${encodeURIComponent(size)}${brandSlug ? `&brand=${encodeURIComponent(brandSlug)}` : ""}`;
+}
+
+// Only route to pages that the directory actually lists for this build.
+// Brand filters and bookmarked side-by-side comparisons use the full catalogue.
+export function sizeSearchUrl(ar: boolean, value: string, pages: ReadonlySet<string>, brand?: string | null) {
+  const size = normalizeTyreSize(value);
+  return size && !brand && pages.has(size) ? sizePath(ar, size) : tyreResultsUrl(ar, size, brand);
 }
