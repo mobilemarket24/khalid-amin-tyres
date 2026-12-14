@@ -1,0 +1,186 @@
+---
+import Frame from "./Frame.astro";
+import { sizePath, cities, type SizeGroup } from "../../utils/sizePages";
+import { business, type BranchKey } from "../../data/business";
+import { getWhatsAppUrl } from "../../utils/whatsapp";
+import { arabicProductValue, arabicWarranty } from "../../utils/productArabic";
+import { arabicBrandNames } from "../../data/brandArabic";
+
+interface Props {group:SizeGroup}
+const {group:{items, size, rim, brandCount, indexable, low, high}}=Astro.props;
+const ar=Astro.url.pathname.startsWith("/ar/");
+const root=ar?"/ar":"";
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const cityName=(city:BranchKey)=>city==="sharjah"?t("Sharjah","الشارقة"):t("Dubai","دبي");
+const detail=(slug:string)=>root+"/products/"+encodeURIComponent(slug)+"/";
+const links=items.map(p=>({name:p.title,url:detail(p.slug)}));
+const cash=(n:number)=>t("AED ","")+n.toLocaleString("en-AE",{maximumFractionDigits:2})+t(""," د.إ");
+const brand=(p:typeof items[number])=>(ar && arabicBrandNames[p.brandSlug||""]) || p.brandName || "";
+const names=[...new Set(items.map(brand).filter(Boolean))].slice(0,3).join(t(", ","، "));
+const [width,ratio]=size.split(/[R/]/).map(Number);
+const prices=low && high && high!==low?t(cash(low)+" to "+cash(high), "من "+cash(low)+" إلى "+cash(high)):low?cash(low):"";
+const title=t(size+" Tyres in Dubai & Sharjah | Compare Prices","أسعار إطارات "+size+" في دبي والشارقة");
+const description=t("Compare "+size+" tyres"+(low?" from "+cash(low):"")+" in Dubai and Sharjah. Check "+names+" for ratings, set prices and fitting.",
+  "قارن إطارات "+size+(low?" ابتداءً من "+cash(low):"")+" في دبي والشارقة. راجع خيارات "+names+" وأسعار الطقم والتوفر والتركيب في الفرعين.");
+const ratings=[...new Set(items.map(p=>p.rating).filter(Boolean))].join(" · ");
+const sets=items.filter(p=>p.set!==null);
+const withRatings=items.filter(p=>p.rating && p.load && p.speed && p.brandName);
+const first=withRatings[0];
+const other=withRatings.find(p=>p.rating!==first?.rating && p.brandSlug!==first.brandSlug);
+const compareTip=first && other
+  ? t("Compare the "+first.brandName+" "+first.model+" ("+first.rating+") with the "+other.brandName+" "+other.model+" ("+other.rating+"). They share the same dimensions but have different ratings. Check the full code for your axle before choosing on price.",
+      "قارن "+first.brandName+" "+first.model+" ("+first.rating+") مع "+other.brandName+" "+other.model+" ("+other.rating+"). يتطابق المقاس وتختلف التصنيفات. راجع الرمز الكامل المطلوب للمحور قبل الاختيار على أساس السعر.")
+  : first && withRatings.length>1
+    ? t("Several listings share the "+first.rating+" rating. Check the full model and sidewall markings, especially if you are replacing one tyre in a pair.",
+        "تتشارك عدّة خيارات التصنيف "+first.rating+". تحقّق من اسم الطراز بالكامل والعلامات على جانب الإطار، خصوصاً عند تبديل إطار واحد على المحور.")
+    : "";
+const innerRadius=Math.round(78*(rim*25.4)/(rim*25.4+2*width*ratio/100));
+const intro=t("Tyres in Dubai & Sharjah","إطارات في دبي والشارقة");
+const ask=(city:BranchKey,p?:typeof items[number])=>getWhatsAppUrl(city,[
+  t("Hello "+cityName(city)+", please check tyre size "+size+".","مرحباً فرع "+cityName(city)+"، أريد التأكد من مقاس الإطارات "+size+"."),
+  p?.title, p?.year?t("Production year ","سنة الإنتاج ")+p.year:"",
+  t("Can you confirm fitment, quantity and the final price including installation?","هل يمكن تأكيد الملاءمة والكمية والسعر النهائي مع التركيب؟"),
+  new URL(p?detail(p.slug):sizePath(ar,size),Astro.site!).href
+].filter(Boolean).join("\n"));
+const stockLabel={
+  set:t("4+ in stock","٤ أو أكثر"),
+  limited:t("Under 4","أقل من ٤"),
+  check:t("Check quantity","أكّد الكمية"),
+};
+const faq=[
+ [t("What does "+size+" mean?","ماذا يعني مقاس "+size+"؟"),
+  t("The nominal width is "+width+" mm. The sidewall height is "+ratio+"% of that width, about "+Number((width*ratio/100).toFixed(1))+" mm. The tyre fits a "+rim+"-inch wheel.",
+  "العرض الاسمي "+width+" مم، وارتفاع الجدار الجانبي يساوي "+ratio+"٪ من العرض، أي نحو "+Number((width*ratio/100).toFixed(1))+" مم. قطر الجنط "+rim+" بوصة.")],
+ [t("Will every "+size+" tyre fit my car?","هل يناسب كل إطار بمقاس "+size+" سيارتي؟"),
+  t("Check the required size for each axle, load index, speed rating and any special markings in your handbook or on the vehicle label. Send a photo of the label and sidewall to your branch if you’re unsure.",
+    "راجع مقاس كل محور ومؤشر الحمولة ورمز السرعة والعلامات الخاصة في دليل السيارة أو على ملصقها. أرسل صورة الملصق وجانب الإطار للفرع إذا احتجت مساعدة.")],
+ [t("What’s included in the price?","ماذا يشمل السعر؟"),
+  t("Fitting and wheel balancing are free at the branch. A set is four identical tyres at the listed unit price. Ask the branch to confirm the final quote and any mobile fitting fee before booking.",
+    "التركيب والترصيص مجانيان في الفرع. سعر الطقم يساوي سعر أربعة إطارات متطابقة. أكّد السعر النهائي وأي رسوم للتركيب المتنقل مع الفرع قبل الحجز.")],
+];
+---
+<Frame {title} {description} {size} {links} noindex={!indexable}>
+  <Fragment slot="headline">
+    <h1><bdi dir="ltr">{size}</bdi> <span>{intro}</span></h1>
+    <div class="summary">
+      {prices && <strong>{prices} <small>{t("per tyre","للإطار")}</small></strong>}
+      <span>{t(brandCount+" brands","عدد الماركات "+brandCount)}</span>
+      <a href={sizePath(ar)}>{t("Change size","غيّر المقاس")} {ar?"←":"→"}</a>
+    </div>
+  </Fragment>
+  <section class="shell offers" aria-labelledby="offers-title">
+    <div class="controls">
+      <h2 id="offers-title">{t("Compare prices","قارن الأسعار")} <small aria-live="polite" data-count>{items.length}</small></h2>
+      {items.length>0 && <div class="filters" hidden>
+        <select aria-label={t("Branch","الفرع")} data-branch>
+          <option value="any">{t("Both branches","الفرعان")}</option>
+          {cities.map(city=><option value={city}>{cityName(city)}</option>)}
+        </select>
+        <label><input type="checkbox" data-sets /> {t("Sets of 4 in stock","طقم ٤ متوفر")}</label>
+      </div>}
+    </div>
+    <p class="hint">{t("Free fitting and balancing at the branch. Check the load and speed ratings before you order.","تركيب وترصيص مجاناً في الفرع. تأكد من مؤشر الحمولة ورمز السرعة قبل الطلب.")}</p>
+    <div class:list={["choices",{four:items.length===4}]}>
+      {items.map((p,i)=>{
+        const product=detail(p.slug);
+        const setCities=cities.filter(c=>p.stock[c]==="set");
+        const warranty=ar?arabicWarranty(p.warranty):p.warranty;
+        const image=/^(?:\/(?![\\/])|https:\/\/)/i.test(p.image)?p.image:null;
+        return <article data-item={p.slug} data-dubai={p.stock.dubai} data-sharjah={p.stock.sharjah}>
+          <a class="visual" href={product} data-action="product">
+            <div class="maker"><bdi>{brand(p)}</bdi><small>{p.year?t("Made in ","إنتاج ")+p.year:t("Check year","تأكد من السنة")}</small></div>
+            <div class="photo">
+              <div class="size-illustration" aria-hidden="true">
+                <svg viewBox="0 0 220 194" height="164" width="200" fill="none">
+                  <circle cx="110" cy="84" r="78" fill="#272a2f"/>
+                  <circle cx="110" cy="84" r="75" stroke="#777" stroke-width="3" stroke-dasharray="1 5"/>
+                  <circle cx="110" cy="84" r={innerRadius} stroke="#e2e2e2" stroke-width="2" fill="#fafafa"/>
+                  <path d="M32 84h156" stroke="#ae8031" stroke-dasharray="3 3"/>
+                  <text x="110" y="74" fill="#101115" font-size="21" font-weight="800" text-anchor="middle" direction="ltr">{rim}″</text>
+                  <text x="110" y="104" fill="#101115" font-size="13" font-weight="700" text-anchor="middle" direction="ltr">{size}</text>
+                  <text x="110" y="185" fill="#505050" font-size="13" text-anchor="middle">{t("Size illustration","رسم توضيحي للمقاس")}</text>
+                </svg>
+              </div>
+              {image && <img src={image} alt={p.title} width="480" height="320" loading={i<3?"eager":"lazy"} decoding="async" />}
+            </div>
+          </a>
+          <div class="info">
+            <h3><a href={product} data-action="product"><bdi>{p.model || p.title}</bdi></a></h3>
+            <p class="mark"><bdi dir="ltr">{p.marking} {p.rating} {p.xl?"XL":""} {p.runFlat?"Run Flat":""}</bdi></p>
+            {/(?:BMW \*|MO1|Porsche N0)/i.test(p.title) && !/(?:BMW \*|MO1|Porsche N0)/i.test(p.model||"") && <p class="full"><bdi dir="ltr">{p.title.match(/BMW \*|MO1|Porsche N0/i)?.[0]}</bdi></p>}
+            <p class="care">{[warranty,p.origin && (ar?arabicProductValue(p.origin):p.origin)].filter(Boolean).join(" · ")}</p>
+            <dl>
+              <div><dt>{t("Per tyre","للإطار")}</dt><dd>{p.each?cash(p.each):t("Enquire","استفسر")}</dd></div>
+              <div><dt>{t("Set of 4","طقم ٤")}</dt><dd data-set-price data-check={t("Check first","تحقّق أولاً")} data-price={p.set?cash(p.set):undefined}>{p.set?cash(p.set):t("Check first","تحقّق أولاً")}</dd>
+              {p.set && setCities.length===1 && <small data-set-city>{cityName(setCities[0])} {t("only","فقط")}</small>}</div>
+            </dl>
+            <a class="detail" data-action="product" href={product}>{t("View tyre","عرض الإطار")} <span aria-hidden="true">{ar?"←":"→"}</span></a>
+            <div class="contact">
+              {cities.map(city=><a data-city={city} data-action="whatsapp" href={ask(city,p)} target="_blank" rel="noopener noreferrer">
+                <span>{t("WhatsApp ","واتساب ")}{cityName(city)} ↗</span>
+                <small class:list={{ready:p.stock[city]==="set"}}>{p.stock[city]?stockLabel[p.stock[city]!]:t("Enquire","استفسر")}</small>
+              </a>)}
+            </div>
+          </div>
+        </article>
+      })}
+    </div>
+    <p class="empty" role="status" hidden={items.length>0}>{t("No confirmed match. Ask a branch to check this size below.","لا يوجد خيار مؤكّد. تواصل مع أحد الفرعين أدناه للتحقق من المقاس.")}</p>
+    <p class="note">{t("Photos illustrate each model. Sidewall markings may vary. Please confirm stock before travelling.","الصور توضيحية للطراز وقد تختلف العلامات الجانبية. أكّد التوفر قبل زيارة الفرع.")}</p>
+  </section>
+  <section class="guide">
+    <div class="shell split">
+      <div>
+        <p class="kicker">{t("Before you buy","قبل الشراء")}</p>
+        <h2>{t("Choosing ","اختيار إطار ")}<bdi>{size}</bdi></h2>
+        {ratings && <p>{t("Listed load and speed ratings","مؤشرات الحمولة والسرعة المدرجة")}<bdi dir="ltr" class="rating">{ratings}</bdi></p>}
+        {compareTip && <p>{compareTip}</p>}
+        {sets.length>0 && <p>{t("Across both branches, sets start at ","يبدأ سعر الطقم عبر الفرعين من ")}<strong>{cash(sets[0].set!)}</strong>{" · "}<a data-action="product" href={detail(sets[0].slug)}><bdi>{brand(sets[0])} {sets[0].model} {sets[0].year}</bdi></a></p>}
+        {size==="275/60R20" && <p>{t("Looking for Nissan Patrol tyres? Check your grade in the local guide.","تبحث عن إطارات نيسان باترول؟ تحقّق من الفئة في دليل الفرع.")} {cities.map(city=><a class="city-link" href={root+"/tyres-"+city+"/nissan-patrol/"}>{cityName(city)}</a>)}</p>}
+      </div>
+      <div>{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </div>
+  </section>
+  <section class="shell fitting">
+    <h2>{t("Choose your fitting location","اختر مكان التركيب")}</h2>
+    <div class="split">
+      {cities.map(city=><div>
+        <h3><a href={root+business.branches[city].pageUrl}>{cityName(city)} · {city==="sharjah"?t("Industrial Area 4","الصناعية ٤"):t("Al Quoz 1","القوز ١")}</a></h3>
+        <a class="gold" data-action="whatsapp" data-city={city} href={ask(city)} target="_blank" rel="noopener noreferrer">{t("WhatsApp ","واتساب ")}{cityName(city)} ↗</a>
+        <a class="inline-link" href={root+"/mobile-tyre-fitting-"+city+"/"}>{t("Mobile fitting","التركيب المتنقل")}</a>
+      </div>)}
+    </div>
+  </section>
+</Frame>
+<script>
+  for (const image of document.querySelectorAll<HTMLImageElement>(".sizes .photo img")) {
+    const fallback=()=>{image.hidden=true};
+    image.addEventListener("error",fallback);
+    if (image.complete && !image.naturalWidth) fallback();
+  }
+  const filters=document.querySelector<HTMLElement>(".sizes .filters");
+  if (filters) {
+    const city=filters.querySelector<HTMLSelectElement>("[data-branch]")!;
+    const sets=filters.querySelector<HTMLInputElement>("[data-sets]")!;
+    const cards=document.querySelectorAll<HTMLElement>(".sizes [data-item]");
+    const refresh=()=>{
+      let n=0;
+      for (const card of cards) {
+        const branches=city.value==="any"?["dubai","sharjah"]:[city.value];
+        card.hidden=!branches.some(b=>sets.checked ? card.dataset[b]==="set" : !!card.dataset[b]);
+        const amount=card.querySelector<HTMLElement>("[data-set-price]")!;
+        const available=branches.some(b=>card.dataset[b]==="set");
+        amount.textContent=(available && amount.dataset.price) || amount.dataset.check || "";
+        const caption=card.querySelector<HTMLElement>("[data-set-city]");
+        if (caption) caption.hidden=city.value!=="any";
+        if(!card.hidden) n++;
+      }
+      document.querySelector<HTMLElement>(".sizes [data-count]")!.textContent=String(n);
+      document.querySelector<HTMLElement>(".sizes .empty")!.hidden=n>0;
+    };
+    filters.hidden=false;
+    filters.addEventListener("change",refresh);
+    window.addEventListener("pageshow",refresh);
+    refresh();
+  }
+</script>

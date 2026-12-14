@@ -1,0 +1,55 @@
+---
+import Frame from "./Frame.astro";
+import { getSizeDirectory } from "../../lib/sizeDirectory";
+import { sizePath } from "../../utils/sizePages";
+import { tyreResultsUrl } from "../../utils/tyreResultsRoute";
+const ar=Astro.url.pathname.startsWith("/ar/");
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const {visible, sizes}=await getSizeDirectory();
+const rims=[...new Set(visible.map(g=>g.rim))];
+const links=visible.map(g=>({name:g.size,url:sizePath(ar,g.size)}));
+const available=new Set(visible.map(g=>g.size));
+const title=t("Shop Tyres by Size | Dubai & Sharjah Prices","تسوّق الإطارات حسب المقاس في دبي والشارقة");
+const description=t("Find your tyre size, compare brands and prices, and check sets of four at Khalid Amin Tyres in Al Quoz and Sharjah Industrial Area 4.","اختر مقاس الإطارات وقارن الماركات والأسعار وتوفر طقم من أربعة إطارات في فرعي القوز بدبي والصناعية ٤ بالشارقة.");
+---
+<Frame {title} {description} {links} noindex={!visible.length}>
+  <Fragment slot="headline">
+    <h1>{t("Shop tyres ","تسوّق الإطارات ")}<em>{t("by size","حسب المقاس")}</em></h1>
+    <p class="intro">{t("Match the three numbers on your driver’s door label. Check both axles if the front and rear sizes differ.","طابق الأرقام الثلاثة مع ملصق باب السائق. إذا اختلف مقاس الأمام والخلف، راجع مقاس كل محور.")}</p>
+    {sizes.length>0 && <form class="size-search" action={ar?"/ar/tyre-results/":"/tyre-results/"} method="get">
+      <select aria-label={t("Choose a tyre size","اختر مقاس الإطار")} name="size" dir="ltr" required>
+        <option value="">{t("Choose a size","اختر المقاس")}</option>
+        {sizes.map(s=><option value={s} data-destination={available.has(s)?sizePath(ar,s):tyreResultsUrl(ar,s)}>{s}</option>)}
+      </select>
+      <button class="gold">{t("View tyres","عرض الإطارات")} {ar?"←":"→"}</button>
+    </form>}
+  </Fragment>
+  <div class="shell directory">
+    {rims.length>0 && <>
+      <h2>{t("Compare brands by wheel diameter","قارن الماركات حسب قطر الجنط")}</h2>
+      <nav class="diameters" aria-label={t("Wheel diameter","قطر الجنط")}>
+        {rims.map(r=><a href={"#rim-"+r}><bdi dir="ltr">{r}″</bdi></a>)}
+      </nav>
+    </>}
+    {rims.map(r=><section id={"rim-"+r}>
+      <h3>{t(r+"-inch wheels","جنوط "+r+" بوصة")}</h3>
+      <div class="size-grid">
+        {visible.filter(g=>g.rim===r).map(g=><a data-action="open" data-size={g.size} href={sizePath(ar,g.size)}>
+          <div><bdi dir="ltr">{g.size}</bdi><small>{t(g.brandCount+" brands","عدد الماركات "+g.brandCount)} · {t("From AED "+g.low,"من "+g.low+" د.إ")}</small></div>
+          <span aria-hidden="true">{ar?"←":"→"}</span>
+        </a>)}
+      </div>
+    </section>)}
+    <a class="inline-link" href={ar?"/ar/#tyres":"/#tyres"}>{t("Can’t find your size? Ask our team","لم تجد مقاسك؟ تواصل معنا")}</a>
+  </div>
+</Frame>
+<script>
+  const form=document.querySelector<HTMLFormElement>(".size-search");
+  form?.addEventListener("submit",e=>{
+    const path=form.querySelector<HTMLOptionElement>("option:checked")?.dataset.destination;
+    if (path?.startsWith("/") && !path.startsWith("//")) {
+      e.preventDefault();
+      location.assign(path);
+    }
+  });
+</script>

@@ -3,6 +3,7 @@ import "./guide.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BranchReviews from "../BranchReviews.astro";
 import Icon from "../workshop/Icon.astro";
+import { reviewedSizes, sizePath } from "../../utils/sizePages";
 import Finder from "./Finder.astro";
 import { business, type BranchKey } from "../../data/business";
 import { patrolSizes } from "../../data/patrol";
@@ -126,6 +127,7 @@ const faqs=[
               <p>{t("No priced option listed here. Send a photo of the door label for a stock check.","لا يوجد خيار مسعّر هنا. أرسل صورة ملصق الباب للتحقق من التوفر.")}</p>
               <a class="textlink" data-quote={size} href={wa(size+" · "+confirm)} target="_blank" rel="noopener noreferrer">{t("Check availability","استفسر عن التوفر")} ↗</a>
             </>}
+            {rows.length>0 && reviewedSizes.includes(size) && <a class="textlink" href={sizePath(ar,size)}>{t("Compare both branches","قارن بين الفرعين")} · <bdi>{size}</bdi> {ar?"←":"→"}</a>}
           </section>
         ))}
         </div>
