@@ -78,6 +78,10 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
     <p class="font-bold"><bdi>{productTitle}</bdi></p>
     <p data-review-summary class="text-sm font-bold text-amber-300"></p>
     <p class="text-sm text-slate-300">{t("The branch will contact you to confirm availability and payment. No payment is taken on this site.","سيتواصل معك الفرع لتأكيد التوفر والدفع. لا يُخصم أي مبلغ عبر الموقع.")}</p>
+    <div data-member-before hidden class="kat-member-note">
+     <span data-guest-label>{t("Guest checkout · No account required","أكمل الطلب كزائر دون إنشاء حساب")}</span>
+     <button data-customer-action="checkout" type="button" aria-haspopup="dialog">{t("Sign in or register","الدخول أو التسجيل")}</button>
+    </div>
     {isTyre && <FittingChoice ar={ar} />}
     <label class="block text-sm">{t("Name","الاسم")}<input name="name" required maxlength="80" minlength="2" autocomplete="name" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
     <label class="block text-sm">{t("WhatsApp number","رقم واتساب")}<input name="phone" dir="ltr" type="tel" autocomplete="tel" required maxlength="25" class="mt-1 block w-full rounded-lg border border-white/20 bg-slate-950 p-2" /></label>
@@ -127,6 +131,10 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
   </div>
  </div>
  <button data-order-pdf-retry type="button" hidden class="mt-3 text-sm font-semibold text-amber-300 underline">{t("Retry PDF download", "أعد محاولة تنزيل الملف")}</button>
+ <div data-member-after hidden class="kat-member-note">
+  <span data-save-label role="status"></span>
+  <button type="button" data-customer-action="save" aria-haspopup="dialog"></button>
+ </div>
  <p data-order-pdf-status class="mt-2 text-sm text-slate-300" role="status"></p>
 </section>
 <script>
@@ -138,6 +146,9 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
  }
 </script>
 <style>
+ .kat-member-note{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;padding:10px 13px;border:1px solid #ffffff24;border-radius:12px;color:#e2e8f0;font-size:.9rem;background:#ffffff06}
+ .kat-member-note button{min-height:36px;color:#ffcd4d;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+ .kat-member-note[data-member-after]{margin-top:16px}
  .kat-order,.kat-order details{scroll-margin-top:106px}
  .kat-order{margin-block-start:20px;min-width:0;color:#f6f6fa}
  .kat-order [hidden]{display:none!important}

@@ -1,4 +1,5 @@
 ---
+import CustomerAccess from "./CustomerAccess.astro";
 import BrandLogo from "./BrandLogo.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
 import { business } from "../data/business";
@@ -127,12 +128,12 @@ const text = isAr
 ---
 
 <header class="sticky top-0 z-50 border-b border-white/10 bg-[#0a0a0e]/90 text-white shadow-2xl shadow-slate-950/20 backdrop-blur-xl">
-  <div class="mx-auto max-w-7xl px-5">
-    <div class="flex h-20 items-center justify-between gap-5">
+  <div class="mx-auto max-w-[1440px] px-3 sm:px-5">
+    <div class="flex h-20 items-center justify-between gap-2 xl:gap-3">
       <a href={homeUrl} class="flex items-center gap-3">
         <BrandLogo />
 
-        <div class="hidden sm:block lg:hidden xl:block">
+        <div class="hidden md:block xl:hidden min-[1420px]:block">
           <DynamicSiteText
             textKey={text.logoKey}
             fallback={text.logoFallback}
@@ -149,7 +150,7 @@ const text = isAr
         </div>
       </a>
 
-      <nav class="hidden items-center gap-1 whitespace-nowrap lg:flex">
+      <nav class="hidden items-center gap-1 whitespace-nowrap xl:flex">
         {
           navGroups.map((item) =>
             (item.children || item.brandType === "rims") ? (
@@ -202,23 +203,24 @@ const text = isAr
         }
       </nav>
 
-      <div class="flex shrink-0 items-center gap-2 lg:gap-3">
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <a
           data-language-switch
           hreflang={isAr ? "en" : "ar"}
           lang={isAr ? "en" : "ar"}
           href={langUrl}
-          class="hidden rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-black text-white transition hover:border-amber-300/50 hover:bg-amber-400/10 hover:text-amber-300 lg:block"
+          class="hidden rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-black text-white transition hover:border-amber-300/50 hover:bg-amber-400/10 hover:text-amber-300 xl:block"
         >
           <DynamicSiteText textKey={text.langKey} fallback={text.langFallback} as="span" />
         </a>
 
+        <CustomerAccess />
         <WhatsAppFloating />
 
         <button
           type="button"
           id="siteMobileMenuButton"
-          class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-2xl font-black text-white lg:hidden"
+          class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-2xl font-black text-white xl:hidden"
           aria-label={text.mobileMenu}
           aria-controls="siteMobileMenu"
           aria-expanded="false"
@@ -228,7 +230,7 @@ const text = isAr
       </div>
     </div>
 
-    <div id="siteMobileMenu" class="hidden max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-white/10 py-4 lg:hidden">
+    <div id="siteMobileMenu" class="hidden max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-white/10 py-4 xl:hidden">
       <nav class="grid gap-2">
         {
           navGroups.map((item) =>

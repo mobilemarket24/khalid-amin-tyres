@@ -1,4 +1,5 @@
 ---
+import CustomerAccess from "./CustomerAccess.astro";
 import { vehicleFitments } from "../data/vehicleFitments";
 import { getTyreSizeIndex } from "../lib/tyreSizes";
 import { isCatalogueTyreAvailable } from "../utils/tyreSearchResult";
@@ -36,6 +37,7 @@ const examples = [
   <header><nav class="wrap">
     <a class="logo" href={ar ? "/ar/" : "/"}><img src="/images/logo.webp" width="88" height="66" alt="Khalid Amin Tyres" /></a>
     <a class="bySize" href={ar ? "/ar/#tyres" : "/#tyres"}>{t("Search by size", "البحث بالمقاس")}</a>
+    <CustomerAccess />
     <a id="language" href={ar ? "/tyres-by-vehicle/" : "/ar/tyres-by-vehicle/"} lang={ar ? "en" : "ar"}>{t("العربية", "English")}</a>
   </nav></header>
   <main>
@@ -188,7 +190,8 @@ const examples = [
     .intro p {font-size:.95rem}
   }
   @media(max-width:600px) {
-    nav {height:60px;gap:16px;font-size:.82rem}
+    nav {height:64px;gap:8px;font-size:.78rem}
+    nav .logo img{max-width:56px} nav .bySize{line-height:1.25}
     .logo img {width:65px}
     .banner:before {background-size:100% 100%,100% 100%,78% auto;background-position:right 48%;background-image:linear-gradient(90deg,#111210 22%,#111210ac 51%,#11121011),linear-gradient(0deg,#111210 0%,transparent 54%),url(/images/home-dune-720.webp)}
     .intro {padding-block:24px 71px}

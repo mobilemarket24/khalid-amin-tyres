@@ -1,3 +1,4 @@
+import { prepareReceipt, rememberReceipt } from "./customerReceipt";
 import { fittingWindow, fittingLabel, uaePhone, type Fitting } from "./fitting";
 import {
   aed,
@@ -41,7 +42,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   const fromReview = find<HTMLButtonElement>("[data-breakdown]");
   const proceed = find<HTMLButtonElement>("[data-continue]");
   const ar = root.dataset.lang === "ar";
-  const id = crypto.randomUUID();
+  const ticket = prepareReceipt();
   const fourOnly = root.dataset.fourOnly === "true";
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const fit = form.querySelector<HTMLFieldSetElement>("[data-fitting]");
@@ -306,6 +307,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     fields.inert = true;
     if (fit) fit.disabled = true;
     try {
+      const {id,proof} = await ticket;
       const args = {
         p_id: id,
         p_slug: root.dataset.slug,
@@ -383,6 +385,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       if (fitting)
         status.textContent +=
           " " + fittingLabel(fitting, ar) + t(". Awaiting branch confirmation.", ". بانتظار تأكيد الفرع.");
+      if (proof) rememberReceipt({proof,ref:data,name:customer,phone});
       status.scrollIntoView({ block: "center" });
       void preparePdf({
         fitting,

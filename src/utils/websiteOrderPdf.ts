@@ -1,6 +1,6 @@
 import {fittingLabel, type Fitting} from "./fitting";
 
-type OrderSummary = { fitting?: Fitting | null; ar: boolean; ref: string; product: string; units: number; unit: number; total: number; branch: string; customer: string };
+type OrderSummary = { original?: boolean; fitting?: Fitting | null; ar: boolean; ref: string; product: string; units: number; unit: number; total: number; branch: string; customer: string };
 
 const encoder = new TextEncoder();
 function a4(jpeg: Uint8Array<ArrayBuffer>, width: number, height: number): Blob {
@@ -68,16 +68,16 @@ export async function websiteOrderPdf(order: OrderSummary): Promise<Blob> {
   text(label("Dubai & Sharjah", "دبي والشارقة"), 117, { fill: "#f1ede2", size: 23 });
   text(label("Pro forma invoice", "فاتورة أولية"), 226, { size: 42, weight: 800 });
   rect(54, 253, w - 108, 61, "#fff1c5");
-  text(label("UNPAID  ·  NO PAYMENT TAKEN", "غير مدفوع  ·  لم يُخصم أي مبلغ"), 291, { size: 24, weight: 800 });
+  text(order.original ? label("ORIGINAL ORDER  ·  NOT A PAYMENT RECEIPT", "الطلب الأصلي  ·  ليس إيصال دفع") : label("UNPAID  ·  NO PAYMENT TAKEN", "غير مدفوع  ·  لم يُخصم أي مبلغ"), 291, { size: 24, weight: 800 });
   line(label("Order reference", "رقم الطلب"), order.ref, 351, true);
   line(label("Customer", "العميل"), order.customer, 431);
   line(label("Branch", "الفرع"), order.branch, 511);
   line(label("Product", "المنتج"), order.product, 591, true);
   line(label("Quantity × unit price", "الكمية × سعر الوحدة"), order.units + " × " + money(order.unit), 671, true);
   rect(54, 755, w - 108, 137, "#f3f3f4");
-  line(order.fitting?.mode==="mobile" ? label("Tyres only · unpaid", "الإطارات فقط · غير مدفوع") : label("Order total · unpaid", "إجمالي الطلب · غير مدفوع"), money(order.total), 803, true);
+  line(order.original ? label("Original order amount","مبلغ الطلب الأصلي") : order.fitting?.mode==="mobile" ? label("Tyres only · unpaid", "الإطارات فقط · غير مدفوع") : label("Order total · unpaid", "إجمالي الطلب · غير مدفوع"), money(order.total), 803, true);
   text(label("This is not a tax invoice or payment receipt.", "هذه ليست فاتورة ضريبية ولا إيصال دفع."), 950, { size: 20, weight: 700 });
-  text(label("The branch will contact you to confirm stock, payment and fitting.", "سيتواصل معك الفرع لتأكيد التوفر والدفع والتركيب."), 991, { size: 18, fill: muted });
+  text(order.original ? label("Check your account for the latest payment status.","راجع حسابك لمعرفة حالة الدفع الحالية.") : label("The branch will contact you to confirm stock, payment and fitting.", "سيتواصل معك الفرع لتأكيد التوفر والدفع والتركيب."), 991, { size: 18, fill: muted });
   if(order.fitting){
     text(fittingLabel(order.fitting,ar), 1034, {size:18,weight:700});
     text(order.fitting.mode==="mobile" ? label("Time and any mobile fee subject to confirmation.", "الموعد وأي رسوم للزيارة بانتظار التأكيد.") : label("Appointment subject to confirmation.", "الموعد بانتظار التأكيد."),1064,{size:16,fill:muted});

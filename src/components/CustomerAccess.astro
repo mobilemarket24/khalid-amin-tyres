@@ -1,0 +1,113 @@
+---
+const ar=Astro.url.pathname.startsWith("/ar/");
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const entry=t("Sign in or register","تسجيل الدخول أو إنشاء حساب");
+---
+<button data-kat-account type="button" hidden aria-haspopup="dialog" aria-controls="kat-account" aria-label={entry} title={entry}>
+ <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="7.6" r="4"/><path d="M4 21v-1a7 6 0 0116 0v1"/></svg>
+ <span>{t("Sign in / Join","دخول / تسجيل")}</span>
+</button>
+<dialog id="kat-account" aria-labelledby="kat-account-title" lang={ar?"ar":"en"} dir={ar?"rtl":"ltr"} data-nosnippet>
+ <div class="ka-shell">
+  <div class="ka-image" aria-hidden="true"><b dir="ltr">Khalid Amin Tyres</b><span>{t("Dubai & Sharjah","دبي والشارقة")}</span></div>
+  <div class="ka-body">
+   <div class="ka-top">
+    <img alt="Khalid Amin Tyres" src="/images/logo.webp" loading="lazy" width="105" height="79" />
+    <button class="ka-close" data-ka-close type="button" aria-label={t("Close","إغلاق")}>×</button>
+   </div>
+   <h2 id="kat-account-title" tabindex="-1"></h2>
+   <div data-ka-auth>
+    <p data-ka-intro></p>
+    <form method="dialog" data-ka-form>
+     <fieldset data-ka-details>
+      <label>{t("Name","الاسم")}
+       <input data-ka-name type="text" minlength="2" maxlength="80" dir="auto" autocomplete="name" required placeholder={t("Your name","اكتب اسمك")} />
+      </label>
+      <label>{t("UAE mobile number","رقم الهاتف الإماراتي")}
+       <input data-ka-phone type="tel" maxlength="25" dir="ltr" autocomplete="tel" inputmode="tel" required placeholder="+971 5X XXX XXXX" />
+      </label>
+      <label class="ka-tick"><input data-ka-promos type="checkbox"/>{t("Send me offers on WhatsApp.","أرغب في تلقّي العروض عبر واتساب.")}</label>
+     </fieldset>
+     <p class="ka-help" data-ka-notice></p>
+     <button class="ka-primary" data-ka-go type="submit"></button>
+    </form>
+    <button data-ka-switch class="ka-link" type="button"></button>
+    <button data-ka-close class="ka-skip" type="button">{t("Continue as guest","المتابعة كزائر")}</button>
+   </div>
+   <div data-ka-profile hidden>
+    <div class="ka-top"><bdi dir="ltr" data-ka-number></bdi><button class="ka-link" type="button" data-ka-logout>{t("Sign out","تسجيل الخروج")}</button></div>
+    <label class="ka-tick"><input type="checkbox" data-ka-preference />{t("Receive offers on WhatsApp","استلام العروض عبر واتساب")}</label>
+    <button type="button" class="ka-primary" hidden data-ka-claim>{t("Save this order","احفظ هذا الطلب")}</button>
+    <h3>{t("My orders","طلباتي")}</h3>
+    <div data-ka-orders></div>
+    <div class="ka-top">
+     <button class="ka-link" type="button" data-ka-prev hidden>{t("Newer orders","طلبات أحدث")}</button>
+     <button class="ka-link" type="button" data-ka-next hidden>{t("Older orders","طلبات أقدم")}</button>
+    </div>
+    <button type="button" class="ka-primary" data-ka-close>{t("Continue shopping","متابعة التسوّق")}</button>
+   </div>
+   <p role="status" data-ka-status></p>
+  </div>
+ </div>
+</dialog>
+<script>
+ import {setupAccounts} from "../utils/customerAccount";
+ setupAccounts();
+</script>
+<style is:global>
+ [data-kat-account][hidden],#kat-account [hidden],#kat-account:not([open]){display:none!important}
+ [data-kat-account]{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:44px;min-width:42px;color:#fff;background:#ffffff0d;border:1px solid #ffffff30;border-radius:12px;font:inherit;padding:9px 11px;cursor:pointer;white-space:nowrap}
+ [data-kat-account] span{font-size:13px;font-weight:700;line-height:1.3}
+ [data-kat-account]:hover{color:#ffcd4d;border-color:#ffcd4d80}
+ body:has(#kat-account[open]){overflow:hidden}
+ #kat-account{position:fixed;inset:0;box-sizing:border-box;margin:auto;padding:0;border:none;border-radius:20px;max-height:94vh;max-height:94dvh;width:min(915px,95vw);max-width:95vw;background:#fff;color:#171719;overflow:auto;overscroll-behavior:contain;text-align:start;font:400 16px/1.48 Inter,system-ui,Arial,sans-serif;white-space:normal;box-shadow:0 26px 90px #0006;color-scheme:light}
+ #kat-account *,#kat-account *:before,#kat-account *:after{box-sizing:border-box}
+ #kat-account::backdrop{background:#08090dc9;backdrop-filter:blur(4px)}
+ #kat-account .ka-shell{display:grid;grid-template-columns:43% minmax(0,1fr)}
+ #kat-account .ka-image{background:linear-gradient(0deg,#07080af7,transparent 40%),url(/images/patrol-uae-768.webp) 29% 50%/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:32px;color:white;min-height:525px;line-height:1.3;gap:7px;align-items:flex-start}
+ #kat-account .ka-image b{font-size:28px;letter-spacing:-.04em}
+ #kat-account .ka-body{padding:14px clamp(24px,4vw,48px) 26px;min-width:0;overflow-wrap:anywhere}
+ #kat-account .ka-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ #kat-account .ka-top img{margin-inline-start:-10px;width:105px;height:72px;object-fit:cover}
+ #kat-account h2,#kat-account h3{font-size:clamp(24px,2.3vw,31px);font-weight:800;line-height:1.25;color:#151719;margin:9px 0}
+ #kat-account[lang=en] h2{letter-spacing:-.04em}
+ #kat-account h2:focus{outline:none}
+ #kat-account h3{border-top:1px solid #dddee0;font-size:20px;padding-top:16px;margin:17px 0 8px}
+ #kat-account p{color:#555961;line-height:1.55;font-size:15px;margin:0}
+ #kat-account button{padding:0;border:0;background:none;color:#202124;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+ #kat-account button:hover{color:#704c00}
+ #kat-account button:disabled{cursor:wait;opacity:.6}
+ #kat-account button:focus-visible,#kat-account input:focus-visible,[data-kat-account]:focus-visible{outline:3px solid #317cca;outline-offset:2px}
+ #kat-account .ka-close{font-size:25px;font-weight:400;background:#f3f4f6;width:40px;border-radius:50%}
+ #kat-account fieldset{display:grid;gap:13px;margin:16px 0 0;border:0;padding:0;min-width:0}
+ #kat-account label{display:block;font-size:14px;font-weight:700}
+ #kat-account input:not([type=checkbox]){width:100%;display:block;background:#fff;border:1px solid #c9cbd1;color:#111;border-radius:10px;font-size:16px;font-weight:400;line-height:1.4;padding:11px 13px;margin-top:6px;min-height:46px;cursor:text}
+ #kat-account input::placeholder{color:#787c85}
+ #kat-account .ka-tick{display:flex;align-items:flex-start;gap:9px;font-weight:400;cursor:pointer}
+ #kat-account .ka-tick input{accent-color:#111;flex:none;height:18px;width:18px;min-height:0;appearance:auto;margin:2px 0 0;padding:0}
+ #kat-account .ka-help{font-size:13px;margin-top:14px}
+ #kat-account .ka-primary{display:block;min-height:48px;width:100%;background:#ffc42c;color:#16120a;font-size:16px;border-radius:10px;padding:10px;margin-top:16px}
+ #kat-account .ka-primary:hover{background:#ffce50;color:#111}
+ #kat-account .ka-link,#kat-account [data-ka-orders] button{color:#51401a;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+ #kat-account [data-ka-switch],#kat-account .ka-skip{display:block;width:100%;margin-top:8px}
+ #kat-account .ka-skip{border-top:1px solid #e4e6ea;color:#4e5259;border-radius:0;padding-top:11px;font-size:14px}
+ #kat-account [data-ka-status]:not(:empty){margin-top:12px;font-size:14px;font-weight:600;color:#855318;background:#fff6d9;padding:10px;border-radius:9px}
+ #kat-account [data-ka-orders] article{padding:14px;background:#f4f5f7;border-radius:12px;margin-bottom:10px}
+ #kat-account [data-ka-orders] article p{font-size:14px;margin:5px 0}
+ #kat-account [data-ka-orders] small{font-size:11px;color:#62636b}
+ #kat-account [data-ka-orders] strong{display:block;font-size:16px}
+ @media(max-width:759px){
+  #kat-account{width:min(460px,94vw);border-radius:16px}
+  #kat-account .ka-shell{display:block}
+  #kat-account .ka-image{display:none}
+  #kat-account .ka-body{padding:10px 21px 20px}
+  #kat-account .ka-top img{width:94px;height:61px}
+  #kat-account .ka-help{font-size:12px}
+  #kat-account fieldset{gap:11px}
+ }
+ @media(max-width:539px){
+  [data-kat-account]{padding:6px;min-width:44px}
+  [data-kat-account] span{display:none}
+ }
+ @media(max-width:355px){[data-kat-account]{min-width:38px}header [data-header-whatsapp] summary{padding-inline:7px}}
+</style>
