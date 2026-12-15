@@ -1,6 +1,7 @@
 ---
 import WheelMenuFeature from "./local/WheelMenuFeature.astro";
-import { wheels24, wheel24Collection } from "../data/wheels24";
+import { rimNavigation } from "../lib/rimCollection";
+import { wheels24 } from "../data/wheels24";
 import ServiceMenu from "./ServiceMenu.astro";
 import CustomerAccess from "./CustomerAccess.astro";
 import BrandLogo from "./BrandLogo.astro";
@@ -25,8 +26,7 @@ const [tyreBrands, productPaths] = await Promise.all([
 const listedTyreBrands = new Set(productPaths.flatMap(({ props: { product } }) =>
   product.product_type === "tyre" && product.brands?.slug ? [product.brands.slug] : []
 ));
-const wheelSlugs = new Set(productPaths.flatMap(({props:{product:p}})=>p.product_type==="rim"?[p.slug]:[]));
-const featuredWheel = wheels24.find(w=>w.model==="3651" && wheelSlugs.has(w.slug)) ?? wheels24.find(w=>wheelSlugs.has(w.slug));
+const rimMenu = rimNavigation(productPaths.map(({props})=>props.product), new Set(wheels24.map(w=>w.slug)));
 const tyreBrandLinks = tyreBrands
   .filter((b) => listedTyreBrands.has(b.slug))
   .map((b) => ({ label: b.name, href: `/tyres/${b.slug}/` }));
@@ -74,14 +74,7 @@ const navGroups: NavGroup[] = isAr
       { labelKey: "header_nav_contact", fallbackLabel: "Contact", href: "/#contact" },
     ];
 
-const rimMenuLinks = [
-  { label: isAr ? "تصفّح جنوط دبي" : "Browse rims in Dubai", href: "/rims-dubai/", key: "dubai" },
-  { label: isAr ? "تصفّح جنوط الشارقة" : "Browse rims in Sharjah", href: "/rims-sharjah/", key: "sharjah" },
-  { label: isAr ? "استفسر عن مقاس جنط" : "Request a rim size", href: "/#rims", key: "finder" },
-];
-const finderLinkLabels = isAr
-  ? { tyres: "ابحث بمقاس الإطار", rims: "استفسر عن مقاس جنط" }
-  : { tyres: "Find a tyre by size", rims: "Request a rim size" };
+const tyreFinderLabel = isAr ? "ابحث بمقاس الإطار" : "Find tyres by size";
 const viewAllLabel = isAr ? "عرض الكل" : "View all";
 
 const text = isAr
@@ -137,11 +130,15 @@ const text = isAr
                 {item.fallbackLabel} <span aria-hidden="true">▾</span>
               </button>
             ) :
-            (item.children || item.brandType === "rims") ? (
+            item.brandType === "rims" ? (
+              <WheelMenuFeature ar={isAr} menu={rimMenu} mobile={false}>
+                <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
+              </WheelMenuFeature>
+            ) :
+            item.children ? (
               <div class="group relative">
                 <a
                   href={localizePath(item.href, isAr)}
-                  data-rim-menu-primary={item.brandType === "rims" ? "desktop" : undefined}
                   class="flex items-center gap-1 rounded-xl px-1.5 py-3 text-sm font-black text-slate-200 transition hover:bg-white/10 hover:text-amber-300 xl:px-2.5"
                 >
                   <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
@@ -151,17 +148,7 @@ const text = isAr
                 <div
                   class={`invisible absolute top-full z-50 ${isAr ? "right-0" : "left-0"} pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100`}
                 >
-                  {item.brandType === "rims" ? (
-                    <div class="grid w-[344px] gap-1 rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50">
-                      {featuredWheel && <WheelMenuFeature ar={isAr} picture={featuredWheel.wheel} />}
-                      {rimMenuLinks.map((link) => (
-                        <a href={localizePath(link.href, isAr)} data-rim-menu-link={link.key}
-                          class="rounded-xl px-3 py-2 text-sm font-bold text-amber-300 transition hover:bg-amber-400/10">
-                          {link.label}
-                        </a>
-                      ))}
-                    </div>
-                  ) : <div
+                  <div
                     class={`max-h-[70vh] overflow-auto rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50 ${item.wide ? "grid w-[420px] grid-cols-2 gap-1" : "grid w-56 gap-1"}`}
                     data-brand-list={item.brandType}
                   >
@@ -173,7 +160,7 @@ const text = isAr
                         {child.label}
                       </a>
                     ))}
-                  </div>}
+                  </div>
                 </div>
               </div>
             ) : (
@@ -229,45 +216,24 @@ const text = isAr
                 {item.fallbackLabel} <span aria-hidden="true">▾</span>
               </button>
             ) :
-            (item.children || item.brandType === "rims") ? (
+            item.brandType === "rims" ? (
+              <WheelMenuFeature ar={isAr} menu={rimMenu} mobile={true}>
+                <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
+              </WheelMenuFeature>
+            ) :
+            item.children ? (
               <div class="rounded-2xl bg-white/5">
-                {item.brandType === "rims" ? (
-                  <div class="flex items-stretch">
-                    <a href={localizePath(item.href, isAr)} data-rim-menu-primary="mobile"
-                      class="min-w-0 flex-1 rounded-xl px-4 py-4 text-sm font-black text-white hover:bg-white/10 hover:text-amber-300">
-                      <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
-                    </a>
-                    {featuredWheel && <a href={wheel24Collection(isAr)} data-rim-quick="24-inch"
-                      aria-label={isAr?"جنوط 24 إنش":"24-inch alloy wheels"}
-                      class="mx-3 flex min-w-12 items-center justify-center self-center rounded-lg bg-amber-400 px-3 py-2 text-sm font-black text-slate-950">
-                      <bdi dir="ltr">24″</bdi><span class="ms-2" aria-hidden="true">{isAr?"←":"→"}</span>
-                    </a>}
-                    <button type="button" aria-controls="mobileRimsSubmenu" aria-expanded="false"
-                      aria-label={isAr ? "خيارات الجنوط" : "Rims options"}
-                      class="mobile-accordion-btn flex min-w-12 items-center justify-center rounded-xl border-s border-white/10 text-white hover:bg-white/10">
-                      <span class="accordion-icon text-xs opacity-70" aria-hidden="true">▾</span>
-                    </button>
-                  </div>
-                ) : (
                   <button type="button"
                     class="mobile-accordion-btn flex w-full items-center justify-between px-4 py-4 text-sm font-black text-white">
                     <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
                     <span class="accordion-icon text-xs opacity-70">▾</span>
                   </button>
-                )}
-
-                <div id={item.brandType === "rims" ? "mobileRimsSubmenu" : undefined} class="mobile-accordion-panel hidden px-3 pb-3">
-                  {item.brandType === "rims" && featuredWheel && <WheelMenuFeature ar={isAr} picture={featuredWheel.wheel} />}
-                  {item.brandType === "rims" ? rimMenuLinks.map((link) => (
-                    <a href={localizePath(link.href, isAr)} data-rim-menu-link={link.key}
-                      class="block rounded-xl px-3 py-3 text-sm font-black text-amber-300 hover:bg-white/10">
-                      {link.label}
-                    </a>
-                  )) : <a href={localizePath(item.href, isAr)}
+                <div class="mobile-accordion-panel hidden px-3 pb-3">
+                  <a href={localizePath(item.href, isAr)}
                     class="block rounded-xl px-3 py-3 text-sm font-black text-amber-300 hover:bg-white/10">
-                    {item.brandType ? finderLinkLabels[item.brandType] : viewAllLabel}
-                  </a>}
-                  {item.brandType !== "rims" && <div
+                    {item.brandType ? tyreFinderLabel : viewAllLabel}
+                  </a>
+                  <div
                     class="grid grid-cols-2 gap-1"
                     data-brand-list={item.brandType}
                   >
@@ -279,7 +245,7 @@ const text = isAr
                         {child.label}
                       </a>
                     ))}
-                  </div>}
+                  </div>
                 </div>
               </div>
             ) : (

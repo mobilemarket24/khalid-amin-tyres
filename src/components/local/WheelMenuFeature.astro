@@ -1,24 +1,205 @@
 ---
+import type { rimNavigation } from "../../lib/rimCollection";
 import { wheel24Collection } from "../../data/wheels24";
 import { getOptimizedImageUrl } from "../../utils/images";
-interface Props { ar:boolean; picture:string }
-const {ar,picture}=Astro.props;
+
+interface Props { ar: boolean; mobile: boolean; menu: ReturnType<typeof rimNavigation> }
+const {ar,mobile,menu}=Astro.props;
+const tr=(en:string,arabic:string)=>ar?arabic:en;
+const root=ar?"/ar":"";
+const arrow=ar?"←":"→";
+const id=mobile?"mobileRimsSubmenu":"desktopRimsSubmenu";
+const catalog=(query="")=>root+"/rims/"+query+"#rim-catalog";
+const countLabel=(n:number)=>ar
+  ? n===1?"خيار واحد":n===2?"خياران":n.toLocaleString("ar-EG")+(n>=3&&n<=10?" خيارات":" خيارًا")
+  : n+(n===1?" option":" options");
+const thumbnail=(url:string)=>getOptimizedImageUrl(url.replace(/^https:\/\/khalidamintyres\.com\//,"/"),160,80);
 ---
-<a class="wheel-feature" href={wheel24Collection(ar)} data-rim-menu-link="24-inch">
-  <img src={getOptimizedImageUrl(picture,144,82)} alt="" width="68" height="68" loading="lazy" decoding="async" />
-  <span>
-    <strong>{ar?"جنوط 24 إنش":"24-inch alloy wheels"}</strong>
-    <small>{ar?"شاهد التصاميم على السيارة":"Preview on a vehicle"}</small>
-  </span>
-  <b aria-hidden="true">{ar?"←":"→"}</b>
-</a>
+<details class:list={["rim-nav",{mobile}]} data-rim-nav={mobile?"mobile":"desktop"}>
+  <summary data-rim-menu-primary={mobile?"mobile":"desktop"} aria-controls={id}>
+    <slot /><span aria-hidden="true">▾</span>
+  </summary>
+  <div class="flyout" id={id}>
+    <div class="box">
+      <a class="all" data-rim-menu-link="all" href={catalog()}>
+        <span>{tr("Shop all rims","تصفّح جميع الجنوط")}</span>
+        <span class="total">{menu.total}</span><span class="arrow" aria-hidden="true">{arrow}</span>
+      </a>
+      <div class:list={["columns",{"no-brands":!menu.brands.length}]} data-main-rims>
+        <div class="size-panel">
+          {!!menu.sizes.length && <p class="label">{tr("By size","حسب المقاس")}</p>}
+          <div class="tiles">
+            {menu.sizes.map(size=>
+              <a class="tile" data-rim-menu-link={size.value+"-inch"}
+                 href={size.collection?wheel24Collection(ar):catalog("?diameter="+encodeURIComponent(size.value))}>
+                {size.photo && <img src={thumbnail(size.photo)} loading="lazy" decoding="async" alt="" width="80" height="80"/>}
+                <bdi dir="ltr">{size.value}″</bdi><small>{countLabel(size.count)}</small>
+              </a>
+            )}
+          </div>
+          <a class="more" href={root+"/#rims"} data-rim-menu-link="finder">
+            {tr("Request another size","اطلب مقاساً آخر")} <span aria-hidden="true">{arrow}</span>
+          </a>
+        </div>
+        {!!menu.brands.length && <div class="brand-panel">
+          <p class="label">{tr("By rim brand","حسب ماركة الجنط")}</p>
+          <div data-search-tools hidden>
+            <button type="button" data-back class="more">
+              <span aria-hidden="true">{ar?"→":"←"}</span> {tr("Back to rims","العودة إلى الجنوط")}
+            </button>
+            <input type="search" data-brand-search autocomplete="off" spellcheck="false" maxlength="80"
+              placeholder={tr("Search rim brands","ابحث عن ماركة الجنط")}
+              aria-label={tr("Search rim brands","ابحث عن ماركة الجنط")}/>
+          </div>
+          <div class="brand-list" id={id+"Brands"}>
+            {menu.brands.map(b=>
+              <a data-rim-brand={b.name} data-featured={String(b.featured)} class="brand"
+                href={catalog("?maker="+encodeURIComponent(b.name))}>
+                <bdi>{b.name}</bdi><small>{b.count}</small>
+              </a>
+            )}
+          </div>
+          <p role="status" class="empty" data-no-brand hidden>{tr("No matching brands. Try another name or browse all rims.","لا توجد ماركة مطابقة. جرّب اسماً آخر أو تصفّح جميع الجنوط.")}</p>
+          <button type="button" class="more" data-all-brands hidden aria-controls={id+"Brands"}>
+            {tr("All brands","كل الماركات")} <span aria-hidden="true">{arrow}</span>
+          </button>
+        </div>}
+      </div>
+      <div class="branches">
+        <span>{tr("Shop by branch","المتوفر في الفروع")}</span>
+        {["dubai","sharjah"].map(city=>
+          <a data-rim-menu-link={city} href={root+"/rims-"+city+"/"}>
+            <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>
+            </svg>{city==="dubai"?tr("Dubai","دبي"):tr("Sharjah","الشارقة")}
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</details>
+
+<script>
+  for (const nav of document.querySelectorAll<HTMLDetailsElement>("[data-rim-nav]")) {
+    const mobile=nav.dataset.rimNav==="mobile";
+    const summary=nav.querySelector("summary")!;
+    const panel=nav.querySelector<HTMLElement>("[data-main-rims]")!;
+    const tools=nav.querySelector<HTMLElement>("[data-search-tools]");
+    const all=nav.querySelector<HTMLButtonElement>("[data-all-brands]");
+    const search=nav.querySelector<HTMLInputElement>("[data-brand-search]");
+    const rows=[...nav.querySelectorAll<HTMLAnchorElement>("[data-rim-brand]")];
+    const empty=nav.querySelector<HTMLElement>("[data-no-brand]");
+    const normalize=(value:string)=>value.normalize("NFKC").toLowerCase().replace(/[\s._-]+/g,"");
+    const update=()=>{
+      const query=normalize(search?.value || "");
+      for (const row of rows) {
+        row.hidden=tools?.hidden ? row.dataset.featured!=="true" : !normalize(row.dataset.rimBrand!).includes(query);
+      }
+      if(empty) empty.hidden=rows.some(row=>!row.hidden);
+    };
+    const directory=(open:boolean)=>{
+      if(!all || !tools || !search) return;
+      panel.classList.toggle("directory",open);
+      tools.hidden=!open;
+      all.hidden=open;
+      search.value="";
+      update();
+      if(open) search.focus();
+    };
+    directory(false);
+    all?.addEventListener("click",()=>directory(true));
+    search?.addEventListener("input",update);
+    const back=()=>{directory(false);all?.focus()};
+    nav.querySelector("[data-back]")?.addEventListener("click",back);
+    let hover=false;
+    if(!mobile){
+      nav.addEventListener("pointerenter",e=>{
+        if(e.pointerType==="mouse"&&!nav.open && !document.querySelector("#kat-services:not([hidden])")){
+          hover=true;
+          nav.open=true;
+        }
+      });
+      summary.addEventListener("click",e=>{
+        if(hover&&nav.open){e.preventDefault(); hover=false}
+      });
+      nav.addEventListener("pointerleave",e=>{
+        if(e.pointerType==="mouse" && !nav.querySelector(":focus-visible") && document.activeElement!==search) nav.open=false;
+      });
+      nav.addEventListener("focusout",e=>{
+        if(e.relatedTarget instanceof Node && !nav.contains(e.relatedTarget)) nav.open=false;
+      });
+    }
+    nav.addEventListener("toggle",()=>{
+      if(!nav.open){hover=false;directory(false)}
+      else if(mobile) summary.scrollIntoView({block:"nearest"});
+    });
+    document.addEventListener("click",e=>{
+      if(!nav.open || !(e.target instanceof Element)) return;
+      if(!nav.contains(e.target) || e.target.closest("a")) nav.open=false;
+    });
+    document.addEventListener("keydown",e=>{
+      if(e.key!=="Escape" || !nav.open || !nav.getClientRects().length) return;
+      e.preventDefault();
+      if(tools&&!tools.hidden) back();
+      else {nav.open=false;summary.focus({preventScroll:true})}
+    });
+  }
+</script>
 <style>
-  .wheel-feature{display:grid;grid-template-columns:66px minmax(0,1fr) auto;align-items:center;gap:13px;min-height:88px;padding:10px 14px 10px 10px;background:#ffca34;color:#101114;border-radius:13px;margin-block:0 5px;white-space:normal;text-align:start;transition:background .16s}
-  .wheel-feature:hover,.wheel-feature:focus-visible{background:#ffdb74}
-  .wheel-feature img{display:block;width:66px;height:66px;object-fit:cover;object-position:50% 1.5%;border-radius:10px;background:#e8e5df}
-  .wheel-feature strong,.wheel-feature small{display:block;line-height:1.3}
-  .wheel-feature strong{font-size:1rem;font-weight:850}
-  .wheel-feature small{font-size:.8rem;font-weight:550;margin-top:4px}
-  .wheel-feature b{font-size:1.25rem}
-  @media(max-width:385px){.wheel-feature{grid-template-columns:52px minmax(0,1fr) auto;gap:8px;padding:9px;min-height:76px}.wheel-feature img{width:52px;height:52px}.wheel-feature strong{font-size:.93rem}.wheel-feature small{font-size:.76rem}}
+  .rim-nav{position:relative;--gold:#ffca34;--line:#303039;--fg:#f8fafc;font-size:14px;line-height:1.45;letter-spacing:normal;white-space:normal;text-align:start}
+  .rim-nav [hidden]{display:none!important}
+  summary{display:flex;align-items:center;gap:4px;line-height:20px;font-weight:900;color:#e2e8f0;padding:12px 10px;border-radius:12px;list-style:none;cursor:pointer}
+  summary::-webkit-details-marker{display:none}
+  summary>span{font-size:10px;opacity:.75}
+  .rim-nav[open] summary>span{transform:rotate(180deg)}
+  .rim-nav[open] summary,summary:hover{background:#ffffff18;color:var(--gold)}
+  .flyout{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:55;width:620px;padding-top:8px}
+  .box{border-radius:16px;border:1px solid #ffffff28;background:#101117;color:var(--fg);box-shadow:0 14px 40px #0404086b;overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 98px)}
+  .all,.branches,.brand,.more,.branches a{display:flex;align-items:center;gap:9px}
+  .all{padding:17px 24px;font-size:18px;font-weight:800;border-bottom:1px solid var(--line)}
+  .total{background:#34343b;color:#eee;font-size:13px;padding:4px 8px;border-radius:7px}
+  .arrow{margin-inline-start:auto;color:var(--gold);font-size:21px}
+  .columns{display:grid;grid-template-columns:1fr 1fr;gap:23px;padding:22px 24px 17px}
+  .columns.directory,.columns.no-brands{grid-template-columns:1fr}
+  .size-panel,.brand-panel{min-width:0}
+  .columns:not(.no-brands) .size-panel{padding-inline-end:23px;border-inline-end:1px solid var(--line)}
+  .label{color:var(--gold);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;margin-bottom:12px}
+  :global([dir=rtl]) .label{font-size:14px;letter-spacing:normal}
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:328px;overflow:auto}
+  .tile{display:grid;justify-items:center;align-content:center;gap:5px;padding:8px;border:1px solid #ffffff20;border-radius:12px;background:#1e1e26;font-size:19px;line-height:1.3;font-weight:800}
+  .tile img{width:80px;height:80px;object-fit:cover;object-position:50% 3%;border-radius:9px}
+  small{font-size:12px;color:#c7c7d1;font-weight:500}
+  .brand-list{max-height:min(32dvh,260px);overflow:auto}
+  .brand{justify-content:space-between;min-height:40px;padding-block:6px;border-bottom:1px solid #ffffff0e;font-weight:700}
+  .brand bdi{overflow-wrap:anywhere}
+  .more{margin-top:9px;padding:4px 0;min-height:38px;color:var(--gold);font-weight:700;text-align:start}
+  .directory .size-panel,.directory .label{display:none}
+  .directory .more{margin:0 0 8px}
+  input{width:100%;background:#20202a;border:1px solid #555661;color:white;padding:10px 14px;font-size:16px;border-radius:9px;margin-bottom:9px}
+  .empty{padding:10px 0;color:#ced1da}
+  .branches{padding:5px 24px;flex-wrap:wrap;background:#1b1c23;border-top:1px solid var(--line);gap:0 23px}
+  .branches span{margin-inline-end:auto;color:#c1c2cc}
+  .branches a{font-weight:700;min-height:44px;gap:6px}
+  .branches svg{color:var(--gold)}
+  a:hover,.more:hover{color:#ffd251;background:#ffffff09}
+  .tile:hover{border-color:var(--gold)}
+  :is(a,button,input,summary):focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  .mobile{border-radius:16px;background:#ffffff0d}
+  .mobile summary{justify-content:space-between;color:white;padding:16px}
+  .mobile summary>span{font-size:12px}
+  .mobile .flyout{position:static;transform:none;width:100%;padding:0 6px 6px}
+  .mobile .box{max-height:none;box-shadow:none;overflow:clip}
+  .mobile .all{padding:12px 16px;font-size:17px}
+  .mobile .columns{grid-template-columns:1fr;gap:13px;padding:14px 16px 9px}
+  .mobile .columns:not(.no-brands) .size-panel{padding:0 0 6px;border:0;border-bottom:1px solid var(--line)}
+  .mobile .label{margin-bottom:8px}
+  .mobile .tiles{max-height:196px}
+  .mobile .tile{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 9px;padding:8px 4px}
+  .mobile .tile img{width:44px;height:44px;border-radius:6px}
+  .mobile .tile small{width:100%;text-align:center}
+  .mobile .more{margin-top:4px;min-height:43px}
+  .mobile .brand{min-height:44px}
+  .mobile .branches{padding:10px 16px 4px}
+  .mobile .branches span{width:100%}
+  @media(min-width:650px){.mobile .columns:not(.directory,.no-brands){grid-template-columns:1fr 1fr}.mobile .columns:not(.no-brands) .size-panel{border:0}}
 </style>

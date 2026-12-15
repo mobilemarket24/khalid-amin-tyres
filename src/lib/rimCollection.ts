@@ -11,3 +11,55 @@ export const rimHighlights = Object.keys(highlights);
 export function rimHighlight(slug: string) {
   return highlights[slug as keyof typeof highlights];
 }
+
+type RimSource = {
+  slug: string;
+  product_type: string;
+  status?: string;
+  brands?: {name?: string | null} | null;
+  rim_diameter?: number | string | null;
+  product_images?: {image_url?: string | null; is_primary?: boolean}[] | null;
+  product_branch_availability?: {branch_id: string; availability_status: string}[] | null;
+};
+
+// Both the menu and catalogue count a finish once, even if it is sold in both stores.
+export function listedRims<T extends RimSource>(products: T[]) {
+  return products.flatMap(p => {
+    if (p.product_type !== "rim" || (p.status && p.status !== "active")) return [];
+    const tags = [...new Set((p.product_branch_availability ?? [])
+      .filter(r => ["dubai","sharjah"].includes(r.branch_id) &&
+        ["in_stock","limited","order_only"].includes(r.availability_status))
+      .map(r => r.branch_id))];
+    if (!tags.length) return [];
+    const images = (p.product_images ?? []).filter(i => i.image_url && !i.image_url.includes("/on-car/"));
+    const pic = images.find(i => i.is_primary)?.image_url || images[0]?.image_url;
+    return [{p, tags, pic, maker: p.brands?.name?.trim() || "", diameter: String(p.rim_diameter ?? "").trim()}];
+  });
+}
+
+type Size = { value:string; count:number; photo?:string; collection:boolean };
+const compare = (a:string,b:string) => a.localeCompare(b,"en",{numeric:true});
+const preferredPhotos = new Set(["titania-5643-pm2-nut-17x8-5-6x135-et0","24-inch-wheel-3651-black-machine-face"]);
+
+export function rimNavigation(products:RimSource[], collectionSlugs:ReadonlySet<string>) {
+  const rows = listedRims(products);
+  const makers = new Map<string,number>();
+  const sizes = new Map<string,Size>();
+  for (const {p,maker,diameter,pic} of rows) {
+    if (maker) makers.set(maker, (makers.get(maker) ?? 0) + 1);
+    if (!diameter) continue;
+    const size: Size = sizes.get(diameter) ?? {value:diameter, count:0, collection:diameter==="24"};
+    size.count++;
+    // A new 24-inch range must remain discoverable outside the curated gallery.
+    if (!collectionSlugs.has(p.slug)) size.collection=false;
+    if (pic && (!size.photo || preferredPhotos.has(p.slug))) size.photo=pic;
+    sizes.set(diameter,size);
+  }
+  const brands = [...makers].map(([name,count])=>({name,count})).sort((a,b)=>compare(a.name,b.name));
+  const featured = new Set([...brands].sort((a,b)=>b.count-a.count).slice(0,3).map(b=>b.name));
+  return {
+    total: rows.length,
+    brands: brands.map(b=>({...b, featured:featured.has(b.name)})),
+    sizes: [...sizes.values()].sort((a,b)=>compare(a.value,b.value)),
+  };
+}

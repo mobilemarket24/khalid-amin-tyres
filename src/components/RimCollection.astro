@@ -5,7 +5,7 @@ import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 import { wheelStock } from "../utils/wheelStock";
 import { wheel24For, wheel24Collection } from "../data/wheels24";
-import { rimHighlights, rimHighlight } from "../lib/rimCollection";
+import { listedRims, rimHighlights, rimHighlight } from "../lib/rimCollection";
 
 type Branch = "dubai" | "sharjah";
 const { branch, heading } = Astro.props as { branch: Branch | "all"; heading: string };
@@ -17,21 +17,15 @@ const prefix = ar ? "/ar" : "";
 const cities = { dubai: tr("Dubai", "دبي"), sharjah: tr("Sharjah", "الشارقة") };
 const hero = "/images/wheels/on-car/method-1056.webp";
 const paths = await getProductDetailPaths();
-const items = paths.map(({ props }) => props.product).filter(p => p.product_type === "rim").map(p => {
+const items = listedRims(paths.map(({props})=>props.product)).map(({p,tags,pic,maker,diameter}) => {
   const highlight = rimHighlight(p.slug);
-  const tags = [...new Set((p.product_branch_availability || [])
-    .filter((r: any) => ["dubai", "sharjah"].includes(r.branch_id) && ["in_stock", "limited", "order_only"].includes(r.availability_status))
-    .map((r: any) => String(r.branch_id)))];
-  const images = (p.product_images || []).filter((i: any) => i.image_url && !i.image_url.includes("/on-car/"));
-  const pic = images.find((i: any) => i.is_primary)?.image_url || images[0]?.image_url;
   const unit = Number(p.price ?? p.price_aed);
   const amount = p.price_visible !== false && Number.isFinite(unit) && unit > 0 ? unit * (highlight ? 4 : 1) : null;
-  const maker = p.brands?.name || "";
   const pcd = String(p.rim_pcd || "").trim().replace(/\s*[xX×]\s*/g, "×");
   const finish = highlight?.finish || String(p.rim_finish || "").trim();
   const priority = rimHighlights.indexOf(p.slug);
-  return { p, highlight, tags, pic, amount, maker, pcd, finish, priority: priority < 0 ? 1000 : priority, diameter: String(p.rim_diameter || "") };
-}).filter(x => x.tags.length).sort((a,b) => a.priority - b.priority || (a.p.sort_order ?? Infinity) - (b.p.sort_order ?? Infinity) || a.p.slug.localeCompare(b.p.slug));
+  return { p, highlight, tags, pic, amount, maker, pcd, finish, priority: priority < 0 ? 1000 : priority, diameter };
+}).sort((a,b) => a.priority - b.priority || (a.p.sort_order ?? Infinity) - (b.p.sort_order ?? Infinity) || a.p.slug.localeCompare(b.p.slug));
 if (branch === "sharjah") {
   const stockRank = (p: any) => ({in_stock: 0, limited: 1, order_only: 2})[(p.product_branch_availability || []).find((a: any) => a.branch_id === "sharjah")?.availability_status as "in_stock" | "limited" | "order_only"] ?? 3;
   items.sort((a, b) => stockRank(a.p) - stockRank(b.p));
@@ -142,8 +136,21 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
         filter.value = stored && [...filter.options].some(o => o.value === stored) ? stored : "";
       }
     };
+    const filterQuery = () => {
+      const query = new URLSearchParams();
+      filters.forEach(filter => { if (filter.value) query.set(filter.dataset.filter!, filter.value); });
+      return query;
+    };
     const refresh = () => {
       const active = branch?.value || defaultBranch;
+      const selection = filterQuery();
+      if (combined && active !== "all") selection.set("branch", active);
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]")) {
+        const url = new URL(link.href);
+        url.search = selection.toString();
+        url.hash = selection.size || location.hash === "#rim-catalog" ? "rim-catalog" : "";
+        link.href = url.href;
+      }
       let matches = 0;
       cards.forEach(card => {
         card.hidden = (active !== "all" && !card.dataset.branches?.split(" ").includes(active))
@@ -163,11 +170,6 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
       catalog.querySelectorAll<HTMLElement>("[data-rim-contact]").forEach(link => { link.hidden = active !== "all" && active !== link.dataset.rimContact; });
       if (count) count.textContent = String(matches);
       if (noResults) noResults.hidden = matches > 0;
-    };
-    const filterQuery = () => {
-      const query = new URLSearchParams();
-      filters.forEach(filter => { if (filter.value) query.set(filter.dataset.filter!, filter.value); });
-      return query;
     };
     const syncCombined = () => {
       if (!combined) return;
