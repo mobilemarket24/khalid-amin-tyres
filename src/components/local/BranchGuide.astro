@@ -1,4 +1,7 @@
 ---
+import DubaiTyrePrices from "./DubaiTyrePrices.astro";
+import { dubaiExamples, dubaiPrices } from "../../utils/dubaiTyres";
+import { getSizeDirectory } from "../../lib/sizeDirectory";
 import { market, serviceNames, type LocalService } from "../../data/localMarket";
 import type { BranchKey } from "../../data/business";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
@@ -23,8 +26,10 @@ const brands=directory?(await getBrandsByCategory(category)).flatMap(brand=>{
   const name=ar && arabicBrandNames[brand.slug]||brand.name;
   const hint=range?(range.min===range.max?"":t("From ","من "))+cash(range.min,ar):
     [...new Set(items.map(p=>p.size_display).filter(Boolean))].slice(0,2).join(" · ");
-  return [{name,hint,url:(ar?"/ar/":"/")+service+"/"+brand.slug+"/",count:items.length}];
+  return [{slug:brand.slug,name,hint,url:(ar?"/ar/":"/")+service+"/"+brand.slug+"/",count:items.length}];
 }).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)):[];
+const dubaiShop=tyre && branch==="dubai";
+const examples=dubaiShop ? dubaiExamples(dubaiPrices((await getSizeDirectory()).visible), new Set(brands.map(b=>b.slug))) : [];
 const label=serviceNames[service][ar?1:0];
 const instructions={
   tyres:t("Send the tyre size and quantity. For different front and rear sizes, send both codes so the branch can price the correct combination.","أرسل المقاس والعدد. إذا اختلف مقاس الأمام والخلف، أرسل المقاسين لتسعير التركيبة المناسبة لسيارتك."),
@@ -66,7 +71,7 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
         </Box>
       })}
     </div>}
-    <div class="plan">
+    <div class="plan" id={dubaiShop ? "dubai-visit" : undefined}>
       <div>
         <p class="over">{t("Plan your visit","قبل الزيارة")} · {here.name}</p>
         <h2>{service==="mobile-tyre-fitting"?t("Before dispatch","قبل إرسال السيارة"):t("What to send for a quote","معلومات لطلب السعر")}</h2>
@@ -88,7 +93,10 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
     </nav>
   </div>
 </section>
+{dubaiShop && (examples.length ? <DubaiTyrePrices rows={examples}/> :
+  <p class="p-5 text-center" id="dubai-prices"><a class="font-bold underline" href={getWhatsAppUrl("dubai",request)}>{t("Ask Al Quoz for a set price","استفسر عن سعر الطقم من فرع القوز")}</a></p>)}
 <style>
+#dubai-visit{scroll-margin-top:96px}
 .branch-guide{background:#f6f6f4;color:#13161b;padding:clamp(25px,4vw,58px) 5%;scroll-margin-top:96px}
 .column{max-width:1216px;margin:auto}
 .makers{margin-block-end:32px;scroll-margin-top:96px}

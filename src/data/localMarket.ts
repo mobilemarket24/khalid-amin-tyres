@@ -57,10 +57,10 @@ const localCopy:Record<string,PageMeta> = {
     "تحس برجّة في المقود أو المقعد؟ تواصل مع فريق القوز ١ بدبي لمعرفة سعر ترصيص الإطارات. أرسل مقاس الجنط ووقت ظهور الرجّة لتحديد الفحص."
   ],
   "/tyres-dubai/":[
-    "Tyre Shop in Dubai | Prices by Brand & Size in Al Quoz 1",
-    "Compare tyre prices by brand and size at our Al Quoz 1 shop on Al Manara Street, Dubai. Check sets of four, free fitting and balancing or request mobile fitting.",
-    "محل إطارات في دبي | أسعار حسب الماركة والمقاس في القوز ١",
-    "قارن أسعار الإطارات حسب الماركة والمقاس في شارع المنارة، القوز ١ بدبي. تحقّق من توفر طقم كامل مع تركيب وترصيص مجانيين في الفرع أو اطلب تركيباً متنقلاً."
+    "Tyres in Dubai | Compare Prices & Free Fitting in Al Quoz",
+    "Compare Dubai tyre prices by size and brand, per tyre or set of four. Free fitting and balancing at our Al Quoz 1 tyre shop on Al Manara Street, open until 2 AM.",
+    "أسعار الإطارات في دبي | تركيب وترصيص مجاني في القوز",
+    "قارن أسعار التواير في دبي حسب المقاس والماركة للإطار الواحد أو طقم من أربعة. التركيب والترصيص مجاناً في فرع شارع المنارة بالقوز ١ حتى ٢ بعد منتصف الليل."
   ],
   "/tyres-sharjah/":[
     "Tyre Shop in Sharjah Industrial Area 4 | Prices & Fitting",

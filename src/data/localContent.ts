@@ -125,27 +125,27 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
 
 const DUBAI_CONTENT: Record<LocalPageKey, LocalContent> = {
   tyres: {
-    sectionTitle: "Tyres in Dubai, open until 2 AM",
+    sectionTitle: "Visiting our Al Quoz tyre shop",
     intro: [
-      "Our Dubai branch is on Al Manara Street in Al Quoz Industrial Area 1, and it keeps hours few tyre shops in the city match: open from 9:00 in the morning until 2:00 at night, every day. In the summer months that is not a gimmick. A lot of Dubai drivers simply prefer to get car jobs done after dark when the temperature drops, and plenty of people — shift workers, drivers who are on the road all day, anyone who picks up a puncture on the way home from a late dinner — need a tyre shop that is still open at midnight.",
-      "Al Quoz sits in the middle of the city, a short drive from Sheikh Zayed Road and Al Khail Road, which keeps the branch within easy reach of Al Barsha, Jumeirah, Business Bay and Downtown. Dubai's roads also lean heavily towards performance and luxury cars on 19 to 22-inch wheels, so a large part of what we stock reflects that: Michelin Pilot Sport 4 S, Pirelli P Zero and Davanti DX640 in the low-profile sizes those cars use, alongside SUV and saloon fitments from Bridgestone and Yokohama.",
+      "Find us on Al Manara Street in Al Quoz Industrial Area 1. On Google Maps, look for Al Faris Al Malaki Tyres Trading LLC. The shop is open daily from 9 AM to 2 AM. For a late visit, ask the team when they can start fitting your tyres.",
+      "A photo of the full sidewall helps us quote the right version. If you have different sizes on the front and rear, send a photo of each and tell us how many tyres you need.",
     ],
     highlights: [
       {
-        title: "Open until 2 AM",
-        text: "Nine in the morning until two at night, seven days a week — including the cooler summer evenings.",
+        title: "At the shop",
+        text: "Fitting and balancing are included in the tyre price. Ask separately for a wheel alignment quote.",
       },
       {
-        title: "Central Al Quoz",
-        text: "Quick to reach from Sheikh Zayed Road, Al Khail Road and the neighbourhoods around them.",
+        title: "At your location",
+        text: "Send your Dubai location and parking access details to confirm the mobile fitting fee and arrival time.",
       },
       {
-        title: "Performance sizes",
-        text: "Low-profile 19 to 22-inch fitments for the sports and luxury cars common on Dubai roads.",
+        title: "Before you collect",
+        text: "Ask us to confirm the model, production year and quantity for your order, especially if you need a matching set of four.",
       },
     ],
     closing:
-      "Send your tyre size on WhatsApp — even late at night — and we will confirm what is in stock at the Dubai branch and the price before you set off.",
+      "Contact the Al Quoz team on WhatsApp to confirm your tyres and fitting time.",
   },
 
   rims: {
