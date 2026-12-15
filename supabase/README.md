@@ -54,3 +54,27 @@ order by relname;
 
 > ⚠️ نام ستون‌ها در `rls-policies.sql` (`product_id`, `status`, `source`, `is_active`)
 > باید با schema واقعی جداولت مطابق باشد. قبل از اجرا بررسی کن.
+
+### Dubai oil catalogue and admin panel
+
+The Dubai Oils panel at `/admin/dubai-oils/` manages the existing Castrol range
+without writing to tyre, rim or order tables. The migration seeds the original
+16 products, including the same addresses and bottle prices, with stock left
+unverified. Only the explicitly approved snapshot is readable anonymously.
+Exact quantities and drafts are private. An empty quantity means “confirm”,
+not zero. The shop's published bottle price excludes labour and the filter.
+
+Rollout: apply the Dubai oil migration to the target database **before**
+merging or deploying this code to production. Verify the anonymous snapshot
+contains all 16 original products without the `draft` or `updated_at`
+columns. Netlify production uses the database snapshot during static builds;
+if the data read or validation fails, the build stops instead of replacing
+live pages with stale fallback prices. Deploy previews use the seed catalogue
+and disable edits by default. A draft does not change prices on the public
+site. “Apply to site” requests the existing admin-authorized Netlify rebuild;
+a successful request does not confirm the deployment. Recheck the product,
+filter page, price guide and structured price in EN and AR after rollout.
+
+Rollback: redeploy the last verified site version to restore former behaviour.
+Leave the new table in place so no draft or approved records are lost; do not
+delete the migration or table as a rollback step.

@@ -1,9 +1,12 @@
-// Only preset catalogue values are used for markup. Customer text is inserted as textContent or form values.
+// Escape catalogue labels before use in HTML; customer text is inserted as textContent or form values.
 const root = document.querySelector("[data-oil-app]");
 const $ = (id) => root.querySelector("#" + id);
 const ar = root.lang === "ar";
 const items = JSON.parse(root.dataset.oils);
 const prices = new Map(items.map((item) => [item.slug, item.priceAED]));
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g,
+  (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char],
+);
 const money = (amount) => (ar ? amount + " درهم" : "AED " + amount);
 function oilSubtotal(selection) {
   const unit = prices.get(selection.oil);
@@ -12,7 +15,7 @@ function oilSubtotal(selection) {
     t("Oil only", "الزيت فقط") +
     " · " +
     (qty > 1 ? qty + " × " + money(unit) + " = " : "") +
-    money(unit * qty)
+    money(Math.round(unit * 100) * qty / 100)
   );
 }
 function showTotal(id, selection) {
@@ -186,11 +189,11 @@ const options = (arr, cur) =>
       const [v, n] = Array.isArray(x) ? x : [x, x];
       return (
         '<option value="' +
-        v +
+        escapeHtml(v) +
         '"' +
         (cur === v ? " selected" : "") +
         ">" +
-        n +
+        escapeHtml(n) +
         "</option>"
       );
     })
@@ -514,9 +517,9 @@ function edit() {
     : t("Check stock", "تحقق من التوفّر");
   const selected = oil
     ? '<img src="' +
-      pics[d.oil] +
+      escapeHtml(pics[d.oil]) +
       '" alt=""><div><h3 dir="ltr">' +
-      oil.label +
+      escapeHtml(oil.label) +
       '</h3><p class="sub small">' +
       (service
         ? t(

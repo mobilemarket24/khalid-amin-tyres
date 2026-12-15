@@ -3,13 +3,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import OilExplore from "./OilExplore.astro";
 import OilLocation from "./OilLocation.astro";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
-import { oilRoot, oils, ranges, packName, packLabel } from "../../data/dubaiOils";
+import { oilRoot, ranges, packName, packLabel } from "../../data/dubaiOils";
 import { gradePath, type GradeGuide, type VehicleGuide } from "../../data/dubaiOilGuides";
 import "./oils.css";
 import "./oil-guides.css";
 
-interface Props { guide: GradeGuide | VehicleGuide }
-const {guide}=Astro.props;
+import type { PublishedOil } from "../../lib/oilCatalog";
+interface Props { guide: GradeGuide | VehicleGuide; oils: PublishedOil[] }
+const {guide,oils}=Astro.props;
 const grade="grade" in guide?guide:null;
 const car="slug" in guide?guide:null;
 const ar=Astro.url.pathname.startsWith("/ar/");
@@ -22,7 +23,6 @@ const domain="https://khalidamintyres.com";
 const url=domain+Astro.url.pathname;
 const label=car?read(car.name):grade!.grade;
 const matches=oils.filter(o=>o.grade===grade?.grade).sort((a,b)=>b.litres-a.litres || a.priceAED-b.priceAED);
-if(grade && !matches.length) throw new Error("No matching product for "+label);
 const money=(v:number|string)=>ar?v+" درهم":"AED "+v;
 const sizes=[...new Set(matches.map(o=>o.litres))].sort((a,b)=>a-b);
 const sizeList=sizes.map(l=>packLabel(l,ar)).join(t(" & "," و"));
@@ -31,16 +31,16 @@ const priceLines=sizes.map(litres=>{
   return {label:packLabel(litres,ar),price:money(entries[0].priceAED)+(entries.length>1?t(" to "," إلى ")+money(entries.at(-1)!.priceAED):"")};
 });
 const price=priceLines.map(line=>line.label+" · "+line.price).join(" / ");
-const title=car?t(label+" Oil Change in Dubai | Al Quoz 1","تغيير زيت "+label+" في دبي | القوز ١"):t("Castrol "+label+" Engine Oil Price in Dubai | ","سعر زيت كاسترول "+label+" في دبي | ")+sizeList;
+const title=car?t(label+" Oil Change in Dubai | Al Quoz 1","تغيير زيت "+label+" في دبي | القوز ١"):t("Castrol "+label+" Engine Oil Price in Dubai | ","سعر زيت كاسترول "+label+" في دبي | ")+(sizeList || t("Al Quoz 1","القوز ١"));
 const engines=car?.variants.map(([name])=>name.split(" · ")[0]).filter((v,i,a)=>a.indexOf(v)===i).join(" / ");
 const description=car?t(
   "Changing oil for a "+label+" ("+engines+") in Al Quoz, Dubai? Identify your engine and request an itemised quote for oil, filter and labour.",
   "تغيير زيت "+label+" ("+engines+") في القوز بدبي. حدّد نوع المحرك واطلب عرضاً يفصّل كمية الزيت وسعر الفلتر وأجرة التغيير."
-):t(
+):!matches.length?t("Ask our Dubai workshop about Castrol "+label+" availability.","اسأل ورشة دبي عن توفّر زيت كاسترول "+label+"."):t(
   "Castrol "+label+" in Al Quoz, Dubai. "+price+". Compare packs and calculate oil cost. Filter and labour are extra.",
   "زيت كاسترول "+label+" في القوز بدبي. أسعار العبوات "+price+". راجع المواصفات واحسب تكلفة العبوات. الفلتر وأجرة التغيير منفصلان."
 );
-const image=car?"/images/oils/pour.webp":matches[0].image;
+const image=matches[0]?.image??"/images/oils/pour.webp";
 const crumbs=[[t("Home","الرئيسية"),prefix+"/"],[t("Dubai workshop","ورشة دبي"),prefix+"/car-service-dubai/"],[t("Oil change","تغيير الزيت"),base],[label,Astro.url.pathname]];
 const mainId=url+(car?"#service":"#range");
 const schema={"@context":"https://schema.org","@graph":[
@@ -68,7 +68,7 @@ const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com
      <a class="jump" href="#compare">{car?t("Identify my engine","تحديد المحرك"):t("See Castrol specifications","مواصفات كاسترول")} ↓</a>
     </div>
     <div class="guide-tool" data-guide-tool data-msg={message}>
-     {grade && <>
+     {grade && matches.length > 0 && <>
       <h2>{t("How many bottles?","كم عبوة أحتاج؟")}</h2>
       <p>{t("Use the refill amount with filter from your manual. Engine size is a different figure.","استخدم كمية تعبئة الزيت مع الفلتر من دليل السيارة. سعة المحرك رقم مختلف.")}</p>
       <label>{t("Oil and bottle size","الزيت وحجم العبوة")}
@@ -80,6 +80,7 @@ const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com
       <output id="estimate" aria-live="polite" hidden></output>
       <p>{t("Whole bottles only. Filter and labour are extra. Confirm the oil specification and stock first.","الحساب لعبوات كاملة فقط. تُضاف تكلفة الفلتر وأجرة التغيير. تأكّد من المواصفة والتوفّر أولاً.")}</p>
      </>}
+     {grade && !matches.length && <p>{t("No bottles currently listed. Ask Dubai about availability.","لا توجد عبوات معروضة حالياً. اسأل فرع دبي عن التوفّر.")}</p>}
      {car && <>
       <h2>{t("Request a service price","اطلب سعر الخدمة")}</h2>
       <p>{t("Ask for an itemised quote for the oil, filter and labour. You can add a photo of the manual in WhatsApp.","اطلب عرضاً مفصلاً للزيت والفلتر والأجرة. يمكنك إرفاق صورة من الدليل على واتساب.")}</p>

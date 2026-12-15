@@ -1,0 +1,209 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import AdminShell from "../../components/admin/AdminShell.astro";
+---
+<AdminLayout title="Dubai Oils | Khalid Amin Tyres Admin">
+ <AdminShell current="dubai-oils">
+  <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8" data-oil-admin>
+   <header class="flex flex-wrap items-end justify-between gap-4">
+    <div><p class="text-sm font-bold text-amber-300">DUBAI · AL QUOZ</p>
+     <h1 class="text-3xl font-black">Dubai Oils</h1>
+     <p class="mt-2 text-slate-300">Manage Castrol bottles, retail prices and Dubai stock. Prices are per bottle, excluding filter and labour.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+     <a class="oil-control" href="/car-service-dubai/oil-filter/" target="_blank" rel="noopener">View catalogue ↗</a>
+     <button class="oil-primary" type="button" data-new disabled>+ Add oil</button>
+    </div>
+   </header>
+   <p class="rounded-xl border border-amber-300/25 bg-amber-300/10 p-4 text-sm text-amber-100">
+    <strong>Save draft</strong> keeps changes private. <strong>Apply to site</strong> approves the selected bottle and starts an English and Arabic rebuild. Check the live page after the build finishes.
+   </p>
+   <div class="flex flex-wrap items-end gap-3">
+    <label class="grow">Search oil <input class="oil-control w-full" type="search" data-search placeholder="e.g. EDGE 5W-40"></label>
+    <label>Bottle size <select class="oil-control" data-size><option value="">All sizes</option><option value="1">1 L</option><option value="4">4 L</option></select></label>
+    <label>Catalogue status <select class="oil-control" data-filter><option value="">All statuses</option><option value="queued">Approved for catalogue</option><option value="draft">Not in catalogue</option></select></label>
+    <button class="oil-control" type="button" data-refresh>Refresh</button>
+   </div>
+   <p role="status" aria-live="polite" data-status>Loading oil catalogue…</p>
+   <div class="grid grid-cols-1 gap-3 md:grid-cols-2" data-results></div>
+   <dialog data-dialog aria-labelledby="oil-editor-title" class="m-auto max-h-[90vh] overscroll-contain w-[min(94vw,50rem)] overflow-auto rounded-2xl border border-white/20 bg-[#16161e] p-5 text-white backdrop:bg-black/70">
+    <form data-editor class="space-y-4">
+     <div class="flex justify-between gap-4"><h2 id="oil-editor-title" class="text-2xl font-black" data-editor-title>Edit oil</h2><button type="button" class="oil-control" data-close aria-label="Close editor">Close</button></div>
+     <div class="grid gap-4 sm:grid-cols-2">
+      <label>Range <select class="oil-control" name="family" required><option>EDGE</option><option>MAGNATEC</option><option>GTX</option></select></label>
+      <label>Viscosity (SAE) <input class="oil-control uppercase" name="grade" required maxlength="6" placeholder="5W-40"></label>
+      <label>Variant / approval suffix <input class="oil-control" name="variant" maxlength="48" placeholder="SN, A3/B4, Professional"></label>
+      <label>Bottle size <select class="oil-control" name="litres" required><option value="1">1 litre</option><option value="4" selected>4 litres</option></select></label>
+      <label>Retail price per bottle (AED) <input class="oil-control" name="priceAED" type="number" step="0.01" min="0.01" max="99999" required></label>
+      <label>Dubai stock (bottles) <input class="oil-control" name="quantity" type="number" step="1" min="0" max="100000" placeholder="Blank = confirm with workshop"></label>
+     </div>
+     <label>Product name <input class="oil-control w-full" name="name" maxlength="120" required placeholder="Castrol EDGE 5W-40 SN"></label>
+     <label>Approvals / specifications, one per line <textarea class="oil-control w-full" name="standards" rows="3" maxlength="1000" required></textarea></label>
+     <label>Photo URL or site image path <input class="oil-control w-full" name="image" maxlength="400" required placeholder="/images/oils/… or an uploaded site-media URL"></label>
+     <label>Product notes in English <textarea class="oil-control w-full" name="en" rows="2" maxlength="800" required></textarea></label>
+     <label>Product notes in Arabic <textarea class="oil-control w-full" dir="rtl" lang="ar" name="ar" rows="2" maxlength="800" required></textarea></label>
+     <p class="text-sm text-slate-300" data-editor-hint></p>
+     <div class="flex flex-wrap gap-2">
+      <button class="oil-control" type="submit" value="save">Save draft</button>
+      <button class="oil-primary" type="submit" value="publish">Apply to site</button>
+      <button class="oil-control text-red-200" type="button" data-hide hidden>Remove from catalogue</button>
+     </div>
+     <p role="status" aria-live="polite" data-editor-status></p>
+     <nav class="flex gap-4 text-sm text-amber-200" data-live-links hidden><a target="_blank" rel="noopener" data-live-en>View English ↗</a><a target="_blank" rel="noopener" data-live-ar>View Arabic ↗</a></nav>
+    </form>
+   </dialog>
+  </main>
+ </AdminShell>
+</AdminLayout>
+<style is:global>
+ [data-oil-admin] .oil-control,[data-oil-admin] .oil-primary{display:block;border:1px solid #ffffff2d;border-radius:.75rem;padding:.65rem .85rem;background:#21212b;color:#fff}
+ [data-oil-admin] label{display:grid;gap:.3rem;font-size:.92rem;font-weight:650}
+ [data-oil-admin] .oil-primary{background:#fbbf24;color:#201705;font-weight:800}
+ [data-oil-admin] :is(button,select):disabled{opacity:.5;cursor:not-allowed}
+ [data-oil-admin] :focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
+ [data-oil-admin] .oil-result{width:100%;text-align:left;background:#16161e;border:1px solid #ffffff28;border-radius:1rem;padding:1rem}
+ [data-oil-admin] .oil-result:hover{border-color:#fbbf24}
+ [data-oil-admin] .oil-result span{display:block;color:#cbd5e1;margin-top:.3rem;font-size:.9rem}
+ [data-oil-admin] [hidden]{display:none}
+</style>
+<script>
+ import { supabase, verifyAdminAccess } from "../../lib/supabase";
+ import { gradeAllowed, imageAllowed, oilFields, oilSlug, oilTable, publication, type OilDraft, type PublishedOil } from "../../lib/oilCatalog";
+ type Row = {slug:string; draft:OilDraft; published:PublishedOil|null; updated_at:string};
+ const root = document.querySelector<HTMLElement>("[data-oil-admin]")!;
+ const get = <T extends HTMLElement>(selector:string) => root.querySelector<T>(selector)!;
+ const enabled = import.meta.env.PUBLIC_DUBAI_OIL_ADMIN_ENABLED === "true";
+ const status = get("[data-status]");
+ const liveLinks = get("[data-live-links]");
+ function liveRoutes(slug?:string) {
+   liveLinks.hidden=!slug;
+   if (!slug) return;
+   const route="/car-service-dubai/oil-filter/"+slug+"/";
+   get<HTMLAnchorElement>("[data-live-en]").href=route;
+   get<HTMLAnchorElement>("[data-live-ar]").href="/ar"+route;
+ }
+ const editorStatus = get("[data-editor-status]");
+ const dialog = get<HTMLDialogElement>("[data-dialog]");
+ const editor = get<HTMLFormElement>("[data-editor]");
+ const add = get<HTMLButtonElement>("[data-new]");
+ const hide = get<HTMLButtonElement>("[data-hide]");
+ const search = get<HTMLInputElement>("[data-search]");
+ const size = get<HTMLSelectElement>("[data-size]");
+ const filter = get<HTMLSelectElement>("[data-filter]");
+ const results = get("[data-results]");
+ let rows: Row[] = [];
+ let selected: Row|null = null;
+ let busy = false, loading = false;
+ const field = (name: string) => editor.elements.namedItem(name) as HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement;
+ const val = (name:string) => field(name).value.trim();
+
+ function render() {
+   const q = search.value.trim().toLowerCase();
+   const visible = rows.filter(r=>(r.draft.name+" "+r.draft.grade+" "+r.slug).toLowerCase().includes(q)
+     && (!size.value || String(r.draft.litres)===size.value) && (!filter.value || (filter.value==="queued")===Boolean(r.published)));
+   results.replaceChildren(...visible.map(row=>{
+     const b=document.createElement("button"); b.type="button"; b.className="oil-result";
+     const title=document.createElement("strong"); title.textContent=row.draft.name+" · "+row.draft.litres+" L";
+     const meta=document.createElement("span");
+     const quantity=row.draft.quantity == null ? "Stock not verified" : row.draft.quantity+" bottle(s) in Dubai";
+     meta.textContent="AED "+row.draft.priceAED.toFixed(2)+" / bottle · "+quantity;
+     const state=document.createElement("span"); state.textContent= !row.published ? "Not in catalogue" :
+       (Object.entries(publication(row.draft,row.slug)).every(([k,v]) => JSON.stringify(v) === JSON.stringify(row.published?.[k as keyof PublishedOil]))
+          ? "Approved for catalogue" : "Unpublished draft changes");
+     b.append(title,meta,state); b.addEventListener("click",()=>open(row)); return b;
+   }));
+   status.textContent=visible.length+" of "+rows.length+" oils"+(visible.length ? "" : " · No matches");
+ }
+ async function refresh() {
+   if (!enabled) {status.textContent="Preview only. Editing is disabled here.";return;}
+   if (loading) return;
+   loading = true;
+   status.textContent="Loading oil catalogue…";
+   try {
+     if (await verifyAdminAccess() !== "admin") {status.textContent="An administrator session is required.";return;}
+     const loaded:Row[] = [];
+     for (let offset=0;;offset+=250) {
+       const {data,error}=await supabase.from(oilTable).select(oilFields).order("slug").range(offset,offset+249);
+       if (error) throw error;
+       loaded.push(...(data as Row[]));
+       if (data.length<250) break;
+     }
+     rows=loaded;
+     add.disabled=false;
+     render();
+   } catch { status.textContent="Could not load oils. Refresh to try again; nothing was changed."; }
+   finally {loading=false;}
+ }
+ function open(row:Row|null) {
+   selected=row; editor.reset(); editorStatus.textContent="";
+   get("[data-editor-title]").textContent=row?"Edit oil":"Add oil";
+   get("[data-editor-hint]").textContent=row?"Page address stays unchanged: "+row.slug:"The page address is set when the oil is first saved.";
+   hide.hidden=!row?.published;
+   liveRoutes(row?.published ? row.slug : undefined);
+   if (row) {
+     const d=row.draft;
+     for (const key of ["family","grade","variant","litres","priceAED","name","image"] as const) field(key).value=String(d[key]);
+     field("quantity").value=d.quantity==null?"":String(d.quantity);
+     field("standards").value=d.standards.join("\n"); field("en").value=d.note[0]; field("ar").value=d.note[1];
+   }
+   dialog.showModal();
+ }
+ function draft():OilDraft {
+   const grade=val("grade").toUpperCase();
+   const family=val("family") as OilDraft["family"];
+   const quantity=val("quantity")===""?null:Number(val("quantity"));
+   const image=val("image");
+   const standards=val("standards").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+   if (!gradeAllowed.test(grade)) throw new Error("Enter an SAE grade such as 5W-40.");
+   if (!imageAllowed.test(image)) throw new Error("Use a site oil image or an image uploaded to your site's media storage.");
+   if (!val("name") || !/[a-z]/i.test(val("en")) || !/\p{Script=Arabic}/u.test(val("ar")) || !standards.length || standards.length>16) throw new Error("Enter a product name, both languages and 1–16 specification lines.");
+   return {family,grade,quantity,image,standards,priceAED:Number(val("priceAED")),litres:Number(val("litres")) as OilDraft["litres"],
+     name:val("name"),variant:val("variant"),note:[val("en"),val("ar")],
+     source:"https://www.castrol.com/en_ae/arabia/home/products/our-brands/automotive/"+family.toLowerCase()+".html"};
+ }
+ async function deploy() {
+   const {data}=await supabase.auth.getSession();
+   if (!data.session) return false;
+   const response=await fetch("/.netlify/functions/trigger-deploy", {method:"POST",headers:{Authorization:"Bearer "+data.session.access_token}});
+   return response.ok && (await response.json()).ok === true;
+ }
+ async function save(action: "save"|"publish"|"hide") {
+   if (!enabled || busy || (action==="hide" && !selected?.published)) return;
+   let d: OilDraft;
+   try { d=action==="hide" ? selected!.draft : draft(); }
+   catch(error) {editorStatus.textContent=String((error as Error).message); return;}
+   const slug=selected?.slug ?? oilSlug(d.family,d.grade,d.variant,d.litres);
+   if (action==="publish" && !confirm("Apply "+d.name+" · "+d.litres+" L at AED "+d.priceAED.toFixed(2)+" to the Dubai oil catalogue and request a site rebuild?")) return;
+   if (action==="hide" && !confirm("Remove this bottle from the public site? The draft and page address are kept in the panel.")) return;
+   busy=true;
+   const buttons=[...editor.querySelectorAll<HTMLButtonElement>("button")]; buttons.forEach(b=>b.disabled=true);
+   editorStatus.textContent="Saving…";
+   try {
+     const changes={draft:d,...(action==="publish"?{published:publication(d,slug)}:action==="hide"?{published:null}:{})};
+     const result=selected ?
+       await supabase.from(oilTable).update(changes).eq("slug",slug).eq("updated_at",selected.updated_at).select(oilFields).maybeSingle() :
+       await supabase.from(oilTable).insert({slug,...changes}).select(oilFields).single();
+     if (result.error?.code==="23505") throw Error("That product address already exists. Open the existing oil to edit it.");
+     if (result.error) throw Error("Could not save the oil. Check your access or input and try again.");
+     if (!result.data) throw Error("Another change was saved first. Close, refresh and reopen the item before editing.");
+     selected=result.data as Row;
+     hide.hidden=!selected.published;
+     liveRoutes(selected.published ? slug : undefined);
+     get("[data-editor-title]").textContent="Edit oil";
+     get("[data-editor-hint]").textContent="Page address stays unchanged: "+slug;
+     await refresh();
+     if (action==="save") {editorStatus.textContent="Draft saved. No public changes.";return;}
+     const accepted=await deploy().catch(()=>false);
+     editorStatus.textContent=accepted?"Build requested. The live site will change after a successful build.":"Catalogue change saved, but the build could not be confirmed. Use Publish changes in the panel and verify the live page.";
+   } catch(error) {editorStatus.textContent=(error as Error).message;}
+   finally {buttons.forEach(b=>b.disabled=false);busy=false;}
+ }
+ editor.addEventListener("submit",event=>{event.preventDefault();void save((event.submitter as HTMLButtonElement|null)?.value==="publish"?"publish":"save");});
+ dialog.addEventListener("cancel",event=>{if(busy)event.preventDefault();});
+ get("[data-close]").addEventListener("click",()=>{if(!busy)dialog.close();});
+ hide.addEventListener("click",()=>void save("hide"));
+ get("[data-refresh]").addEventListener("click",()=>void refresh());
+ add.addEventListener("click",()=>open(null));
+ search.addEventListener("input",render);size.addEventListener("change",render);filter.addEventListener("change",render);
+ void refresh();
+</script>
