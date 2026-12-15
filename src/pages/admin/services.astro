@@ -1,0 +1,160 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminShell from '../../components/admin/AdminShell.astro';
+import {serviceCopyCaps} from '../../data/managedServices';
+---
+<AdminLayout title="Services | Khalid Amin Tyres Admin">
+ <AdminShell current="services">
+  <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8" data-service-admin>
+   <header class="flex flex-wrap items-end justify-between gap-4">
+    <div><p class="text-sm font-bold tracking-wide text-amber-300">DUBAI &amp; SHARJAH</p><h1 class="text-3xl font-black">Services</h1>
+     <p class="mt-2 text-slate-300">Manage bilingual search titles, summaries and customer notes for your existing service pages.</p>
+    </div>
+    <a href="/admin/dubai-oils/" class="svc-control">Dubai Oils catalogue ↗</a>
+   </header>
+   <p class="rounded-xl border border-amber-300/20 bg-amber-300/10 p-4 text-sm text-amber-100">
+    Leave a field blank to keep the original site content. <strong>Save draft</strong> is private. <strong>Apply to site</strong> requests a rebuild for both languages. Prices, service links and booking forms are managed separately.
+   </p>
+   <div class="flex flex-wrap items-end gap-3">
+    <label class="grow">Search services <input type="search" class="svc-control w-full" data-search placeholder="e.g. wheel alignment or brakes"></label>
+    <label>Branch <select class="svc-control" data-branch><option value="">Both branches</option><option value="dubai">Dubai</option><option value="sharjah">Sharjah</option></select></label>
+    <button class="svc-control" type="button" data-refresh>Refresh</button>
+   </div>
+   <p role="status" aria-live="polite" data-status>Loading service pages…</p>
+   <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-results></div>
+   <dialog data-editor class="m-auto max-h-[90vh] w-[min(94vw,50rem)] overflow-auto overscroll-contain rounded-2xl border border-white/20 bg-[#16161e] p-5 text-white backdrop:bg-black/70" aria-labelledby="service-editor-title">
+    <form class="space-y-4">
+     <div class="flex items-start justify-between gap-4">
+      <div><p class="text-xs font-bold uppercase text-amber-300" data-city></p><h2 id="service-editor-title" class="text-2xl font-black"></h2></div>
+      <button class="svc-control" type="button" data-close>Close</button>
+     </div>
+     <p class="flex flex-wrap items-center gap-3 text-sm text-amber-200">
+      <a data-link-en target="_blank" rel="noopener">Open English page ↗</a>
+      <a data-link-ar target="_blank" rel="noopener">Open Arabic page ↗</a>
+     </p>
+     <div class="grid gap-4 sm:grid-cols-2">
+      {[{l:'English',code:'en',dir:'ltr',i:0},{l:'العربية',code:'ar',dir:'rtl',i:1}].map(({l,code,dir,i})=>
+        <fieldset class="space-y-3 rounded-xl border border-white/10 p-3" lang={code} dir={dir}>
+         <legend class="px-1 font-black">{l}</legend>
+         <label>{i ? 'عنوان البحث' : 'Search title'} <input class="svc-control w-full" name={'title'+i} maxlength={serviceCopyCaps.title} /></label>
+         <label>{i ? 'وصف نتيجة البحث' : 'Search description'} <textarea class="svc-control w-full" name={'description'+i} maxlength={serviceCopyCaps.description} rows="3"></textarea></label>
+         <label>{i ? 'ملاحظة للعميل في صفحة الخدمة' : 'Customer note on the service page'} <textarea class="svc-control w-full" name={'note'+i} maxlength={serviceCopyCaps.note} rows="4"></textarea></label>
+        </fieldset>
+      )}
+     </div>
+     <p class="text-sm text-slate-300">A customer note appears under the existing service details. Links or HTML are not accepted as formatting.</p>
+     <div class="flex flex-wrap gap-2">
+      <button class="svc-control" type="submit" value="draft">Save draft</button>
+      <button class="svc-primary" type="submit" value="publish">Apply to site</button>
+      <button class="svc-control" type="button" data-restore hidden>Restore original page content</button>
+     </div>
+     <p role="status" aria-live="polite" data-editor-status></p>
+    </form>
+   </dialog>
+  </main>
+ </AdminShell>
+</AdminLayout>
+<style is:global>
+ [data-service-admin] .svc-control,[data-service-admin] .svc-primary{display:block;border:1px solid #ffffff30;border-radius:.75rem;padding:.65rem .85rem;background:#21212b;color:#fff}
+ [data-service-admin] .svc-primary{background:#fbbf24;color:#201705;font-weight:800}
+ [data-service-admin] label{display:grid;gap:.35rem;font-size:.9rem;font-weight:650}
+ [data-service-admin] :focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
+ [data-service-admin] :is(button,select):disabled{cursor:not-allowed;opacity:.52}
+ [data-service-admin] .svc-row{width:100%;text-align:start;border:1px solid #ffffff28;background:#16161e;border-radius:1rem;padding:1rem}
+ [data-service-admin] .svc-row:hover{border-color:#fbbf24}
+ [data-service-admin] .svc-row span{display:block;margin-top:.35rem;font-size:.9rem;color:#cbd5e1}
+ [data-service-admin] [hidden]{display:none}
+</style>
+<script>
+ import {supabase,verifyAdminAccess} from '../../lib/supabase';
+ import {blankServiceCopy,isServiceCopy,managedServices,managedServiceByPath,serviceCopyFields,type ServiceCopy} from '../../data/managedServices';
+ type Row = {path:string;draft:ServiceCopy;published:ServiceCopy|null;updated_at:string};
+ const root=document.querySelector<HTMLElement>('[data-service-admin]')!;
+ const get=<T extends HTMLElement>(s:string)=>root.querySelector<T>(s)!;
+ const dialog=get<HTMLDialogElement>('[data-editor]');
+ const form=get<HTMLFormElement>('form');
+ const status=get('[data-status]'), editorStatus=get('[data-editor-status]');
+ const search=get<HTMLInputElement>('[data-search]'), branch=get<HTMLSelectElement>('[data-branch]');
+ const restore=get<HTMLButtonElement>('[data-restore]');
+ const cols='path,draft,published,updated_at';
+ const table='service_page_content';
+ const enabled=import.meta.env.PUBLIC_SERVICE_ADMIN_ENABLED==='true';
+ const same=(a:ServiceCopy,b:ServiceCopy)=>serviceCopyFields.every(k=>a[k].every((v,i)=>v===b[k][i]));
+ let rows=new Map<string,Row>(), selected:Row|undefined;
+ let saving=false,loading=false;
+ function render(){
+  const phrase=search.value.trim().toLowerCase();
+  const found=managedServices.filter(r=>rows.has(r.path)
+    && (!branch.value||r.branch===branch.value)
+    && (r.label.join(' ')+' '+r.branch+' '+r.path).toLowerCase().includes(phrase));
+  status.textContent=found.length+' of '+rows.size+' services';
+  get('[data-results]').replaceChildren(...found.map(s=>{
+   const row=rows.get(s.path)!;
+   const b=document.createElement('button');b.type='button';b.className='svc-row';
+   const title=document.createElement('strong');title.textContent=s.label[0];
+   const sub=document.createElement('span');
+   const draftChanged=!same(row.draft,row.published??blankServiceCopy());
+   sub.textContent=(s.branch==='dubai'?'Dubai':'Sharjah')+' · '+(draftChanged?'Unpublished draft':row.published?'Changes approved for site':'Original page');
+   b.append(title,sub);b.addEventListener('click',()=>open(s.path));return b;
+  }));
+ }
+ async function refresh(){
+  if (!enabled) {status.textContent='Preview only. Editing is disabled here.';return;}
+  if(loading||saving)return;
+  loading=true;status.textContent='Loading service pages…';
+  try{
+   if(await verifyAdminAccess()!=='admin'){status.textContent='An administrator session is required.';return;}
+   const {data,error}=await supabase.from(table).select(cols);
+   if(error||!data)throw Error('load');
+   rows=new Map((data as Row[]).filter(r=>managedServiceByPath.has(r.path)&&isServiceCopy(r.draft)&&(r.published===null||isServiceCopy(r.published))).map(r=>[r.path,r]));
+   render();
+  }catch{status.textContent='Could not load services. Refresh to try again.';}finally{loading=false;}
+ }
+ function field(k:string,i:number){return form.elements.namedItem(k+i) as HTMLInputElement|HTMLTextAreaElement;}
+ function open(path:string){
+  const service=managedServiceByPath.get(path);selected=rows.get(path);
+  if(!service||!selected||dialog.open)return;
+  get('[data-city]').textContent=service.branch==='dubai'?'Dubai':'Sharjah';
+  get('#service-editor-title').textContent=service.label[0];
+  get<HTMLAnchorElement>('[data-link-en]').href=path;
+  get<HTMLAnchorElement>('[data-link-ar]').href='/ar'+path;
+  for(const k of serviceCopyFields)for(const i of [0,1])field(k,i).value=selected.draft[k][i];
+  editorStatus.textContent='';restore.hidden=!selected.published;dialog.showModal();
+ }
+ async function deploy(){
+  const {data}=await supabase.auth.getSession();if(!data.session)return false;
+  const res=await fetch('/.netlify/functions/trigger-deploy',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token}});
+  return res.ok&&(await res.json()).ok===true;
+ }
+ async function save(mode:'draft'|'publish'|'restore'){
+  if(!enabled||!selected||saving)return;
+  const row=selected;const draft=blankServiceCopy();
+  for(const k of serviceCopyFields)for(const i of [0,1] as const)draft[k][i]=field(k,i).value.trim();
+  if(!isServiceCopy(draft)){editorStatus.textContent='Check the field length limits.';return;}
+  if(mode==='publish'&&same(draft,blankServiceCopy())) {
+   editorStatus.textContent=row.published?'Use “Restore original page content” to remove overrides.':'Nothing to publish. The original service page is unchanged.';return;
+  }
+  if(mode==='publish'&&!window.confirm('Apply these changes to this service page and request a rebuild for both languages?')) return;
+  if(mode==='restore'&&(!row.published||!window.confirm('Restore the original public page in both languages? Keep your draft in the panel.'))) return;
+  saving=true;editorStatus.textContent='Saving…';
+  const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+  try{
+   const patch=mode==='draft'?{draft}:mode==='publish'?{draft,published:draft}:{published:null};
+   const {data,error}=await supabase.from(table).update(patch).eq('path',row.path).eq('updated_at',row.updated_at).select(cols).maybeSingle();
+   if(error)throw Error('Could not save this service. Check your access and try again.');
+   if(!data)throw Error('The page was changed in another session. Close, refresh and reopen it.');
+   selected=data as Row;rows.set(row.path,selected);restore.hidden=!selected.published;render();
+   if(mode==='draft'){editorStatus.textContent='Draft saved. The customer-facing page is unchanged.';return;}
+   const accepted=await deploy().catch(()=>false);
+   editorStatus.textContent=accepted?'Build requested. Check the live page after it completes.':'Saved, but a site build could not be confirmed. Use Publish changes in the panel to retry.';
+  }catch(e){editorStatus.textContent=(e as Error).message;}
+  finally{buttons.forEach(b=>b.disabled=false);saving=false;}
+ }
+ form.addEventListener('submit',ev=>{ev.preventDefault();void save((ev.submitter as HTMLButtonElement)?.value==='publish'?'publish':'draft');});
+ restore.addEventListener('click',()=>void save('restore'));
+ get('[data-close]').addEventListener('click',()=>{if(!saving)dialog.close();});
+ dialog.addEventListener('cancel',e=>{if(saving)e.preventDefault();});
+ get('[data-refresh]').addEventListener('click',()=>void refresh());
+ search.addEventListener('input',render);branch.addEventListener('change',render);
+ void refresh();
+</script>

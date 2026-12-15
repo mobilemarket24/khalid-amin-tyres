@@ -59,6 +59,8 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
 
 [context.production.environment]
+  SERVICE_ADMIN_CONTENT_ENABLED = "true"
+  PUBLIC_SERVICE_ADMIN_ENABLED = "true"
   OIL_CATALOG_DATABASE_ENABLED = "true"
   PUBLIC_DUBAI_OIL_ADMIN_ENABLED = "true"
   PUBLIC_WEBSITE_ORDERS_ENABLED = "true"

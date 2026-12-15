@@ -78,3 +78,22 @@ filter page, price guide and structured price in EN and AR after rollout.
 Rollback: redeploy the last verified site version to restore former behaviour.
 Leave the new table in place so no draft or approved records are lost; do not
 delete the migration or table as a rollback step.
+
+### Existing service pages in the admin panel
+
+The Services admin section edits an optional search title, description and a
+customer note per existing service page in English and Arabic. It does not
+create services, edit prices, modify workshop availability, alter WhatsApp
+routing or change booking forms. The Dubai Oils catalogue is separate.
+Blank fields preserve the original site-managed values in that language.
+Saving a draft never changes the site. Applying a page or restoring its
+original content uses the existing admin-authenticated Netlify rebuild.
+"Build requested" is not confirmation of publication.
+
+Apply the service content migration before the production deploy. It creates
+16 management records with no approved overrides. Check that the anonymous
+read sees no rows at rollout and cannot read drafts. Optionally verify the 32
+localized routes before and after deploying. Build previews disable editing.
+If the production snapshot cannot be read or validated, the build fails rather
+than dropping previously approved changes. To roll back the manager, restore
+the previous site deploy; retain the management records and drafts.
