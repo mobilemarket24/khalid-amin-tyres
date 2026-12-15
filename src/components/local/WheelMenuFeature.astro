@@ -31,6 +31,7 @@ const thumbnail=(url:string)=>getOptimizedImageUrl(url.replace(/^https:\/\/khali
           <div class="tiles">
             {menu.sizes.map(size=>
               <a class="tile" data-rim-menu-link={size.value+"-inch"}
+                 aria-label={tr(size.value+"-inch rims, ","جنوط "+size.value+" إنش، ")+countLabel(size.count)}
                  href={size.collection?wheel24Collection(ar):catalog("?diameter="+encodeURIComponent(size.value))}>
                 {size.photo && <img src={thumbnail(size.photo)} loading="lazy" decoding="async" alt="" width="80" height="80"/>}
                 <bdi dir="ltr">{size.value}″</bdi><small>{countLabel(size.count)}</small>

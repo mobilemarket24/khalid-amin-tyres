@@ -17,10 +17,27 @@ type RimSource = {
   product_type: string;
   status?: string;
   brands?: {name?: string | null} | null;
+  size_display?: string | null;
   rim_diameter?: number | string | null;
   product_images?: {image_url?: string | null; is_primary?: boolean}[] | null;
   product_branch_availability?: {branch_id: string; availability_status: string}[] | null;
 };
+
+// The admin form can supply only the display label, e.g. "20x9 5x112".
+// Never interpret tyre codes, PCD alone or ambiguous measurements as diameters.
+function rimDiameter(p:RimSource) {
+  const explicit = String(p.rim_diameter ?? "").trim();
+  if (explicit) return explicit;
+  const display = (p.size_display ?? "").trim()
+    .replace(/[۰-۹]/g, d=>String(d.charCodeAt(0)-1776))
+    .replace(/[٠-٩]/g, d=>String(d.charCodeAt(0)-1632))
+    .replace(/٫/g,".");
+  const match = /^(\d{2}(?:\.5)?)(?:\s*(?:["″”]|-?inch(?:es)?|in|إنش|انش|اینچ))?(.*)$/i.exec(display);
+  if (!match) return "";
+  const rest = match[2].trim();
+  if (rest && !/^[x×]\s*\d{1,2}(?:\.\d+)?(?:JJ?)?(?:$|[\s"″”,;|/])/i.test(rest)) return "";
+  return match[1];
+}
 
 // Both the menu and catalogue count a finish once, even if it is sold in both stores.
 export function listedRims<T extends RimSource>(products: T[]) {
@@ -33,7 +50,7 @@ export function listedRims<T extends RimSource>(products: T[]) {
     if (!tags.length) return [];
     const images = (p.product_images ?? []).filter(i => i.image_url && !i.image_url.includes("/on-car/"));
     const pic = images.find(i => i.is_primary)?.image_url || images[0]?.image_url;
-    return [{p, tags, pic, maker: p.brands?.name?.trim() || "", diameter: String(p.rim_diameter ?? "").trim()}];
+    return [{p, tags, pic, maker: p.brands?.name?.trim() || "", diameter: rimDiameter(p)}];
   });
 }
 

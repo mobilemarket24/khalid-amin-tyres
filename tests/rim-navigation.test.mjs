@@ -27,3 +27,12 @@ test('New sizes and all brands are included while only three brands are featured
  assert.equal(menu.brands.filter(b=>b.featured).length,3);
  assert.ok(menu.brands.find(b=>b.name==='Z').featured);
 });
+test('A rim created with the display field in the admin form reaches the matching size filter',()=>{
+ const cases=[['20x9 5x112','20'],['24×10','24'],['17 x 8.5 ET 0','17'],['٢٢×٩','22'],['۱۸ اینچ','18'],['19x8.5J 5x112','19'],['20″','20'],['19-inch','19'],['17.5x6.75','17.5'],['6x139.7',''],['10x112',''],['275/45R21',''],['','']];
+ for (const [size_display,expected] of cases) {
+   const product={...rim('test',null,'Test'),size_display};
+   assert.equal(listedRims([product])[0].diameter,expected);
+   assert.equal(rimNavigation([product],new Set()).sizes[0]?.value??'',expected);
+   assert.equal(listedRims([{...product,rim_diameter:21}])[0].diameter,'21');
+ }
+});
