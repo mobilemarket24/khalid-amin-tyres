@@ -74,7 +74,7 @@ test("comparison is scoped to a published size, with at least two distinct avail
   const groups = compareGroups({ "215/55R17": [a, a, b, c], "235/55R19": [listed("d"), listed("d")] });
   assert.deepEqual([...groups.keys()], ["a", "b"]);
   assert.deepEqual(groups.get("b"), { size: "215/55R17", count: 2 });
-  assert.equal(compareUrl(true, "215/55R17", 2, "a"), "/ar/tyre-results/?size=215%2F55R17&compare=all");
+  assert.equal(compareUrl(true, "215/55R17", 2, "a"), "/ar/tyres/size/215-55r17/?compare=all");
   assert.equal(compareUrl(false, "215/55R17", 1, "a"), "");
   assert.deepEqual(initialSelection(candidates([a,b,c]), "c,b,a,a,d"), [b,a]);
   assert.deepEqual(initialSelection(candidates([a,c]), "all"), []);
@@ -85,7 +85,7 @@ test("comparison never picks a fourth option or mixes slugs from another size", 
   assert.deepEqual(initialSelection(choices, "all"), []);
   assert.deepEqual(initialSelection(choices, "one,one,two,wrong,three,four"), choices.slice(0,3));
   assert.deepEqual(initialSelection(choices, "<script>,__proto__"), []);
-  assert.equal(compareUrl(false, "215/55R17", 4, "a&b"), "/tyre-results/?size=215%2F55R17&pick=a%26b");
+  assert.equal(compareUrl(false, "215/55R17", 4, "a&b"), "/tyres/size/215-55r17/?pick=a%26b");
 });
 
 test("four-tyre price gaps use fils and a private or missing price cannot win", () => {

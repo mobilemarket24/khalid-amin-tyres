@@ -5,29 +5,31 @@ import "./sizes.css";
 
 interface Props {
   title:string; description:string; size?:string; noindex:boolean;
-  links:{name:string;url:string}[];
+  links:{name:string;url:string;image?:string}[];
 }
 const {title,description,size,noindex,links}=Astro.props;
 const ar=Astro.url.pathname.startsWith("/ar/");
 const t=(en:string,arabic:string)=>ar?arabic:en;
 const abs=(url:string)=>new URL(url,Astro.site!).href;
 const url=abs(sizePath(ar,size));
+const photo=(src?:string)=>src && /^(?:\/(?![\\/])|https:\/\/)[^\s]+$/i.test(src) ? abs(src) : undefined;
+const preview=size && links.length===1 ? photo(links[0].image) : undefined;
 const crumbs=[
   {name:t("Home","الرئيسية"),url:ar?"/ar/":"/"},
   {name:t("Tyres by size","الإطارات حسب المقاس"),url:sizePath(ar)},
   ...(size?[{name:size,url:sizePath(ar,size)}]:[])
 ];
 const graph=[
-  {"@type":"CollectionPage","@id":url+"#webpage",url,name:title,inLanguage:ar?"ar-AE":"en-AE",
+  {"@type":"CollectionPage","@id":url+"#webpage",url,name:title,description,inLanguage:ar?"ar-AE":"en-AE",
    breadcrumb:{"@id":url+"#breadcrumb"},...(links.length?{mainEntity:{"@id":url+"#list"}}:{})},
   {"@type":"BreadcrumbList","@id":url+"#breadcrumb",itemListElement:crumbs.map((c,i)=>({
     "@type":"ListItem",position:i+1,name:c.name,item:abs(c.url)
   }))},
   ...(links.length?[{"@type":"ItemList","@id":url+"#list",numberOfItems:links.length,
-    itemListElement:links.map((link,i)=>({"@type":"ListItem",position:i+1,name:link.name,url:abs(link.url)}))}]:[])
+    itemListElement:links.map((link,i)=>({"@type":"ListItem",position:i+1,name:link.name,url:abs(link.url),image:photo(link.image)}))}]:[])
 ];
 ---
-<BaseLayout {title} {description} {noindex} preferPageMeta lang={ar?"ar":"en"} image="/images/home-tyre-tread-1600.webp">
+<BaseLayout {title} {description} {noindex} preferPageMeta lang={ar?"ar":"en"} image={preview || "/images/home-tyre-tread-1600.webp"}>
   <script type="application/ld+json" set:html={JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c")} />
   <main class="sizes" data-size-page={size||"directory"} lang={ar?"ar":"en"}>
     <header class="mast">

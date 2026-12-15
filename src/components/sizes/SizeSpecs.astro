@@ -1,0 +1,86 @@
+---
+import { geometry, serviceRating } from "../../utils/sizeSpecs";
+import type { SizeGroup } from "../../utils/sizePages";
+import { vehicleFitments, documents } from "../../data/vehicleFitments";
+import { sizePath } from "../../utils/sizePages";
+import { getSizeDirectory } from "../../lib/sizeDirectory";
+interface Props { group: SizeGroup; ar: boolean }
+const {group:{size,items},ar}=Astro.props;
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const {width,ratio,rim,height,diameter,bead}=geometry(size);
+const inner=100*bead/diameter;
+const mm=t("mm","مم");
+const marks=[...new Map(items.filter(p=>p.rating).map(p=>[p.rating,p] as const)).values()];
+const finder=(ar?"/ar":"")+"/tyres-by-vehicle/";
+const fits=vehicleFitments.filter(c=>c.front===size||c.rear===size);
+const listed=new Set((await getSizeDirectory()).visible.map(g=>g.size));
+const label=t("Tyre dimensions","أبعاد الإطار");
+const specTitle=t("Read the sidewall","قراءة رموز الإطار");
+---
+<section id="specifications" class="shell measure" aria-labelledby="measure-title">
+  <div class="measure-title">
+    <h2 id="measure-title">{specTitle}</h2>
+    <a class="inline-link" href={finder}>{t("Check by vehicle","تحقّق حسب السيارة")} {ar?"←":"→"}</a>
+  </div>
+  <div class="technical">
+    <div class="drawing">
+      <div>
+        <p>{label}</p>
+        <bdi dir="ltr">{size}</bdi>
+        <div class="key">
+          <span>{t("Width","العرض")} <strong>{width} {mm}</strong></span>
+          <span>{t("Profile","نسبة الارتفاع")} <strong>{ratio}%</strong></span>
+          <span>{t("Wheel","الجنط")} <strong>{rim}″</strong></span>
+        </div>
+      </div>
+      <svg viewBox="0 0 322 246" aria-hidden="true" direction="ltr">
+        <g transform="translate(140 123)">
+          <circle r="100" fill="#272c31" stroke="#7b858e" stroke-width="1.5"/>
+          <circle r="95" fill="none" stroke="#626c74" stroke-width="7" stroke-dasharray="1.7 5"/>
+          <circle r={inner+4} fill="#161a1e" stroke="#616971"/>
+          <circle r={inner} fill="#1c2125" stroke="#e6eaec" stroke-width="3"/>
+          {Array.from({length:10},(_,i)=><path transform={"rotate("+i*36+")"} d={"M-6 -13 L-3 -"+(inner-5)+" h6 L6 -13 Z"} fill="#424a52" stroke="#808b92"/>)}
+          <circle r="17" stroke="#8c959e" fill="#191e23"/>
+          <circle r="8" fill="#707a80"/>
+          <path d={"M0 -100 A100 100 0 0 1 100 0 H"+inner+" A"+inner+" "+inner+" 0 0 0 0 -"+inner+"Z"} fill="#ffca36" opacity=".26"/>
+          <path d={"M"+inner+" 0 H100 M"+inner+" -5 v10 M100 -5 v10 M"+(inner+100)/2+" -3 l26 -43 h29"} fill="none" stroke="#ffcb37" stroke-width="2"/>
+          <text x="139" y="-55" text-anchor="end" font-size="13" font-weight="700" fill="#ffcf44">{height} {mm}</text>
+          <path d="M-109 -100 h48 M-109 100 h48 M-104 -100 v200" fill="none" stroke="#c2c9cf" stroke-width="1.5"/>
+          <text transform="translate(-114 0) rotate(-90)" text-anchor="middle" fill="#e7edf2" font-size="14" font-weight="600">Ø {diameter} {mm}</text>
+        </g>
+      </svg>
+      <p class="nominal">{t("Nominal sidewall height","ارتفاع الجدار الاسمي")} <bdi>{height} {mm}</bdi> · {t("Overall diameter","القطر الخارجي")} <bdi>≈ {diameter} {mm}</bdi></p>
+    </div>
+    <div class="indices">
+      <h3>{t("Load and speed ratings","الحمولة والسرعة")}</h3>
+      {marks.length>0 && <table>
+        <thead><tr><th>{t("Code","الرمز")}</th><th>{t("Load per tyre","حمولة الإطار")}</th><th>{t("Speed category","فئة السرعة")}</th></tr></thead>
+        <tbody>{marks.map(p=>{
+          const {kg,kph}=serviceRating(p.load,p.speed);
+          return <tr><th scope="row"><bdi dir="ltr">{p.rating}</bdi></th>
+            <td>{kg ? kg+" "+t("kg","كغ") : t("Check label","راجع الملصق")}</td>
+            <td>{kph ? <><bdi dir="ltr">{kph}</bdi> {t("km/h","كم/س")}</> : t("Check label","راجع الملصق")}</td>
+          </tr>
+        })}</tbody>
+      </table>}
+      {marks.some(p=>String(p.load).includes("/")) && <p>{t("A split load index gives separate single and dual mounting ratings. Confirm the wheel configuration with your branch.","يشير مؤشر الحمولة المزدوج إلى تصنيفين للتركيب الفردي والمزدوج. تأكّد من نوع التركيب مع الفرع.")}</p>}
+      {items.some(p=>p.xl) && <p>{t("XL means Extra Load. If your vehicle requires XL, match that marking as well as the size.","يشير XL إلى حمولة إضافية. إذا اشترطت سيارتك XL فتأكّد من وجود هذه العلامة إلى جانب المقاس.")}</p>}
+      <p>{t("These are reference ratings under test conditions. Use your vehicle’s specified axle loads and cold pressures. Check both axle sizes before ordering.","هذه تصنيفات مرجعية في ظروف الاختبار. التزم بحمولة المحور وضغط الإطارات الباردة المحدّدين للسيارة وتحقّق من مقاس كل محور قبل الطلب.")}</p>
+    </div>
+  </div>
+  {fits.length>0 && <div class="fit-examples">
+    <h3>{t("Factory sizes by trim","مقاسات المصنع حسب الفئة")}</h3>
+    <p>{t("Use these examples to check dimensions. Confirm ratings and required approvals for your specific car.","هذه أمثلة لمراجعة الأبعاد. تأكّد من التصنيفات والاعتمادات المطلوبة لسيارتك.")}</p>
+    {fits.map(c=>{
+      const isFront=c.front===size;
+      const opposite=isFront?c.rear:c.front;
+      const year=c.years[c.years.length-1];
+      return <div class="fit-row">
+        <a href={finder+"?vehicle="+c.id+"&year="+year}><bdi dir="ltr">{c.make} {c.model} · {c.trim} · {c.years.length>1?c.years[0]+"–":""}{year}</bdi></a>
+        <span>{c.rear?(isFront?t("Front","أمام"):t("Rear","خلف")):t("Both axles","المحوران")} <bdi dir="ltr">{size} {isFront?c.frontSpec:c.rearSpec}</bdi>
+        {opposite && <> · {isFront?t("Rear","خلف"):t("Front","أمام")} {listed.has(opposite)?<a href={sizePath(ar,opposite)}><bdi>{opposite}</bdi></a>:<bdi>{opposite}</bdi>}</>}</span>
+        <a class="source" href={documents[c.source]} target="_blank" rel="noopener noreferrer">{t("Source","المصدر")} ↗</a>
+      </div>
+    })}
+  </div>}
+</section>

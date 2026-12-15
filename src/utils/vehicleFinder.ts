@@ -1,6 +1,6 @@
 import { documents, vehicleFitments as cars, type FactoryOption } from "../data/vehicleFitments";
 import { getWhatsAppUrl } from "./whatsapp";
-import { tyreResultsUrl } from "./tyreResultsRoute";
+import { sizePath } from "./sizePages";
 
 type Stock = Record<string, { count: number, price: number | null }>;
 
@@ -65,7 +65,7 @@ export function startFinder() {
     }
     const offer = add(section, "div");
     const link = add(offer, "a", t("Shop this size", "تسوّق هذا المقاس") + " (" + item.count + ")");
-    link.href = tyreResultsUrl(ar, size);
+    link.href = sizePath(ar, size);
     if (item.price) {
       const price = item.price.toLocaleString("en-AE");
       add(offer, "small", t("From AED " + price + " per tyre", "ابتداءً من " + price + " درهماً للإطار"));

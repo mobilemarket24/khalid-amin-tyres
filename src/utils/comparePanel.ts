@@ -100,7 +100,8 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
     picked.forEach((p, i) => {
       const th = add(header, "th");
       th.scope = "col";
-      const href = localizePath("/products/" + encodeURIComponent(p.slug) + "/", ar);
+      const href = localizePath("/products/" + encodeURIComponent(p.slug) + "/", ar)
+        + (scope === "all" ? "" : "?branch=" + scope);
       const title = add(th, "a");
       title.href = href;
       title.className = "tc-product";

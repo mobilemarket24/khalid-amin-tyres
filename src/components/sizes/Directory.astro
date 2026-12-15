@@ -9,6 +9,7 @@ const {visible, sizes}=await getSizeDirectory();
 const rims=[...new Set(visible.map(g=>g.rim))];
 const links=visible.map(g=>({name:g.size,url:sizePath(ar,g.size)}));
 const available=new Set(visible.map(g=>g.size));
+const money=(n:number)=>ar?n.toLocaleString("en-AE")+" د.إ":"AED "+n.toLocaleString("en-AE");
 const title=t("Shop Tyres by Size | Dubai & Sharjah Prices","تسوّق الإطارات حسب المقاس في دبي والشارقة");
 const description=t("Find your tyre size, compare brands and prices, and check sets of four at Khalid Amin Tyres in Al Quoz and Sharjah Industrial Area 4.","اختر مقاس الإطارات وقارن الماركات والأسعار وتوفر طقم من أربعة إطارات في فرعي القوز بدبي والصناعية ٤ بالشارقة.");
 ---
@@ -26,24 +27,77 @@ const description=t("Find your tyre size, compare brands and prices, and check s
   </Fragment>
   <div class="shell directory">
     {rims.length>0 && <>
-      <h2>{t("Compare brands by wheel diameter","قارن الماركات حسب قطر الجنط")}</h2>
+      <div class="finder-controls">
+        <h2>{t("Browse by wheel diameter","تصفّح حسب قطر الجنط")}</h2>
+        <div class="instant" hidden>
+          <label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" inputmode="search" dir="ltr" aria-label={t("Filter sizes","تصفية المقاسات")} placeholder={t("Search e.g. 215/55R17","ابحث مثل 215/55R17")} autocomplete="off" />
+          </label>
+          <span role="status" data-match-count>{visible.length}</span>
+          <button type="button" hidden>{t("Clear","مسح")}</button>
+        </div>
+      </div>
       <nav class="diameters" aria-label={t("Wheel diameter","قطر الجنط")}>
         {rims.map(r=><a href={"#rim-"+r}><bdi dir="ltr">{r}″</bdi></a>)}
       </nav>
     </>}
-    {rims.map(r=><section id={"rim-"+r}>
+    <p data-no-size hidden>{t("No matching size. Check the numbers on your tyre or ask our team.","لم نجد مقاساً مطابقاً. راجع الأرقام على جانب الإطار أو تواصل معنا.")}</p>
+    {rims.map(r=><section data-rim-group id={"rim-"+r}>
       <h3>{t(r+"-inch wheels","جنوط "+r+" بوصة")}</h3>
       <div class="size-grid">
-        {visible.filter(g=>g.rim===r).map(g=><a data-action="open" data-size={g.size} href={sizePath(ar,g.size)}>
-          <div><bdi dir="ltr">{g.size}</bdi><small>{t(g.brandCount+" brands","عدد الماركات "+g.brandCount)} · {t("From AED "+g.low,"من "+g.low+" د.إ")}</small></div>
-          <span aria-hidden="true">{ar?"←":"→"}</span>
-        </a>)}
+        {visible.filter(g=>g.rim===r).map(g=>{
+          const set=g.items.find(p=>p.set!==null);
+          return <a data-action="open" data-size={g.size} href={sizePath(ar,g.size)}>
+            <div><bdi dir="ltr">{g.size}</bdi>
+              <small>{g.brandCount===1?<bdi class="one-brand">{g.items[0].brandName}</bdi>:t(g.brandCount+" brands","عدد الماركات "+g.brandCount)}
+                {" · "}{g.low ? (g.low!==g.high?t("From ","من "):"")+money(g.low)+t(" each"," للإطار") : t("Ask for price","استفسر عن السعر")}</small>
+              <small class:list={["list-stock",{confirmed:!!set}]}>{set?.set ? t("4 from ","أربعة من ")+money(set.set):t("Check quantity","تأكّد من الكمية")}</small>
+            </div>
+            <span aria-hidden="true">{ar?"←":"→"}</span>
+          </a>
+        })}
       </div>
     </section>)}
     <a class="inline-link" href={ar?"/ar/#tyres":"/#tyres"}>{t("Can’t find your size? Ask our team","لم تجد مقاسك؟ تواصل معنا")}</a>
   </div>
 </Frame>
 <script>
+  const instant=document.querySelector<HTMLElement>(".instant");
+  if(instant){
+    const field=instant.querySelector("input")!;
+    const clear=instant.querySelector("button")!;
+    const groups=document.querySelectorAll<HTMLElement>("[data-rim-group]");
+    const clean=(s:string)=>s.replace(/[٠-٩]/g,n=>String(n.charCodeAt(0)-1632))
+      .replace(/[۰-۹]/g,n=>String(n.charCodeAt(0)-1776)).replace(/[^0-9]/g,"");
+    const filter=()=>{
+      const key=clean(field.value);
+      let total=0;
+      for(const group of groups){
+        let n=0;
+        for(const link of group.querySelectorAll<HTMLAnchorElement>("[data-size]")){
+          link.hidden=key.length>0 && !clean(link.dataset.size!).includes(key);
+          if(!link.hidden)n++;
+        }
+        group.hidden=!n;
+        const rim=document.querySelector<HTMLAnchorElement>('.diameters a[href="#'+group.id+'"]');
+        if(rim)rim.hidden=!n;
+        total+=n;
+      }
+      instant.querySelector("[data-match-count]")!.textContent=String(total);
+      document.querySelector<HTMLElement>("[data-no-size]")!.hidden=total>0;
+      clear.hidden=!field.value;
+    };
+    field.addEventListener("input",filter);
+    field.addEventListener("keydown",event=>{
+      if(event.key!=="Enter")return;
+      const matches=document.querySelectorAll<HTMLAnchorElement>("[data-rim-group] [data-size]:not([hidden])");
+      if(matches.length===1 && clean(field.value)===clean(matches[0].dataset.size!))matches[0].click();
+    });
+    clear.onclick=()=>{field.value="";filter();field.focus()};
+    instant.hidden=false;
+    window.addEventListener("pageshow", filter);
+    filter();
+  }
   const form=document.querySelector<HTMLFormElement>(".size-search");
   form?.addEventListener("submit",e=>{
     const path=form.querySelector<HTMLOptionElement>("option:checked")?.dataset.destination;

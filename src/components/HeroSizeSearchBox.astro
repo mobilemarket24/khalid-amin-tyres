@@ -71,7 +71,7 @@ const t = isAr
       noSizes: "No sizes available online yet. Contact us on WhatsApp.",
     };
 
-const homeSizes = isHome ? (await getSizeDirectory()).visible.map(group => group.size).join(" ") : undefined;
+const homeSizes = !selectedBrand ? (await getSizeDirectory()).visible.map(group => group.size).join(" ") : undefined;
 const { tree: tyreTree, widths: availWidths } = await getTyreSizeIndex();
 const tyreDataJson = JSON.stringify(tyreTree).replace(/</g, "\\u003c");
 

@@ -77,6 +77,7 @@ const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search 
   import { getWhatsAppUrl } from "../utils/whatsapp";
   import type { TyreMatch } from "../lib/tyreSizes";
 
+  import { sizePath } from "../utils/sizePages";
   const page = document.querySelector("[data-tyre-results-page]");
   if (page) {
     const ar = page.getAttribute("data-lang") === "ar";
@@ -150,7 +151,7 @@ const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search 
         if (visible.length > 1) setupComparison(size, visible, ar, languageLinks);
         if (brand && sameSize.length > visible.length && visible.length > 1) {
           const all = document.createElement("a");
-          all.href = tyreResultsUrl(ar, size);
+          all.href = sizePath(ar, size);
           all.className = "block mt-2 text-amber-300 underline";
           all.textContent = tr("Compare across all brands", "قارن بين كل العلامات");
           page.querySelector("[data-results-scope]")?.append(all);
@@ -167,7 +168,7 @@ const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search 
         ? tr("Ask either branch about availability, or choose to see the same size from other brands.", "استفسر من أحد الفرعين عن التوفر، أو اختر عرض المقاس نفسه من علامات أخرى.")
         : tr("Choose to search across all brands, or return to a tyre brand page.", "يمكنك البحث ضمن جميع العلامات أو العودة إلى صفحة إحدى علامات الإطارات."));
       const otherBrands = page.querySelector("[data-results-other-brands]");
-      otherBrands?.setAttribute("href", size ? tyreResultsUrl(ar, size) : tyreResultsPath(ar));
+      otherBrands?.setAttribute("href", size && (data[size] || []).some(isCatalogueTyreAvailable) ? sizePath(ar, size) : size ? tyreResultsUrl(ar, size) : tyreResultsPath(ar));
       if (unknownBrand && otherBrands) {
         otherBrands.textContent = size
           ? tr("View this size from all brands", "عرض هذا المقاس من جميع العلامات")

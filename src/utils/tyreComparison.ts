@@ -1,7 +1,8 @@
 import type { BranchKey } from "../data/business";
 import { cities, setPrice } from "./tyreStock.ts";
 import type { TyreMatch } from "../lib/tyreSizes";
-import { tyreResultsUrl } from "./tyreResultsRoute.ts";
+import { normalizeTyreSize } from "./tyreResultsRoute.ts";
+import { sizePath } from "./sizePages.ts";
 
 export const MAX_COMPARE = 3;
 
@@ -34,9 +35,9 @@ export function initialSelection(choices: TyreMatch[], param: string | null): Ty
 
 // Start at the featured item when there are too many options to show together.
 export function compareUrl(ar: boolean, size: string, count: number, slug: string) {
-  const base = tyreResultsUrl(ar, size);
-  if (count < 2 || !base) return "";
-  return base + (count <= MAX_COMPARE ? "&compare=all" : "&pick=" + encodeURIComponent(slug));
+  const key = normalizeTyreSize(size);
+  if (count < 2 || !key) return "";
+  return sizePath(ar, key) + (count <= MAX_COMPARE ? "?compare=all" : "?pick=" + encodeURIComponent(slug));
 }
 
 export function compareGroups(matches: Record<string, TyreMatch[]>) {

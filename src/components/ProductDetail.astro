@@ -1,6 +1,7 @@
 ---
 import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
-import { reviewedSizes, sizePath } from "../utils/sizePages";
+import { getSizeDirectory } from "../lib/sizeDirectory";
+import { sizePath } from "../utils/sizePages";
 import { getComparisonGroups } from "../lib/tyreSizes";
 import { compareUrl } from "../utils/tyreComparison";
 import { arabicBrandNames } from "../data/brandArabic";
@@ -21,6 +22,7 @@ const homePath = ar ? "/ar/" : "/";
 const canonical = `${SITE_URL}${homePath}products/${product.slug}/`;
 const isRim = product.product_type === "rim";
 const isTyre = product.product_type === "tyre";
+const sizeGuideKey = isTyre ? (await getSizeDirectory()).byProduct.get(product.slug) : undefined;
 const comparison = isTyre ? (await getComparisonGroups()).get(product.slug) : undefined;
 const suv = isTyre ? suvTyre(product.slug) : undefined;
 const spec = suv ?? (isTyre ? approvalFor(product.slug) : undefined);
@@ -458,8 +460,8 @@ const breadcrumbSchema = {
         </h1>
 
         {product.size_display && (
-          <p class="mt-2 text-2xl font-black tracking-tight text-amber-300">{comparison && reviewedSizes.includes(comparison.size)
-            ? <a class="underline decoration-amber-300/40 underline-offset-4" href={sizePath(ar,comparison.size)}><bdi>{product.size_display}</bdi> <small class="text-sm">{copy("See all brands", "عرض كل العلامات")}</small></a>
+          <p class="mt-2 text-2xl font-black tracking-tight text-amber-300">{sizeGuideKey
+            ? <a class="underline decoration-amber-300/40 underline-offset-4" href={sizePath(ar,sizeGuideKey)}><bdi>{product.size_display}</bdi> <small class="text-sm">{comparison ? copy("Compare tyres", "قارن الإطارات") : copy("Size guide", "دليل المقاس")}</small></a>
             : <bdi>{product.size_display}</bdi>}</p>
         )}
 

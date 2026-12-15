@@ -6,7 +6,7 @@ import { branchStock, tyreStock, setSummary, stockLabel } from "../src/utils/tyr
 import { normalizeTyreSize, sizeSearchUrl } from "../src/utils/tyreResultsRoute.ts";
 
 test("One stable URL per reviewed dimension and locale",()=>{
-  assert.equal(new Set(reviewedSizes).size,27);
+  assert.equal(new Set(reviewedSizes).size,126);
   for(const s of ["",...reviewedSizes]){
     assert.equal(normalizeTyreSize(s),s);
     assert.equal(getLocalizedRoutes(sizePath(true,s)).en,sizePath(false,s));
@@ -58,7 +58,7 @@ test("Both home pickers prefer listed sizes, preserving brands, fallback and nor
     }
     assert.equal(sizeSearchUrl(ar, "٢٧٥/٦٠ ZR٢٠", pages), root + "/tyres/size/275-60r20/");
     assert.equal(sizeSearchUrl(ar, "275/60R20", pages, "Davanti"), root + "/tyre-results/?size=275%2F60R20&brand=davanti");
-    assert.equal(sizeSearchUrl(ar, "215/55R17", pages), root + "/tyre-results/?size=215%2F55R17");
+    assert.equal(sizeSearchUrl(ar, "215/55R17", pages), root + "/tyres/size/215-55r17/");
     assert.equal(sizeSearchUrl(ar, "275/60R20", new Set()), root + "/tyre-results/?size=275%2F60R20");
     assert.equal(sizeSearchUrl(ar, "275/60R20.5", pages), "");
   }
@@ -110,4 +110,45 @@ test("295/40R22 has one comparison route per language for all supported size for
       assert.equal(sizeSearchUrl(ar,input,listed),(ar?"/ar":"")+"/tyres/size/295-40r22/");
     }
   }
+});
+
+import { geometry, serviceRating, tyreMarks, sizePrices } from "../src/utils/sizeSpecs.ts";
+
+test("A single detailed public offer supports a size guide without promising a set",()=>{
+  const match={slug:"dx",brandSlug:"davanti",brandName:"Davanti",model:"DX640",title:"Davanti DX640 245/40R20 99Y XL",load:99,speed:"Y",price:259,priceVisible:true};
+  const availability=new Map([["dx",stock(row("dubai",null),row("sharjah",1))]]);
+  const guide=(change={})=>sizeGroup("245/40R20",[{...match,...change}],availability);
+  const page=guide();
+  assert.equal(page.indexable,true);
+  assert.equal(page.items[0].pair,null);
+  assert.equal(page.items[0].set,null);
+  assert.match(sizePrices(page.items,false),/DX640 99Y is AED 259 per tyre/);
+  assert.equal(guide({speed:""}).indexable,false);
+  assert.equal(guide({priceVisible:false}).indexable,false);
+  assert.equal(guide({price:0}).indexable,false);
+  assert.equal(sizePrices(guide({priceVisible:false}).items,true),"");
+});
+
+test("Pairs and four-tyre quotes use one confirmed branch and keep the correct model",()=>{
+  const rows=new Map([["a",stock(row("dubai",1),row("sharjah",2))],["b",stock(row("dubai",null),row("sharjah",4))]]);
+  const {items}=sizeGroup("225/40R19",["a","b"].map((slug,i)=>({slug,price:199.99+i,priceVisible:true,model:"Model-"+slug})),rows);
+  assert.deepEqual(items.map(i=>i.pair),[399.98,401.98]);
+  assert.deepEqual(items.map(i=>i.pairStock),[{dubai:false,sharjah:true},{dubai:false,sharjah:true}]);
+  assert.deepEqual(items.map(i=>i.set),[null,803.96]);
+  assert.match(sizePrices(items,false),/Model-b at AED 803.96 in Sharjah/);
+  assert.doesNotMatch(sizePrices(items,true),/دبي/);
+});
+
+test("Sidewall guide uses nominal dimensions, preserves special ratings and omits unknown loads",()=>{
+  assert.equal(geometry("215/55R17").height,118.25);
+  assert.equal(geometry("215/55R17").diameter,668.3);
+  for(const size of reviewedSizes)assert.ok(geometry(size).diameter>geometry(size).bead);
+  assert.deepEqual(serviceRating(98,"W"),{kg:750,kph:270});
+  assert.deepEqual(serviceRating("112","Y"),{kg:1120,kph:300});
+  assert.deepEqual(serviceRating("103","(Y)"),{kg:875,kph:"300+"});
+  assert.deepEqual(serviceRating("121/118","S"),{kg:undefined,kph:180});
+  assert.deepEqual(serviceRating("999","?"),{kg:undefined,kph:undefined});
+  assert.deepEqual(tyreMarks("Pilot Sport 4 S 235/35ZR20 N0"),["N0"]);
+  assert.deepEqual(tyreMarks("P ZERO PZ4 107Y BMW * — 2025"),["BMW *"]);
+  assert.deepEqual(tyreMarks("SCORPION ZERO MO1","SCORPION ZERO MO1"),[]);
 });
