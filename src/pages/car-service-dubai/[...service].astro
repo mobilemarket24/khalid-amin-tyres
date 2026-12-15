@@ -2,19 +2,21 @@
 import OilGuide from "../../components/oils/OilGuide.astro";
 import { gradeGuides, gradePath, vehicleGuides, vehiclePath, type GradeGuide, type VehicleGuide } from "../../data/dubaiOilGuides";
 import OilPage from "../../components/oils/OilPage.astro";
-import { oils, type DubaiOil } from "../../data/dubaiOils";
 import WorkshopPage from "../../components/workshop/WorkshopPage.astro";
 import { repairs } from "../../data/dubaiWorkshop";
 
-interface Props { guide?: GradeGuide | VehicleGuide; oil?: DubaiOil; repair?: (typeof repairs)[number] }
-export function getStaticPaths() {
+import { loadDubaiOils, type PublishedOil } from "../../lib/oilCatalog";
+
+interface Props { oils: PublishedOil[]; guide?: GradeGuide | VehicleGuide; oil?: PublishedOil; repair?: (typeof repairs)[number] }
+export async function getStaticPaths() {
+  const oils = await loadDubaiOils();
   return [
     { params: { service: undefined }, props: { repair: undefined } },
     ...repairs.map(repair => ({ params: { service: repair.slug }, props: { repair } })),
     ...gradeGuides.map(guide => ({ params: { service: "oil-filter/" + gradePath(guide.grade).slice(0,-1) }, props: { guide } })),
     ...vehicleGuides.map(guide => ({ params: { service: "oil-filter/" + vehiclePath(guide.slug).slice(0,-1) }, props: { guide } })),
     ...oils.map(oil => ({ params: { service: "oil-filter/" + oil.slug }, props: { oil } })),
-  ];
+  ].map(({params, props}) => ({params, props: {...props, oils}}));
 }
 ---
-{Astro.props.guide ? <OilGuide guide={Astro.props.guide}/> : Astro.props.oil || Astro.props.repair?.slug === "oil-filter" ? <OilPage oil={Astro.props.oil} /> : <WorkshopPage repair={Astro.props.repair} />}
+{Astro.props.guide ? <OilGuide guide={Astro.props.guide} oils={Astro.props.oils}/> : Astro.props.oil || Astro.props.repair?.slug === "oil-filter" ? <OilPage oil={Astro.props.oil} oils={Astro.props.oils} /> : <WorkshopPage repair={Astro.props.repair} />}

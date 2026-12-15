@@ -8,6 +8,7 @@ const { current = "dashboard" } = Astro.props;
 const navItems = [
   { key: "dashboard", label: "Dashboard", href: "/admin/dashboard/" },
   { key: "products", label: "Products", href: "/admin/products/" },
+  { key: "dubai-oils", label: "Dubai Oils", href: "/admin/dubai-oils/" },
   { key: "brands", label: "Brands", href: "/admin/brands/" },
   { key: "branches", label: "Branches", href: "/admin/branches/" },
   ...(import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? [{key:"orders",label:"Orders & invoices",href:"/admin/orders/"}] : []),
