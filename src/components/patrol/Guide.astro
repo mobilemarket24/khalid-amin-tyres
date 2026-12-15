@@ -171,6 +171,7 @@ const faqs=[
         <div class="questions">
           <h2>{t("Patrol tyre questions","أسئلة عن إطارات الباترول")}</h2>
           {faqs.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
+          {dubai && <a class="textlink" href={root+"/car-service-dubai/oil-filter/vehicle/nissan-patrol/"}>{t("Patrol oil change in Al Quoz","تغيير زيت باترول في القوز")} {ar?"←":"→"}</a>}
           <a class="textlink" href={root+"/tyres-"+other+"/nissan-patrol/"}>{t("Nissan Patrol tyres in "+otherCity,"إطارات نيسان باترول في "+otherCity)} {ar?"←":"→"}</a>
         </div>
       </div>

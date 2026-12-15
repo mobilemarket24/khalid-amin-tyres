@@ -1,0 +1,35 @@
+---
+import { gradeGuides, gradePath, vehicleGuides, vehiclePath } from "../../data/dubaiOilGuides";
+import { oilRoot } from "../../data/dubaiOils";
+interface Props { ar:boolean; grade?:string; vehicle?:string }
+const {ar,grade,vehicle}=Astro.props;
+const base=(ar?"/ar":"")+oilRoot;
+---
+<section class="frame browse-oil" id="guides">
+ <div>
+  <p class="eyebrow">{ar?"دليل تغيير الزيت":"Oil change guides"}</p>
+  <h2 class="headline">{ar?"حسب السيارة":"By vehicle"}</h2>
+  <nav aria-label={ar?"اختر السيارة":"Vehicle guides"}>
+   {vehicleGuides.filter(v=>v.slug!==vehicle).map(v=><a href={base+vehiclePath(v.slug)}>{v.name[ar?1:0]}<span aria-hidden="true">{ar?"↖":"↗"}</span></a>)}
+  </nav>
+ </div>
+ <div>
+  <p class="eyebrow">{ar?"أسعار كاسترول وحاسبة العبوات":"Castrol prices & bottle calculator"}</p>
+  <h2 class="headline">{ar?"حسب اللزوجة":"By viscosity"}</h2>
+  <nav dir="ltr" aria-label={ar?"درجات اللزوجة":"SAE grades"}>
+   {gradeGuides.filter(g=>g.grade!==grade).map(g=><a href={base+gradePath(g.grade)}>{g.grade}</a>)}
+  </nav>
+  <p class="sub">{ar?"هذه درجات الكتالوج. طابق الدرجة ومواصفة الأداء مع دليل سيارتك أولاً.":"These are catalogue grades. Check the viscosity and performance specification in your handbook first."}</p>
+ </div>
+</section>
+<style>
+.kat-oil .browse-oil{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(34px,6vw,92px);padding-block:45px;border-top:1px solid var(--line)}
+.browse-oil nav{display:grid;gap:8px;margin-block:18px 12px}
+.browse-oil nav[dir]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kat-oil .browse-oil a{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.kat-oil .browse-oil nav[dir] a{justify-content:center;font-variant-numeric:tabular-nums;padding-inline:2px}
+.kat-oil .browse-oil a:hover{color:var(--gold);border-color:currentColor}
+.browse-oil span{color:var(--gold)}
+.browse-oil .sub{font-size:14px}
+@media(max-width:760px){.kat-oil .browse-oil{grid-template-columns:1fr}}
+</style>

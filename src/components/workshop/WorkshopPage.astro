@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { business } from "../../data/business";
 import { repairs, workshopPath, type TextPair } from "../../data/dubaiWorkshop";
+import { vehicleGuides, vehiclePath } from "../../data/dubaiOilGuides";
 import BranchReviews from "../BranchReviews.astro";
 import Enquiry from "./Enquiry.astro";
 import Icon from "./Icon.astro";
@@ -58,6 +59,12 @@ const schema = {
       <a href={root+r.slug+"/"}><Icon name={r.icon}/><span>{read(r.heading)}</span><b aria-hidden="true">{ar?"↖":"↗"}</b></a>
     )}
    </div>
+   {(!repair || repair.slug==="scheduled-maintenance") && (
+    <nav class="oil-links">
+      <a href={root+"oil-filter/"}>{t("Oil change in Al Quoz","تغيير الزيت في القوز")}</a>
+      {vehicleGuides.map(v=><a href={root+"oil-filter/"+vehiclePath(v.slug)}>{v.name[ar?1:0]}</a>)}
+    </nav>
+   )}
   </section>
   <section class="inside expertise">
     <div>
@@ -131,4 +138,10 @@ const schema = {
   .guidance,.menu,.expertise{padding-block:30px}.location,aside{margin-top:25px}
   .list{gap:9px}.list a{padding:13px;font-size:.91rem}.list :global(svg){width:24px;height:24px}
  }
+</style>
+
+<style>
+.oil-links{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:24px}
+.oil-links a{text-decoration:underline;text-underline-offset:4px}
+.oil-links a:first-child{color:#ffbd2d;font-weight:700}
 </style>

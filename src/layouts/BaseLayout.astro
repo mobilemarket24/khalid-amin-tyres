@@ -520,10 +520,12 @@ const organizationSchema = {
 
     <title>{finalTitle}</title>
     <meta name="description" content={finalDescription} />
+    {!normalizedPath.includes("/car-service-dubai/oil-filter/") && (
     <meta
       name="keywords"
       content="tyres Dubai, tyres Sharjah, rims Dubai, rims Sharjah, tyre shop Dubai, tyre shop Sharjah, wheel balancing Dubai, wheel alignment Dubai, اطارات دبي, اطارات الشارقة, جنوط دبي, جنوط الشارقة"
     />
+    )}
 
     <link rel="canonical" href={canonicalUrl} />
 

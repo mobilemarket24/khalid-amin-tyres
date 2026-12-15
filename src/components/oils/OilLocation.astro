@@ -1,0 +1,31 @@
+---
+import { business } from "../../data/business";
+interface Props { ar:boolean }
+const {ar}=Astro.props;
+const branch=business.branches.dubai;
+const workshop=(ar?"/ar":"")+"/car-service-dubai/";
+---
+<section class="frame oil-place">
+ <img src={business.images.dubaiNight} width="640" height="360" loading="lazy" alt={ar?"واجهة ورشة القوز ١ في شارع المنارة":"Al Quoz 1 workshop on Al Manara Street"}/>
+ <div>
+  <p class="eyebrow">{ar?"دبي فقط · استلام الزيت أو تغيير الزيت والفلتر":"Dubai only · Collection or oil & filter service"}</p>
+  <h2 class="headline">{ar?"ورشة القوز ١":"Al Quoz 1 workshop"}</h2>
+  <p>{ar?"شارع المنارة، القوز الصناعية ١، دبي":"Al Manara Street, Al Quoz Industrial Area 1, Dubai"}</p>
+  <p class="sub">{ar?"يومياً من ٩ صباحاً حتى ٢ بعد منتصف الليل":"Daily · "+branch.hours}</p>
+  <p class="sub">{ar?"قبل الزيارة تأكّد من توفر الزيت والفلتر وموعد الخدمة.":"Confirm oil and filter availability and a service time before travelling."}</p>
+  <div class="place-actions">
+   <a class="button primary" href={branch.mapUrl} target="_blank" rel="noopener noreferrer">{ar?"افتح الخريطة":"Get directions"} {ar?"↖":"↗"}</a>
+   <a class="button secondary" href={"tel:+"+branch.whatsappNumber}><bdi dir="ltr">{branch.whatsappLocal}</bdi></a>
+  </div>
+  <nav class="fine"><a href={workshop}>{ar?"ورشة دبي":"Dubai workshop"}</a> <a href={workshop+"scheduled-maintenance/"}>{ar?"الصيانة الدورية":"Scheduled maintenance"}</a></nav>
+ </div>
+</section>
+<style>
+.kat-oil .oil-place{display:grid;align-items:center;grid-template-columns:42% 1fr;gap:4%;padding-block:40px 75px;border-top:1px solid var(--line)}
+.oil-place img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:18px}
+.oil-place .place-actions{display:flex;flex-wrap:wrap;gap:9px;margin-block:16px}
+.kat-oil .oil-place h2{margin-block:8px 15px}
+.oil-place .sub{margin-top:5px;font-size:15px}
+.oil-place nav{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:760px){.kat-oil .oil-place{grid-template-columns:1fr;gap:22px}}
+</style>

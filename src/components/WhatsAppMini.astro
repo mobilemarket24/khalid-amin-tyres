@@ -97,7 +97,8 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
   if (dock) {
     const menus = Array.from(dock.querySelectorAll("details"));
     const avoid = 'a[href],button,input,select,textarea,summary,label,[role="button"],[role="link"],[tabindex]' +
-      (document.querySelector("[data-oil-app]") ? ",.kat-oil .detail p,.kat-oil .detail h1,.kat-oil .specs,.kat-oil .lede,.kat-oil .hint" : "");
+      (document.querySelector("[data-oil-app]") ? ",.kat-oil .detail p,.kat-oil .detail h1,.kat-oil .specs,.kat-oil .lede,.kat-oil .hint" : "") +
+      (document.querySelector("[data-guide-tool]") ? ",.oil-guide .guide-tool,.oil-guide p,.oil-guide :is(h1,h2,h3),.oil-guide .specs,.oil-guide .guide-cards article" : "");
     const header = document.querySelector<HTMLDetailsElement>("[data-header-whatsapp]");
     let pending = 0;
     let lift = 0;

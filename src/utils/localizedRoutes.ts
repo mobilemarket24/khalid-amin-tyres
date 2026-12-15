@@ -1,5 +1,5 @@
 // English public paths are unprefixed. Only these route families have an Arabic counterpart.
-const workshopPath = /^\/car-service-dubai\/(?:(?:[a-z-]+|oil-filter\/castrol-[a-z0-9-]+)\/)?$/;
+const workshopPath = /^\/car-service-dubai\/(?:(?:[a-z-]+|oil-filter\/(?:castrol-[a-z0-9-]+|grade\/\d{1,2}w-\d{2}|vehicle\/[a-z-]+))\/)?$/;
 const catalogPath = /^\/(?:products|tyres|rims)\/[^/]+\/$/;
 const sizePath = /^\/tyres\/size\/(?:\d{3}-\d{2,3}r\d{2}\/)?$/;
 const patrolPath = /^\/tyres-(?:dubai|sharjah)\/nissan-patrol\/$/;

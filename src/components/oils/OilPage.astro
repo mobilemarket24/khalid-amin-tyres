@@ -1,4 +1,7 @@
 ---
+import OilExplore from "./OilExplore.astro";
+import OilLocation from "./OilLocation.astro";
+import { gradePath } from "../../data/dubaiOilGuides";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { business } from "../../data/business";
 import { oilRoot, oils, ranges, type DubaiOil } from "../../data/dubaiOils";
@@ -21,7 +24,7 @@ const pack=t("4 L","٤ لترات");
 const price=(item:DubaiOil)=>ar?item.priceAED+" درهم":"AED "+item.priceAED;
 const terms=t("Oil only. Filter and labour are extra.","السعر للزيت فقط. الفلتر وأجرة التغيير منفصلان.");
 const name=oil?oil.name+" · "+pack:heading;
-const title=oil?name+t(" in Dubai | Khalid Amin Tyres"," في دبي | خالد أمين"):t("Oil & Filter Change in Dubai | Castrol Oils in Al Quoz","تغيير زيت المحرك والفلتر في دبي | زيوت كاسترول في القوز");
+const title=oil?name+t(" in Dubai | Khalid Amin Tyres"," في دبي | خالد أمين"):t("Oil Change in Al Quoz, Dubai | Castrol Oil & Filter","تغيير زيت المحرك والفلتر في دبي | زيوت كاسترول في القوز");
 const description=oil?t(
   "Check "+oil.name+" 4 L specifications ("+oil.standards.slice(0,2).join(", ")+"). Oil only for "+price(oil)+" in Al Quoz, Dubai. Filter and labour are extra.",
   "راجع مواصفات "+oil.name+"، عبوة ٤ لترات. السعر "+price(oil)+" للزيت فقط في القوز بدبي. الفلتر وأجرة التغيير منفصلان."
@@ -34,6 +37,7 @@ const grades=[...new Set(oils.map(o=>o.grade))].sort((a,b)=>a.localeCompare(b,"e
 const crumbs=[[t("Home","الرئيسية"),prefix+"/"],[t("Dubai workshop","ورشة دبي"),workshop],[heading,base]];
 if(oil)crumbs.push([name,path(oil)]);
 const schema={"@context":"https://schema.org","@graph":[
+ {"@id":url+"#webpage",breadcrumb:{"@id":url+"#oil-breadcrumb"},mainEntity:{"@id":url+(oil?"#product":"#service")}},
  {"@type":"BreadcrumbList","@id":url+"#oil-breadcrumb",itemListElement:crumbs.map(([name,page],i)=>({"@type":"ListItem",position:i+1,name,item:domain+page}))},
  ...(oil?[{"@type":"Product","@id":url+"#product",url,name,description,image:domain+image,category:"Engine oil",brand:{"@type":"Brand",name:"Castrol"},model:oil.name,size:"4 L",
    offers:{"@type":"Offer",url,priceCurrency:"AED",price:oil.priceAED,description:terms,
@@ -88,6 +92,7 @@ const icons={
      <p class="fine" style="margin-top:14px"><a rel="noopener noreferrer" href={oil.source} target="_blank">{t("Castrol UAE specifications","مواصفات كاسترول الإمارات")}</a></p>
     </div>
    </section>
+   <a class="button secondary" href={base+gradePath(oil.grade)}>{t(oil.grade+" specifications & bottle calculator","مواصفات "+oil.grade+" وحاسبة العبوات")} {ar?"←":"→"}</a>
    <section class="more">
     <h2 class="headline">{t("Compare other Castrol oils","قارن مع زيوت كاسترول الأخرى")}</h2>
     <nav>{related.map(item=><a href={path(item)}><bdi dir="ltr">{item.name}</bdi> · <bdi>{price(item)}</bdi></a>)}</nav>
@@ -145,16 +150,13 @@ const icons={
  </>
  )}
  <noscript><div class="frame"><a class="button primary" href={"https://wa.me/"+branch.whatsappNumber+"?text="+encodeURIComponent(name+" · Al Quoz, Dubai")}>{t("Ask on WhatsApp","استفسر عبر واتساب")}</a></div></noscript>
+{!oil && <OilExplore ar={ar}/>}
 <section class="frame faq" id="faq">
   <div><p class="eyebrow">{t("Before your visit","قبل زيارتك")}</p><h2 class="headline">{t("Common questions","الأسئلة الشائعة")}</h2></div>
   <div id="questions">{questions.map(([q,answer])=><details><summary>{q}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.plus}/></summary><p>{answer}</p></details>)}</div>
  </section>
 
- <div class="frame fine" style="padding-bottom:32px">
-  <a href={branch.mapUrl} target="_blank" rel="noopener noreferrer">{t("Directions to Al Quoz 1","الاتجاهات إلى القوز ١")}</a>
-  <a href={"tel:+"+branch.whatsappNumber}><bdi dir="ltr">{branch.whatsappLocal}</bdi></a>
-  <a href={workshop}>{t("Dubai workshop","ورشة دبي")}</a>
- </div>
+ <OilLocation ar={ar}/>
 <dialog id="drawer" aria-labelledby="drawerTitle">
  <div class="sheethead between"><h2 id="drawerTitle" class="headline"></h2><button class="close" id="close" aria-label={t("Close","إغلاق")}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.x}/></button></div>
  <div class="sheetbody" id="body"></div>
