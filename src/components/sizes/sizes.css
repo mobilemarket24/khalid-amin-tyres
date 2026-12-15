@@ -32,8 +32,7 @@
 .sizes select{min-height:44px;background:white;border:1px solid #ced0d1;color:#16181b;padding:8px 12px;border-radius:9px;font-weight:650}
 .sizes .filters label{display:flex;align-items:center;gap:8px;min-height:44px}
 .sizes input{accent-color:#131416;width:18px;height:18px}
-.sizes .hint,.sizes .note{color:var(--sub);margin-top:8px;font-size:.96rem}
-.sizes .note{margin-top:20px;font-size:.84rem}
+.sizes .hint{color:var(--sub);margin-top:8px;font-size:.96rem}
 .sizes .offers,.sizes .directory{padding-block:34px 50px}
 .sizes .tc-tools{margin:12px 0 0;color:var(--sub);flex-wrap:wrap}
 .sizes .tc-outline{border-color:#bf8f14;color:#4e3800}

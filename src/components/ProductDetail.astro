@@ -394,17 +394,6 @@ const breadcrumbSchema = {
           />
         </div>
 
-        {hasModelPhoto && (
-          <p class="mt-3 text-center text-sm text-slate-300" data-model-photo-note>
-            {suv ? copy("Catalogue photo. Ask the branch for a photo of the actual sidewall and date code.",
-              "صورة من الكتالوج. اطلب من الفرع صورة جانب الإطار ورمز تاريخ الإنتاج.") :
-              spec ? copy("Manufacturer’s model photo. Sidewall details can differ. Ask the branch for a photo of the size, N mark and date code on the tyre in stock.",
-              "صورة الطراز من الشركة المصنّعة. قد تختلف الكتابات الجانبية. اطلب من الفرع صورة المقاس ورمز الاعتماد وتاريخ الإنتاج للإطار المتوفر.") :
-              copy("Photo of the tyre model. Sidewall markings may vary by size and version.",
-              "الصورة توضح موديل الإطار. قد تختلف الكتابات على جانبه بحسب المقاس والإصدار.")}
-          </p>
-        )}
-
         {images.length > 1 && (
           <div class:list={["mt-4 grid gap-3", hasModelPhoto && images.length === 2
             ? "mx-auto max-w-sm grid-cols-2"
