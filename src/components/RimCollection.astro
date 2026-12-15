@@ -3,6 +3,7 @@ import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
 import { getWhatsAppUrl } from "../utils/whatsapp";
+import { wheel24For, wheel24Collection } from "../data/wheels24";
 import { rimHighlights, rimHighlight } from "../lib/rimCollection";
 
 type Branch = "dubai" | "sharjah";
@@ -42,6 +43,7 @@ const filters = [
 ];
 const finishNames: Record<string, string> = { gunmetal: tr("Gunmetal grey", "رمادي معدني داكن"), silver: tr("Silver", "فضي"), black: tr("Matte black", "أسود مطفي"), two: tr("Two-tone", "ثنائي اللون") };
 const combined = branch === "all";
+const has24 = paths.some(({props})=>wheel24For(props.product.slug));
 const branchChoices = ["dubai", "sharjah"] as const;
 const count = combined ? items.length : items.filter(x => x.tags.includes(branch)).length;
 const money = (n: number) => tr(`AED ${n.toLocaleString("en-AE")}`, `${n.toLocaleString("en-AE")} درهم`);
@@ -63,6 +65,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
     <div><p class="eyebrow">{tr("THE RIM COLLECTION","مجموعة الجنوط")}</p><h2>{tr("Browse rims","تصفّح الجنوط")}</h2></div>
     <div class="status" aria-live="polite"><span data-rim-count>{count}</span> {tr("options","خيارات")}</div>
   </div>
+  {has24 && <a class="mb-5 inline-flex min-h-11 items-center rounded-lg border border-amber-300/50 px-4 font-bold text-amber-300" href={wheel24Collection(ar)}>{tr("Explore 24-inch alloy wheels","اكتشف جنوط 24 إنش")}</a>}
   <FilterFrame class:list={[{ "compact-filters": catalogFirst }]}>
     {catalogFirst && <summary>{tr("Filter by size, brand or branch", "فلترة حسب المقاس أو العلامة أو الفرع")}</summary>}
   <div class="filters">

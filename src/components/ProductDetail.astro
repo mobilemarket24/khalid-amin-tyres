@@ -13,6 +13,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import BranchesSection from "./BranchesSection.astro";
 import FinalCtaSection from "./FinalCtaSection.astro";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
+import { wheel24For, wheel24Variants, wheel24Detail, wheel24Collection } from "../data/wheels24";
+import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { arabicModelParagraph, arabicProductValue, arabicWarranty } from "../utils/productArabic";
 
 const SITE_URL = "https://khalidamintyres.com";
@@ -44,6 +46,17 @@ const isFourRimSet = isSilver1063Set || isTitaniaPM2NutSet || isTitania5643Set |
 const noun = isRim ? "جنط" : "إطار";
 const unit = isRim ? "للجنط" : "للإطار";
 const copy = (english: string, arabic: string) => ar ? arabic : english;
+const wheel24 = isRim ? wheel24For(product.slug) : undefined;
+const wheelName = wheel24 ? copy(
+  "24×10 Alloy Wheel " + wheel24.model + " · " + wheel24.finish,
+  "جنط 24×10 موديل " + wheel24.model + " · " + wheel24.finishAr,
+) : "";
+const modelOrder = wheel24 ? wheel24Variants(wheel24.model) : [];
+const activeWheelSlugs = modelOrder.length > 1
+  ? new Set((await getProductDetailPaths()).map(x => x.props.product.slug)) : new Set([product.slug]);
+const wheelFinishes = modelOrder.filter(row => activeWheelSlugs.has(row.slug));
+const wheelProductUrl = (slug:string) => SITE_URL + wheel24Detail(ar, slug);
+const wheelGroupId = wheelFinishes.length > 1 ? wheelProductUrl(wheelFinishes[0].slug) + "#wheel-family" : undefined;
 
 // --- normalize fields (schema has some duplicate/legacy columns) ---
 const brand = product.brands || null;
@@ -203,7 +216,7 @@ const schemaAvailability = statuses.includes("in_stock") ? "InStock"
   : statuses.every((status) => status === "out_of_stock") ? "OutOfStock" : undefined;
 
 // --- SEO ---
-const heading = ar && isSilver1063Set ? "جنوط فضية مقاس 17 | رمز المخزون 1063" : ar ? `${noun} ${fullName}` : fullName;
+const heading = wheel24 ? wheelName : ar && isSilver1063Set ? "جنوط فضية مقاس 17 | رمز المخزون 1063" : ar ? `${noun} ${fullName}` : fullName;
 const summaryAr = [
   product.size_display ? `المقاس ${product.size_display}.` : "",
   loadIndex && speedRating && !isRim ? `مؤشر الحمولة ${loadIndex} ورمز السرعة ${speedRating}.` : "",
@@ -221,16 +234,26 @@ const descriptiveSpecs = [
 ].filter(Boolean).join(" ");
 const titaniaFitmentAr = "يمكن فحص التوافق مع بعض فئات جيب رانجلر JK وJL وجيب جلاديتور JT التي تستخدم نمط مسامير 5×127. هذا ليس تأكيداً للتركيب. الإزاحة −38 مم والعرض 9.5 بوصة يتطلبان التحقق من خلوص الفرامل والرفرف، وتصنيف الحمولة ومقاس الإطار بحسب سنة السيارة وفئتها وتعديلاتِها.";
 const sizeGuide = pilotTyreGuide(product.slug, product.size_display, loadIndex, speedRating, ar);
-const details = spec && ar ? spec.detailsAr : sizeGuide?.overview ?? (ar && isSilver1063Set ? "جنوط فضية مقاس 17×8.5 بوصة وتوزيع مسامير 6×139.7. الإزاحة 0 مم وفتحة المركز 110.1 مم. رمز التشطيب MS ورمز المخزون 1063. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT بتشطيب رمادي معدني داكن، مقاس 17×8.5 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme بتشطيب رمادي داكن وحافة سوداء، مقاس 17×9 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تأكّد من التوافق مع الفرع قبل الطلب." : ar && isMethod1056Set ? "جنوط مقاس 17×8.5، توزيع مسامير 5×127، إزاحة 0 مم وفتحة مركز 71.6 مم. رمز التشطيب MS، ورمز المتجر 1056. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isFF2131Set ? "جنوط مقاس 17×9 بوصة، توزيع مسامير 5×127، إزاحة −12 مم وفتحة مركز 71.6 مم. رمز التشطيب MR/MXL/S. تحقّق من الخلوص وتصنيف الحمولة ومقاس الإطار مع الفرع قبل الطلب." : ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
+const details = wheel24 ? copy(wheel24.copy, wheel24.copyAr) : spec && ar ? spec.detailsAr : sizeGuide?.overview ?? (ar && isSilver1063Set ? "جنوط فضية مقاس 17×8.5 بوصة وتوزيع مسامير 6×139.7. الإزاحة 0 مم وفتحة المركز 110.1 مم. رمز التشطيب MS ورمز المخزون 1063. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT بتشطيب رمادي معدني داكن، مقاس 17×8.5 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme بتشطيب رمادي داكن وحافة سوداء، مقاس 17×9 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تأكّد من التوافق مع الفرع قبل الطلب." : ar && isMethod1056Set ? "جنوط مقاس 17×8.5، توزيع مسامير 5×127، إزاحة 0 مم وفتحة مركز 71.6 مم. رمز التشطيب MS، ورمز المتجر 1056. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isFF2131Set ? "جنوط مقاس 17×9 بوصة، توزيع مسامير 5×127، إزاحة −12 مم وفتحة مركز 71.6 مم. رمز التشطيب MR/MXL/S. تحقّق من الخلوص وتصنيف الحمولة ومقاس الإطار مع الفرع قبل الطلب." : ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
   ? arabicModelParagraph(product.description) || descriptiveSpecs || fitmentAdvice
   : product.description);
-const summary = spec && ar ? spec.summaryAr : ar && isSilver1063Set ? "طقم أربعة جنوط فضية برمز المخزون 1063، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitaniaPM2NutSet ? "طقم أربعة جنوط Titania 5643 PM2-NUT باللون الرمادي المعدني الداكن. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitania5643Set ? "طقم من أربعة جنوط Titania 5643 Xtreme باللون الرمادي مع حافة سوداء. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isMethod1056Set ? "طقم من أربعة جنوط Method Race Wheels فضية، رمز المتجر 1056، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isFF2131Set ? "طقم من أربعة جنوط Titania FF2131 U4B بتشطيب ثنائي اللون، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isSevenSet ? "طقم من أربعة جنوط 7SEVEN 1742 باللون الأسود المطفي، متوفر في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar && isTitaniaSet ? "طقم من أربعة جنوط Titania TBA PM2 في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar ? summaryAr : product.short_description;
-const pageTitle = spec && ar ? `${arabicBrandNames[spec.brand]} ${spec.model} ${product.size_display} | دبي والشارقة` : ar && isSilver1063Set ? "جنوط فضية 17×8.5 برمز 1063 | دبي والشارقة" : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT 17×8.5 | دبي والشارقة" : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme مقاس 17 | دبي والشارقة" : ar && isMethod1056Set ? "جنوط Method فضية مقاس 17 | رمز 1056 | دبي والشارقة" : ar && isFF2131Set ? "جنوط Titania FF2131 U4B مقاس 17 | دبي والشارقة" : ar && isSevenSet ? "جنوط 7SEVEN 1742 أسود مطفي مقاس 17 | دبي والشارقة" : ar && isTitaniaSet ? "جنوط Titania TBA PM2 مقاس 17 | دبي والشارقة" : ar ? shortArabicTitle :
+const summary = wheel24 ? copy(
+  wheel24.style + "-style design. The rim is priced individually; tyres are not included.",
+  "تصميم بطابع " + wheel24.styleAr + ". السعر للجنط الواحد ولا يشمل الإطارات.",
+) : spec && ar ? spec.summaryAr : ar && isSilver1063Set ? "طقم أربعة جنوط فضية برمز المخزون 1063، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitaniaPM2NutSet ? "طقم أربعة جنوط Titania 5643 PM2-NUT باللون الرمادي المعدني الداكن. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitania5643Set ? "طقم من أربعة جنوط Titania 5643 Xtreme باللون الرمادي مع حافة سوداء. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isMethod1056Set ? "طقم من أربعة جنوط Method Race Wheels فضية، رمز المتجر 1056، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isFF2131Set ? "طقم من أربعة جنوط Titania FF2131 U4B بتشطيب ثنائي اللون، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isSevenSet ? "طقم من أربعة جنوط 7SEVEN 1742 باللون الأسود المطفي، متوفر في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar && isTitaniaSet ? "طقم من أربعة جنوط Titania TBA PM2 في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar ? summaryAr : product.short_description;
+const pageTitle = wheel24 ? copy(
+  product.seo_title || (wheel24.style + "-Style 24” Wheel " + wheel24.model + " | Dubai & Sharjah"),
+  "جنط " + wheel24.model + " مقاس 24 إنش بطابع " + wheel24.styleAr + " | " + wheel24.finishAr,
+) : spec && ar ? `${arabicBrandNames[spec.brand]} ${spec.model} ${product.size_display} | دبي والشارقة` : ar && isSilver1063Set ? "جنوط فضية 17×8.5 برمز 1063 | دبي والشارقة" : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT 17×8.5 | دبي والشارقة" : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme مقاس 17 | دبي والشارقة" : ar && isMethod1056Set ? "جنوط Method فضية مقاس 17 | رمز 1056 | دبي والشارقة" : ar && isFF2131Set ? "جنوط Titania FF2131 U4B مقاس 17 | دبي والشارقة" : ar && isSevenSet ? "جنوط 7SEVEN 1742 أسود مطفي مقاس 17 | دبي والشارقة" : ar && isTitaniaSet ? "جنوط Titania TBA PM2 مقاس 17 | دبي والشارقة" : ar ? shortArabicTitle :
   product.seo_title ||
   [brandName, product.title, product.size_display, "| Khalid Amin Tyres"]
     .filter(Boolean)
     .join(" ");
-const pageDescription = spec ? [
+const pageDescription = wheel24 ? copy(
+  wheel24.finish + " 24×10 alloy wheel " + wheel24.model + ". " + (hasPrice ? priceLabel + " per rim. " : "") + "Confirm fitment and availability in Dubai or Sharjah.",
+  "شاهد جنط " + wheel24.model + " مقاس 24×10 بتشطيب " + wheel24.finishAr + " وإزاحة +28 مم. " +
+     (hasPrice ? priceLabel + " للجنط الواحد. " : "") + "تحقّق من التوافق والتوفّر في دبي أو الشارقة.",
+) : spec ? [
   copy(`${fullName}, ${year} production.`, `إطار ${fullName}، إنتاج ${year}.`),
   hasPrice ? copy(`${priceLabel} per tyre.`, `${priceLabel} للإطار.`) : "",
   suv ? copy("Free fitting and balancing in Dubai and Sharjah.", "تركيب وترصيص مجاناً في دبي والشارقة.") :
@@ -246,7 +269,7 @@ const pageDescription = spec ? [
   `${[brandName, product.title].filter(Boolean).join(" ")} available at Khalid Amin Tyres in Dubai and Sharjah. Get today's price and availability on WhatsApp.`;
 
 const typeLabel = isRim ? copy("Rims", "الجنوط") : copy("Tyres", "الإطارات");
-const categoryPath = `${homePath}${isRim ? "rims" : "tyres"}-dubai/`;
+const categoryPath = wheel24 ? wheel24Collection(ar) : `${homePath}${isRim ? "rims" : "tyres"}-dubai/`;
 const brandHref = brand?.slug && !isFourRimSet ? `${homePath}${isRim ? "rims" : "tyres"}/${brand.slug}/` : null;
 
 // --- JSON-LD (Product + Breadcrumb) ---
@@ -260,7 +283,14 @@ const productSchema = {
     i.image_url.startsWith("/") ? SITE_URL + i.image_url : i.image_url
   ) : [`${SITE_URL}/og-image.jpg`],
   sku: product.sku || undefined,
-  mpn: spec ? spec.part : (product.model || undefined),
+  mpn: wheel24 ? undefined : spec ? spec.part : (product.model || undefined),
+  ...(wheel24 ? {model: wheel24.model, color: copy(wheel24.finish,wheel24.finishAr), size: product.size_display,
+    ...(wheelGroupId ? {"@id":canonical+"#wheel", inProductGroupWithID:"KAT-24-3650", isVariantOf:{"@id":wheelGroupId}} : {}),
+    additionalProperty: [
+      ["Wheel width", product.rim_width + " in"], ["Offset", product.rim_offset],
+      ["Centre bore", product.rim_center_bore], ["PCD as shown on supplier label", product.rim_pcd],
+    ].map(([name,value]) => ({"@type":"PropertyValue",name,value})),
+  } : {}),
   ...(spec ? {
     model: product.model, size: product.size_display,
     additionalProperty: [
@@ -282,6 +312,11 @@ const productSchema = {
   },
 };
 
+const wheelGroupSchema = wheelGroupId && {
+  "@context":"https://schema.org","@type":"ProductGroup","@id":wheelGroupId,
+  productGroupID:"KAT-24-3650",name:copy("24×10 Alloy Wheel 3650","جنط 3650 مقاس 24×10"),
+  variesBy:["https://schema.org/color"],hasVariant:wheelFinishes.map(w => ({"@type":"Product","@id":wheelProductUrl(w.slug)+"#wheel",url:wheelProductUrl(w.slug)})),
+};
 const yearAnswer = year ? `سنة الإنتاج المسجلة هي ${year}. يمكنك طلب صورة رمز DOT من الفرع لمعرفة أسبوع الإنتاج.` :
   "سنة الإنتاج غير محددة لهذا المخزون. اطلب من الفرع تأكيد تاريخ الإنتاج أو إرسال صورة رمز DOT قبل الحجز.";
 const branchAnswer = branchBlocks.map(({ id, status }) => {
@@ -293,13 +328,19 @@ const storedFaq = Array.isArray(product.faq)
   ? product.faq.filter((q) => q && q.question && q.answer)
   : [];
 
-const faqItems = ar ? [
+const wheelFaq = wheel24 && [
+  {question:copy("Is the price for one wheel or a set?","هل السعر للجنط الواحد أم للطقم؟"),
+   answer:copy("The listed price is for one rim only. Tyres are not included. Ask the branch about current stock and any fitting costs.","السعر المعروض للجنط الواحد فقط ولا يشمل الإطارات. اسأل الفرع عن الكمية المتوفرة وتكلفة التركيب.")},
+  {question:copy("How do I check whether this wheel fits?","كيف أتحقق من ملاءمة هذا الجنط؟"),
+   answer:copy("Send the selected branch your vehicle model, year and trim. Check the exact bolt pattern, brake and fender clearance, and the required load rating before purchase.","أرسل موديل السيارة وسنتها وفئتها للفرع. تحقّق من نمط المسامير الدقيق، وخلوص المكابح والرفارف، وتصنيف الحمولة قبل الشراء.")},
+];
+const faqItems = wheelFaq || (ar ? [
   ...(spec ? [{ question: spec.questionAr, answer: spec.answerAr }] : []),
   ...(!isRim ? [{ question: "ما سنة إنتاج هذا الإطار؟", answer: yearAnswer }] : []),
   { question: `كيف أتأكد من توافق ${isRim ? "الجنط" : "الإطار"} مع سيارتي؟`, answer: isTitaniaSet ? titaniaFitmentAr : fitmentAdvice },
   { question: `كيف أتحقق من توفر ${product.size_display || fullName} في دبي أو الشارقة؟`,
     answer: `${branchAnswer} تواصل مع الفرع عبر واتساب لتأكيد الكمية المطلوبة قبل الزيارة.` },
-] : storedFaq;
+] : storedFaq);
 
 const faqSchema = faqItems.length
   ? {
@@ -357,11 +398,16 @@ const breadcrumbSchema = {
       </ol>
     </nav>
 
+    {wheel24 && <div class="mx-auto max-w-7xl px-5 pt-5 sm:px-8 lg:px-12"><a class="font-bold text-amber-300 hover:underline" href={wheel24Collection(ar)}>{copy("Compare all 24-inch wheels","قارن جميع جنوط 24 إنش")}</a></div>}
     {isFourRimSet && <div class="mx-auto max-w-7xl px-5 pt-5 sm:px-8 lg:px-12"><a data-rim-back class="font-bold text-amber-300 hover:underline" href={homePath + "rims/#rim-catalog"}><span aria-hidden="true">{ar ? "→" : "←"}</span> {copy("Back to rims", "العودة إلى الجنوط")}</a></div>}
     <section class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:px-12 lg:py-14">
       <!-- GALLERY -->
       <div>
-        <div class:list={["relative overflow-hidden rounded-[2rem] border border-white/10 bg-white p-6", isTyre && "pt-16"]}>
+        {wheel24 && images.length > 1 && <div class="mb-3 flex flex-wrap gap-2" aria-label={copy("Gallery views","عرض الصور")}>
+          <button type="button" data-wheel24-view="wheel" class="min-h-11 rounded-lg border border-white/20 px-3 font-bold aria-pressed:border-amber-300 aria-pressed:text-amber-300" aria-pressed="true">{copy("Wheel photo","صورة الجنط")}</button>
+          <button type="button" data-wheel24-view="car" class="min-h-11 rounded-lg border border-white/20 px-3 font-bold aria-pressed:border-amber-300 aria-pressed:text-amber-300" aria-pressed="false">{copy("AI on-car visualisation","تصوّر على السيارة بالذكاء الاصطناعي")}</button>
+        </div>}
+        <div class:list={["relative overflow-hidden rounded-[2rem] border border-white/10", wheel24 ? "bg-[#101215]" : "bg-white p-6", isTyre && "pt-16"]}>
           {isTyre && (
             <div data-tyre-photo-badge class="absolute start-4 top-4 z-10 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 shadow-sm">
               {brand?.logo_url ? (
@@ -392,11 +438,12 @@ const breadcrumbSchema = {
             loading="eager"
             decoding="async"
             fetchpriority="high"
-            class:list={["mx-auto w-full object-contain", isFourRimSet ? "aspect-[1.16] h-auto" : "h-[360px] sm:h-[440px]"]}
+            data-wheel24-gallery={wheel24 ? "wheel" : undefined}
+            class:list={["mx-auto w-full", wheel24 ? "aspect-square object-cover object-[50%_1.5%] bg-stone-200" : isFourRimSet ? "object-contain aspect-[1.16] h-auto" : "object-contain h-[360px] sm:h-[440px]"]}
           />
         </div>
 
-        {images.length > 1 && (
+        {!wheel24 && images.length > 1 && (
           <div class:list={["mt-4 grid gap-3", hasModelPhoto && images.length === 2
             ? "mx-auto max-w-sm grid-cols-2"
             : suv && images.length === 3 ? "grid-cols-3"
@@ -456,7 +503,7 @@ const breadcrumbSchema = {
         </div>}
 
         <h1 class:list={["text-3xl font-black leading-tight sm:text-4xl", !isTyre && "mt-4"]}>
-          {ar && `${noun} `}<bdi>{fullName}</bdi>
+          {wheel24 ? <bdi>{wheelName}</bdi> : <>{ar && `${noun} `}<bdi>{fullName}</bdi></>}
         </h1>
 
         {product.size_display && (
@@ -465,6 +512,10 @@ const breadcrumbSchema = {
             : <bdi>{product.size_display}</bdi>}</p>
         )}
 
+        {wheelFinishes.length>1 && <section class="mt-4" aria-label={copy("Choose finish","اختر التشطيب")}>
+          <p class="font-semibold">{copy("Finish","التشطيب")}</p>
+          <div class="mt-2 flex flex-wrap gap-2">{wheelFinishes.map(w=><a data-wheel24-finish aria-current={w.slug===product.slug?"page":undefined} class="inline-flex min-h-11 items-center rounded-lg border border-white/20 px-3 text-sm hover:border-amber-300 aria-current:border-amber-300 aria-current:text-amber-300" href={wheel24Detail(ar,w.slug)}>{copy(w.finish,w.finishAr)}</a>)}</div>
+        </section>}
         {summary && (
           <p class="mt-4 max-w-xl text-base font-semibold leading-7 text-slate-300">
             {summary}
@@ -477,6 +528,7 @@ const breadcrumbSchema = {
               <span class:list={["text-3xl font-black", isFourRimSet ? "text-amber-300" : "text-white"]}>{isFourRimSet ? setOfFour : priceLabel}</span>
               <span class="text-xs font-bold text-slate-400">{isFourRimSet ? copy("for four rims", "لطقم من أربعة جنوط") : ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
             </div>
+            {wheel24 && <p class="mt-2 text-sm text-slate-300">{copy("Four rims at listed unit price: ","سعر أربعة جنوط حسب سعر الوحدة: ")}<bdi>{money(priceValue*4)}</bdi></p>}
             {!isRim && (
               <p class="mt-1 text-sm font-bold text-slate-400">{copy("Set of 4:", "طقم من أربعة إطارات:")} <span
                 data-tyre-set={stockByCity ? setOfFour : undefined}
@@ -529,6 +581,10 @@ const breadcrumbSchema = {
           )}
           {isMethod1056Set && product.sku && <div class="rounded-lg border border-white/15 bg-white/5 px-3 py-2"><dt class="text-xs text-slate-300">{copy("Shop code","رمز المتجر")}</dt><dd class="font-bold"><bdi>{product.sku}</bdi></dd></div>}
         </dl>}
+        {wheel24 && <p class="mt-5 rounded-xl border border-white/15 p-3 text-sm text-slate-200">{copy(
+          "The photo label reads 6×139. Confirm the exact bolt pattern, brake clearance and load rating for your model, year and trim before ordering.",
+          "تذكر صورة المورد 6×139. تحقق من نمط المسامير الدقيق وخلوص المكابح وتصنيف الحمولة حسب موديل سيارتك وسنتها وفئتها قبل الطلب.",
+        )}</p>}
         <!-- Branch availability + WhatsApp -->
         <div class:list={["mt-6 grid gap-3", { "rim-branch-links sm:grid-cols-2": isFourRimSet }]}>
           {branchBlocks.map((b) => (
@@ -665,6 +721,12 @@ const breadcrumbSchema = {
     <FinalCtaSection />
   </main>
 
+  {wheel24 && <script is:inline type="application/json" id="wheel24-gallery" set:html={JSON.stringify({
+    wheel:optimizedPrimaryImage, wheelAlt:primaryAlt,
+    car:images.find(i=>isOnCarPreview(i.image_url))?.image_url,
+    carAlt:copy("On-car visualisation of "+wheelName,"تصوّر "+wheelName+" على سيارة"),
+  }).replace(/</g,"\\u003c")} />}
+  {wheelGroupSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(wheelGroupSchema).replace(/</g,"\\u003c")} />}
   <script is:inline type="application/ld+json" set:html={JSON.stringify(productSchema).replace(/</g, "\\u003c")} />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c")} />
   {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema).replace(/</g, "\\u003c")} />}
@@ -680,6 +742,37 @@ const breadcrumbSchema = {
       }
     }
     const main = document.getElementById("productMainImage");
+    const wheelMeta = document.querySelector<HTMLScriptElement>("#wheel24-gallery");
+    if (main && wheelMeta) {
+      const sources = JSON.parse(wheelMeta.textContent || "{}");
+      const controls = [...document.querySelectorAll<HTMLButtonElement>("[data-wheel24-view]")];
+      const links = document.querySelectorAll<HTMLAnchorElement>("[data-wheel24-finish], [data-language-switch]");
+      const update = (want: string) => {
+        const car=want==="car" && sources.car;
+        const target=car?"car":"wheel";
+        main.dataset.wheel24Gallery=target;
+        main.classList.toggle("object-cover",!car);
+        main.classList.toggle("aspect-square",!car);
+        main.classList.toggle("aspect-[3/2]",!!car);
+        main.classList.toggle("object-contain",!!car);
+        main.classList.toggle("bg-stone-200",!car);
+        main.classList.toggle("bg-[#101215]",!!car);
+        main.removeAttribute("srcset");main.removeAttribute("sizes");
+        main.setAttribute("src", car?sources.car:sources.wheel);
+        main.setAttribute("alt", car?sources.carAlt:sources.wheelAlt);
+        for(const button of controls) button.setAttribute("aria-pressed",String(button.dataset.wheel24View===target));
+        const next=new URL(location.href);
+        next.hash=car?"#on-car":"";
+        if(next.href!==location.href) history.replaceState(history.state,"",next);
+        for(const link of links) {
+          const url=new URL(link.href);
+          url.hash=car?"#on-car":"";
+          link.href=url.href;
+        }
+      };
+      for(const button of controls) button.addEventListener("click",()=>update(button.dataset.wheel24View||"wheel"));
+      update(location.hash==="#on-car"?"car":"wheel");
+    }
     document.querySelectorAll(".thumb").forEach((btn) => {
       btn.addEventListener("click", () => {
         const src = btn.getAttribute("data-thumb");
