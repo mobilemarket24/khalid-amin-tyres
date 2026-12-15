@@ -9,7 +9,7 @@ import { arabicProductValue, arabicWarranty } from "../../utils/productArabic";
 import { arabicBrandNames } from "../../data/brandArabic";
 
 interface Props {group:SizeGroup}
-const {group:{items, size, rim, brandCount, indexable, low, high}}=Astro.props;
+const {group:{items, size, rim, brandCount, approvedPair, indexable, low, high}}=Astro.props;
 const ar=Astro.url.pathname.startsWith("/ar/");
 const root=ar?"/ar":"";
 const t=(en:string,arabic:string)=>ar?arabic:en;
@@ -21,15 +21,21 @@ const brand=(p:typeof items[number])=>(ar && arabicBrandNames[p.brandSlug||""]) 
 const names=[...new Set(items.map(brand).filter(Boolean))].slice(0,3).join(t(", ","، "));
 const [width,ratio]=size.split(/[R/]/).map(Number);
 const prices=low && high && high!==low?t(cash(low)+" to "+cash(high), "من "+cash(low)+" إلى "+cash(high)):low?cash(low):"";
-const title=t(size+" Tyres in Dubai & Sharjah | Compare Prices","أسعار إطارات "+size+" في دبي والشارقة");
-const description=t("Compare "+size+" tyres"+(low?" from "+cash(low):"")+" in Dubai and Sharjah. Check "+names+" for ratings, set prices and fitting.",
+const title=approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah | Compare Prices","أسعار إطارات "+size+" في دبي والشارقة");
+const description=approvedPair?t(
+  "Compare 305/30ZR20 (103Y) XL Michelin Pilot Sport 4 S N0 and Pirelli P ZERO N1. Check prices, Porsche markings and availability in Dubai and Sharjah.",
+  "قارن سعر ميشلان بايلوت سبورت 4 إس N0 وبيريللي بي زيرو N1 بمقاس 305/30ZR20. تحقّق من اعتماد بورش وتوفر الإطارات في فرعي دبي والشارقة."
+):t("Compare "+size+" tyres"+(low?" from "+cash(low):"")+" in Dubai and Sharjah. Check "+names+" for ratings, set prices and fitting.",
   "قارن إطارات "+size+(low?" ابتداءً من "+cash(low):"")+" في دبي والشارقة. راجع خيارات "+names+" وأسعار الطقم والتوفر والتركيب في الفرعين.");
 const ratings=[...new Set(items.map(p=>p.rating).filter(Boolean))].join(" · ");
 const sets=items.filter(p=>p.set!==null);
 const withRatings=items.filter(p=>p.rating && p.load && p.speed && p.brandName);
 const first=withRatings[0];
 const other=withRatings.find(p=>p.rating!==first?.rating && p.brandSlug!==first.brandSlug);
-const compareTip=first && other
+const compareTip=approvedPair?t(
+  "Look for the N code after the model name. The Michelin Pilot Sport 4 S here is N0 and the Pirelli P ZERO is N1. The number identifies an approval version. A higher number alone does not make a tyre a better choice for your Porsche.",
+  "ابحث عن رمز الاعتماد بجانب اسم الطراز. يحمل ميشلان بايلوت سبورت 4 إس هنا رمز N0 وبيريللي بي زيرو رمز N1. يشير الرقم إلى إصدار الاعتماد، والرقم الأعلى لا يعني أن الإطار أنسب لسيارتك."
+):first && other
   ? t("Compare the "+first.brandName+" "+first.model+" ("+first.rating+") with the "+other.brandName+" "+other.model+" ("+other.rating+"). They share the same dimensions but have different ratings. Check the full code for your axle before choosing on price.",
       "قارن "+first.brandName+" "+first.model+" ("+first.rating+") مع "+other.brandName+" "+other.model+" ("+other.rating+"). يتطابق المقاس وتختلف التصنيفات. راجع الرمز الكامل المطلوب للمحور قبل الاختيار على أساس السعر.")
   : first && withRatings.length>1
@@ -45,6 +51,14 @@ const ask=(city:BranchKey,p?:typeof items[number])=>getWhatsAppUrl(city,[
   new URL(p?detail(p.slug):sizePath(ar,size),Astro.site!).href
 ].filter(Boolean).join("\n"));
 const faq=[
+ ...(approvedPair ? [
+   [t("Can I mix N0 and N1 on my Porsche?","هل يمكن الجمع بين N0 وN1 على سيارة بورش؟"),
+    t("Porsche recommends matching the manufacturer and approval code across the car. Check the approved front and rear tyre combination for your model and year. Equal dimensions and load ratings alone are insufficient.",
+      "توصي بورش بمطابقة الشركة المصنّعة ورمز الاعتماد في الإطارات الأربعة. راجع تركيبة الأمام والخلف المعتمدة لطراز سيارتك وسنة الصنع، حتى إن تطابق المقاس ومؤشر الحمولة.")],
+   [t("Should I buy two or four 305/30ZR20 tyres?","هل أطلب إطارين أم أربعة بمقاس 305/30ZR20؟"),
+    t("Read both axle sizes on the vehicle label. If only one axle uses 305/30ZR20, select two on the product page and check the other axle separately. A four-tyre price covers four identical tyres.",
+      "راجع مقاس كل محور على ملصق السيارة. إذا كان مقاس 305/30ZR20 لمحور واحد فقط، اختر إطارين من صفحة المنتج وتحقّق من المحور الآخر بشكل منفصل. سعر الأربعة يخصّ أربعة إطارات متطابقة.")],
+ ] : []),
  [t("What does "+size+" mean?","ماذا يعني مقاس "+size+"؟"),
   t("The nominal width is "+width+" mm. The sidewall height is "+ratio+"% of that width, about "+Number((width*ratio/100).toFixed(1))+" mm. The tyre fits a "+rim+"-inch wheel.",
   "العرض الاسمي "+width+" مم، وارتفاع الجدار الجانبي يساوي "+ratio+"٪ من العرض، أي نحو "+Number((width*ratio/100).toFixed(1))+" مم. قطر الجنط "+rim+" بوصة.")],
@@ -77,11 +91,14 @@ const faq=[
       </div>}
     </div>
     <p class="hint">{t("Free fitting and balancing at the branch. Check the load and speed ratings before you order.","تركيب وترصيص مجاناً في الفرع. تأكد من مؤشر الحمولة ورمز السرعة قبل الطلب.")}</p>
+    {approvedPair && <p class="hint"><strong dir="ltr">305/30ZR20 (103Y) XL</strong>{" · "}
+      {t("Check the Porsche N code and both axle sizes before ordering. Keep the same make and approval code on the vehicle.",
+        "راجع رمز بورش ومقاس كل محور قبل الطلب. التزم بنفس العلامة التجارية ورمز الاعتماد على السيارة.")}</p>}
     {items.length > 1 && <>
       <TyreCompare ar={ar} />
       <script type="application/json" data-size-choices set:html={JSON.stringify(items).replace(/</g, "\\u003c")} />
     </>}
-    <div class:list={["choices",{four:items.length===4}]}>
+    <div class:list={["choices",{four:items.length===4, pair:approvedPair && items.length===2}]}>
       {items.map((p,i)=>{
         const product=detail(p.slug);
         const location=setLocation(p.stock,ar);
@@ -112,6 +129,7 @@ const faq=[
             <p class="care">{[warranty,p.origin && (ar?arabicProductValue(p.origin):p.origin)].filter(Boolean).join(" · ")}</p>
             <dl>
               <div><dt>{t("Per tyre","للإطار")}</dt><dd>{p.each?cash(p.each):t("Enquire","استفسر")}</dd></div>
+              {approvedPair && p.set !== null && p.stock.dubai==="set" && p.stock.sharjah==="set" && <div><dt>{t("Two tyres","إطاران")}</dt><dd dir="auto">{cash(p.set/2)}</dd></div>}
               <div><dt>{t("Set of 4","طقم ٤")}</dt><dd data-set-price data-check={checkSet(ar)} data-price={p.set?cash(p.set):undefined}>{p.set?cash(p.set):checkSet(ar)}</dd>
               {p.set && location && <small data-set-city>{location}</small>}</div>
             </dl>

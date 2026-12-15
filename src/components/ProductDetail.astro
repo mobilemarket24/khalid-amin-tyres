@@ -3,6 +3,7 @@ import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock
 import { reviewedSizes, sizePath } from "../utils/sizePages";
 import { getComparisonGroups } from "../lib/tyreSizes";
 import { compareUrl } from "../utils/tyreComparison";
+import { approvalFor } from "../utils/porscheTyres";
 import { pilotTyreGuide } from "../utils/tyreSizeGuide";
 import WebsiteOrderRequest from "./WebsiteOrderRequest.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -19,7 +20,8 @@ const canonical = `${SITE_URL}${homePath}products/${product.slug}/`;
 const isRim = product.product_type === "rim";
 const isTyre = product.product_type === "tyre";
 const comparison = isTyre ? (await getComparisonGroups()).get(product.slug) : undefined;
-const fittingIncluded = !isRim && new Set([
+const spec = isTyre ? approvalFor(product.slug) : undefined;
+const fittingIncluded = !!spec || !isRim && new Set([
   "yokohama-bluearth-es32-195-65r15-95v-japan-2026",
   "yokohama-bluearth-es32-205-55r16-91h-japan-2026",
   "yokohama-advan-db-v553-225-55r18-98v-japan-2026",
@@ -96,6 +98,13 @@ const specLabels: Record<string, string> = {
   Finish: "التشطيب", Origin: "بلد الصنع", "Load Index": "مؤشر الحمولة", "Speed Rating": "رمز السرعة",
   "Run Flat": "ران فلات", "Vehicle Type": "نوع المركبة", Usage: "الاستخدام", Year: "سنة الإنتاج",
 };
+const referenceSpecs = spec ? [
+  [copy("Porsche approval", "اعتماد بورش"), spec.code],
+  [copy("Sidewall marking", "البيانات الجانبية"), "305/30ZR20 (103Y) XL"],
+  [copy("Load index 103", "مؤشر الحمولة 103"), copy("875 kg per tyre¹", "875 كغ للإطار¹")],
+  [copy("Run flat", "ران فلات"), copy("No", "لا")],
+  [copy("Manufacturer reference", "مرجع الشركة"), spec.part],
+] : [];
 const specs = (
   isRim
     ? [
@@ -202,16 +211,21 @@ const descriptiveSpecs = [
 ].filter(Boolean).join(" ");
 const titaniaFitmentAr = "يمكن فحص التوافق مع بعض فئات جيب رانجلر JK وJL وجيب جلاديتور JT التي تستخدم نمط مسامير 5×127. هذا ليس تأكيداً للتركيب. الإزاحة −38 مم والعرض 9.5 بوصة يتطلبان التحقق من خلوص الفرامل والرفرف، وتصنيف الحمولة ومقاس الإطار بحسب سنة السيارة وفئتها وتعديلاتِها.";
 const sizeGuide = pilotTyreGuide(product.slug, product.size_display, loadIndex, speedRating, ar);
-const details = sizeGuide?.overview ?? (ar && isSilver1063Set ? "جنوط فضية مقاس 17×8.5 بوصة وتوزيع مسامير 6×139.7. الإزاحة 0 مم وفتحة المركز 110.1 مم. رمز التشطيب MS ورمز المخزون 1063. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT بتشطيب رمادي معدني داكن، مقاس 17×8.5 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme بتشطيب رمادي داكن وحافة سوداء، مقاس 17×9 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تأكّد من التوافق مع الفرع قبل الطلب." : ar && isMethod1056Set ? "جنوط مقاس 17×8.5، توزيع مسامير 5×127، إزاحة 0 مم وفتحة مركز 71.6 مم. رمز التشطيب MS، ورمز المتجر 1056. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isFF2131Set ? "جنوط مقاس 17×9 بوصة، توزيع مسامير 5×127، إزاحة −12 مم وفتحة مركز 71.6 مم. رمز التشطيب MR/MXL/S. تحقّق من الخلوص وتصنيف الحمولة ومقاس الإطار مع الفرع قبل الطلب." : ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
+const details = spec && ar ? spec.detailsAr : sizeGuide?.overview ?? (ar && isSilver1063Set ? "جنوط فضية مقاس 17×8.5 بوصة وتوزيع مسامير 6×139.7. الإزاحة 0 مم وفتحة المركز 110.1 مم. رمز التشطيب MS ورمز المخزون 1063. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT بتشطيب رمادي معدني داكن، مقاس 17×8.5 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme بتشطيب رمادي داكن وحافة سوداء، مقاس 17×9 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تأكّد من التوافق مع الفرع قبل الطلب." : ar && isMethod1056Set ? "جنوط مقاس 17×8.5، توزيع مسامير 5×127، إزاحة 0 مم وفتحة مركز 71.6 مم. رمز التشطيب MS، ورمز المتجر 1056. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isFF2131Set ? "جنوط مقاس 17×9 بوصة، توزيع مسامير 5×127، إزاحة −12 مم وفتحة مركز 71.6 مم. رمز التشطيب MR/MXL/S. تحقّق من الخلوص وتصنيف الحمولة ومقاس الإطار مع الفرع قبل الطلب." : ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
   ? arabicModelParagraph(product.description) || descriptiveSpecs || fitmentAdvice
   : product.description);
-const summary = ar && isSilver1063Set ? "طقم أربعة جنوط فضية برمز المخزون 1063، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitaniaPM2NutSet ? "طقم أربعة جنوط Titania 5643 PM2-NUT باللون الرمادي المعدني الداكن. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitania5643Set ? "طقم من أربعة جنوط Titania 5643 Xtreme باللون الرمادي مع حافة سوداء. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isMethod1056Set ? "طقم من أربعة جنوط Method Race Wheels فضية، رمز المتجر 1056، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isFF2131Set ? "طقم من أربعة جنوط Titania FF2131 U4B بتشطيب ثنائي اللون، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isSevenSet ? "طقم من أربعة جنوط 7SEVEN 1742 باللون الأسود المطفي، متوفر في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar && isTitaniaSet ? "طقم من أربعة جنوط Titania TBA PM2 في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar ? summaryAr : product.short_description;
-const pageTitle = ar && isSilver1063Set ? "جنوط فضية 17×8.5 برمز 1063 | دبي والشارقة" : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT 17×8.5 | دبي والشارقة" : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme مقاس 17 | دبي والشارقة" : ar && isMethod1056Set ? "جنوط Method فضية مقاس 17 | رمز 1056 | دبي والشارقة" : ar && isFF2131Set ? "جنوط Titania FF2131 U4B مقاس 17 | دبي والشارقة" : ar && isSevenSet ? "جنوط 7SEVEN 1742 أسود مطفي مقاس 17 | دبي والشارقة" : ar && isTitaniaSet ? "جنوط Titania TBA PM2 مقاس 17 | دبي والشارقة" : ar ? shortArabicTitle :
+const summary = spec && ar ? spec.summaryAr : ar && isSilver1063Set ? "طقم أربعة جنوط فضية برمز المخزون 1063، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitaniaPM2NutSet ? "طقم أربعة جنوط Titania 5643 PM2-NUT باللون الرمادي المعدني الداكن. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitania5643Set ? "طقم من أربعة جنوط Titania 5643 Xtreme باللون الرمادي مع حافة سوداء. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isMethod1056Set ? "طقم من أربعة جنوط Method Race Wheels فضية، رمز المتجر 1056، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isFF2131Set ? "طقم من أربعة جنوط Titania FF2131 U4B بتشطيب ثنائي اللون، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isSevenSet ? "طقم من أربعة جنوط 7SEVEN 1742 باللون الأسود المطفي، متوفر في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar && isTitaniaSet ? "طقم من أربعة جنوط Titania TBA PM2 في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar ? summaryAr : product.short_description;
+const pageTitle = spec && ar ? `${spec.brand === "michelin" ? "ميشلان" : "بيريللي"} ${spec.model} 305/30ZR20 | دبي والشارقة` : ar && isSilver1063Set ? "جنوط فضية 17×8.5 برمز 1063 | دبي والشارقة" : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT 17×8.5 | دبي والشارقة" : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme مقاس 17 | دبي والشارقة" : ar && isMethod1056Set ? "جنوط Method فضية مقاس 17 | رمز 1056 | دبي والشارقة" : ar && isFF2131Set ? "جنوط Titania FF2131 U4B مقاس 17 | دبي والشارقة" : ar && isSevenSet ? "جنوط 7SEVEN 1742 أسود مطفي مقاس 17 | دبي والشارقة" : ar && isTitaniaSet ? "جنوط Titania TBA PM2 مقاس 17 | دبي والشارقة" : ar ? shortArabicTitle :
   product.seo_title ||
   [brandName, product.title, product.size_display, "| Khalid Amin Tyres"]
     .filter(Boolean)
     .join(" ");
-const pageDescription = ar && isSilver1063Set ? `جنوط فضية 17×8.5، توزيع 6×139.7 وإزاحة 0 مم. طقم أربعة جنوط برمز 1063 بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isTitaniaPM2NutSet ? `جنوط Titania 5643 PM2-NUT مقاس 17×8.5، توزيع 6×135 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isTitania5643Set ? `جنوط Titania 5643 Xtreme مقاس 17×9، توزيع 6×135 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isMethod1056Set ? `جنوط Method فضية 17×8.5، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، رمز المتجر 1056.` : ar && isFF2131Set ? `جنوط Titania FF2131 U4B مقاس 17×9، توزيع 5×127، إزاحة −12 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. الإطارات غير مشمولة.` : ar && isSevenSet ? `جنوط 7SEVEN 1742 أسود مطفي، مقاس 17×9، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة.` : ar && isTitaniaSet ? `جنوط Titania TBA PM2 مقاس 17×9.5، مسامير 5×127 وإزاحة −38. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. تحقّق من التوافق قبل الطلب.` : ar ? [
+const pageDescription = spec ? [
+  copy(`${fullName}, ${year} production.`, `إطار ${fullName}، إنتاج ${year}.`),
+  hasPrice ? copy(`${priceLabel} per tyre.`, `${priceLabel} للإطار.`) : "",
+  copy("Check Porsche approval and book free fitting and balancing in Dubai or Sharjah.",
+       "راجع اعتماد بورش واحجز التركيب والترصيص مجاناً في دبي أو الشارقة."),
+].join(" ") : ar && isSilver1063Set ? `جنوط فضية 17×8.5، توزيع 6×139.7 وإزاحة 0 مم. طقم أربعة جنوط برمز 1063 بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isTitaniaPM2NutSet ? `جنوط Titania 5643 PM2-NUT مقاس 17×8.5، توزيع 6×135 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isTitania5643Set ? `جنوط Titania 5643 Xtreme مقاس 17×9، توزيع 6×135 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isMethod1056Set ? `جنوط Method فضية 17×8.5، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، رمز المتجر 1056.` : ar && isFF2131Set ? `جنوط Titania FF2131 U4B مقاس 17×9، توزيع 5×127، إزاحة −12 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. الإطارات غير مشمولة.` : ar && isSevenSet ? `جنوط 7SEVEN 1742 أسود مطفي، مقاس 17×9، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة.` : ar && isTitaniaSet ? `جنوط Titania TBA PM2 مقاس 17×9.5، مسامير 5×127 وإزاحة −38. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. تحقّق من التوافق قبل الطلب.` : ar ? [
   `${heading}.`,
   hasPrice ? `السعر ${priceLabel} ${unit}.` : "",
   fittingIncluded ? "متوفر في دبي والشارقة مع تركيب وترصيص مجانيين." : "تحقّق من التوفر في دبي والشارقة.",
@@ -235,7 +249,15 @@ const productSchema = {
     i.image_url.startsWith("/") ? SITE_URL + i.image_url : i.image_url
   ) : [`${SITE_URL}/og-image.jpg`],
   sku: product.sku || undefined,
-  mpn: product.model || undefined,
+  mpn: spec?.part ?? (product.model || undefined),
+  ...(spec ? {
+    model: product.model, size: product.size_display,
+    additionalProperty: [
+      ...referenceSpecs.slice(0,2),
+      [copy("Production year", "سنة الإنتاج"), String(year)],
+      [copy("Season", "الموسم"), ar ? arabicProductValue(product.season) : product.season],
+    ].map(([name, value]) => ({"@type":"PropertyValue", name, value})),
+  } : {}),
   category: typeLabel,
   brand: brandName ? { "@type": "Brand", name: brandName } : undefined,
   offers: {
@@ -260,6 +282,7 @@ const storedFaq = Array.isArray(product.faq)
   : [];
 
 const faqItems = ar ? [
+  ...(spec ? [{ question: spec.questionAr, answer: spec.answerAr }] : []),
   ...(!isRim ? [{ question: "ما سنة إنتاج هذا الإطار؟", answer: yearAnswer }] : []),
   { question: `كيف أتأكد من توافق ${isRim ? "الجنط" : "الإطار"} مع سيارتي؟`, answer: isTitaniaSet ? titaniaFitmentAr : fitmentAdvice },
   { question: `كيف أتحقق من توفر ${product.size_display || fullName} في دبي أو الشارقة؟`,
@@ -363,7 +386,9 @@ const breadcrumbSchema = {
 
         {hasModelPhoto && (
           <p class="mt-3 text-center text-sm text-slate-300" data-model-photo-note>
-            {copy("Photo of the tyre model. Sidewall markings may vary by size and version.",
+            {spec ? copy("Manufacturer’s model photo. Sidewall details can differ. Ask the branch for a photo of the size, N mark and date code on the tyre in stock.",
+              "صورة الطراز من الشركة المصنّعة. قد تختلف الكتابات الجانبية. اطلب من الفرع صورة المقاس ورمز الاعتماد وتاريخ الإنتاج للإطار المتوفر.") :
+              copy("Photo of the tyre model. Sidewall markings may vary by size and version.",
               "الصورة توضح موديل الإطار. قد تختلف الكتابات على جانبه بحسب المقاس والإصدار.")}
           </p>
         )}
@@ -374,7 +399,7 @@ const breadcrumbSchema = {
             : isFourRimSet ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-4"]}>
             {images.slice(0, 8).map((img, index) => {
               const preview = isOnCarPreview(img.image_url);
-              const caption = hasModelPhoto && (img.image_url.startsWith("/tyre-cards/")
+              const caption = img.image_url.endsWith("-tread.webp") ? copy("Tread", "المداس") : hasModelPhoto && (img.image_url.startsWith("/tyre-cards/")
                 ? copy("Specifications", "المواصفات") : copy("Model photo", "صورة الموديل"));
               const thumbAlt = preview ? copy("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي") : ar ? `${primaryAlt}، الصورة ${index + 1}` : img.alt_text || primaryAlt;
               return (
@@ -455,12 +480,22 @@ const breadcrumbSchema = {
                 data-dubai={stockByCity ? setSummary(stockByCity, priceValue, ar, money, "dubai") : undefined}
               >{setOfFour}</span></p>
             )}
+            {spec && stockByCity && (stockByCity.dubai === "set" || stockByCity.sharjah === "set") && (
+              <p class="mt-2 text-sm font-bold text-slate-200" data-pair-price>
+                {copy("Two tyres", "إطاران")} · <bdi>{money(priceValue * 2)}</bdi>
+              </p>
+            )}
             {fittingIncluded && (
               <p class="mt-2 text-sm font-bold text-amber-300">{copy("Free fitting and wheel balancing", "تركيب وترصيص مجاناً")}</p>
             )}
           </div>
         )}
 
+        {spec && <p class="mt-4 border-s-2 border-amber-400 ps-3 text-sm leading-6 text-slate-200" data-axle-note>
+          <strong class="text-amber-300"><bdi>Porsche {spec.code}</bdi></strong>{" · "}
+          {copy("Check front and rear sizes separately. If they differ, order only the quantity for this axle.",
+            "راجع مقاس الأمام والخلف كلّاً على حدة. إذا اختلف المقاسان، اطلب الكمية الخاصة بهذا المحور فقط.")}
+        </p>}
         {import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
           && hasPrice && ["tyre","rim"].includes(product.product_type)
           && branchBlocks.some((b) => ["in_stock","limited"].includes(b.status))
@@ -533,6 +568,26 @@ const breadcrumbSchema = {
             <p class="mt-4 whitespace-pre-line text-sm font-semibold leading-7 text-slate-300">
               {details}
             </p>
+            {spec && <section class="mt-6 border-t border-white/15 pt-5" data-eu-label>
+              <h3 class="text-lg font-bold">{copy("EU tyre label", "بطاقة الإطار الأوروبية")} · <bdi>{spec.part}</bdi></h3>
+              <dl class="mt-4 grid grid-cols-3 gap-2 text-center">
+                {[[copy("Wet grip", "التماسك على البلل"),spec.grip],
+                  [copy("Fuel efficiency", "كفاءة الوقود"),"D"],
+                  [copy("External noise", "الضجيج الخارجي"),spec.noise+" dB"]].map(([label,value]) =>
+                    <div class="rounded-xl bg-white/5 px-1 py-3">
+                      <dt class="text-xs leading-5 text-slate-300">{label}</dt>
+                      <dd class="mt-1 text-base font-bold text-amber-300"><bdi dir="ltr">{value}</bdi></dd>
+                    </div>)}
+              </dl>
+              <p class="mt-4 text-sm leading-6 text-slate-300">
+                {copy("These ratings apply to the listed European reference. External noise is measured outside the vehicle. Check the label on the local tyre when ordering.",
+                  "تخص هذه التصنيفات المرجع الأوروبي المذكور. يُقاس الضجيج خارج السيارة. تأكّد من ملصق الإطار المتوفر محلياً عند الطلب.")}
+              </p>
+              <a class="mt-3 inline-block text-sm font-bold text-amber-300 underline underline-offset-4" href={`https://eprel.ec.europa.eu/informationsheet/Fiche_${spec.label}_EN.pdf`} target="_blank" rel="noopener noreferrer">
+                {copy("View the product data sheet (PDF)", "عرض ورقة المواصفات بالإنجليزية (PDF)")} ↗
+              </a>
+            </section>}
+
           </div>
         )}
 
@@ -560,6 +615,11 @@ const breadcrumbSchema = {
                   <dd class="text-sm font-bold text-slate-200"><bdi>{ar ? arabicProductValue(value) : value}</bdi></dd>
                 </div>
               ))}
+              {referenceSpecs.map(([label,value]) =>
+                <div class="flex items-center justify-between gap-3 py-3">
+                  <dt class="text-xs font-bold text-slate-400">{label}</dt>
+                  <dd class="text-end text-sm font-bold text-slate-200"><bdi>{value}</bdi></dd>
+                </div>)}
               {product.sku && (
                 <div class="flex items-center justify-between gap-4 py-3">
                   <dt class="text-xs font-black uppercase tracking-wide text-slate-500">{isMethod1056Set ? copy("Shop code", "رمز المتجر") : copy("SKU", "رمز المنتج")}</dt>
@@ -567,6 +627,10 @@ const breadcrumbSchema = {
                 </div>
               )}
             </dl>
+            {spec && <p class="mt-4 text-xs leading-5 text-slate-300">
+              {copy("¹ Rated load under standard conditions. Use your vehicle’s approved axle loads and cold pressures. XL means Extra Load.",
+                "¹ حمولة اسمية في ظروف قياسية. التزم بحمولة المحاور وضغط الإطارات الباردة المحدّدين لسيارتك. يشير XL إلى قدرة حمولة إضافية.")}
+            </p>}
           </div>
         )}
       </div>

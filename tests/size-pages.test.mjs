@@ -6,7 +6,7 @@ import { branchStock, tyreStock, setSummary, stockLabel } from "../src/utils/tyr
 import { normalizeTyreSize, sizeSearchUrl } from "../src/utils/tyreResultsRoute.ts";
 
 test("One stable URL per reviewed dimension and locale",()=>{
-  assert.equal(new Set(reviewedSizes).size,25);
+  assert.equal(new Set(reviewedSizes).size,26);
   for(const s of ["",...reviewedSizes]){
     assert.equal(normalizeTyreSize(s),s);
     assert.equal(getLocalizedRoutes(sizePath(true,s)).en,sizePath(false,s));
@@ -78,4 +78,27 @@ test("Unknown quantity is not a set, even with an in-stock flag and a public uni
     assert.equal(stockLabel(unknown.dubai,ar),ar ? "أكّد الكمية" : "Check quantity");
     assert.equal(stockLabel(partial.dubai,ar),ar ? "أقل من ٤" : "Under 4");
   }
+});
+
+test("305/30ZR20 N0 and N1 have a dedicated, stock-aware comparison in both languages", () => {
+  const cars = [
+    {slug:"michelin-pilot-sport-4-s-n0-305-30zr20-103y-xl-2026",brandSlug:"michelin",model:"Pilot Sport 4 S N0",price:1950},
+    {slug:"pirelli-p-zero-n1-305-30zr20-103y-xl-2026",brandSlug:"pirelli",model:"P ZERO N1",price:2050},
+  ].map(p=>({...p,priceVisible:true,load:103,speed:"(Y)"}));
+  const inventory = new Map(cars.map(p=>[p.slug,stock(row("dubai",4),row("sharjah",4))]));
+  const compare=()=>sizeGroup("305/30R20",cars,inventory);
+  assert.ok(compare().indexable);
+  assert.equal(compare().items[0].rating,"(103Y)");
+  assert.deepEqual(compare().items.map(p=>p.set),[7800,8200]);
+  assert.equal(sizeSearchUrl(true,"305/30 ZR20",new Set(reviewedSizes)),"/ar/tyres/size/305-30r20/");
+  assert.equal(sizeSearchUrl(false,"305/30/20",new Set(reviewedSizes)),"/tyres/size/305-30r20/");
+  assert.ok(!sizeGroup("275/60R20",cars,inventory).indexable);
+  cars[1].priceVisible = false;
+  assert.ok(!compare().indexable);
+  cars[1].priceVisible = true;
+  cars[1].model = "P ZERO N0";
+  assert.ok(!compare().approvedPair);
+  cars[1].model = "P ZERO N1";
+  inventory.delete(cars[0].slug);
+  assert.ok(!compare().indexable);
 });

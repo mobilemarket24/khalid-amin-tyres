@@ -11,7 +11,7 @@ export async function getStaticPaths() {
     if (p.product_type !== "tyre" || !p.product_images?.some((img: {image_url: string}) => img.image_url === uri)) return [];
     return [{ params: {slug: params.slug}, props: {
       brand: p.brands?.name, model: p.model, size: p.size_display, year: p.manufacture_year,
-      service: [p.load_index, p.speed_rating].join(""), rim: p.tire_rim_diameter,
+      service: p.speed_rating === "(Y)" && p.load_index && /\bXL\b/.test(p.title) ? `(${p.load_index}Y) XL` : [p.load_index, p.speed_rating].join(""), rim: p.tire_rim_diameter,
       width: p.tire_width, profile: p.tire_profile
     }}];
   });
