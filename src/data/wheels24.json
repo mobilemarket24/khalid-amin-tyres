@@ -1,0 +1,62 @@
+[
+  {
+    "model": "3617",
+    "slug": "24-inch-wheel-3617-gloss-black",
+    "finish": "Gloss Black",
+    "finishAr": "أسود لامع",
+    "style": "Cadillac",
+    "styleAr": "كاديلاك",
+    "copy": "Dense split spokes and an uninterrupted gloss-black face make the 3617 the most understated wheel in the collection. Pick it for a clean, monochrome look rather than a bright machined contrast.",
+    "copyAr": "يجمع تصميم 3617 بين أذرع رفيعة متفرعة وتشطيب أسود لامع بالكامل. يناسب من يفضّل مظهراً هادئاً بلون واحد من دون تباين معدني لامع.",
+    "wheel": "/images/wheels/24-inch/3617-gloss-black.webp",
+    "car": "/images/wheels/24-inch/on-car/3617-gloss-black.webp"
+  },
+  {
+    "model": "3651",
+    "slug": "24-inch-wheel-3651-black-machine-face",
+    "finish": "Black Machine Face",
+    "finishAr": "أسود بواجهة مشغولة",
+    "style": "GMC",
+    "styleAr": "جي إم سي",
+    "copy": "Broad machined faces and black recesses give the 3651 a strong two-tone look. The machined accents around the outer face make the spoke pattern easy to see even from a distance.",
+    "copyAr": "تجمع عجلة 3651 بين أسطح معدنية مشغولة عريضة وتجاويف سوداء. وتبرز التفاصيل المعدنية على الوجه الخارجي شكل الأذرع حتى من بعيد.",
+    "wheel": "/images/wheels/24-inch/3651-black-machine-face.webp",
+    "car": "/images/wheels/24-inch/on-car/3651-black-machine-face.webp"
+  },
+  {
+    "model": "3650",
+    "slug": "24-inch-wheel-3650-grey-machine-face",
+    "finish": "Grey Machine Face",
+    "finishAr": "رمادي بواجهة مشغولة",
+    "style": "GMC",
+    "styleAr": "جي إم سي",
+    "copy": "The 3650 pairs a grey base with wide, machined split spokes. Its softer contrast gives it a quieter, factory-inspired appearance compared with the black 3651.",
+    "copyAr": "يجمع تصميم 3650 بين قاعدة رمادية وأذرع عريضة متفرعة بواجهة مشغولة. تباينه أهدأ من 3651 الأسود ويعطي مظهراً أقرب إلى تصاميم المصنع.",
+    "wheel": "/images/wheels/24-inch/3650-grey-machine-face.webp",
+    "car": "/images/wheels/24-inch/on-car/3650-grey-machine-face.webp"
+  },
+  {
+    "model": "3622",
+    "slug": "24-inch-wheel-3622-gloss-black",
+    "finish": "Gloss Black",
+    "finishAr": "أسود لامع",
+    "style": "Chevrolet",
+    "styleAr": "شيفروليه",
+    "copy": "The 3622 has wide, open windows between its glossy split spokes. It keeps the all-black finish but has a more open face than the 3617.",
+    "copyAr": "تترك أذرع 3622 المتفرعة فتحات واسعة في الوجه. يحتفظ التصميم باللون الأسود اللامع، لكن واجهته أكثر انفتاحاً من 3617.",
+    "wheel": "/images/wheels/24-inch/3622-gloss-black.webp",
+    "car": "/images/wheels/24-inch/on-car/3622-gloss-black.webp"
+  },
+  {
+    "model": "3650",
+    "slug": "24-inch-wheel-3650-black-machine-face",
+    "finish": "Black Machine Face",
+    "finishAr": "أسود بواجهة مشغولة",
+    "style": "GMC",
+    "styleAr": "جي إم سي",
+    "copy": "The black machine-face 3650 keeps the same broad, split-spoke layout as the grey version but uses deeper black pockets and bright machined edges. Open both finishes to see how the contrast changes the look on a dark SUV.",
+    "copyAr": "يحافظ 3650 الأسود على الأذرع العريضة المتفرعة نفسها في النسخة الرمادية، مع تجاويف سوداء أعمق وحواف معدنية لامعة. قارن التشطيبين لتلاحظ فرق التباين على سيارة داكنة.",
+    "wheel": "/images/wheels/24-inch/3650-black-machine-face.webp",
+    "car": "/images/wheels/24-inch/on-car/3650-black-machine-face.webp"
+  }
+]
