@@ -3,7 +3,8 @@ import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import "../styles/global.css";
 
 import { createClient } from "@supabase/supabase-js";
-import { localServiceCopy } from "../data/managedServices";
+import { marketMeta, market } from "../data/localMarket";
+import { localServiceCopy, managedServiceByPath } from "../data/managedServices";
 import { getPublishedServiceContent } from "../lib/serviceAdminContent";
 import SiteHeader from "../components/SiteHeader.astro";
 import WhatsAppMini from "../components/WhatsAppMini.astro";
@@ -207,12 +208,15 @@ const resolvedMetaTitleKey = metaTitleKey || mappedMetaKeys?.titleKey;
 const resolvedMetaDescriptionKey =
   metaDescriptionKey || mappedMetaKeys?.descriptionKey;
 
-let finalTitle = title;
-let finalDescription = description;
+const servicePath = routes?.en || normalizedPath;
+const pageMeta = marketMeta(servicePath,isAr);
+let finalTitle = pageMeta?.title ?? title;
+let finalDescription = pageMeta?.description ?? description;
 
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
+// New local copy replaces the original defaults only. Keep edited site text and published service overrides.
 if (!preferPageMeta && supabaseUrl && supabaseAnonKey && resolvedMetaTitleKey && resolvedMetaDescriptionKey) {
   const metaSupabase = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
@@ -236,11 +240,11 @@ if (!preferPageMeta && supabaseUrl && supabaseAnonKey && resolvedMetaTitleKey &&
     const dynamicTitle = metaTextMap.get(resolvedMetaTitleKey);
     const dynamicDescription = metaTextMap.get(resolvedMetaDescriptionKey);
 
-    if (dynamicTitle) {
+    if (dynamicTitle && (!pageMeta || dynamicTitle.trim()!==title.trim())) {
       finalTitle = dynamicTitle;
     }
 
-    if (dynamicDescription) {
+    if (dynamicDescription && (!pageMeta || dynamicDescription.trim()!==description.trim())) {
       finalDescription = dynamicDescription;
     }
   }
@@ -256,8 +260,12 @@ const alternateLinks = routes ? [
   { hreflang: "x-default", href: absoluteUrl(routes.en) },
 ] : [];
 
-const servicePath = routes?.en || normalizedPath;
 const servicePage = servicePageMap[servicePath];
+const managed = managedServiceByPath.get(servicePath);
+const branch = servicePage?.branch ?? managed?.branch;
+const isService=!!branch;
+const isWorkshopDetail=servicePath.startsWith("/car-service-dubai/") && servicePath!=="/car-service-dubai/" && !!managed;
+const cityServiceLinks=(key:"dubai"|"sharjah")=>market(key,isAr).links.map(({url})=>({"@id":absoluteUrl(url)+"#service"}));
 const arabicServiceTypes: Record<string, string> = {
   "Mobile Tyre Fitting": "تركيب إطارات متنقل",
   "Tyre Shop": "بيع وتركيب الإطارات",
@@ -279,7 +287,7 @@ const providerBranchId =
       : `${siteUrl}/#organization`;
 
 const providerPhone =
-  servicePage?.branch === "dubai" ? "+971561615010" : "+971507374697";
+  "+" + business.branches[servicePage?.branch || "sharjah"].whatsappNumber;
 
 const webPageSchema = {
   "@type": "WebPage",
@@ -290,7 +298,8 @@ const webPageSchema = {
   isPartOf: {
     "@id": `${siteUrl}/#website`,
   },
-  about: servicePage
+  ...(isService && {mainEntity:{"@id":canonicalUrl+"#service"},breadcrumb:{"@id":canonicalUrl+"#breadcrumb"}}),
+  about: isService
     ? {
         "@id": `${canonicalUrl}#service`,
       }
@@ -304,7 +313,7 @@ const webPageSchema = {
   inLanguage: isAr ? "ar-AE" : "en-AE",
 };
 
-const breadcrumbSchema = servicePage
+const breadcrumbSchema = isService
   ? {
       "@type": "BreadcrumbList",
       "@id": `${canonicalUrl}#breadcrumb`,
@@ -315,10 +324,14 @@ const breadcrumbSchema = servicePage
           name: isAr ? "الرئيسية" : "Home",
           item: absoluteUrl(localizePath("/", isAr)),
         },
+        ...(isWorkshopDetail ? [{
+          "@type":"ListItem",position:2,name:isAr?"ورشة القوز":"Al Quoz workshop",
+          item:absoluteUrl(localizePath("/car-service-dubai/",isAr))
+        }]:[]),
         {
           "@type": "ListItem",
-          position: 2,
-          name: localizedServiceName(servicePage),
+          position: isWorkshopDetail?3:2,
+          name: servicePage ? localizedServiceName(servicePage) : managed?.label[isAr?1:0],
           item: canonicalUrl,
         },
       ],
@@ -339,11 +352,11 @@ const serviceSchema = servicePage
       areaServed: {
         "@type": "City",
         name: servicePage.city,
-        addressCountry: "AE",
       },
       availableChannel: {
         "@type": "ServiceChannel",
         serviceUrl: canonicalUrl,
+        ...(servicePage.serviceType !== "Mobile Tyre Fitting" && {serviceLocation:{"@id":providerBranchId}}),
         servicePhone: {
           "@type": "ContactPoint",
           telephone: providerPhone,
@@ -352,15 +365,6 @@ const serviceSchema = servicePage
           availableLanguage: ["English", "Arabic"],
         },
       },
-      ...(servicePage.serviceType !== "Mobile Tyre Fitting" && { offers: {
-        "@type": "Offer",
-        url: canonicalUrl,
-        priceCurrency: "AED",
-        availability: "https://schema.org/InStock",
-        seller: {
-          "@id": providerBranchId,
-        },
-      } }),
     }
   : null;
 
@@ -390,14 +394,14 @@ const structuredDataGraph = [
     contactPoint: [
       {
         "@type": "ContactPoint",
-        telephone: "+971507374697",
+        telephone: "+"+business.branches.sharjah.whatsappNumber,
         contactType: "customer service",
         areaServed: "AE",
         availableLanguage: ["English", "Arabic"],
       },
       {
         "@type": "ContactPoint",
-        telephone: "+971561615010",
+        telephone: "+"+business.branches.dubai.whatsappNumber,
         contactType: "customer service",
         areaServed: "AE",
         availableLanguage: ["English", "Arabic"],
@@ -410,9 +414,10 @@ const structuredDataGraph = [
     name: isAr ? "خالد أمين للإطارات - فرع الشارقة" : "KHALID AMIN TYRES - Sharjah Branch",
     url: absoluteUrl(localizePath(business.branches.sharjah.pageUrl, isAr)),
     image: `${siteUrl}${business.images.exteriorDay}`,
-    telephone: "+971507374697",
+    telephone: "+"+business.branches.sharjah.whatsappNumber,
     priceRange: "$$",
     hasMap: business.branches.sharjah.mapUrl,
+    makesOffer: cityServiceLinks("sharjah").map(itemOffered=>({"@type":"Offer",itemOffered})),
     address: {
       "@type": "PostalAddress",
       streetAddress: business.branches.sharjah.address,
@@ -455,7 +460,11 @@ const structuredDataGraph = [
     name: isAr ? "خالد أمين للإطارات - فرع دبي" : "KHALID AMIN TYRES - Dubai Branch",
     url: absoluteUrl(localizePath(business.branches.dubai.pageUrl, isAr)),
     image: `${siteUrl}${business.images.dubaiNight}`,
-    telephone: "+971561615010",
+    alternateName:["Al Faris Al Malaki Tyres Trading LLC","الفارس الملكي لتجارة الإطارات"],
+    hasMap:business.branches.dubai.mapUrl,
+    geo:{"@type":"GeoCoordinates",latitude:business.branches.dubai.geo.lat,longitude:business.branches.dubai.geo.lng},
+    makesOffer: cityServiceLinks("dubai").map(itemOffered=>({"@type":"Offer",itemOffered})),
+    telephone: "+"+business.branches.dubai.whatsappNumber,
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
@@ -582,6 +591,17 @@ const organizationSchema = {
     <SiteFooter />
     <WhatsAppMini />
     <script>
+      document.addEventListener("click",event=>{
+        const a=event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[data-local-action],a[data-market-brand]") : null;
+        if(!a)return;
+        const gtag=(window as Window & {gtag?:(...args:unknown[])=>void}).gtag;
+        gtag?.("event","local_"+(a.dataset.localAction||"brand"),{
+          branch:a.closest<HTMLElement>("[data-market]")?.dataset.market,
+          language:document.documentElement.lang,
+          page_path:location.pathname,
+          ...(a.hasAttribute("data-market-brand") && {brand:a.pathname.split("/").filter(Boolean).at(-1)})
+        });
+      });
       (() => {
         const observer = new IntersectionObserver(
           (entries) => {

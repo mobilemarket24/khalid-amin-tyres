@@ -1,4 +1,5 @@
 ---
+import BranchGuide from "../components/local/BranchGuide.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import RimCollection from "../components/RimCollection.astro";
 import LeadCaptureSection from "../components/LeadCaptureSection.astro";
@@ -17,8 +18,9 @@ const localContent = getLocalContent("sharjah", "rims");
   preferPageMeta
 >
   <main>
-    <RimCollection branch="sharjah" heading="Alloy Wheels in Sharjah" />
+    <RimCollection branch="sharjah" heading="Alloy Wheels &amp; Car Rims in Sharjah" />
 
+    <BranchGuide branch="sharjah" service="rims" />
     {localContent && <LocalContentSection content={localContent} />}
 
     <LeadCaptureSection defaultBranch="sharjah" defaultType="rim" />

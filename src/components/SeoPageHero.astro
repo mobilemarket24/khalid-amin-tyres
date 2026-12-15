@@ -99,6 +99,7 @@ const branchLabel = isArabic ? `واتساب فرع ${cityName}` : `WhatsApp ${b
         <p>{isArabic ? "اسأل الفرع عن التركيب والترصيص المجانيين للموديل الذي تختاره." : "Ask the branch about free fitting and balancing for your chosen tyres."}</p>
         <div class="flex flex-wrap gap-4 font-bold text-amber-300 underline underline-offset-4">
           <a href="#branch-size-search">{isArabic ? "ابحث بمقاس إطارك" : "Find tyres by size"}</a>
+          <a href="#branch-brands">{isArabic ? "ماركات وأسعار الفرع" : "Brands & prices"}</a>
           <a href="#branch-tyres">{isArabic ? "تصفّح إطارات الفرع" : "Browse branch tyres"}</a>
         </div>
       </div>}
@@ -128,11 +129,11 @@ const branchLabel = isArabic ? `واتساب فرع ${cityName}` : `WhatsApp ${b
         </a>
 
         <a
-          href="#branches"
+          href="#branch-guide"
           class="rounded-2xl border border-white/15 bg-white/10 px-7 py-4 text-center font-black text-white backdrop-blur-xl transition hover:bg-white/15"
         >
-          {isArabic ? "عناوين الفروع وساعات العمل" : "View Branches"}
-          <span class="block text-xs font-black text-slate-300">{isArabic ? "دبي والشارقة" : "Dubai & Sharjah"}</span>
+          {isArabic ? "الموقع وساعات العمل" : "Hours & directions"}
+          <span class="block text-xs font-black text-slate-300">{isArabic ? cityName : branchData.shortLabel}</span>
         </a>
       </div>
     </div>

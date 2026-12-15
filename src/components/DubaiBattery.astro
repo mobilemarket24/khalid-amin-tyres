@@ -26,7 +26,7 @@ const faqs=[
  [t("How long is the battery warranty?","كم مدة ضمان البطارية؟"),t("We offer an 18-month battery warranty through our Dubai branch. Ask for the terms for your selected battery before purchase.","نقدم ضماناً لمدة ١٨ شهراً على البطارية من فرع دبي. اطلب شروط ضمان البطارية المختارة قبل الشراء.")],
  [t("Does the Sharjah branch offer this service?","هل تتوفر الخدمة في فرع الشارقة؟"),t("Battery service is available only through our Dubai branch, at your location in Dubai or at our Al Quoz 1 workshop.","خدمة البطاريات متوفرة من فرع دبي فقط، في موقعك بدبي أو في ورشة القوز الصناعية ١.")]
 ];
-const schema={"@context":"https://schema.org","@type":"Service",name:title.split(" |")[0],description,
+const schema={"@context":"https://schema.org","@type":"Service","@id":new URL(Astro.url.pathname,Astro.site!).href+"#service",name:title.split(" |")[0],description,
   serviceType:t("Mobile and in-store car battery replacement","تبديل بطارية السيارة في الموقع وفي الفرع"),
   provider:{"@id":"https://khalidamintyres.com/#dubai-branch"},areaServed:{"@type":"City",name:t("Dubai","دبي")},
   url:"https://khalidamintyres.com"+Astro.url.pathname};
@@ -123,9 +123,10 @@ const schema={"@context":"https://schema.org","@type":"Service",name:title.split
       </div>
       <aside>
         <img src="/images/branch-dubai-night.jpg.webp" alt={t("Dubai workshop at night","ورشة دبي ليلاً")} width="680" height="510" loading="lazy"/>
-        <div><h3>{t("Al Quoz 1 · Dubai","القوز ١ · دبي")}</h3><p>{t("Al Manara Street, Al Quoz Industrial Area 1","شارع المنارة، القوز الصناعية ١")}</p><div><a href={tel} data-call><bdi dir="ltr">{dubai.whatsappLocal}</bdi></a><a href={dubai.mapUrl} target="_blank" rel="noopener noreferrer">{t("Get directions ↗","الاتجاهات ↖")}</a></div></div>
+        <div><h3>{t("Al Quoz 1 · Dubai","القوز ١ · دبي")}</h3><p>{t("Al Manara Street, Al Quoz Industrial Area 1","شارع المنارة، القوز الصناعية ١")}</p><p>{t("Google Maps · Al Faris Al Malaki Tyres Trading LLC","خرائط Google · الفارس الملكي لتجارة الإطارات")}</p><div><a href={tel} data-call><bdi dir="ltr">{dubai.whatsappLocal}</bdi></a><a href={dubai.mapUrl} target="_blank" rel="noopener noreferrer">{t("Get directions ↗","الاتجاهات ↖")}</a></div></div>
       </aside>
     </section>
+    <p class="wrap"><a class="underline" href={(ar?"/ar":"")+"/tyres-dubai/#branch-guide"}>{t("Dubai branch hours & services","خدمات فرع دبي وأوقات العمل")}</a></p>
     <BranchReviews branch="dubai"/>
   </main>
 </BaseLayout>

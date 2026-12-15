@@ -1,0 +1,61 @@
+---
+interface Props { ar:boolean; slug:string; name:string; isTyre:boolean; models:string[] }
+const {ar,slug,name,isTyre,models}=Astro.props;
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const notes:Record<string,[string,string]>={
+  dunlop:[
+    "For a Grandtrek replacement, include the pattern after the name. AT25 and PT3A are different patterns. Send a photo of the entire code, especially when replacing just two tyres.",
+    "لتبديل إطار جراندتريك اذكر رمز النقشة بعد الاسم. تختلف AT25 عن PT3A. أرسل صورة الرمز كاملاً خصوصاً عند تغيير إطارين فقط."],
+  bridgestone:[
+    "For a Dueler H/T, include the number after H/T, such as D684 or D689. If two listings share the size and pattern, check the production year on the cards before asking for a quote.",
+    "لإطارات ديولر H/T اذكر الرقم الذي يلي H/T، مثل D684 أو D689. عند تطابق المقاس والنقشة راجع سنة الإنتاج على البطاقتين قبل طلب السعر."],
+  michelin:[
+    "For Pilot Sport 4 S, include any N code and the full load and speed marking. If front and rear sizes differ, ask the branch to quote the two sizes separately.",
+    "عند طلب بايلوت سبورت 4 إس اذكر رمز N إن وجد ورمز الحمولة والسرعة كاملاً. إذا اختلف مقاس الأمام والخلف اطلب تسعير كل مقاس على حدة."],
+  continental:[
+    "Include the complete pattern and approval marking. For example, a ContiSportContact marked MO and one marked MO1 should be checked separately against your vehicle specification.",
+    "أرسل النقشة ورمز الاعتماد بالكامل. إذا ظهر MO أو MO1 على كونتي سبورت كونتاكت، تأكّد من مطابقة الرمز لمواصفات سيارتك قبل المقارنة بالسعر."],
+  goodyear:[
+    "For Eagle F1 Asymmetric, share the generation number, any SUV suffix and the original equipment marking such as AO or MO. For EfficientGrip, include the full name after EfficientGrip.",
+    "لإطارات إيغل F1 أسيمتريك أرسل رقم الجيل وعبارة SUV إن وجدت ورمز اعتماد المصنع مثل AO أو MO. ولإفيشنت غريب اذكر الاسم كاملاً بعد EfficientGrip."],
+  nexen:[
+    "For a Roadian replacement, include the code after the family name, such as GTX RG1 or HTX 2. On an N’Priz tyre, include AH5, AH8 or the exact suffix shown on your tyre.",
+    "عند تبديل إطار روديان اذكر الرمز الذي يلي الاسم مثل GTX RG1 أو HTX 2. ولإطار N’Priz أرسل AH5 أو AH8 أو الرمز الموجود فعلاً على الإطار."],
+  pirelli:[
+    "For P ZERO, send the full pattern and the vehicle approval mark. For a Cinturato P7 replacement, say whether your current tyre carries the Seal Inside marking.",
+    "لإطارات بي زيرو أرسل النقشة كاملة ورمز اعتماد السيارة. وعند استبدال سينتوراتو P7 اذكر إن كانت عبارة Seal Inside موجودة على إطارك."],
+  yokohama:[
+    "Include the code after the family name. For example, ADVAN Sport V105 and V107 are different patterns. For BluEarth, send the letters and numbers printed after the name.",
+    "أرسل الرمز بعد اسم السلسلة. تختلف نقشة أدفان سبورت V105 عن V107. ولبلو إيرث أرسل الأحرف والأرقام المكتوبة بعد الاسم."],
+  kumho:[
+    "If you are matching an Ecsta, send the full pattern such as PS71 or PS72 EV. Include the axle position and whether you need a single replacement or a pair.",
+    "لمطابقة إطار إكستا أرسل النقشة كاملة مثل PS71 أو PS72 EV. حدّد المحور المطلوب وهل تحتاج إطاراً واحداً أم إطارين."],
+  davanti:[
+    "With the DX640, include both the size and the load and speed code. When a card says Check first, confirm the quantity at your chosen branch before planning a visit.",
+    "مع DX640 أرسل المقاس ورمز الحمولة والسرعة. إذا ظهرت عبارة تحقّق أولاً، أكّد العدد المطلوب مع الفرع قبل الزيارة."],
+  zeetex:[
+    "The letters before 5000 or 6000 matter. Include the HP, HT, SU or ZT prefix and any MAX or Eco suffix together with the size.",
+    "الأحرف التي تسبق 5000 أو 6000 مهمة. أرسل HP أو HT أو SU أو ZT وأي عبارة MAX أو Eco مع المقاس."],
+};
+const modelsShown=models.slice(0,3).join(t(", ","، "));
+const prompt=notes[slug]?.[ar?1:0] ?? t(
+  "Include the exact model"+(modelsShown?" ("+modelsShown+")":"")+", size, load and speed code. If replacing a pair, specify front or rear and send a photo of the matching tyre.",
+  "اذكر الطراز بالتحديد"+(modelsShown?" ("+modelsShown+")":"")+" والمقاس ورمز الحمولة والسرعة. عند استبدال إطارين حدّد الأمام أو الخلف وأرسل صورة الإطار المطابق.");
+---
+<section class="notes">
+  <div>
+    <h2>{t("Before you order ","قبل طلب ")}<bdi>{name}</bdi></h2>
+    <p>{isTyre?prompt:t("Share the vehicle make, trim and year, plus a photo of the measurements stamped inside your wheel. The branch can check the width, offset and bolt pattern against the "+name+" wheel you selected.","أرسل نوع السيارة وفئتها وسنة الصنع وصورة الأرقام داخل الجنط الحالي ليراجع الفرع العرض والأوفست وتوزيع المسامير مع جنط "+name+" الذي اخترته.")}</p>
+    <details>
+      <summary>{isTyre?t("Does the price include fitting in Dubai or Sharjah?","هل السعر يشمل التركيب في دبي والشارقة؟"):t("How do I compare wheel prices?","كيف أقارن أسعار الجنوط؟")}</summary>
+      <p>{isTyre?t("Tyre fitting and balancing are free at both shops. For mobile fitting, send your location for a separate visit quote. Ask about alignment separately.","تركيب الإطارات وترصيصها مجاناً في الفرعين. للتركيب المتنقل أرسل الموقع لمعرفة رسوم الزيارة واسأل عن سعر ضبط الزوايا بشكل منفصل."):t("Check whether the card shows a price per rim or for four rims. Ask the branch to confirm the full cost including any fitting hardware.","راجع إن كان السعر المعروض للجنط الواحد أو لطقم من أربعة جنوط، واطلب من الفرع تأكيد التكلفة مع ملحقات التركيب.")}</p>
+    </details>
+  </div>
+</section>
+<style>
+.notes{background:white;color:#15191f;padding:32px 5%}
+.notes>div{max-width:1240px;margin:auto}
+h2{font-size:clamp(1.35rem,2.7vw,2rem);font-weight:800}
+p{max-width:80ch;line-height:1.7;margin-top:10px;color:#464a50}
+summary{font-weight:700;cursor:pointer;padding:12px 0 4px}
+</style>

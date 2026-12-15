@@ -1,4 +1,5 @@
 ---
+import BranchGuide from "../components/local/BranchGuide.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SeoPageHero from "../components/SeoPageHero.astro";
 import LeadCaptureSection from "../components/LeadCaptureSection.astro";
@@ -32,6 +33,7 @@ const localContent = getLocalContent("sharjah", "balancing");
       ]}
     />
 
+    <BranchGuide branch="sharjah" service="wheel-balancing" />
     {localContent && <LocalContentSection content={localContent} />}
 
     <LeadCaptureSection defaultBranch="sharjah" defaultType="service" />

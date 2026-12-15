@@ -1,5 +1,6 @@
 ---
 import MobileFitting from "../components/MobileFitting.astro";
+import BranchGuide from "../components/local/BranchGuide.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SeoPageHero from "../components/SeoPageHero.astro";
 import FeaturedProductsSection from "../components/FeaturedProductsSection.astro";
@@ -35,6 +36,7 @@ const localContent = getLocalContent("sharjah", "tyres");
       ]}
     />
 
+    <BranchGuide branch="sharjah" service="tyres" />
     <div id="branch-tyres"></div>
     <FeaturedProductsSection
       productType="tyre"

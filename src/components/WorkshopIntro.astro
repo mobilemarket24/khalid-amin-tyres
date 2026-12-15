@@ -8,8 +8,8 @@ const { branch } = Astro.props;
 const ar = Astro.url.pathname.startsWith("/ar/");
 const content = copy[branch][ar ? "ar" : "en"];
 const message = ar
-  ? `مرحباً، لدي استفسار لورشة ${content.location}. نوع السيارة والموديل والسنة: … الأعراض ومتى تظهر: … ما الفحص المناسب وهل الخدمة متوفرة؟`
-  : `Hello, I have an enquiry for the ${content.location} workshop. Vehicle make, model and year: … Symptoms and when they occur: … Which check is appropriate and is it available?`;
+  ? `مرحباً، أود معرفة سعر فحص زوايا العجلات والموعد المتاح في ورشة ${content.location}. نوع السيارة والموديل والسنة: … الأعراض ومتى تظهر: … ما الفحص المناسب وهل الخدمة متوفرة؟`
+  : `Hello, I would like a wheel alignment quote and appointment at the ${content.location} workshop. Vehicle make, model and year: … Symptoms and when they occur: … Which check is appropriate and is it available?`;
 ---
 
 <section class="bg-[#101117] px-5 py-10 text-white sm:px-8 lg:py-16">
@@ -17,9 +17,10 @@ const message = ar
     <div class="grid overflow-hidden rounded-3xl bg-[#21232d] md:grid-cols-2">
       <div class="p-6 sm:p-10">
         <p class="font-bold text-amber-300">{content.location}</p>
-        <h1 class="mt-4 text-4xl font-black leading-tight lg:text-6xl">{content.heading}</h1>
+        <h1 class="mt-4 text-4xl font-black leading-tight lg:text-6xl">{ar ? (branch==="dubai" ? "ميزان أرضي وضبط زوايا في دبي" : "ميزان أرضي وضبط زوايا في الشارقة") : "Wheel alignment in "+(branch==="dubai"?"Dubai":"Sharjah")}</h1>
         <p class="mt-5 max-w-xl text-lg leading-8">{content.summary}</p>
         <a class="mt-6 inline-block rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950" href={getWhatsAppUrl(branch, message)}>{content.action}</a>
+        <a class="mt-4 block w-fit font-bold underline underline-offset-4" href="#branch-guide">{ar?"السعر وموقع الورشة":"Request a quote & get directions"} ↓</a>
       </div>
       <figure class="flex flex-col">
         <img class="h-56 w-full flex-1 object-cover md:min-h-80" src={`/images/workshop/${branch}.webp`} alt={branch === "dubai" ? (ar ? "يد فني ترتدي قفازاً قرب جنط سيارة" : "A technician’s gloved hand beside a car wheel") : ""} width={branch === "dubai" ? 860 : 960} height={branch === "dubai" ? 690 : 752} />
@@ -35,8 +36,11 @@ const message = ar
     <div class="mt-5 rounded-2xl bg-[#21232d] p-5">
       <h2 class="font-bold">{ar ? "موقع الورشة" : "Workshop location"}</h2>
       <p>{content.address}</p>
-      <a class="mt-2 inline-block text-amber-300 underline" href="#branches">{ar ? "عناوين الفروع وساعات العمل" : "View branches and opening hours"}</a>
+      <a class="mt-2 inline-block text-amber-300 underline" href="#branch-guide">{ar ? "موقع الورشة وساعات العمل" : "Workshop location and hours"}</a>
     </div>
-    <div class="mx-auto mt-8 max-w-lg"><HeroSizeSearchBox defaultBranch={branch} defaultType="tyre" /></div>
+    <details class="mx-auto mt-8 max-w-lg">
+      <summary class="cursor-pointer font-bold text-amber-300">{ar ? "تحتاج إطارات أيضاً؟ ابحث بالمقاس" : "Need tyres too? Search by size"}</summary>
+      <HeroSizeSearchBox defaultBranch={branch} defaultType="tyre" />
+    </details>
   </div>
 </section>

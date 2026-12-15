@@ -170,6 +170,7 @@ const carMakes = [
 <div
   data-hero-size-search
   data-size-pages={homeSizes}
+  data-market-search={Astro.url.pathname.match(/(?:tyres|wheel-balancing|wheel-alignment|rims)-(dubai|sharjah)\/$/)?.[1]}
   data-hero-results-path={tyreResultsPath(isAr)}
   data-hero-brand={selectedBrand || undefined}
   data-hero-prefill={tyrePickerOnly ? "" : undefined}
@@ -623,7 +624,8 @@ const carMakes = [
 
       sendTyre?.addEventListener("click", () => {
         const href = sizeSearchUrl(isArabic, tyreSize(), sizePages, root.getAttribute("data-hero-brand"));
-        if (href) window.location.assign(href);
+        const market=root.getAttribute("data-market-search");
+        if (href) window.location.assign(href+(market && href.includes("/tyres/size/")?"?branch="+market:""));
       });
 
       sendRim?.addEventListener("click", () => {

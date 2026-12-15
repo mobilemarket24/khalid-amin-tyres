@@ -1,5 +1,7 @@
 ---
 import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
+import { branchItems, markets } from "../data/localMarket";
+import { getSizeDirectory } from "../lib/sizeDirectory";
 import { getComparisonGroups } from "../lib/tyreSizes";
 import { compareUrl } from "../utils/tyreComparison";
 import { localizePath } from "../utils/localizedRoutes";
@@ -151,6 +153,9 @@ function renderPrice(product: any) {
   const unit = isTyre ? labels.perTyre : (isRim ? (isArabic ? "للجنط" : "per rim") : (isArabic ? "للوحدة" : "per unit"));
   const setOfFour = isTyre ? setSummary(tyreStock(product), Number(unitPrice), isArabic, formatAed, branch)
     : isRim ? formatAed(Number(unitPrice) * 4) : "";
+  const marketTotal = (key:"dubai"|"sharjah")=>escapeHtml(setSummary(tyreStock(product),Number(unitPrice),isArabic,formatAed,key));
+  const selectable = compactCatalog && isTyre;
+  const setText=selectable?`<span data-total data-all="${escapeHtml(setOfFour)}" data-sharjah="${marketTotal("sharjah")}" data-dubai="${marketTotal("dubai")}">${escapeHtml(setOfFour)}</span>`:escapeHtml(setOfFour);
   const setLabel = isRim && isArabic ? "طقم 4 جنوط" : labels.setOfFour;
 
   return `
@@ -161,7 +166,7 @@ function renderPrice(product: any) {
       </div>
       ${
         setOfFour
-          ? `<p class="mt-0.5 text-xs font-bold text-slate-500">${escapeHtml(setLabel)}: ${escapeHtml(setOfFour)}</p>`
+          ? `<p class="mt-0.5 text-xs font-bold text-slate-500">${escapeHtml(setLabel)}: ${setText}</p>`
           : ""
       }
     </div>
@@ -285,7 +290,7 @@ function renderBranchBlock(product: any, branchId: "dubai" | "sharjah") {
 
   return `
     <a
-      href="${link}"
+      href="${link}" data-shop="${branchId}"
       target="_blank"
       rel="noopener"
       class="flex items-center justify-between gap-3 rounded-xl ${
@@ -330,7 +335,14 @@ function renderCard(product: any) {
     : "";
 
   const comparison = product.product_type === "tyre" && groups.get(product.slug);
-  const productUrl = localizePath(`/products/${encodeURIComponent(product.slug)}/`, isArabic);
+  const scope = branch==="all"?"":"?branch="+branch;
+  const productUrl = localizePath(`/products/${encodeURIComponent(product.slug)}/`, isArabic)+scope;
+  const tag=markets.map(key=>{
+    const state=product.product_type==="tyre" ? tyreStock(product)[key] : branchItems([product],key).length?"listed":null;
+    return state?`data-${key}="${state}"`:"";
+  }).join(" ");
+  const markers=compactCatalog ? `data-local-card="${escapeHtml(product.slug)}" data-dimension="${escapeHtml(byProduct?.get(product.slug) || product.size_display)}" ${tag}` : "";
+  const comparePath=comparison ? compareUrl(isArabic, comparison.size, comparison.count, product.slug) + (branch==="all"?"":"&branch="+branch):"";
   const arabicTypes: Record<string, string> = {
     tyre: "إطار", rim: "جنط", battery: "بطارية", accessory: "إكسسوار", service: "خدمة",
   };
@@ -346,7 +358,7 @@ function renderCard(product: any) {
     : `<span class="text-sm font-black uppercase tracking-[0.12em] text-slate-800">${escapeHtml(brandName || "Khalid Amin Tyres")}</span>`;
 
   return `
-    <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_-20px_rgba(15,23,42,0.45)]">
+    <article ${markers} class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_-20px_rgba(15,23,42,0.45)]">
       <div class="flex items-center justify-between gap-2 px-5 pt-4">
         ${brandVisual}
 
@@ -403,7 +415,7 @@ function renderCard(product: any) {
         ${renderSpecBadges(product)}
 
         ${renderPrice(product)}
-        ${comparison ? `<a data-compare-size href="${escapeHtml(compareUrl(isArabic, comparison.size, comparison.count, product.slug))}"
+        ${comparison ? `<a data-compare-size href="${escapeHtml(comparePath)}"
           class="mt-3 flex min-h-10 items-center justify-center rounded-xl border border-amber-400 bg-amber-50 px-2 text-center text-sm font-bold text-slate-900 hover:bg-amber-100">
           ${isArabic ? "قارن إطارات بهذا المقاس" : "Compare this size"}
         </a>` : ""}
@@ -475,6 +487,7 @@ const visibleProducts = catalogProducts ?? products
   .slice(0, Number(limit || 8));
 
 const groups = visibleProducts.some(p => p.product_type === "tyre") ? await getComparisonGroups() : new Map();
+const byProduct = compactCatalog ? (await getSizeDirectory()).byProduct : undefined;
 const gridHtml = visibleProducts.map(renderCard).join("");
 const hasProducts = visibleProducts.length > 0;
 
@@ -507,3 +520,7 @@ const bodyHtml = hasProducts
     <Fragment set:html={bodyHtml} />
   </div>
 </section>
+
+<style is:global>
+[data-brand-products] [data-local-card][hidden],[data-brand-products] [data-shop][hidden]{display:none!important}
+</style>

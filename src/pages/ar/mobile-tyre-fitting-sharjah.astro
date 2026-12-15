@@ -1,7 +1,9 @@
 ---
+import BranchGuide from "../../components/local/BranchGuide.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import MobileFitting from "../../components/MobileFitting.astro";
 ---
 <BaseLayout image="/images/mobile-tyre-fitting-van-1280.webp" lang="ar" title="تركيب إطارات متنقل في الشارقة | خالد أمين تايرز" description="تركيب الإطارات في موقعك بالشارقة مع سيارة الخدمة المجهزة. أرسل مقاس الإطار والمنطقة عبر واتساب لتأكيد التغطية والتوفر والسعر قبل الحجز.">
-  <main><MobileFitting full branch="sharjah" /></main>
+  <main><MobileFitting full branch="sharjah" /><BranchGuide branch="sharjah" service="mobile-tyre-fitting" />
+    </main>
 </BaseLayout>

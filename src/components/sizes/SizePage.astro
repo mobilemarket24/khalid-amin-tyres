@@ -245,6 +245,8 @@ const faq=[
   const filters=document.querySelector<HTMLElement>(".sizes .filters");
   if (filters) {
     const city=filters.querySelector<HTMLSelectElement>("[data-branch]")!;
+    const fromBranch=new URLSearchParams(location.search).get("branch");
+    if(fromBranch==="dubai"||fromBranch==="sharjah") city.value=fromBranch;
     const sets=filters.querySelector<HTMLInputElement>("[data-sets]")!;
     const cards=document.querySelectorAll<HTMLElement>(".sizes [data-item]");
     const page = filters.closest<HTMLElement>("[data-size-page]")!;
@@ -253,6 +255,11 @@ const faq=[
       page.lang === "ar", document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]")) : null;
     const refresh=()=>{
       const visible = new Set<string>();
+      for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]")){
+        const to=new URL(a.href);
+        if(city.value==="any")to.searchParams.delete("branch");else to.searchParams.set("branch",city.value);
+        a.href=to.href;
+      }
       for (const card of cards) {
         const branches=city.value==="any"?["dubai","sharjah"]:[city.value];
         card.hidden=!branches.some(b=>sets.checked ? card.dataset[b]==="set" : !!card.dataset[b]);
@@ -281,6 +288,11 @@ const faq=[
       document.querySelector<HTMLElement>(".sizes .empty")!.hidden=visible.size>0;
     };
     filters.hidden=false;
+    city.addEventListener("change",()=>{
+      const url=new URL(location.href);
+      if(city.value==="any")url.searchParams.delete("branch");else url.searchParams.set("branch",city.value);
+      history.replaceState(history.state,"",url);
+    });
     filters.addEventListener("change",refresh);
     window.addEventListener("pageshow",refresh);
     refresh();

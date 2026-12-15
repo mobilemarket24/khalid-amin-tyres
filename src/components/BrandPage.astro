@@ -1,12 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SeoPageHero from "./SeoPageHero.astro";
+import BrandSelector from "./local/BrandSelector.astro";
+import { brandMeta, market, markets, branchItems, cash, tyreRange } from "../data/localMarket";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+import { getSizeDirectory } from "../lib/sizeDirectory";
+import { sizePath } from "../utils/sizePages";
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getOptimizedImageUrl } from "../utils/images";
 import FeaturedProductsSection from "./FeaturedProductsSection.astro";
 import LeadCaptureSection from "./LeadCaptureSection.astro";
 import BranchesSection from "./BranchesSection.astro";
-import FAQSection from "./FAQSection.astro";
+import BrandNotes from "./local/BrandNotes.astro";
 import FinalCtaSection from "./FinalCtaSection.astro";
 import BrandContentSection from "./BrandContentSection.astro";
 import { getBrandContent } from "../data/brandContent";
@@ -28,104 +32,113 @@ const arabicGuide = isTyre && isArabic ? arabicTyreGuides[brand.slug] : null;
 const products = await getBrandProducts(category, brand.slug);
 const noindex = products !== null && products.length === 0 && !brandContent && !arabicGuide;
 
-const tyreCopy = isArabic ? {
-  title: `إطارات ${nameAr} في دبي والشارقة | خالد أمين تايرز`,
-  description: `تصفّح مقاسات إطارات ${name} وأسعارها في دبي والشارقة. قارن مواصفات كل إطار وتوفّره في الفرعين واستفسر عن التركيب عبر واتساب.`,
-  heading: `إطارات ${nameAr} في دبي والشارقة`,
-  hero: `اختر مقاس إطار ${name} من القائمة. إذا لم تجد مقاس سيارتك، أرسل صورة جنب الإطار إلى الفرع للاستفسار عن التوفر والسعر.`,
-  badge: `إطارات ${name}`,
-  bullets: ["خيارات حسب المقاس", "مؤشر الحمولة والسرعة", "تركيب وترصيص", "استفسار عبر واتساب"],
-  listing: `مقاسات إطارات ${nameAr}`,
-  subtitle: "افتح بطاقة المقاس للاطّلاع على السعر والمواصفات وحالة التوفر في فرعي دبي والشارقة.",
-  empty: `لا توجد إطارات ${nameAr} مدرجة حالياً. أرسل مقاسك إلى دبي أو الشارقة للاستفسار عن السعر والتوفر.`,
-} : {
-  title: brandContent?.metaTitle ?? `${name} Tyres in Dubai & Sharjah | Khalid Amin Tyres`,
-  description: brandContent?.metaDescription ?? `Buy ${name} tyres in Dubai and Sharjah. Khalid Amin Tyres offers ${name} tyres with fitting, balancing and fast WhatsApp pricing across both branches.`,
-  heading: `${name} Tyres in Dubai & Sharjah`,
-  hero: brandContent?.heroSubtitle ?? `Looking for ${name} tyres? Get pricing, sizes and availability from Khalid Amin Tyres in Dubai and Sharjah.`,
-  badge: `${name} Tyres`,
-  bullets: [`Genuine ${name} tyres`, "All popular sizes", "Fitting & balancing", "Fast WhatsApp pricing"],
-  listing: `Available ${name} tyres`,
-  subtitle: `Browse ${name} tyre options with size, year, origin and vehicle type, then get today's price on WhatsApp from your nearest branch.`,
-  empty: `No ${name} tyres are listed online right now. Message us on WhatsApp for current ${name} stock and pricing.`,
-};
-const rimCopy = isArabic ? {
-  title: `جنوط ${nameAr} في دبي والشارقة | خالد أمين تايرز`,
-  description: `استفسر عن جنوط ${name} في دبي والشارقة. أرسل موديل السيارة وسنتها ومقاس الجنط للتأكد من التوافق والسعر لدى خالد أمين تايرز.`,
-  heading: `جنوط ورنقات ${nameAr}`,
-  hero: `إذا كنت تبحث عن جنوط لسيارة ${nameAr}، أرسل الموديل وسنة الصنع وقطر الجنط المطلوب. يساعدك الفرع على التحقق من توافق العرض وتباعد المسامير والأوفست قبل الطلب.`,
-  badge: `جنوط ${name}`,
-  bullets: ["مقاسات الجنوط", "تباعد المسامير", "التحقّق من التوافق", "استفسار عبر واتساب"],
-  listing: `الجنوط المدرجة لسيارات ${nameAr}`,
-  subtitle: "راجع المقاسات المتاحة، ثم اطلب تأكيد التوافق مع موديل سيارتك من فرع دبي أو الشارقة.",
-  empty: `لا توجد جنوط ${nameAr} مدرجة حالياً. راسل الفرع بالموديل والسنة لمعرفة الخيارات المتاحة.`,
-} : {
-  title: `${name} Rims in Dubai & Sharjah | Khalid Amin Tyres`,
-  description: `Buy ${name} rims and alloy wheels in Dubai and Sharjah, with correct fitment and fast WhatsApp pricing from Khalid Amin Tyres.`,
-  heading: `${name} Rims & Alloy Wheels`,
-  hero: `Looking for rims for your ${name}? Get the correct sizes, fitment support and availability from Khalid Amin Tyres in Dubai and Sharjah.`,
-  badge: `${name} Rims`,
-  bullets: [`Rims that fit your ${name}`, "Alloy wheel sizes", "Fitment support", "Fast WhatsApp pricing"],
-  listing: `Rims & alloy wheels for ${name}`,
-  subtitle: `Browse rim and alloy wheel options suitable for ${name}, then get today's price on WhatsApp from your nearest branch.`,
-  empty: `No ${name} rims are listed online right now. Message us on WhatsApp for current ${name} rim sizes and pricing.`,
-};
-const copy = isTyre ? tyreCopy : rimCopy;
-const productsFirst = isTyre;
-const hasListedTyres = isTyre && Boolean(products?.length);
-const listingTitle = productsFirst && !hasListedTyres
-  ? isArabic ? `استفسر عن إطارات ${nameAr}` : `Enquire about ${name} tyres`
-  : copy.listing;
-const compactIntro = hasListedTyres
-  ? isArabic ? "قارن المقاسات والأسعار والتوفر في الفرعين." : "Compare sizes, prices and availability at both branches."
-  : isArabic ? "استفسر عن المقاس والتوفر لدى أي من الفرعين." : "Ask either branch about sizes and availability.";
-const brandLogo = productsFirst ? products?.find((product) => product.brands?.logo_url)?.brands?.logo_url : undefined;
+const ar=isArabic;
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const titleName=ar?nameAr:name;
+const list=products || [];
+const prefix=ar?"/ar":"";
+const directory=isTyre ? await getSizeDirectory():null;
+const branchRows=markets.map(key=>{
+  const b=market(key,ar);
+  const items=branchItems(list,key);
+  const range=tyreRange(items);
+  const ask=t(
+    "Hello, please check "+name+(isTyre?" tyres":" rims")+" at the "+b.name+" branch. Can you confirm the price and fitting time?",
+    "مرحباً، أود الاستفسار عن "+(isTyre?"إطارات ":"جنوط ")+titleName+" في فرع "+b.name+". كم السعر ومتى يمكن التركيب؟");
+  const slugs=new Set(items.map(p=>p.slug));
+  const full=directory?.visible.flatMap(group=>group.items.filter(p=>slugs.has(p.slug) && p.stock[key]==="set" && p.set!==null)
+    .map(p=>({total:p.set!,model:p.model || p.title,size:group.size,slug:p.slug}))).sort((a,b)=>a.total-b.total)[0];
+  return {...b,range,full,count:items.length,whatsapp:getWhatsAppUrl(key,ask)};
+});
+const visible=[...new Set(markets.flatMap(key=>branchItems(list,key)))];
+
+const brandLogo=list.find(p=>p.brands?.logo_url)?.brands?.logo_url;
+const heading=isTyre?t(name+" Tyres in Dubai & Sharjah","إطارات "+titleName+" في دبي والشارقة"):t(name+" Rims in Dubai & Sharjah","جنوط "+titleName+" في دبي والشارقة");
+const empty=isTyre?t("No tyres listed for this brand. Ask the branch to check your size.","لا توجد إطارات مدرجة لهذه الماركة حالياً. اسأل الفرع عن مقاسك."):
+  t("Ask the branch to check rim sizes for your vehicle.","تواصل مع الفرع للتأكد من مقاس الجنط المناسب لسيارتك.");
+const sizes=new Set<string>(list.map(p=>directory?.byProduct.get(p.slug) || p.size_display || "").filter(Boolean));
+const guides=[...new Set(list.map(p=>directory?.byProduct.get(p.slug)).filter(Boolean))].sort();
+const catalogueUrl=new URL(Astro.url.pathname,Astro.site!).href;
+const abs=(path:string)=>new URL(path,Astro.site!).href;
+const stockRows=list.filter(p=>visible.includes(p));
+const meta=visible.length ? brandMeta(visible,titleName,ar,isTyre) :
+  {title:brandContent?.metaTitle||heading,description:brandContent?.metaDescription||heading+". "+empty};
+const graph=[
+ {"@type":"CollectionPage","@id":catalogueUrl+"#webpage",url:catalogueUrl,name:meta.title,
+  description:meta.description, about:{"@id":catalogueUrl+"#brand"},
+  mentions:branchRows.filter(b=>b.count>0).map(b=>({"@id":abs("/#"+b.city+"-branch")})),
+  breadcrumb:{"@id":catalogueUrl+"#breadcrumb"},...(stockRows.length?{mainEntity:{"@id":catalogueUrl+"#catalogue"}}:{})},
+ {"@type":"Brand","@id":catalogueUrl+"#brand",name,...(titleName!==name?{alternateName:titleName}:{})},
+ {"@type":"BreadcrumbList","@id":catalogueUrl+"#breadcrumb",itemListElement:[
+  {"@type":"ListItem",position:1,name:t("Home","الرئيسية"),item:abs(prefix+"/")},
+  {"@type":"ListItem",position:2,name:heading,item:catalogueUrl}]},
+ ...(stockRows.length?[{"@type":"ItemList","@id":catalogueUrl+"#catalogue",numberOfItems:stockRows.length,
+  itemListElement:stockRows.map((p,i)=>({"@type":"ListItem",position:i+1,name:p.title,url:abs(prefix+"/products/"+encodeURIComponent(p.slug)+"/")}))}]:[])
+];
+const listingTitle=list.length ? t("Browse "+name+(isTyre?" tyres":" rims"),(isTyre?"خيارات إطارات ":"خيارات جنوط ")+titleName) : t("Ask about "+name,"استفسر عن "+titleName);
+const range=tyreRange(visible);
+const intro=range ? (range.min===range.max?cash(range.min,ar):cash(range.min,ar)+t(" to "," إلى ")+cash(range.max,ar))+t(" per tyre · Free fitting and balancing at the branch"," للإطار · تركيب وترصيص مجانيان في الفرع")
+  : isTyre?t("Ask the branch to confirm your size.","اسأل الفرع لتأكيد توفر المقاس."):t("Check diameter, width, offset and bolt pattern before ordering.","تحقّق من القطر والعرض والأوفست وتوزيع المسامير قبل الطلب.");
 ---
-<BaseLayout title={copy.title} description={copy.description} noindex={noindex}>
-  <main>
-    {productsFirst ? (
-      <section data-brand-compact-intro class="border-b border-white/10 bg-[#101019] px-4 pb-4 pt-5 text-white sm:px-8 sm:py-6 lg:px-12">
-        <div class="mx-auto max-w-7xl">
-          {brandLogo && (
-            <img src={getOptimizedImageUrl(brandLogo, 180)} alt={name} width="105" height="33"
-              class="h-[33px] w-[105px] rounded-md bg-white object-contain px-2 py-1.5" />
-          )}
-          <h1 class="mt-2 text-[23px] font-black leading-tight sm:text-4xl">{copy.heading}</h1>
-          <p class="mt-1 text-sm text-slate-300">
-            {compactIntro}
-          </p>
+<BaseLayout title={meta.title} description={meta.description} noindex={noindex}>
+  <script type="application/ld+json" set:html={JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c")} />
+  <main data-local-brand={brand.slug}>
+    <section data-brand-compact-intro class="bg-[#101019] px-4 pb-5 pt-5 text-white sm:px-8 sm:py-6 lg:px-12">
+      <div class="mx-auto max-w-7xl">
+        <nav class="mb-4 flex flex-wrap items-center gap-3 text-sm text-slate-300" aria-label={t("Breadcrumbs","مسار التنقّل")}>
+          <a href={prefix+"/"} class="underline">{t("Home","الرئيسية")}</a><span>/</span>
+          <span aria-current="page">{isTyre?t(name+" tyres","إطارات "+titleName):t(name+" rims","جنوط "+titleName)}</span>
+        </nav>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+          {brandLogo && <img src={getOptimizedImageUrl(brandLogo,180)} alt={name} width="105" height="33" class="h-[38px] w-[112px] rounded-md bg-white object-contain px-2 py-1.5"/>}
+          <h1 class="text-2xl font-black leading-tight sm:text-4xl">{heading}</h1>
         </div>
-      </section>
-    ) : (
-      <SeoPageHero imageKey={isTyre ? "tyres_dubai_hero" : "rims_dubai_hero"} branch="dubai"
-        badge={copy.badge} title={copy.heading} subtitle={copy.hero} bullets={copy.bullets} />
-    )}
-    <FeaturedProductsSection catalogProducts={products ?? []} badge={copy.badge} title={listingTitle}
-      subtitle={copy.subtitle} emptyText={copy.empty} compactCatalog={productsFirst} />
-    {productsFirst && (
+        <p class="mt-3 text-sm text-slate-200 sm:text-base">{intro}</p>
+        {list.length>0 && <BrandSelector rows={branchRows} sizes={[...sizes].sort()} {ar} isTyre={isTyre}/>}
+      </div>
+    </section>
+    <FeaturedProductsSection catalogProducts={list} badge={titleName} title={listingTitle}
+      subtitle={heading} emptyText={empty} compactCatalog />
+    <section class="local-shop">
+      <div>
+        <h2>{t("Where to fit "+name+(isTyre?" tyres":" rims"),"أماكن تركيب "+(isTyre?"إطارات ":"جنوط ")+titleName)}</h2>
+        <div class="outlets">
+          {branchRows.map(b=><article data-market={b.city}>
+            <h3>{isTyre?t(name+" tyres in "+b.name,"إطارات "+titleName+" في "+b.name):t(name+" rims in "+b.name,"جنوط "+titleName+" في "+b.name)}</h3>
+            <p>{b.address}</p><p>{b.hours}</p>
+            {b.range && <p class="amount">{t("Per tyre","للإطار")} · {cash(b.range.min,ar)}{b.range.max!==b.range.min && " – "+cash(b.range.max,ar)}</p>}
+            {isTyre && (b.full ? <a class="quote" href={prefix+"/products/"+b.full.slug+"/?branch="+b.city+"&units=4#order"}>
+              <span>{t("Lowest confirmed set of 4","أقل سعر لطقم متوفر من ٤ إطارات")}</span>
+              <strong><bdi>{b.full.model}</bdi> · <bdi dir="ltr">{b.full.size}</bdi></strong>
+              <span>{cash(b.full.total,ar)} {ar?"←":"→"}</span>
+            </a> : <p class="check">{t("For a set of four, confirm quantity with this branch.","لطلب أربعة إطارات، تأكّد من الكمية مع الفرع.")}</p>)}
+            <div class="contact">
+              <a href={b.whatsapp} target="_blank" rel="noopener noreferrer" data-local-action="whatsapp">{t("WhatsApp","واتساب")} {b.name}</a>
+              <a href={"tel:+"+b.shop.whatsappNumber} data-local-action="call"><bdi dir="ltr">{b.shop.whatsappLocal}</bdi></a>
+            </div>
+            <a class="pin" href={b.shop.mapUrl} target="_blank" rel="noopener noreferrer" data-local-action="directions">{t("Directions","الاتجاهات")} · {b.pin} ↗</a>
+            <div class="more">
+              <a href={b.path(isTyre?"tyres":"rims")}>{t("All brands in ","كل الماركات في ")}{b.name}</a>
+              {isTyre && <a href={b.path("mobile-tyre-fitting")}>{t("Mobile fitting","تركيب متنقل")}</a>}
+              <a href={b.path("wheel-alignment")}>{t("Wheel alignment","ضبط الزوايا")}</a>
+              <a href={b.path("wheel-balancing")}>{t("Balancing","الترصيص")}</a>
+            </div>
+          </article>)}
+        </div>
+        {guides.length>0 && <nav aria-label={t("Compare tyre sizes","مقارنة مقاسات الإطارات")}>
+          <h3>{t("Compare "+name+" sizes with other brands","قارن مقاسات "+titleName+" مع ماركات أخرى")}</h3>
+          <div class="size-links">{guides.map(key=><a data-brand-guide href={sizePath(ar,key!)}><bdi dir="ltr">{key}</bdi></a>)}</div>
+        </nav>}
+      </div>
+    </section>
+    {list.length>0 && <BrandNotes {ar} slug={brand.slug} name={titleName} {isTyre} models={[...new Set<string>(list.map(p=>p.model).filter(Boolean))]} />}
+    {isTyre && (
       <section data-brand-size-finder class="bg-[#101019] px-4 py-7 text-white sm:px-8 lg:px-12">
         <div class="mx-auto max-w-7xl">
           <div class="max-w-xl">
             <HeroSizeSearchBox defaultBranch="dubai" tyrePickerOnly
               brandSlug={brand.slug} brandName={isArabic ? nameAr : name} />
           </div>
-        </div>
-      </section>
-    )}
-    {productsFirst && (
-      <section class="bg-[#151520] px-4 py-7 text-white sm:px-8 lg:px-12">
-        <div class="mx-auto max-w-7xl space-y-3">
-          <h2 class="text-2xl font-black">{isArabic ? "المقاسات والخدمات" : "Sizes and services"}</h2>
-          <p class="max-w-2xl text-slate-300">{hasListedTyres ? copy.hero : compactIntro}</p>
-          {hasListedTyres && <p class="max-w-2xl text-slate-300">{copy.subtitle}</p>}
-          {hasListedTyres && (
-            <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              {copy.bullets.map((bullet) => <li><span aria-hidden="true" class="text-amber-300">✓ </span>{bullet}</li>)}
-            </ul>
-          )}
-          <a href="#branches" class="inline-block font-bold text-amber-300 underline underline-offset-4">
-            {isArabic ? "عناوين الفروع وساعات العمل" : "View branches and opening hours"}
-          </a>
         </div>
       </section>
     )}
@@ -141,7 +154,32 @@ const brandLogo = productsFirst ? products?.find((product) => product.brands?.lo
     )}
     <LeadCaptureSection />
     <BranchesSection />
-    <FAQSection />
+
     <FinalCtaSection />
   </main>
 </BaseLayout>
+
+<style>
+.local-shop{background:#f6f6f4;color:#15191f;padding:clamp(28px,4vw,56px) 5%}
+.local-shop>div{max-width:1240px;margin:auto}
+.local-shop h2,.local-shop h3{font-weight:800;line-height:1.3}
+.local-shop h2{font-size:clamp(1.5rem,3vw,2.2rem)}
+.local-shop h3{font-size:1.2rem;margin-bottom:12px}
+.outlets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:20px 0}
+.outlets article{background:#fff;padding:clamp(18px,3vw,30px);border-radius:16px;border:1px solid #ddd}
+.outlets p{font-size:1rem;line-height:1.6;color:#484d55}
+.outlets .amount{font-weight:700;color:#12171b;margin-top:10px}
+.contact,.more,.size-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.contact{margin:18px 0 12px}
+.outlets a{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.contact a:first-child{background:#ffca36;text-decoration:none;border-radius:10px;padding:12px 16px}
+.more{margin-top:20px;padding-top:16px;border-top:1px solid #ddd;font-size:.89rem}
+.outlets .quote{display:grid;gap:5px;background:#f6f6f4;border-radius:11px;padding:14px;margin-top:14px;text-decoration:none}
+.quote span:first-child{font-size:.84rem;color:#45484a;font-weight:600}.quote span:last-child{color:#805800;text-decoration:underline;text-underline-offset:4px}.check{margin-top:10px}
+.outlets .pin{font-size:.94rem}
+.local-shop nav{margin-top:32px}
+.size-links{gap:8px}
+.size-links a{font-size:.92rem;font-weight:700;background:white;border:1px solid #dadada;border-radius:9px;padding:8px 12px}
+.size-links a:hover{border-color:#8c6300}
+@media(max-width:760px){.outlets{grid-template-columns:1fr}.more{gap:16px}.contact a:first-child{font-size:.93rem}}
+</style>

@@ -1,0 +1,136 @@
+import { business, type BranchKey } from "./business.ts";
+import { tyreStock, type StockSource } from "../utils/tyreStock.ts";
+
+export const markets = ["dubai", "sharjah"] as const;
+export const localServices = ["tyres", "rims", "wheel-alignment", "wheel-balancing", "mobile-tyre-fitting"] as const;
+export type LocalService = (typeof localServices)[number];
+export const serviceNames = {
+  tyres: ["Tyres & fitting","إطارات وتركيب"], rims:["Rims & alloy wheels","جنوط ورنقات"],
+  "wheel-alignment":["Wheel alignment","ميزان أرضي وضبط زوايا"],
+  "wheel-balancing":["Wheel balancing","ترصيص الإطارات"],
+  "mobile-tyre-fitting":["Mobile tyre fitting","تركيب إطارات متنقل"]
+} as const;
+export function market(city:BranchKey, ar:boolean) {
+  const t=(en:string,arabic:string)=>ar?arabic:en;
+  const d=city==="dubai", shop=business.branches[city];
+  const name=d?t("Dubai","دبي"):t("Sharjah","الشارقة");
+  const area=d?t("Al Quoz 1","القوز الصناعية ١"):t("Industrial Area 4","الصناعية ٤");
+  const prefix=ar?"/ar":"";
+  const path=(service:LocalService)=>prefix+"/"+service+"-"+city+"/";
+  const links=localServices.map(k=>({url:path(k),label:serviceNames[k][ar?1:0]}));
+  const other=d?[
+    {url:prefix+"/car-service-dubai/",label:t("Car service & repair","ميكانيكا وصيانة")},
+    {url:prefix+"/car-service-dubai/oil-filter/",label:t("Oil & filter change","تغيير الزيت والفلتر")},
+    {url:prefix+"/car-battery-dubai/",label:t("Car batteries","بطاريات السيارات")}
+  ]:[];
+  return {city,shop,name,area,path,links:[...links,...other],
+    address:t(shop.address,d?"شارع المنارة، القوز الصناعية ١، دبي":"المنطقة الصناعية ٤، الشارقة"),
+    hours:t(d?"Daily 9 AM – 2 AM":"Daily 8 AM – 11:30 PM",d?"يومياً من ٩ صباحاً حتى ٢ بعد منتصف الليل":"يومياً من ٨ صباحاً حتى ١١:٣٠ مساءً"),
+    pin:d?t("Al Faris Al Malaki Tyres Trading LLC","الفارس الملكي لتجارة الإطارات"):t("Khalid Amin Tyres","خالد أمين للإطارات")
+  };
+}
+
+type PageMeta = [string,string,string,string];
+const localCopy:Record<string,PageMeta> = {
+  "/wheel-alignment-sharjah/":[
+    "Wheel Alignment in Sharjah | Industrial Area 4",
+    "Steering off-centre or uneven tyre wear? Ask our Sharjah Industrial Area 4 workshop about wheel alignment prices and the next appointment. Open until 11:30 PM.",
+    "ميزان أرضي وضبط زوايا في الشارقة | الصناعية ٤",
+    "الدركسون مائل أو التآكل على طرف الإطار؟ اسأل فرع الصناعية ٤ بالشارقة عن سعر فحص الزوايا وأقرب موعد. الفرع مفتوح حتى ١١:٣٠ مساءً."
+  ],
+  "/wheel-alignment-dubai/":[
+    "Wheel Alignment in Dubai | Al Quoz 1, Al Manara Street",
+    "Car pulling to one side? Request a wheel alignment check in Al Quoz 1, Dubai. Send your car model for a quote and confirm a time before visiting Al Manara Street.",
+    "ميزان أرضي وضبط زوايا في دبي | القوز ١، شارع المنارة",
+    "السيارة تسحب لجهة؟ اطلب فحص زوايا العجلات في القوز ١ بدبي. أرسل موديل السيارة لمعرفة السعر والموعد المتاح قبل زيارة فرع شارع المنارة."
+  ],
+  "/wheel-balancing-sharjah/":[
+    "Wheel Balancing in Sharjah | Tyre Shop in Industrial Area 4",
+    "Get a wheel balancing quote in Sharjah Industrial Area 4. Tell us where you feel the vibration and how many wheels need checking. Call for a time before visiting.",
+    "ترصيص إطارات في الشارقة | فرع الصناعية ٤",
+    "اطلب سعر ترصيص الإطارات في الصناعية ٤ بالشارقة. اذكر عدد العجلات ومكان الرجّة وهل ظهرت بعد تبديل الإطارات أو إصلاح بنشر، وتأكد من الموعد."
+  ],
+  "/wheel-balancing-dubai/":[
+    "Wheel Balancing in Dubai | Al Quoz 1 Tyre Workshop",
+    "Feel vibration in the steering wheel or seat? Ask the Al Quoz 1 team in Dubai for a wheel balancing quote. Share the wheel size and when the vibration started.",
+    "ترصيص إطارات في دبي | ورشة القوز الصناعية ١",
+    "تحس برجّة في المقود أو المقعد؟ تواصل مع فريق القوز ١ بدبي لمعرفة سعر ترصيص الإطارات. أرسل مقاس الجنط ووقت ظهور الرجّة لتحديد الفحص."
+  ],
+  "/tyres-dubai/":[
+    "Tyre Shop in Dubai | Prices by Brand & Size in Al Quoz 1",
+    "Compare tyre prices by brand and size at our Al Quoz 1 shop on Al Manara Street, Dubai. Check sets of four, free fitting and balancing or request mobile fitting.",
+    "محل إطارات في دبي | أسعار حسب الماركة والمقاس في القوز ١",
+    "قارن أسعار الإطارات حسب الماركة والمقاس في شارع المنارة، القوز ١ بدبي. تحقّق من توفر طقم كامل مع تركيب وترصيص مجانيين في الفرع أو اطلب تركيباً متنقلاً."
+  ],
+  "/tyres-sharjah/":[
+    "Tyre Shop in Sharjah Industrial Area 4 | Prices & Fitting",
+    "Browse tyre brands and prices at Khalid Amin Tyres in Sharjah Industrial Area 4. Check availability by size and call before visiting. Open daily until 11:30 PM.",
+    "محل إطارات في الشارقة | أسعار وتركيب في الصناعية ٤",
+    "تسوّق إطارات خالد أمين في الشارقة حسب الماركة والمقاس. راجع سعر الإطار والطقم وتواصل مع فرع الصناعية ٤ لتأكيد التوفر. نفتح يومياً حتى ١١:٣٠ مساءً."
+  ],
+  "/rims-dubai/":[
+    "Car Rims & Alloy Wheels in Dubai | Al Quoz 1",
+    "Browse rims in Dubai by diameter, bolt pattern and finish. Compare wheel sets and check offset and brake clearance with our Al Quoz 1 team before fitting.",
+    "جنوط ورنقات سيارات في دبي | فرع القوز الصناعية ١",
+    "تصفّح الجنوط في دبي حسب القطر وتوزيع المسامير واللون. قارن أسعار الأطقم وتحقّق مع فرع القوز ١ من الأوفست ومساحة الفرامل قبل التركيب."
+  ],
+  "/rims-sharjah/":[
+    "Alloy Wheels & Car Rims in Sharjah | Industrial Area 4",
+    "Compare alloy wheel sets in Sharjah Industrial Area 4 by photo, size and bolt pattern. Send the vehicle year and trim to check the price and fit before visiting.",
+    "جنوط ألمنيوم ورنقات في الشارقة | الصناعية ٤",
+    "قارن أطقم الجنوط المتوفرة في الصناعية ٤ بالشارقة بالصور والمقاس وتوزيع المسامير. أرسل سنة السيارة وفئتها للتأكد من السعر والتوافق قبل الزيارة."
+  ],
+  "/mobile-tyre-fitting-dubai/":[
+    "Mobile Tyre Fitting in Dubai | On-site Installation",
+    "Request tyre fitting at your Dubai location from our Al Quoz team. Share your area, tyre size and parking access to confirm the mobile fee, stock and arrival time.",
+    "تركيب إطارات متنقل في دبي | تبديل التواير في موقعك",
+    "اطلب سيارة تركيب الإطارات من فرع القوز إلى موقعك في دبي. أرسل المنطقة والمقاس ومعلومات دخول الموقف لتأكيد التوفر ورسوم الزيارة وموعد الوصول."
+  ],
+  "/mobile-tyre-fitting-sharjah/":[
+    "Mobile Tyre Fitting in Sharjah | Request a Visit",
+    "Need tyres fitted at home or work in Sharjah? Send the tyre size, quantity and location to our Industrial Area 4 team for coverage, pricing and a time slot.",
+    "تركيب إطارات متنقل في الشارقة | اطلب زيارة لموقعك",
+    "تحتاج تبديل الإطارات في المنزل أو العمل بالشارقة؟ أرسل المقاس والعدد والموقع لفريق الصناعية ٤ لتأكيد التغطية والتكلفة وأقرب موعد للتركيب."
+  ]
+};
+export function marketMeta(path:string,ar:boolean){
+  const row=localCopy[path];
+  return row ? {title:row[ar?2:0],description:row[ar?3:1]} : null;
+}
+
+type Listing=StockSource & {
+  slug:string; title:string; product_type:string; model?:string|null; size_display?:string|null;
+  price_visible?:boolean; price?:number|string|null; price_aed?:number|string|null;
+  brands?:{slug:string;name:string}|null;
+};
+export function branchItems<T extends Listing>(items:T[],key:BranchKey){
+  return items.filter(p=>p.product_type==="tyre" ? !!tyreStock(p)[key] :
+    p.product_branch_availability?.some(r=>r.branch_id===key && ["in_stock","limited","order_only"].includes(r.availability_status)));
+}
+export function tyreRange(rows:Listing[]){
+  const values=rows.flatMap(p=>{
+    const fils=Math.round(Number(p.price??p.price_aed)*100);
+    return p.product_type==="tyre" && p.price_visible!==false && Number.isSafeInteger(fils) && fils>0 ? [fils/100]:[];
+  });
+  return values.length ? {min:Math.min(...values),max:Math.max(...values)} : undefined;
+}
+export function cash(n:number,ar:boolean){
+  const v=n.toLocaleString("en-AE",{maximumFractionDigits:2});
+  return ar?v+" د.إ":"AED "+v;
+}
+export function brandMeta(rows:Listing[],name:string,ar:boolean,tyre:boolean) {
+  const t=(en:string,arabic:string)=>ar?arabic:en;
+  const range=tyreRange(rows);
+  const options=[...new Set(rows.map(p=>p.model?.trim()).filter(Boolean))].slice(0,2);
+  const models=options.join(t(" and "," و")).length>38?options[0]:options.join(t(" and "," و"));
+  const title=tyre?t(name+" Tyres in Dubai & Sharjah", "إطارات "+name+" في دبي والشارقة"):t(name+" Rims in Dubai & Sharjah","جنوط "+name+" في دبي والشارقة");
+  const suffix=range ? t((range.min===range.max?" | ":" from ")+cash(range.min,false),(range.min===range.max?" | ":" من ")+cash(range.min,true)):t(" | Fitment & Prices"," | المقاسات والأسعار");
+  const description=tyre ? t(
+    "Check "+name+" tyres"+(models?" including "+models:"")+" in Al Quoz 1, Dubai and Sharjah Industrial Area 4. Compare sizes, prices and fitting.",
+    "تصفّح مقاسات إطارات "+name+(models?" مثل "+models:"")+" في القوز ١ بدبي والصناعية ٤ بالشارقة. قارن الأسعار وأكّد التوفر والتركيب مع الفرع."
+  ) : t(
+    "Compare "+name+" wheel sizes in Al Quoz 1, Dubai and Sharjah Industrial Area 4. Check bolt pattern, offset and clearance with the branch before ordering.",
+    "قارن مقاسات جنوط "+name+" في القوز ١ بدبي والصناعية ٤ بالشارقة. تأكّد من توزيع المسامير والأوفست والمساحة حول الفرامل مع الفرع قبل الطلب."
+  );
+  return {title:title+suffix,description};
+}

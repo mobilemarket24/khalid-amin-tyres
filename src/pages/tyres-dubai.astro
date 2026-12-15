@@ -1,5 +1,6 @@
 ---
 import MobileFitting from "../components/MobileFitting.astro";
+import BranchGuide from "../components/local/BranchGuide.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SeoPageHero from "../components/SeoPageHero.astro";
 import FeaturedProductsSection from "../components/FeaturedProductsSection.astro";
@@ -23,7 +24,7 @@ const localContent = getLocalContent("dubai", "tyres");
     <SeoPageHero
       imageKey="tyres_dubai_hero"
       badge="Tyres Dubai"
-      title="Compare tyre prices in Dubai"
+      title="Tyre shop in Al Quoz 1, Dubai"
       subtitle="Start with the size on your tyre. Compare models from our Al Quoz branch and check the listed price for one tyre or a set of four."
       branch="dubai"
       showTyreLinks
@@ -35,6 +36,7 @@ const localContent = getLocalContent("dubai", "tyres");
       ]}
     />
 
+    <BranchGuide branch="dubai" service="tyres" />
     <div id="branch-tyres"></div>
     <FeaturedProductsSection
       productType="tyre"

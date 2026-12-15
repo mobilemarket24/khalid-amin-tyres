@@ -1,4 +1,8 @@
 export const arabicBrandNames: Record<string, string> = {
+  armstrong:"أرمسترونغ", arroyo:"أرويو", fullrun:"فول رن", giti:"جيتي", hankook:"هانكوك",
+  landspider:"لاند سبايدر", laufenn:"لاوفن", marshal:"مارشال", nankang:"نانكانغ",
+  neolin:"نيولين", otani:"أوتاني", roadstone:"رودستون", roadx:"رود إكس",
+  sailun:"سايلون", toyo:"تويو", vredestein:"فريدشتاين",
   aeolus: "أيولس", bfgoodrich: "بي إف جودريتش", bridgestone: "بريدجستون",
   continental: "كونتيننتال", cooper: "كوبر", davanti: "دافانتي", dunlop: "دنلوب",
   falken: "فالكن", goodyear: "جوديير", kumho: "كومهو", michelin: "ميشلان",

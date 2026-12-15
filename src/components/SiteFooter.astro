@@ -133,9 +133,9 @@ const text = isAr
       dubaiTitleKey: "footer_dubai_branch_title",
       dubaiTitleFallback: "Dubai Branch",
       sharjahAddressKey: "footer_sharjah_address",
-      sharjahAddressFallback: "Industrial Area 4 - Industrial Area - Sharjah",
+      sharjahAddressFallback: business.branches.sharjah.address,
       dubaiAddressKey: "footer_dubai_address",
-      dubaiAddressFallback: "Al Manara St - Al Qouz Ind.first - Al Quoz 1 - Dubai",
+      dubaiAddressFallback: business.branches.dubai.address,
       dubaiHoursKey: "footer_dubai_hours",
       dubaiHoursFallback: "9:00 AM - 2:00 AM",
       addressLabelKey: "footer_address_label",
@@ -327,6 +327,7 @@ const dubaiMessage = isAr
                   <DynamicSiteText
                     textKey={text.sharjahAddressKey}
                     fallback={text.sharjahAddressFallback}
+                    replacedCopy="Industrial Area 4 - Industrial Area - Sharjah"
                     as="p"
                     class="mt-1 text-sm font-semibold leading-6 text-slate-300"
                   />
@@ -380,6 +381,7 @@ const dubaiMessage = isAr
                   <DynamicSiteText
                     textKey={text.dubaiAddressKey}
                     fallback={text.dubaiAddressFallback}
+                    replacedCopy="Al Manara St - Al Qouz Ind.first - Al Quoz 1 - Dubai"
                     as="p"
                     class="mt-1 text-sm font-semibold leading-6 text-slate-300"
                   />

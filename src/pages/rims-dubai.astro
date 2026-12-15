@@ -1,4 +1,5 @@
 ---
+import BranchGuide from "../components/local/BranchGuide.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import RimCollection from "../components/RimCollection.astro";
 import LeadCaptureSection from "../components/LeadCaptureSection.astro";
@@ -12,14 +13,15 @@ const localContent = getLocalContent("dubai", "rims");
 ---
 
 <BaseLayout
-  title="Rims Dubai | Buy Alloy Wheels & Car Rims in Dubai UAE | Khalid Amin Tyres"
-  description="Buy car rims and alloy wheels in Dubai with fast WhatsApp pricing. Khalid Amin Tyres offers premium rims, fitting support and wheel services in Dubai and Sharjah."
+  title="Rims Dubai | Alloy Wheels & Car Rims | Khalid Amin Tyres"
+  description="Shop rims and alloy wheels in Dubai with fitment support from Khalid Amin Tyres. Contact us on WhatsApp for availability."
   metaTitleKey="meta_rims_dubai_title"
   metaDescriptionKey="meta_rims_dubai_description"
 >
   <main>
     <RimCollection branch="dubai" heading="Rims &amp; Alloy Wheels in Dubai" />
 
+    <BranchGuide branch="dubai" service="rims" />
     {localContent && <LocalContentSection content={localContent} />}
 
     <LeadCaptureSection defaultBranch="dubai" defaultType="rim" />

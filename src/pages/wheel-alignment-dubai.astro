@@ -1,4 +1,5 @@
 ---
+import BranchGuide from "../components/local/BranchGuide.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WorkshopIntro from "../components/WorkshopIntro.astro";
 import LeadCaptureSection from "../components/LeadCaptureSection.astro";
@@ -13,11 +14,12 @@ const localContent = getLocalContent("dubai", "alignment");
 
 <BaseLayout
   title="Wheel Alignment in Dubai | Khalid Amin Tyres"
-  description="Wheel alignment service in Dubai. Khalid Amin Tyres offers tyre fitting, wheel balancing and alignment support in Dubai and Sharjah."
+  description="Wheel alignment support in Dubai from Khalid Amin Tyres. Improve tyre life, steering feel and vehicle stability."
 >
   <main>
     <WorkshopIntro branch="dubai" />
 
+    <BranchGuide branch="dubai" service="wheel-alignment" />
     {localContent && <LocalContentSection content={localContent} />}
 
     <LeadCaptureSection defaultBranch="dubai" defaultType="service" />

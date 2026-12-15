@@ -91,7 +91,7 @@ const branches = isArabic
         directionsLabelKey: "branch_dubai_directions_label",
         fallbackName: "Dubai Branch",
         fallbackArea: "Al Quoz 1 - Dubai",
-        fallbackAddress: "Al Manara St - Al Qouz Ind.first - Al Quoz 1 - Dubai",
+        fallbackAddress: business.branches.dubai.address,
         fallbackHoursLabel: "Working Hours",
         fallbackHours: "9:00 AM - 2:00 AM",
         fallbackWhatsappLabel: "WhatsApp Dubai",
@@ -114,7 +114,7 @@ const branches = isArabic
         directionsLabelKey: "branch_sharjah_directions_label",
         fallbackName: "Sharjah Branch",
         fallbackArea: "Industrial Area 4 - Sharjah",
-        fallbackAddress: "Industrial Area 4 - Industrial Area - Sharjah",
+        fallbackAddress: business.branches.sharjah.address,
         fallbackHoursLabel: "Working Hours",
         fallbackHours: business.branches.sharjah.hours,
         fallbackWhatsappLabel: "WhatsApp Sharjah",
@@ -220,6 +220,7 @@ const branches = isArabic
 
                 <DynamicSiteText
                   textKey={branch.addressKey}
+                  replacedCopy={branch.branchKey==="dubai"?"Al Manara St - Al Qouz Ind.first - Al Quoz 1 - Dubai":"Industrial Area 4 - Industrial Area - Sharjah"}
                   fallback={branch.fallbackAddress}
                   as="p"
                   class="mt-2 text-sm font-semibold leading-7 text-slate-300"

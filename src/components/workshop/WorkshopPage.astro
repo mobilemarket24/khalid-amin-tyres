@@ -80,6 +80,8 @@ const schema = {
       <img src={business.images.dubaiNight} alt={t("Dubai branch at night","واجهة فرع دبي ليلاً")} width="600" height="330" loading="lazy"/>
       <div><h3>{t("Visit us in Al Quoz 1","تفضل بزيارتنا في القوز ١")}</h3>
       <p>{t("Al Manara Street, Al Quoz Industrial Area 1, Dubai","شارع المنارة، القوز الصناعية ١، دبي")}</p>
+      <p>{t("Daily 9 AM – 2 AM · Google Maps lists Al Faris Al Malaki Tyres Trading LLC","يومياً من ٩ صباحاً حتى ٢ بعد منتصف الليل · الفارس الملكي لتجارة الإطارات على خرائط Google")}</p>
+      <p><a href={(ar?"/ar":"")+"/tyres-dubai/#branch-guide"}>{t("Tyres & wheel services in Al Quoz","خدمات الإطارات والجنوط في القوز")}</a></p>
       <div class="actions"><a href={"tel:+"+branch.whatsappNumber}><bdi dir="ltr">{branch.whatsappLocal}</bdi></a>
       <a target="_blank" rel="noopener noreferrer" href={branch.mapUrl}>{t("Get directions ↗","الاتجاهات ↖")}</a></div></div>
     </div>

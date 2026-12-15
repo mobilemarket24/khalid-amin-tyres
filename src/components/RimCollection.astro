@@ -7,7 +7,7 @@ import { rimHighlights, rimHighlight } from "../lib/rimCollection";
 
 type Branch = "dubai" | "sharjah";
 const { branch, heading } = Astro.props as { branch: Branch | "all"; heading: string };
-const catalogFirst = branch === "sharjah";
+const catalogFirst = branch !== "all";
 const FilterFrame = catalogFirst ? "details" : "div";
 const ar = Astro.url.pathname.startsWith("/ar/");
 const tr = (en: string, arabic: string) => ar ? arabic : en;
@@ -30,7 +30,7 @@ const items = paths.map(({ props }) => props.product).filter(p => p.product_type
   const priority = rimHighlights.indexOf(p.slug);
   return { p, highlight, tags, pic, amount, maker, pcd, finish, priority: priority < 0 ? 1000 : priority, diameter: String(p.rim_diameter || "") };
 }).filter(x => x.tags.length).sort((a,b) => a.priority - b.priority || (a.p.sort_order ?? Infinity) - (b.p.sort_order ?? Infinity) || a.p.slug.localeCompare(b.p.slug));
-if (catalogFirst) {
+if (branch === "sharjah") {
   const stockRank = (p: any) => ({in_stock: 0, limited: 1, order_only: 2})[(p.product_branch_availability || []).find((a: any) => a.branch_id === "sharjah")?.availability_status as "in_stock" | "limited" | "order_only"] ?? 3;
   items.sort((a, b) => stockRank(a.p) - stockRank(b.p));
 }
@@ -51,9 +51,9 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
 <section class:list={["hero", { "catalog-first": catalogFirst }]}>
   <img src={getOptimizedImageUrl(hero,1600,78)} srcset={getOptimizedImageSrcSet(hero,[480,768,1200,1600],78)} sizes="100vw" width="1536" height="1024" alt="" fetchpriority="high" />
   <div class="wrap">
-    <p class="eyebrow">{catalogFirst ? tr("SHARJAH · INDUSTRIAL AREA 4", "الشارقة · الصناعية 4") : heading}</p>
+    <p class="eyebrow">{branch==="dubai" ? tr("DUBAI · AL QUOZ 1","دبي · القوز ١") : catalogFirst ? tr("SHARJAH · INDUSTRIAL AREA 4", "الشارقة · الصناعية 4") : heading}</p>
     <h1>{catalogFirst ? heading : <><span class="sr-only">{heading}: </span>{tr("BUILT TO", "جنوط تغيّر")}<br />{tr("STAND OUT.", "إطلالة سيارتك")}</>}</h1>
-    <p class="intro">{catalogFirst ? tr("Compare wheel designs, sizes and prices from our Industrial Area 4 branch.", "قارن تصاميم الجنوط والمقاسات والأسعار لدى فرعنا في الصناعية 4.") : tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
+    <p class="intro">{branch==="dubai" ? tr("Compare alloy wheels by size and bolt pattern. Check fitment on Al Manara Street in Al Quoz 1.","قارن الجنوط حسب المقاس وتوزيع المسامير وتحقّق من التوافق في شارع المنارة بالقوز ١.") : catalogFirst ? tr("Compare wheel designs, sizes and prices from our Industrial Area 4 branch.", "قارن تصاميم الجنوط والمقاسات والأسعار لدى فرعنا في الصناعية 4.") : tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
     <a class="button primary" href="#rim-catalog">{tr("Browse the wheels", "تصفّح الجنوط")} <span aria-hidden="true">↓</span></a>
   </div>
   <span class="heroTag">{tr("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي")}</span>

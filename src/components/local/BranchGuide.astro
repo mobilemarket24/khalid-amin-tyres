@@ -1,0 +1,120 @@
+---
+import { market, serviceNames, type LocalService } from "../../data/localMarket";
+import type { BranchKey } from "../../data/business";
+import { getWhatsAppUrl } from "../../utils/whatsapp";
+import { getBrandsByCategory } from "../../lib/brands";
+import { getProductDetailPaths } from "../../lib/productDetailPaths";
+import { branchItems, tyreRange, cash } from "../../data/localMarket";
+import { arabicBrandNames } from "../../data/brandArabic";
+interface Props { branch:BranchKey; service:LocalService }
+const {branch,service}=Astro.props;
+const ar=Astro.url.pathname.startsWith("/ar/");
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const here=market(branch,ar);
+const other=market(branch==="dubai"?"sharjah":"dubai",ar);
+const tyre=service==="tyres";
+const category=tyre?"tyre":"rim";
+const directory=tyre || service==="rims";
+const rows=directory?branchItems((await getProductDetailPaths()).map(r=>r.props.product).filter(p=>p.product_type===category),branch):[];
+const brands=directory?(await getBrandsByCategory(category)).flatMap(brand=>{
+  const items=rows.filter(p=>p.brands?.slug===brand.slug);
+  if(!items.length)return [];
+  const range=tyreRange(items);
+  const name=ar && arabicBrandNames[brand.slug]||brand.name;
+  const hint=range?(range.min===range.max?"":t("From ","من "))+cash(range.min,ar):
+    [...new Set(items.map(p=>p.size_display).filter(Boolean))].slice(0,2).join(" · ");
+  return [{name,hint,url:(ar?"/ar/":"/")+service+"/"+brand.slug+"/",count:items.length}];
+}).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)):[];
+const label=serviceNames[service][ar?1:0];
+const instructions={
+  tyres:t("Send the tyre size and quantity. For different front and rear sizes, send both codes so the branch can price the correct combination.","أرسل المقاس والعدد. إذا اختلف مقاس الأمام والخلف، أرسل المقاسين لتسعير التركيبة المناسبة لسيارتك."),
+  rims:t("Send your vehicle year, trim and wheel size. Ask the team to check the bolt pattern, offset and brake clearance before fitting.","أرسل سنة السيارة وفئتها ومقاس الجنط. اطلب من الفريق مراجعة توزيع المسامير والأوفست ومساحة الفرامل قبل التركيب."),
+  "wheel-alignment":t("Tell us if the car pulls, the steering wheel sits off-centre, or one edge of the tyre wears faster. Mention any recent suspension work. Ask for the inspection price and what adjustments it covers.","اذكر إذا كانت السيارة تسحب إلى جهة، أو المقود مائلاً، أو التآكل على طرف الإطار. أخبرنا عن أي عمل حديث في نظام التعليق واسأل عن سعر الفحص وما يشمله من ضبط."),
+  "wheel-balancing":t("Tell us if you feel vibration through the seat or steering wheel and when it began. Include the rim diameter and mention any recent tyre replacement or puncture repair.","اذكر هل تشعر بالرجّة في المقعد أو المقود ومتى بدأت. أرسل قطر الجنط واذكر إذا بدّلت إطاراً أو أصلحت بنشراً مؤخراً."),
+  "mobile-tyre-fitting":t("Send a location pin and tyre size. For covered parking, include the height limit and access details. Ask for the call-out fee and arrival time. The hours shown are for the shop.","أرسل الموقع ومقاس الإطار. للمواقف المغطاة اذكر الارتفاع المسموح وطريقة الدخول. اسأل عن رسوم الزيارة وموعد الوصول. أوقات الدوام تخص الفرع.")
+};
+const request=t("Hi, I need a quote for "+label.toLowerCase()+" in "+here.name+". Can you confirm the price and next available time?","مرحباً، أود الاستفسار عن "+label+" في "+here.name+". كم التكلفة وما أقرب موعد؟");
+const mainTitle=tyre?t("Tyre brands in ","ماركات الإطارات في "):t("Rim brands in ","ماركات الجنوط في ");
+const direction=ar?"←":"→";
+const listUrl=new URL(Astro.url.pathname,Astro.site!).href;
+const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"#brands",name:mainTitle+here.name,numberOfItems:brands.length,
+ itemListElement:brands.map((b,i)=>({"@type":"ListItem",position:i+1,name:b.name,url:new URL(b.url,Astro.site!).href}))};
+---
+<section class="branch-guide" id="branch-guide" data-market={branch} aria-label={label+" · "+here.name}>
+  <div class="column">
+    {brands.length>0 && <div class="makers" id="branch-brands">
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")}/>
+      <div class="head">
+        <div>
+          <p class="over">{here.area} · {here.name}</p>
+          <h2>{mainTitle}{here.name}</h2>
+        </div>
+        {tyre && <a class="jump" href={(ar?"/ar":"")+"/tyres/size/"}>{t("Search by size","البحث بالمقاس")} {direction}</a>}
+      </div>
+      <p>{tyre?t("Prices are per tyre. Select a brand to check your size at this branch.","الأسعار للإطار الواحد. اختر الماركة لمعرفة توفر مقاسك في هذا الفرع."):
+        t("Compare the listed wheel sizes. Confirm fitment for your exact vehicle.","قارن مقاسات الجنوط وتأكّد من توافقها مع فئة سيارتك.")}</p>
+      {[brands.slice(0,8),brands.slice(8)].map((part,i)=>{
+        const Box=i?"details":"div";
+        return part.length>0 && <Box>
+          {i===1 && <summary>{t("More brands","ماركات أخرى")} ({part.length})</summary>}
+          <div class="gridlinks">
+            {part.map(b=><a href={b.url+"#"+branch} data-market-brand>
+              <span><strong><bdi>{b.name}</bdi></strong><small><bdi>{b.hint}</bdi></small></span>
+              <span aria-hidden="true">{direction}</span>
+            </a>)}
+          </div>
+        </Box>
+      })}
+    </div>}
+    <div class="plan">
+      <div>
+        <p class="over">{t("Plan your visit","قبل الزيارة")} · {here.name}</p>
+        <h2>{service==="mobile-tyre-fitting"?t("Before dispatch","قبل إرسال السيارة"):t("What to send for a quote","معلومات لطلب السعر")}</h2>
+        <p class="prompt">{instructions[service]}</p>
+        <a class="chat" data-local-action="whatsapp" href={getWhatsAppUrl(branch,request)} target="_blank" rel="noopener noreferrer">{t("Ask ","واتساب ")}{here.name}{t(" on WhatsApp","")} ↗</a>
+      </div>
+      <aside>
+        <h3>{here.area} · {here.name}</h3>
+        <address>{here.address}</address>
+        <p class="hours">{here.hours}</p>
+        <div class="links"><a href={"tel:+"+here.shop.whatsappNumber} data-local-action="call"><bdi dir="ltr">{here.shop.whatsappLocal}</bdi></a>
+          <a href={here.shop.mapUrl} target="_blank" rel="noopener noreferrer" data-local-action="directions">{t("Get directions","الاتجاهات")} ↗</a></div>
+        <small>{t("On Google Maps","على خرائط Google")} · {here.pin}</small>
+      </aside>
+    </div>
+    <nav aria-label={t("Related services in ","خدمات أخرى في ")+here.name}>
+      {here.links.filter(l=>l.url!==here.path(service)).map(l=><a href={l.url}>{l.label}</a>)}
+      <a class="switch" href={other.path(service)}>{label} {t("in ","في ")}{other.name} {direction}</a>
+    </nav>
+  </div>
+</section>
+<style>
+.branch-guide{background:#f6f6f4;color:#13161b;padding:clamp(25px,4vw,58px) 5%;scroll-margin-top:96px}
+.column{max-width:1216px;margin:auto}
+.makers{margin-block-end:32px;scroll-margin-top:96px}
+.over{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.8rem;color:#745100}
+:global([dir=rtl]) .over{letter-spacing:normal}
+h2{font-size:clamp(1.55rem,2.9vw,2.2rem);font-weight:850;line-height:1.25;margin:6px 0 10px}
+.head,.links,nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.head{justify-content:space-between}
+.jump,.links a,nav a,summary{font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:9px 0}
+.makers>p,.prompt,address{font-size:1rem;color:#454a50;line-height:1.65;font-style:normal}
+.gridlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:18px 0 6px}
+.gridlinks a{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border:1px solid #dedfdf;border-radius:13px;background:white;gap:6px;font-weight:700}
+.gridlinks a:hover{border-color:#b18500;box-shadow:0 2px 8px #0001}
+.gridlinks small,aside small{display:block;font-weight:500;color:#53565a;margin-top:4px;font-size:.86rem}
+.gridlinks strong{overflow-wrap:anywhere}
+summary{cursor:pointer;width:fit-content}
+.plan{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(20px,4vw,52px);align-items:center;border-top:1px solid #d8d9da;padding-top:26px}
+.plan:first-child{border-top:0;padding-top:0}
+.chat{display:inline-block;border-radius:10px;background:#ffca33;color:#111;padding:12px 20px;margin-top:19px;font-weight:800}
+.chat:hover{background:#ffd768}
+aside{padding:22px 26px;border-radius:16px;background:white;border:1px solid #dedfdf}
+aside h3{font-weight:800;font-size:1.25rem}
+address{margin:5px 0}
+.hours{font-weight:650;font-size:.95rem}
+.links{margin:6px 0}
+nav{margin-top:24px;border-top:1px solid #d8d9da;padding-top:14px;gap:4px 22px;font-size:.91rem}
+.switch{color:#795500}
+@media(max-width:740px){.plan{grid-template-columns:1fr}.gridlinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.gridlinks a{padding:11px 10px;font-size:.93rem}.gridlinks small{font-size:.8rem}aside{padding:18px}.head{gap:0}.jump{padding-top:0}.links{gap:2px 14px}}
+</style>
