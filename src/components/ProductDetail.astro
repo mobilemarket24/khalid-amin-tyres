@@ -14,7 +14,7 @@ import BranchesSection from "./BranchesSection.astro";
 import FinalCtaSection from "./FinalCtaSection.astro";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
 import { wheelStock } from "../utils/wheelStock";
-import { wheel24For, wheel24Variants, wheel24Detail, wheel24Collection } from "../data/wheels24";
+import { rimStyleName, wheel24For, wheel24Variants, wheel24Detail, wheel24Collection } from "../data/wheels24";
 import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { arabicModelParagraph, arabicProductValue, arabicWarranty } from "../utils/productArabic";
 
@@ -61,12 +61,13 @@ const wheelGroupId = wheelFinishes.length > 1 ? wheelProductUrl(wheelFinishes[0]
 
 // --- normalize fields (schema has some duplicate/legacy columns) ---
 const brand = product.brands || null;
-const brandName = brand?.name || "";
+const groupedByStyle = !!wheel24 && wheel24.style===brand?.name;
+const brandName = groupedByStyle ? rimStyleName(wheel24!.style,ar) : brand?.name || "";
 
 // اگر عنوان محصول خودش با نام برند شروع شده، برند را دوباره جلویش نگذار.
 const titleHasBrand =
   brandName && product.title.toLowerCase().startsWith(brandName.toLowerCase());
-const fullName = !brandName || titleHasBrand ? product.title : `${brandName} ${product.title}`;
+const fullName = groupedByStyle || !brandName || titleHasBrand ? product.title : `${brandName} ${product.title}`;
 
 const images = (product.product_images || [])
   .slice()
@@ -133,7 +134,7 @@ const specs = (
   isRim
     ? [
         ["Size", product.size_display],
-        ["Brand", brandName],
+        [groupedByStyle ? "Design" : "Brand", brandName],
         ["Model", product.model],
         ["Diameter", product.rim_diameter ? `${product.rim_diameter}"` : ""],
         ["Width", product.rim_width ? `${product.rim_width}"` : ""],
@@ -198,7 +199,7 @@ function whatsAppUrl(branchId: keyof typeof branchMeta) {
       "Hi, I need price and availability for this product:",
     product.title,
     product.size_display ? `Size: ${product.size_display}` : "",
-    brandName ? `Brand: ${brandName}` : "",
+    brandName && !groupedByStyle ? `Brand: ${brandName}` : "",
     year ? `Year: ${year}` : "",
     `Branch: ${meta.label}`,
     `Page: ${SITE_URL}/products/${product.slug}/`,
@@ -302,7 +303,7 @@ const productSchema = {
     ].map(([name, value]) => ({"@type":"PropertyValue", name, value})),
   } : {}),
   category: typeLabel,
-  brand: brandName ? { "@type": "Brand", name: brandName } : undefined,
+  brand: brandName && !groupedByStyle ? { "@type": "Brand", name: brandName } : undefined,
   offers: {
     "@type": "Offer",
     url: canonical,
@@ -411,7 +412,7 @@ const breadcrumbSchema = {
         <div class:list={["relative overflow-hidden rounded-[2rem] border border-white/10", wheel24 ? "bg-[#101215]" : "bg-white p-6", isTyre && "pt-16"]}>
           {isTyre && (
             <div data-tyre-photo-badge class="absolute start-4 top-4 z-10 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 shadow-sm">
-              {brand?.logo_url ? (
+              {brand?.logo_url && !groupedByStyle ? (
                 <img
                   src={getOptimizedImageUrl(brand.logo_url, 200, 80)}
                   alt={brandName}
@@ -485,7 +486,7 @@ const breadcrumbSchema = {
       <!-- INFO -->
       <div class="flex min-w-0 flex-col">
         {!isTyre && <div class="flex items-center gap-3">
-          {brand?.logo_url ? (
+          {brand?.logo_url && !groupedByStyle ? (
             <img
               src={getOptimizedImageUrl(brand.logo_url, 200, 80)}
               alt={brandName}
@@ -586,7 +587,7 @@ const breadcrumbSchema = {
 
         {isFourRimSet && <dl class="mt-5 grid grid-cols-2 gap-2">
           {specs.filter(([label]) => ["Size", "PCD", "Offset", "Center Bore", "Finish"].includes(label)).map(([label, value]) =>
-            <div class="rounded-lg border border-white/15 bg-white/5 px-3 py-2"><dt class="text-xs text-slate-300">{ar ? specLabels[label] : label}</dt><dd class="font-bold"><bdi>{ar ? arabicProductValue(value) : value}</bdi></dd></div>
+            <div class="rounded-lg border border-white/15 bg-white/5 px-3 py-2"><dt class="text-xs text-slate-300">{ar ? (label==="Design" ? "التصميم" : specLabels[label]) : label}</dt><dd class="font-bold"><bdi>{ar ? arabicProductValue(value) : value}</bdi></dd></div>
           )}
           {isMethod1056Set && product.sku && <div class="rounded-lg border border-white/15 bg-white/5 px-3 py-2"><dt class="text-xs text-slate-300">{copy("Shop code","رمز المتجر")}</dt><dd class="font-bold"><bdi>{product.sku}</bdi></dd></div>}
         </dl>}
@@ -682,7 +683,7 @@ const breadcrumbSchema = {
             <dl class="mt-4 divide-y divide-white/10">
               {specs.map(([label, value]) => (
                 <div class="flex items-center justify-between gap-4 py-3">
-                  <dt class="text-xs font-black uppercase tracking-wide text-slate-500">{ar ? specLabels[label] : label}</dt>
+                  <dt class="text-xs font-black uppercase tracking-wide text-slate-500">{ar ? (label==="Design" ? "التصميم" : specLabels[label]) : label}</dt>
                   <dd class="text-sm font-bold text-slate-200"><bdi>{ar ? arabicProductValue(value) : value}</bdi></dd>
                 </div>
               ))}

@@ -36,3 +36,12 @@ test('A rim created with the display field in the admin form reaches the matchin
    assert.equal(listedRims([{...product,rim_diameter:21}])[0].diameter,'21');
  }
 });
+test('Both style groups are immediately visible but only when present in the published catalogue',()=>{
+ const rows=['7SEVEN','Method Race Wheels','Titania','Titania','GMC','GMC','GMC','Cadillac',null]
+   .map((name,i)=>rim('option'+i,i>3?24:17,name));
+ const menu=rimNavigation(rows,new Set());
+ assert.deepEqual(menu.brands.filter(b=>b.featured).map(b=>[b.name,b.count]),[['Cadillac',1],['GMC',3],['Titania',2]]);
+ assert.equal(menu.total,9);
+ assert.equal(menu.brands.length,5);
+ assert.ok(!rimNavigation(rows.slice(0,7),new Set()).brands.some(b=>b.name==='Cadillac'));
+});

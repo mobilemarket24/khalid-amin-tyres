@@ -4,7 +4,7 @@ import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 import { wheelStock } from "../utils/wheelStock";
-import { wheel24For, wheel24Collection } from "../data/wheels24";
+import { wheel24For, wheel24Collection, rimStyleName } from "../data/wheels24";
 import { listedRims, rimHighlights, rimHighlight } from "../lib/rimCollection";
 
 type Branch = "dubai" | "sharjah";
@@ -72,7 +72,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
     {filters.map(({id,label,values}) => <label>{label}<select data-filter={id}>
       <option value="">{tr("All","الكل")}</option>
       {[...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b, "en", {numeric:true})).map(value =>
-        <option value={value}>{id === "finish" ? finishNames[value] || value : id === "diameter" ? value + "″" : id === "pcd" && ar ? "\u200e" + value + "\u200e" : value}</option>
+        <option value={value}>{id === "finish" ? finishNames[value] || value : id === "diameter" ? value + "″" : id==="maker" ? rimStyleName(value,ar) : id === "pcd" && ar ? "\u200e" + value + "\u200e" : value}</option>
       )}
     </select></label>)}
     <button type="button" data-reset>{tr("Reset filters","مسح الفلاتر")}</button>
@@ -83,17 +83,18 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
     {items.map(({p,highlight,tags,pic,amount,maker,pcd,finish,diameter}) => {
       const wheel=wheel24For(p.slug);
       const name=wheel ? tr(wheel.style+"-style "+wheel.model+" · "+wheel.finish,"طابع "+wheel.styleAr+" "+wheel.model+" · "+wheel.finishAr) : highlight?.name || p.title;
+      const displayedMaker=wheel?.style===maker ? "" : maker;
       const href = `${prefix}/products/${encodeURIComponent(p.slug)}/`;
       const statusFor = (key: Branch) => p.product_branch_availability?.find((r: any) => r.branch_id === key)?.availability_status;
       const statusCopy = (b:Branch) => wheel ? wheelStock(p,b,ar).label : statusFor(b) === "in_stock" ? tr("In stock","متوفر") : statusFor(b) === "limited" ? tr("Limited","كمية محدودة") : tr("By order","بالطلب");
       return <article class="card" data-rim-item data-wheel24-rim={wheel?.slug} data-branches={tags.join(" ")} data-maker={maker} data-diameter={diameter} data-pcd={pcd} data-finish={finish} hidden={!combined && !tags.includes(branch)}>
-        <a href={href} class="cardpic" aria-label={tr(`View wheel: ${maker} ${name}`, `عرض الجنط: ${maker} ${name}`)}>
-          {pic ? <img src={getOptimizedImageUrl(pic,480,76)} srcset={getOptimizedImageSrcSet(pic,[240,360,480],76)} sizes="(max-width: 850px) 50vw, 25vw" width="480" height="430" loading="lazy" decoding="async" alt={`${maker} ${name}`} /> : <div class="no-photo">{tr("Photo unavailable","لا توجد صورة")}</div>}
+        <a href={href} class="cardpic" aria-label={tr(`View wheel: ${displayedMaker} ${name}`, `عرض الجنط: ${displayedMaker} ${name}`)}>
+          {pic ? <img src={getOptimizedImageUrl(pic,480,76)} srcset={getOptimizedImageSrcSet(pic,[240,360,480],76)} sizes="(max-width: 850px) 50vw, 25vw" width="480" height="430" loading="lazy" decoding="async" alt={`${displayedMaker} ${name}`} /> : <div class="no-photo">{tr("Photo unavailable","لا توجد صورة")}</div>}
           {combined && <span data-stock="all">{tags.length === 2 ? tr("Both branches","الفرعان") : cities[tags[0] as Branch]}</span>}
           {branchChoices.filter(b => tags.includes(b)).map(b => <span data-stock={b} hidden={b !== branch}>{statusCopy(b)}</span>)}
         </a>
         <div class="cardbody">
-          {maker && <p class="maker">{maker}</p>}
+          {displayedMaker && <p class="maker">{displayedMaker}</p>}
           <h3><bdi>{name}</bdi></h3>
           <p class="small"><bdi>{[p.size_display,pcd].filter(Boolean).join(" · ")}</bdi></p>
           {combined && <ul class="branch-status" data-combined-stock>
@@ -233,6 +234,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
 .rim-collection .card:hover{border-color:#918055}
 .rim-collection .cardpic{position:relative;border:0;background:#f2f2ef;padding:0;display:block;width:100%;overflow:hidden;aspect-ratio:1.12;flex:none}
 .rim-collection .cardpic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.rim-collection [data-wheel24-rim] .cardpic img{width:auto;max-width:100%;height:100%;aspect-ratio:1.055;object-fit:cover;object-position:50% 1.5%;margin-inline:auto}
 .rim-collection .cardpic span{position:absolute;top:8px;inset-inline-start:8px;background:#15171b;color:#fff;border-radius:4px;font-size:9px;font-weight:850;padding:3px 6px}
 .rim-collection .cardbody{padding:12px 12px 13px;flex:1;display:flex;flex-direction:column}
 .rim-collection .maker{font-size:10px;letter-spacing:.12em;color:#d2d4d9;font-weight:800;text-transform:uppercase}

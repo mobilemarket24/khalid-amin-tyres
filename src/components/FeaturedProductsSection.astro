@@ -1,4 +1,6 @@
 ---
+import { wheel24For, rimStyleName } from "../data/wheels24";
+import { wheelStock } from "../utils/wheelStock";
 import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
 import { branchItems, markets } from "../data/localMarket";
 import { getSizeDirectory } from "../lib/sizeDirectory";
@@ -124,11 +126,12 @@ function getPrimaryImage(product: any) {
 }
 
 function getBrandName(product: any) {
-  return product.brands?.name || "";
+  const name=product.brands?.name || "";
+  return wheel24For(product.slug)?.style===name ? rimStyleName(name,isArabic) : name;
 }
 
 function getBrandLogo(product: any) {
-  return product.brands?.logo_url || "";
+  return wheel24For(product.slug) ? "" : product.brands?.logo_url || "";
 }
 
 function formatAed(value: unknown) {
@@ -151,10 +154,11 @@ function renderPrice(product: any) {
   const isTyre = product.product_type === "tyre";
   const isRim = product.product_type === "rim";
   const unit = isTyre ? labels.perTyre : (isRim ? (isArabic ? "للجنط" : "per rim") : (isArabic ? "للوحدة" : "per unit"));
-  const setOfFour = isTyre ? setSummary(tyreStock(product), Number(unitPrice), isArabic, formatAed, branch)
+  const checkBranchQuantity = isTyre || !!wheel24For(product.slug);
+  const setOfFour = checkBranchQuantity ? setSummary(tyreStock(product), Number(unitPrice), isArabic, formatAed, branch)
     : isRim ? formatAed(Number(unitPrice) * 4) : "";
   const marketTotal = (key:"dubai"|"sharjah")=>escapeHtml(setSummary(tyreStock(product),Number(unitPrice),isArabic,formatAed,key));
-  const selectable = compactCatalog && isTyre;
+  const selectable = compactCatalog && checkBranchQuantity;
   const setText=selectable?`<span data-total data-all="${escapeHtml(setOfFour)}" data-sharjah="${marketTotal("sharjah")}" data-dubai="${marketTotal("dubai")}">${escapeHtml(setOfFour)}</span>`:escapeHtml(setOfFour);
   const setLabel = isRim && isArabic ? "طقم 4 جنوط" : labels.setOfFour;
 
@@ -263,7 +267,7 @@ function buildWhatsAppLink(product: any, branchId: string) {
     product.title,
     product.size_display ? `${labels.size}: ${product.size_display}` : "",
     product.manufacture_year ? `${labels.year}: ${product.manufacture_year}` : "",
-    brandName ? `${isArabic ? "العلامة" : "Brand"}: ${brandName}` : "",
+    brandName && !wheel24For(product.slug) ? `${isArabic ? "العلامة" : "Brand"}: ${brandName}` : "",
     product.model ? `${isArabic ? "الطراز" : "Model"}: ${product.model}` : "",
     product.origin ? `${labels.origin}: ${isArabic ? arabicProductValue(product.origin) : product.origin}` : "",
     product.vehicle_type ? `${labels.vehicle}: ${isArabic ? arabicProductValue(product.vehicle_type) : product.vehicle_type}` : "",
@@ -286,6 +290,7 @@ function renderBranchBlock(product: any, branchId: "dubai" | "sharjah") {
   const status = branchRow?.availability_status || "unknown";
   const stock = product.product_type === "tyre" ? tyreStock(product) : null;
   const link = buildWhatsAppLink(product, branchId);
+  const rimLabel=wheel24For(product.slug) ? wheelStock(product,branchId,isArabic).label : null;
   const isDubai = branchId === "dubai";
 
   return `
@@ -308,7 +313,7 @@ function renderBranchBlock(product: any, branchId: "dubai" | "sharjah") {
       </span>
 
       <span class="rounded-full px-2.5 py-1 text-[11px] font-black ${stock ? stockTone(stock[branchId], status) : availabilityClass(status)}">
-        ${stock ? stockLabel(stock[branchId], isArabic, status) : availabilityText(status)}
+        ${stock ? stockLabel(stock[branchId], isArabic, status) : rimLabel || availabilityText(status)}
       </span>
     </a>
   `;
@@ -322,6 +327,8 @@ function shouldShowProductForBranch(product: any) {
 
 function renderCard(product: any) {
   const imageUrl = getPrimaryImage(product);
+  const styleWheel=wheel24For(product.slug);
+  const wheelTitle=styleWheel ? styleWheel.model+" · "+(isArabic?styleWheel.finishAr:styleWheel.finish) : null;
   const optimizedImageUrl = getOptimizedImageUrl(imageUrl, 480, 76);
   const optimizedImageSrcSet = getOptimizedImageSrcSet(
     imageUrl,
@@ -377,6 +384,7 @@ function renderCard(product: any) {
             height="600"
             loading="lazy"
             decoding="async"
+            ${styleWheel ? 'style="width:auto;height:100%;aspect-ratio:1.055;object-fit:cover;object-position:50% 1.5%;margin-inline:auto"' : ""}
             class="h-full w-full object-contain transition duration-500 group-hover:scale-105"
           />
         </a>
@@ -392,8 +400,8 @@ function renderCard(product: any) {
       </div>
 
       <div class="flex flex-1 flex-col px-5 pb-4 pt-3">
-        <a href="${escapeHtml(productUrl)}" dir="auto" class="line-clamp-1 block text-xs font-black uppercase tracking-[0.14em] text-slate-500 transition hover:text-amber-600">
-          ${escapeHtml(product.title)}
+        <a href="${escapeHtml(productUrl)}" dir="auto" class="${styleWheel ? "line-clamp-2" : "line-clamp-1"} block text-xs font-black uppercase tracking-[0.14em] text-slate-500 transition hover:text-amber-600">
+          ${escapeHtml(wheelTitle || product.title)}
         </a>
 
         <div class="mt-1 flex items-end justify-between gap-2">

@@ -73,7 +73,11 @@ export function rimNavigation(products:RimSource[], collectionSlugs:ReadonlySet<
     sizes.set(diameter,size);
   }
   const brands = [...makers].map(([name,count])=>({name,count})).sort((a,b)=>compare(a.name,b.name));
-  const featured = new Set([...brands].sort((a,b)=>b.count-a.count).slice(0,3).map(b=>b.name));
+  // Keep the two requested style collections on the first screen when listed.
+  const priority = (name:string) => Number(name === "Cadillac" || name === "GMC");
+  const featured = new Set([...brands]
+    .sort((a,b)=>priority(b.name)-priority(a.name) || b.count-a.count)
+    .slice(0,3).map(b=>b.name));
   return {
     total: rows.length,
     brands: brands.map(b=>({...b, featured:featured.has(b.name)})),
