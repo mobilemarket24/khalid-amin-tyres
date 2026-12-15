@@ -6,7 +6,7 @@ import { branchStock, tyreStock, setSummary, stockLabel } from "../src/utils/tyr
 import { normalizeTyreSize, sizeSearchUrl } from "../src/utils/tyreResultsRoute.ts";
 
 test("One stable URL per reviewed dimension and locale",()=>{
-  assert.equal(new Set(reviewedSizes).size,26);
+  assert.equal(new Set(reviewedSizes).size,27);
   for(const s of ["",...reviewedSizes]){
     assert.equal(normalizeTyreSize(s),s);
     assert.equal(getLocalizedRoutes(sizePath(true,s)).en,sizePath(false,s));
@@ -101,4 +101,13 @@ test("305/30ZR20 N0 and N1 have a dedicated, stock-aware comparison in both lang
   cars[1].model = "P ZERO N1";
   inventory.delete(cars[0].slug);
   assert.ok(!compare().indexable);
+});
+
+test("295/40R22 has one comparison route per language for all supported size formats",()=>{
+  const listed=new Set(reviewedSizes);
+  for (const ar of [false,true]) {
+    for (const input of ["295/40/22","295/40R22","295 40 22","295/40 R22","٢٩٥/٤٠/٢٢","۲۹۵/۴۰/۲۲"]) {
+      assert.equal(sizeSearchUrl(ar,input,listed),(ar?"/ar":"")+"/tyres/size/295-40r22/");
+    }
+  }
 });

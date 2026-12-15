@@ -1,4 +1,5 @@
 ---
+import { suvTyre } from "../../utils/suvTyres";
 import TyreCompare from "../TyreCompare.astro";
 import Frame from "./Frame.astro";
 import { checkSet, cities, setLocation, stockLabel } from "../../utils/tyreStock";
@@ -21,8 +22,13 @@ const brand=(p:typeof items[number])=>(ar && arabicBrandNames[p.brandSlug||""]) 
 const names=[...new Set(items.map(brand).filter(Boolean))].slice(0,3).join(t(", ","، "));
 const [width,ratio]=size.split(/[R/]/).map(Number);
 const prices=low && high && high!==low?t(cash(low)+" to "+cash(high), "من "+cash(low)+" إلى "+cash(high)):low?cash(low):"";
-const title=approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah | Compare Prices","أسعار إطارات "+size+" في دبي والشارقة");
-const description=approvedPair?t(
+const suvGuide=size==="295/40R22" && items.some(p=>suvTyre(p.slug)?.code==="MO1") &&
+  items.some(p=>suvTyre(p.slug)?.brand==="vitour");
+const title=suvGuide?t("295/40R22 SUV Tyres | MO1 & 112Y Prices in Dubai & Sharjah","أسعار إطارات 295/40R22 في دبي والشارقة | MO1 و112Y"):approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah | Compare Prices","أسعار إطارات "+size+" في دبي والشارقة");
+const description=suvGuide?t(
+  "Compare "+names+" 295/40R22 tyres"+(low?" from "+cash(low):"")+". Check MO1 markings, 112W and 112Y ratings, production years and set prices in Dubai and Sharjah.",
+  "قارن إطارات "+names+" بمقاس 295/40R22"+(low?" من "+cash(low):"")+". راجع علامة MO1 وتصنيف 112W أو 112Y وسنة الإنتاج وسعر الطقم في دبي والشارقة."
+):approvedPair?t(
   "Compare 305/30ZR20 (103Y) XL Michelin Pilot Sport 4 S N0 and Pirelli P ZERO N1. Check prices, Porsche markings and availability in Dubai and Sharjah.",
   "قارن سعر ميشلان بايلوت سبورت 4 إس N0 وبيريللي بي زيرو N1 بمقاس 305/30ZR20. تحقّق من اعتماد بورش وتوفر الإطارات في فرعي دبي والشارقة."
 ):t("Compare "+size+" tyres"+(low?" from "+cash(low):"")+" in Dubai and Sharjah. Check "+names+" for ratings, set prices and fitting.",
@@ -32,7 +38,10 @@ const sets=items.filter(p=>p.set!==null);
 const withRatings=items.filter(p=>p.rating && p.load && p.speed && p.brandName);
 const first=withRatings[0];
 const other=withRatings.find(p=>p.rating!==first?.rating && p.brandSlug!==first.brandSlug);
-const compareTip=approvedPair?t(
+const compareTip=suvGuide?t(
+  "Start with the marking on your current tyre. If your Mercedes-AMG specifies MO1, look for that code next to the model name. Compare the production year and the price for the number of tyres you need on each axle.",
+  "ابدأ بقراءة جانب الإطار الحالي. إذا كانت سيارتك مرسيدس AMG تتطلب علامة MO1، فابحث عنها بجانب اسم الطراز. قارن سنة الإنتاج وسعر الكمية المطلوبة لكل محور."
+):approvedPair?t(
   "Look for the N code after the model name. The Michelin Pilot Sport 4 S here is N0 and the Pirelli P ZERO is N1. The number identifies an approval version. A higher number alone does not make a tyre a better choice for your Porsche.",
   "ابحث عن رمز الاعتماد بجانب اسم الطراز. يحمل ميشلان بايلوت سبورت 4 إس هنا رمز N0 وبيريللي بي زيرو رمز N1. يشير الرقم إلى إصدار الاعتماد، والرقم الأعلى لا يعني أن الإطار أنسب لسيارتك."
 ):first && other
@@ -51,6 +60,14 @@ const ask=(city:BranchKey,p?:typeof items[number])=>getWhatsAppUrl(city,[
   new URL(p?detail(p.slug):sizePath(ar,size),Astro.site!).href
 ].filter(Boolean).join("\n"));
 const faq=[
+ ...(suvGuide ? [
+   [t("Can a 112Y XL tyre replace a 112W XL MO1?","هل يمكن استخدام 112Y XL بدلاً من 112W XL MO1؟"),
+    t("Both carry load index 112. W and Y describe speed categories. MO1 identifies a tyre developed for Mercedes-AMG. The Y rating alone cannot confirm that approval. Check the vehicle handbook for each axle.",
+      "يشترك الإطاران في مؤشر الحمولة 112. يرمز W وY إلى فئتي السرعة، أما MO1 فيحدّد إصداراً مطوّراً لمرسيدس AMG. تصنيف Y وحده لا يثبت هذا الاعتماد. راجع متطلبات كل محور في دليل السيارة.")],
+   [t("How can I check the production week before fitting?","كيف أتأكّد من أسبوع الإنتاج قبل التركيب؟"),
+    t("Use the year on each listing to narrow down your options. Ask the branch for a photo of the four-digit date code on the actual tyres. The first two digits show the week and the last two show the year.",
+      "راجع سنة الإنتاج على بطاقة كل إطار ثم اطلب من الفرع صورة رمز التاريخ على الإطارات المتوفرة. يدلّ أول رقمين على الأسبوع وآخر رقمين على السنة.")],
+ ] : []),
  ...(approvedPair ? [
    [t("Can I mix N0 and N1 on my Porsche?","هل يمكن الجمع بين N0 وN1 على سيارة بورش؟"),
     t("Porsche recommends matching the manufacturer and approval code across the car. Check the approved front and rear tyre combination for your model and year. Equal dimensions and load ratings alone are insufficient.",
@@ -91,6 +108,9 @@ const faq=[
       </div>}
     </div>
     <p class="hint">{t("Free fitting and balancing at the branch. Check the load and speed ratings before you order.","تركيب وترصيص مجاناً في الفرع. تأكد من مؤشر الحمولة ورمز السرعة قبل الطلب.")}</p>
+    {suvGuide && <p class="hint"><strong dir="ltr">112W XL MO1 · 112Y XL</strong>{" · "}
+      {t("Check whether your vehicle requires MO1. The Vitour 112Y XL listed here has no verified MO1 marking.",
+        "تأكّد من حاجة سيارتك لاعتماد MO1. لا توجد علامة MO1 موثّقة لإطار فيتور 112Y XL المعروض هنا.")}</p>}
     {approvedPair && <p class="hint"><strong dir="ltr">305/30ZR20 (103Y) XL</strong>{" · "}
       {t("Check the Porsche N code and both axle sizes before ordering. Keep the same make and approval code on the vehicle.",
         "راجع رمز بورش ومقاس كل محور قبل الطلب. التزم بنفس العلامة التجارية ورمز الاعتماد على السيارة.")}</p>}
