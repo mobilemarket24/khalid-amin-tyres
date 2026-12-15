@@ -14,6 +14,7 @@ const {rows, brand, tip} = Astro.props;
 const ar = Astro.url.pathname.startsWith("/ar/");
 const prefix = ar ? "/ar" : "";
 const t = (en:string, arabic:string) => ar ? arabic : en;
+const orderAnchor = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? "#order" : "";
 const url = new URL(Astro.url.pathname,Astro.site!).href;
 const title = brand
   ? t(brand+" tyre prices in Dubai by size", "أسعار إطارات "+brand+" في دبي حسب المقاس")
@@ -24,7 +25,7 @@ const entries = rows.map(({item, size, each, four, alternatives}) => {
   const year = item.year && !item.title.includes(String(item.year)) ? " · "+item.year : "";
   const label = item.title + year;
   const ask = t("Hi, can you check the quantity and fitting time in Al Quoz for ",
-    "مرحباً، كم إطاراً يتوفر في فرع القوز ومتى يمكن تركيب ")+item.title+"?";
+    "مرحباً، كم إطاراً يتوفر في فرع القوز ومتى يمكن تركيب ")+item.title+t("?","؟");
   return {item, size, name, each, four, alternatives, path, label, ask:getWhatsAppUrl("dubai",ask)};
 });
 const schema = {
@@ -65,12 +66,12 @@ const schema = {
                   <bdi dir="ltr">{r.label}</bdi>
                 </a>
                 {(r.alternatives>0 || !brand) && <a class="compare" href={sizePath(ar,r.size)+"?branch=dubai"}>
-                  {t("Compare","قارن")} <bdi dir="ltr">{r.size}</bdi> {ar?"←":"→"}
+                  {t("Compare ","قارن ")}<bdi dir="ltr">{r.size}</bdi>{ar?" ←":" →"}
                 </a>}
               </th>
               <td><bdi>{cash(r.each,ar)}</bdi></td>
               <td>{r.four !== null
-                ? <a href={r.path+"?branch=dubai&units=4#order"} aria-label={t("Order four","اطلب طقم")+" "+r.item.title+" · "+cash(r.four,ar)}><bdi>{cash(r.four,ar)}</bdi></a>
+                ? <a href={r.path+"?branch=dubai&units=4"+orderAnchor} aria-label={t("View set of four","عرض طقم من أربعة")+" "+r.item.title+" · "+cash(r.four,ar)}><bdi>{cash(r.four,ar)}</bdi></a>
                 : <a data-local-action="whatsapp" href={r.ask} target="_blank" rel="noopener noreferrer">{t("Check quantity","أكّد الكمية")}</a>}
               </td>
             </tr>)}
