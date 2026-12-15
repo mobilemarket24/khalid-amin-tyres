@@ -86,14 +86,14 @@ const icons={
     <div class="packshot"><img src={oil.image} alt={imgAlt(oil)} fetchpriority="high"/>{illustrated(oil) && <small class="pack-caption">{t("Size illustration · Check the actual label","رسم توضيحي للحجم · تحقّق من الملصق الفعلي")}</small>}</div>
     <div>
      <div class="row loc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin}/>{t("Dubai only · Al Quoz 1","دبي فقط · القوز ١")}</div>
-     <h1 dir="ltr">{oil.name}{oil.litres===1 && <bdi style="white-space:nowrap">{" · 1 L"}</bdi>}</h1>
+     <h1 dir="ltr">{oil.name.includes(oil.grade) ? <>{oil.name.split(oil.grade)[0]}<bdi style="white-space:nowrap">{oil.grade}</bdi>{oil.name.split(oil.grade).slice(1).join(oil.grade)}</> : oil.name}{oil.litres===1 && <bdi style="white-space:nowrap">{" · 1 L"}</bdi>}</h1>
      <p class="intro">{ranges[oil.family].blend[ar?1:0]} · {bottle(oil)}</p>
      <div class="pack-price">
       <strong data-pack-price>{price(oil)}</strong>
       <span>{priceBasis(oil)}</span>
      </div>
      <p class="sale-terms">{terms}</p>
-     <p class="fine">{oil.stockState === "in_stock" ? t("Listed in stock in Dubai","متوفر حسب سجل فرع دبي") : oil.stockState === "out_of_stock" ? t("Currently out of stock in Dubai","غير متوفر حالياً في دبي") : t("Confirm Dubai stock before visiting","تأكد من التوفر في دبي قبل الزيارة")}</p>
+     {(oil.stockState === "in_stock" || oil.stockState === "out_of_stock") && <p class="fine">{oil.stockState === "in_stock" ? t("Listed in stock in Dubai","متوفر حسب سجل فرع دبي") : t("Currently out of stock in Dubai","غير متوفر حالياً في دبي")}</p>}
      <div class="specs">{oil.standards.map(spec=><bdi dir="ltr">{spec}</bdi>)}</div>
      <p>{oil.note[ar?1:0]}</p>
      <div class="actions">
