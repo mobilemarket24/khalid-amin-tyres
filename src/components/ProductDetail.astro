@@ -13,6 +13,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import BranchesSection from "./BranchesSection.astro";
 import FinalCtaSection from "./FinalCtaSection.astro";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
+import { wheelStock } from "../utils/wheelStock";
 import { wheel24For, wheel24Variants, wheel24Detail, wheel24Collection } from "../data/wheels24";
 import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { arabicModelParagraph, arabicProductValue, arabicWarranty } from "../utils/productArabic";
@@ -528,7 +529,15 @@ const breadcrumbSchema = {
               <span class:list={["text-3xl font-black", isFourRimSet ? "text-amber-300" : "text-white"]}>{isFourRimSet ? setOfFour : priceLabel}</span>
               <span class="text-xs font-bold text-slate-400">{isFourRimSet ? copy("for four rims", "لطقم من أربعة جنوط") : ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
             </div>
-            {wheel24 && <p class="mt-2 text-sm text-slate-300">{copy("Four rims at listed unit price: ","سعر أربعة جنوط حسب سعر الوحدة: ")}<bdi>{money(priceValue*4)}</bdi></p>}
+            {wheel24 && <div class="mt-3" data-wheel24-stock>
+              {branchBlocks.some(b=>wheelStock(product,b.id,ar).full) && <p class="mb-2 text-sm text-slate-200">{copy("Set of four rims","طقم من أربعة جنوط")} · <bdi>{money(priceValue*4)}</bdi></p>}
+              <div class="flex flex-wrap gap-2">{branchBlocks.map(b=>{
+                const stock=wheelStock(product,b.id,ar);
+                return <span data-wheel-branch={b.id} class:list={["rounded-lg border border-white/10 px-3 py-2 text-sm font-bold",stock.confirmed?"bg-emerald-500/10 text-emerald-200":"text-amber-200"]}>
+                    {branchMeta[b.id].label} · {stock.label}
+                </span>
+              })}</div>
+            </div>}
             {!isRim && (
               <p class="mt-1 text-sm font-bold text-slate-400">{copy("Set of 4:", "طقم من أربعة إطارات:")} <span
                 data-tyre-set={stockByCity ? setOfFour : undefined}
@@ -606,7 +615,7 @@ const breadcrumbSchema = {
                 {copy("WhatsApp", "واتساب")} {branchMeta[b.id].label}
               </span>
               <span class={`rounded-full px-3 py-1 text-[11px] font-black ${orderStock ? stockTone(orderStock[b.id], b.status) : availabilityClass(b.status)}`}>
-                {orderStock ? stockLabel(orderStock[b.id], ar, b.status) : availabilityText(b.status)}
+                {wheel24 ? wheelStock(product,b.id,ar).label : orderStock ? stockLabel(orderStock[b.id], ar, b.status) : availabilityText(b.status)}
               </span>
             </a>
           ))}

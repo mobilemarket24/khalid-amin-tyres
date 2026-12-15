@@ -1,4 +1,6 @@
 ---
+import WheelMenuFeature from "./local/WheelMenuFeature.astro";
+import { wheels24, wheel24Collection } from "../data/wheels24";
 import ServiceMenu from "./ServiceMenu.astro";
 import CustomerAccess from "./CustomerAccess.astro";
 import BrandLogo from "./BrandLogo.astro";
@@ -23,6 +25,8 @@ const [tyreBrands, productPaths] = await Promise.all([
 const listedTyreBrands = new Set(productPaths.flatMap(({ props: { product } }) =>
   product.product_type === "tyre" && product.brands?.slug ? [product.brands.slug] : []
 ));
+const wheelSlugs = new Set(productPaths.flatMap(({props:{product:p}})=>p.product_type==="rim"?[p.slug]:[]));
+const featuredWheel = wheels24.find(w=>w.model==="3651" && wheelSlugs.has(w.slug)) ?? wheels24.find(w=>wheelSlugs.has(w.slug));
 const tyreBrandLinks = tyreBrands
   .filter((b) => listedTyreBrands.has(b.slug))
   .map((b) => ({ label: b.name, href: `/tyres/${b.slug}/` }));
@@ -148,7 +152,8 @@ const text = isAr
                   class={`invisible absolute top-full z-50 ${isAr ? "right-0" : "left-0"} pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100`}
                 >
                   {item.brandType === "rims" ? (
-                    <div class="grid w-56 gap-1 rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50">
+                    <div class="grid w-[344px] gap-1 rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50">
+                      {featuredWheel && <WheelMenuFeature ar={isAr} picture={featuredWheel.wheel} />}
                       {rimMenuLinks.map((link) => (
                         <a href={localizePath(link.href, isAr)} data-rim-menu-link={link.key}
                           class="rounded-xl px-3 py-2 text-sm font-bold text-amber-300 transition hover:bg-amber-400/10">
@@ -232,6 +237,11 @@ const text = isAr
                       class="min-w-0 flex-1 rounded-xl px-4 py-4 text-sm font-black text-white hover:bg-white/10 hover:text-amber-300">
                       <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
                     </a>
+                    {featuredWheel && <a href={wheel24Collection(isAr)} data-rim-quick="24-inch"
+                      aria-label={isAr?"جنوط 24 إنش":"24-inch alloy wheels"}
+                      class="mx-3 flex min-w-12 items-center justify-center self-center rounded-lg bg-amber-400 px-3 py-2 text-sm font-black text-slate-950">
+                      <bdi dir="ltr">24″</bdi><span class="ms-2" aria-hidden="true">{isAr?"←":"→"}</span>
+                    </a>}
                     <button type="button" aria-controls="mobileRimsSubmenu" aria-expanded="false"
                       aria-label={isAr ? "خيارات الجنوط" : "Rims options"}
                       class="mobile-accordion-btn flex min-w-12 items-center justify-center rounded-xl border-s border-white/10 text-white hover:bg-white/10">
@@ -247,6 +257,7 @@ const text = isAr
                 )}
 
                 <div id={item.brandType === "rims" ? "mobileRimsSubmenu" : undefined} class="mobile-accordion-panel hidden px-3 pb-3">
+                  {item.brandType === "rims" && featuredWheel && <WheelMenuFeature ar={isAr} picture={featuredWheel.wheel} />}
                   {item.brandType === "rims" ? rimMenuLinks.map((link) => (
                     <a href={localizePath(link.href, isAr)} data-rim-menu-link={link.key}
                       class="block rounded-xl px-3 py-3 text-sm font-black text-amber-300 hover:bg-white/10">

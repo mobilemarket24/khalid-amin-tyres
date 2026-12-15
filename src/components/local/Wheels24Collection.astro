@@ -1,7 +1,8 @@
 ---
+import { wheelStock } from "../../utils/wheelStock";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getProductDetailPaths } from "../../lib/productDetailPaths";
-import { wheels24, wheel24Variants, wheel24Detail, wheel24Collection } from "../../data/wheels24";
+import { wheels24, wheel24Variants, wheel24Detail } from "../../data/wheels24";
 import { getOptimizedImageUrl, getOptimizedImageSrcSet } from "../../utils/images";
 const {ar=false}=Astro.props;
 const tr=(en:string,arText:string)=>ar?arText:en;
@@ -10,6 +11,9 @@ const money=(price:number)=>tr("AED "+price.toLocaleString("en-AE"),price.toLoca
 const active=wheels24.filter(w=>catalog.has(w.slug));
 const designs=[...new Map([...active].reverse().map(w=>[w.model,w])).values()].sort((a,b)=>wheels24.indexOf(a)-wheels24.indexOf(b));
 const hero=designs[0]?.car;
+const cities=["dubai","sharjah"] as const;
+const countLabel=(city:typeof cities[number])=>city==="dubai"?tr("Dubai","دبي"):tr("Sharjah","الشارقة");
+const styles=[...new Set(designs.map(w=>ar?w.styleAr:w.style))].join(" · ");
 const title=tr("24-Inch Alloy Wheels in Dubai & Sharjah | Khalid Amin Tyres","جنوط 24 إنش في دبي والشارقة | خالد أمين تايرز");
 const description=tr("Compare 24×10 alloy wheel designs, including 3650 in black and grey. View each finish and check price, fitment and availability with Dubai or Sharjah.","قارن تصاميم جنوط 24×10، ومنها موديل 3650 بالأسود والرمادي. تصفّح التشطيبات واستفسر عن السعر والملاءمة والتوفر لدى فرع دبي أو الشارقة.");
 const collectionSchema={"@context":"https://schema.org","@type":"ItemList",itemListElement:designs.map((w,i)=>({"@type":"ListItem",position:i+1,url:new URL(wheel24Detail(ar,w.slug),Astro.site).href}))};
@@ -20,36 +24,122 @@ const collectionSchema={"@context":"https://schema.org","@type":"ItemList",itemL
   <section class="grid items-center gap-7 py-6 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
    <div><p class="mb-3 text-sm font-bold text-amber-300">{tr("Khalid Amin Tyres · Dubai & Sharjah","خالد أمين تايرز · دبي والشارقة")}</p>
     <h1 class="text-5xl font-black leading-[1.05] sm:text-6xl">{tr("24-inch alloy wheels","جنوط ألمنيوم 24 إنش")}</h1>
-    <p class="my-5 max-w-md text-base leading-7 text-slate-300">{tr("Four distinct 24×10 designs. Compare the finish and open the on-car visual for each. Check fitment and availability with your branch before ordering.","أربعة تصاميم بمقاس 24×10. قارن التشطيبات وشاهد تصور كل جنط على السيارة، واستفسر من الفرع عن التوفر والتوافق قبل الطلب.")}</p>
+    <p class="mt-4 text-lg font-bold text-amber-300">{styles}</p>
+    <p class="my-4 max-w-md text-base leading-7 text-slate-300">{tr("Compare 24×10 wheels on a vehicle, see stock by finish and check fitment with your branch.","قارن تصاميم جنوط 24×10 على السيارة، وشاهد الكمية المتوفرة لكل لون في كل فرع. تواصل مع الفرع للتأكد من التوافق.")}</p>
     <a href="#wheel-designs" class="inline-flex min-h-11 items-center rounded-lg bg-amber-400 px-5 font-bold text-slate-950">{tr("Explore the designs","تصفّح التصاميم")}</a>
    </div>
-   {hero&&<div class="relative overflow-hidden rounded-2xl border border-white/10"><img src={getOptimizedImageUrl(hero,1400,80)} srcset={getOptimizedImageSrcSet(hero,[560,900,1400],80)} sizes="(max-width: 1023px) 100vw, 55vw" class="aspect-[3/2] w-full object-cover" width="1200" height="800" alt={tr("On-car styling preview of model 3617","تصوّر لتصميم الجنط 3617 على سيارة")} fetchpriority="high"/><span class="absolute start-4 top-4 rounded-md bg-black/80 px-3 py-1 text-xs">{tr("On-car visualisation","تصوّر على السيارة")}</span></div>}
+   {hero&&<div class="relative overflow-hidden rounded-2xl border border-white/10"><img src={getOptimizedImageUrl(hero,1400,80)} srcset={getOptimizedImageSrcSet(hero,[560,900,1400],80)} sizes="(max-width: 1023px) 100vw, 55vw" class="aspect-[3/2] w-full object-cover" width="1200" height="800" alt={tr("On-car styling preview of model ","تصوّر على السيارة لموديل ")+designs[0].model} fetchpriority="high"/><span class="absolute start-4 top-4 rounded-md bg-black/80 px-3 py-1 text-xs">{tr("On-car visualisation","تصوّر على السيارة")}</span></div>}
   </section>
-  <section id="wheel-designs" class="scroll-mt-10 py-7">
-   <h2 class="mb-5 text-3xl font-black">{tr("Compare 24-inch wheel designs","قارن تصاميم الجنوط مقاس 24 إنش")}</h2>
-   <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+  <section id="wheel-designs" class="scroll-mt-24 py-7">
+   <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+    <h2 class="text-3xl font-black">{tr("Compare 24-inch wheel designs","قارن تصاميم الجنوط مقاس 24 إنش")}</h2>
+    <div hidden class="view-tabs" data-design-views role="group" aria-label={tr("Compare photos","مقارنة الصور")}>
+     <button type="button" aria-pressed="true" data-design-mode="wheel">{tr("Rim only","الجنط فقط")}</button>
+     <button type="button" aria-pressed="false" data-design-mode="car">{tr("On-car preview","على السيارة")}</button>
+    </div>
+   </div>
+   <div class="grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 sm:gap-5 xl:grid-cols-4">
    {designs.map(w=>{
     const p=catalog.get(w.slug)!;const price=Number(p.price??p.price_aed);
     const displayName=tr(`24×10 alloy wheel ${w.model}`,`جنط 24×10 موديل ${w.model}`);
     const href=wheel24Detail(ar,w.slug);
-    const pic=p.product_images?.find(x=>x.is_primary)?.image_url??w.wheel;
     const finishes=wheel24Variants(w.model).filter(item=>catalog.has(item.slug));
-    return <article class="overflow-hidden rounded-2xl border border-white/10 bg-white/5" data-wheel24-design={w.model}>
-     <a href={href} class="block overflow-hidden bg-stone-200"><img src={getOptimizedImageUrl(pic,500,80)} srcset={getOptimizedImageSrcSet(pic,[280,440,660],80)} sizes="(max-width: 1023px) 50vw, 25vw" class="aspect-square w-full object-cover object-[50%_1.5%]" width="520" height="520" alt={displayName+" "+tr(w.finish,w.finishAr)} loading="lazy"/></a>
-     <div class="p-3 sm:p-4"><p class="text-xs font-semibold text-amber-300">{tr(w.style+"-style","بطابع "+w.styleAr)}</p>
-      <h3 class="mt-1 text-lg font-extrabold"><a href={href}>{displayName}</a></h3>
-      <p class="mt-1 text-sm text-slate-300">{tr(w.finish,w.finishAr)}</p>
-      {finishes.length>1&&<div class="mt-2 flex flex-wrap gap-2" aria-label={tr("Finishes","التشطيبات")}>{finishes.map(f=><a class="rounded border border-white/20 px-2 py-1 text-xs hover:border-amber-300" href={wheel24Detail(ar,f.slug)}>{f.finish.startsWith("Black")?tr("Black","أسود"):tr("Grey","رمادي")}</a>)}</div>}
-      {p.price_visible!==false && Number.isFinite(price)&&price>0&&<p class="mt-3 font-black text-amber-300"><bdi>{money(price)}</bdi> <span class="text-xs font-medium text-slate-300">{tr("per rim","للجنط")}</span></p>}
-      <a class="mt-3 inline-flex min-h-10 items-center rounded-lg border border-white/25 px-3 text-sm font-bold hover:border-amber-300" href={href}>{tr("View wheel","عرض الجنط")}</a>
-     </div></article>
+    return <article class="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5" data-wheel24-design={w.model}>
+     {finishes.map(f=>{
+       const pic=catalog.get(f.slug)!.product_images?.find(x=>x.is_primary)?.image_url??f.wheel;
+       const sizes="(max-width: 459px) 95vw, (max-width: 1279px) 50vw, 25vw";
+       const name=displayName+" "+tr(f.finish,f.finishAr);
+       return <a href={wheel24Detail(ar,f.slug)} data-preview-finish={f.slug} hidden={w.slug!==f.slug}>
+        <img data-photo="wheel" src={getOptimizedImageUrl(pic,500,80)} srcset={getOptimizedImageSrcSet(pic,[280,440,660],80)} sizes={sizes} class="aspect-square w-full object-cover object-[50%_1.5%]" width="520" height="520" alt={name} loading="lazy"/>
+        <img data-photo="car" hidden src={getOptimizedImageUrl(f.car,660,80)} srcset={getOptimizedImageSrcSet(f.car,[400,660,900],80)} sizes={sizes} class="aspect-[3/2] w-full object-contain" width="660" height="440" alt={tr("On-car preview of ","تصوّر على السيارة لتصميم ")+name} loading="lazy"/>
+       </a>
+     })}
+     <div class="flex flex-1 flex-col p-4"><p class="text-xs font-semibold text-amber-300">{tr(w.style+"-style","بطابع "+w.styleAr)}</p>
+      <h3 class="mt-1 text-lg font-extrabold"><a data-design-title href={href}>{displayName}</a></h3>
+      <p class="mt-1 text-sm text-slate-300" data-finish-hint={finishes.length>1?"":undefined}>{finishes.length>1?tr("Choose a finish","اختر التشطيب"):tr(w.finish,w.finishAr)}</p>
+      {finishes.length>1&&<div hidden data-design-colours class="view-tabs colours" role="group" aria-label={tr("Preview finish","معاينة اللون")}>
+       {finishes.map(f=><button type="button" data-design-colour={f.slug} aria-pressed={String(f.slug===w.slug)}>
+        {f.finish.startsWith("Grey")?tr("Grey","رمادي"):tr("Black","أسود")}
+       </button>)}
+      </div>}
+      <div class="mt-auto">
+      {p.price_visible!==false && Number.isFinite(price)&&price>0&&finishes.every(f=>{
+        const variant=catalog.get(f.slug)!;
+        return variant.price_visible!==false && Number(variant.price??variant.price_aed)===price;
+      })&&<p class="mt-3 font-black text-amber-300"><bdi>{money(price)}</bdi> <span class="text-xs font-medium text-slate-300">{tr("per rim","للجنط")}</span></p>}
+      <div class="mt-3 grid gap-2">
+        {finishes.map(f=>{
+          const variant=catalog.get(f.slug)!;
+          return <a class="stock-panel" data-wheel-option={f.slug} href={wheel24Detail(ar,f.slug)}>
+            <strong>{finishes.length===1?tr("View wheel","عرض الجنط"):tr(f.finish,f.finishAr)} <span aria-hidden="true">{ar?"←":"→"}</span></strong>
+            {cities.map(city=>{
+              const stock=wheelStock(variant,city,ar);
+              return <span class="city-line" data-wheel-branch={city}>
+                <span>{countLabel(city)}</span><b class:list={{ready:stock.confirmed}}>{stock.label}</b>
+              </span>
+            })}
+          </a>
+        })}
+      </div>
+     </div></div></article>
    })}
    </div>
   </section>
   <section class="max-w-3xl rounded-xl border border-white/10 bg-white/5 p-5">
    <h2 class="text-xl font-bold">{tr("What to check before choosing a 24-inch rim","ما الذي يجب التحقق منه قبل اختيار جنط 24 إنش؟")}</h2>
-   <p class="mt-3 leading-7 text-slate-300">{tr("Confirm the exact bolt pattern, centre bore, offset, brake and fender clearance, and wheel load rating for your vehicle year and trim. Prices are for rims only. The images on vehicles illustrate styling; the branch can confirm compatibility and stock.", "تأكّد من نمط المسامير الدقيق وفتحة المركز والإزاحة وخلوص المكابح والرفارف وتصنيف الحمولة وفق سنة السيارة وفئتها. الأسعار للجنوط فقط. الصور على السيارات تصوّر للتصميم، ويمكن للفرع تأكيد التوافق والتوفر.")}</p>
+   <p class="mt-3 leading-7 text-slate-300">{tr("Confirm the exact bolt pattern, centre bore, offset, brake and fender clearance, and wheel load rating for your vehicle year and trim. Prices are for rims only. On-car previews illustrate styling. Confirm compatibility with your branch.", "تأكّد من نمط المسامير الدقيق وفتحة المركز والإزاحة وخلوص المكابح والرفارف وتصنيف الحمولة وفق سنة السيارة وفئتها. الأسعار للجنوط فقط. الصور على السيارات تصوّر للتصميم، ويمكن للفرع تأكيد التوافق والتوفر.")}</p>
   </section>
  </main>
  <script is:inline type="application/ld+json" set:html={JSON.stringify(collectionSchema).replace(/</g,"\\u003c")} />
 </BaseLayout>
+
+<script>
+ const gallery=document.querySelector<HTMLElement>("#wheel-designs");
+ const modes=gallery?.querySelector<HTMLElement>("[data-design-views]");
+ if(gallery && modes){
+   const modeButtons=[...modes.querySelectorAll<HTMLButtonElement>("button")];
+   const showView=(mode:string)=>{
+     for(const button of modeButtons) button.setAttribute("aria-pressed",String(button.dataset.designMode===mode));
+     gallery.querySelectorAll<HTMLImageElement>("[data-photo]").forEach(img=>img.hidden=img.dataset.photo!==mode);
+     gallery.querySelectorAll<HTMLAnchorElement>("article a").forEach(link=>link.hash=mode==="car"?"on-car":"");
+   };
+   modeButtons.forEach(button=>button.addEventListener("click",()=>showView(button.dataset.designMode!)));
+   modes.hidden=false;
+   gallery.querySelectorAll<HTMLElement>("[data-design-colours]").forEach(group=>{
+     const card=group.closest("article")!;
+     const buttons=group.querySelectorAll<HTMLButtonElement>("button");
+     const selectFinish=(button:HTMLButtonElement)=>{
+       card.querySelectorAll<HTMLElement>("[data-wheel-option]").forEach(option=>option.hidden=option.dataset.wheelOption!==button.dataset.designColour);
+       for(const b of buttons) b.setAttribute("aria-pressed",String(b===button));
+       for(const photo of card.querySelectorAll<HTMLAnchorElement>("[data-preview-finish]")){
+         photo.hidden=photo.dataset.previewFinish!==button.dataset.designColour;
+         if(!photo.hidden) card.querySelector<HTMLAnchorElement>("[data-design-title]")!.href=photo.href;
+       }
+     };
+     const current=group.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+     if(current) selectFinish(current);
+     buttons.forEach(button=>button.addEventListener("click",()=>selectFinish(button)));
+     card.querySelector<HTMLElement>("[data-finish-hint]")!.hidden=true;
+     group.hidden=false;
+   });
+ }
+</script>
+<style>
+#wheel-designs [hidden]{display:none}
+.view-tabs{display:inline-flex;gap:3px;align-self:flex-start;background:#0c0e13;border:1px solid #393a40;border-radius:13px;padding:4px}
+.view-tabs button{min-height:44px;border-radius:9px;font-size:.88rem;font-weight:750;padding:6px 15px;color:#e2e8f0}
+.view-tabs button[aria-pressed=true]{background:#ffca34;color:#121216}
+.view-tabs button:focus-visible{outline:2px solid white}
+.view-tabs.colours{margin-top:8px}
+.colours button{min-height:38px}
+[data-preview-finish]{display:block;overflow:hidden;background:#e7e5e4}
+@media(max-width:540px){.view-tabs:not(.colours){width:100%}.view-tabs button{flex:1;white-space:nowrap;padding-inline:9px}}
+
+.stock-panel{display:grid;gap:4px;border-radius:12px;background:#0c0e13;border:1px solid #35363d;padding:12px 14px;font-size:.85rem}
+.stock-panel:hover,.stock-panel:focus-visible{border-color:#ffca34}
+.stock-panel strong,.city-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stock-panel strong{font-size:.96rem;color:#ffcf4b;padding-bottom:6px;border-bottom:1px solid #292b32;margin-bottom:3px}
+.city-line{color:#dddfe6}
+.city-line b{color:#fcd582;font-size:.83rem}
+.city-line b.ready{color:#85e5b0}
+</style>

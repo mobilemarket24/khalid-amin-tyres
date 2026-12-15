@@ -3,6 +3,7 @@ import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
 import { getWhatsAppUrl } from "../utils/whatsapp";
+import { wheelStock } from "../utils/wheelStock";
 import { wheel24For, wheel24Collection } from "../data/wheels24";
 import { rimHighlights, rimHighlight } from "../lib/rimCollection";
 
@@ -86,22 +87,23 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
   <noscript><p><a href={`${prefix}/rims/`}>{tr("Both branches","الفرعان")}</a> · <a href={`${prefix}/rims-dubai/`}>{cities.dubai}</a> · <a href={`${prefix}/rims-sharjah/`}>{cities.sharjah}</a></p></noscript>
   <div class="cards">
     {items.map(({p,highlight,tags,pic,amount,maker,pcd,finish,diameter}) => {
-      const name = highlight?.name || p.title;
+      const wheel=wheel24For(p.slug);
+      const name=wheel ? tr(wheel.style+"-style "+wheel.model+" · "+wheel.finish,"طابع "+wheel.styleAr+" "+wheel.model+" · "+wheel.finishAr) : highlight?.name || p.title;
       const href = `${prefix}/products/${encodeURIComponent(p.slug)}/`;
       const statusFor = (key: Branch) => p.product_branch_availability?.find((r: any) => r.branch_id === key)?.availability_status;
-      const statusCopy = (status: string) => status === "in_stock" ? tr("In stock","متوفر") : status === "limited" ? tr("Limited","كمية محدودة") : tr("By order","بالطلب");
-      return <article class="card" data-rim-item data-branches={tags.join(" ")} data-maker={maker} data-diameter={diameter} data-pcd={pcd} data-finish={finish} hidden={!combined && !tags.includes(branch)}>
+      const statusCopy = (b:Branch) => wheel ? wheelStock(p,b,ar).label : statusFor(b) === "in_stock" ? tr("In stock","متوفر") : statusFor(b) === "limited" ? tr("Limited","كمية محدودة") : tr("By order","بالطلب");
+      return <article class="card" data-rim-item data-wheel24-rim={wheel?.slug} data-branches={tags.join(" ")} data-maker={maker} data-diameter={diameter} data-pcd={pcd} data-finish={finish} hidden={!combined && !tags.includes(branch)}>
         <a href={href} class="cardpic" aria-label={tr(`View wheel: ${maker} ${name}`, `عرض الجنط: ${maker} ${name}`)}>
           {pic ? <img src={getOptimizedImageUrl(pic,480,76)} srcset={getOptimizedImageSrcSet(pic,[240,360,480],76)} sizes="(max-width: 850px) 50vw, 25vw" width="480" height="430" loading="lazy" decoding="async" alt={`${maker} ${name}`} /> : <div class="no-photo">{tr("Photo unavailable","لا توجد صورة")}</div>}
           {combined && <span data-stock="all">{tags.length === 2 ? tr("Both branches","الفرعان") : cities[tags[0] as Branch]}</span>}
-          {branchChoices.filter(b => tags.includes(b)).map(b => <span data-stock={b} hidden={b !== branch}>{statusCopy(statusFor(b))}</span>)}
+          {branchChoices.filter(b => tags.includes(b)).map(b => <span data-stock={b} hidden={b !== branch}>{statusCopy(b)}</span>)}
         </a>
         <div class="cardbody">
           {maker && <p class="maker">{maker}</p>}
           <h3><bdi>{name}</bdi></h3>
           <p class="small"><bdi>{[p.size_display,pcd].filter(Boolean).join(" · ")}</bdi></p>
           {combined && <ul class="branch-status" data-combined-stock>
-            {branchChoices.filter(b => tags.includes(b)).map(b => <li>{cities[b]}: {statusCopy(statusFor(b))}</li>)}
+            {branchChoices.filter(b => tags.includes(b)).map(b => <li>{cities[b]}: {statusCopy(b)}</li>)}
           </ul>}
           {amount !== null ? <><p class="price"><bdi>{money(amount)}</bdi></p><p class="underprice">{highlight ? tr("set of four rims","طقم من أربعة جنوط") : tr("per rim","للجنط")}</p></> : <p class="underprice quote">{tr("Ask for price","استفسر عن السعر")}</p>}
           <a class="details" href={href}>{tr("View wheel","عرض الجنط")}</a>
@@ -147,6 +149,13 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
         card.hidden = (active !== "all" && !card.dataset.branches?.split(" ").includes(active))
           || filters.some(filter => filter.value && card.dataset[filter.dataset.filter!] !== filter.value);
         if (!card.hidden) matches++;
+        if(card.hasAttribute("data-wheel24-rim")){
+          for(const link of card.querySelectorAll<HTMLAnchorElement>('a[href*="/products/"]')){
+            const target=new URL(link.href);
+            if(active==="all")target.searchParams.delete("branch");else target.searchParams.set("branch",active);
+            link.href=target.pathname+target.search;
+          }
+        }
         card.querySelectorAll<HTMLElement>("[data-stock]").forEach(badge => { badge.hidden = badge.dataset.stock !== active; });
         const allStock = card.querySelector<HTMLElement>("[data-combined-stock]");
         if (allStock) allStock.hidden = active !== "all";
