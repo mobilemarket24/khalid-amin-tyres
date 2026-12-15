@@ -1,0 +1,239 @@
+---
+import {oilRoot} from "../data/dubaiOils";
+const ar=Astro.url.pathname.startsWith("/ar/");
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const base=ar?"/ar":"";
+const icons: Record<string,string>={
+  pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+  drop:'<path d="M12 2c0 0-7.4 8-7.4 12.4a7.4 7.4 0 0 0 14.8 0C19.4 10 12 2 12 2Z"/><path d="M9 14a3 3 0 0 0 2 3"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>',
+  shop:'<path d="M3 10V8l2-5h14l2 5v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Zm2 3v8h14v-8m-9 8v-5h4v5"/>',
+  x:'<path d="m6 6 12 12M6 18 18 6"/>',
+  wheel:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M12 3v5.4m.2 7.2V21M3 12h5.4m7.2 0H21"/>',
+  brake:'<circle cx="12" cy="12" r="7"/><path d="M4 5Q-1 12 4 19M20 5q5 7 0 14M12 8v5m0 3h.01"/>',
+  cold:'<path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3m-6 16 3-3 3 3M4 11l4-1-1-4m10 12-1-4 4-1M4 13l4 1-1 4m10-12-1 4 4 1"/>',
+  battery:'<rect x="2" y="7" width="20" height="13" rx="1.8"/><path d="M5 7V4h3v3m8 0V4h3v3M5 13h4m6 0h4m-2-2v4"/>',
+  engine:'<path d="M5 9h2l2-3h5l2 3h2v3h2l1-2h1v8h-2l-1-3h-1v4H9l-3-3H4V9Zm-4 1v5m0-2h3M9 3h5m-2 0v3"/>',
+  gear:'<path d="M5 5v14M12 5v14M19 5v7H5"/><circle cx="5" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="19" cy="4" r="2"/><circle cx="5" cy="20" r="2"/><circle cx="12" cy="20" r="2"/>',
+  spring:'<path d="M8 3h8M12 3v3M6 7h12l-12 3 12 3-12 3 12 2H6m6 0v3m-4 0h8"/>',
+  diag:'<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4 0v-3M5 11h3l2-4 4 8 2-4h3"/>',
+  van:'<path d="M3 17H2V5h12v12H8m6-9h4l4 5v4h-2m-4 0h-2"/><circle cx="5.5" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/>',
+  align:'<path d="M3 5h5v14H3zM16 5h5v14h-5zM8 12h8M12 2v5m0 10v5"/>',
+  balance:'<path d="M3 13h18M12 14l-3 6h6zM5 5h4v5H5zM15 5h4v5h-4z"/>',
+};
+type Link = [string, string, string, string];
+function serviceGroup(en:string, arabic:string, links:Link[]){
+  return { name:t(en,arabic), links };
+}
+function tyreWork(branch:string){
+ return serviceGroup('Tyres & wheels','الإطارات والعجلات',[
+  ['van','Mobile tyre fitting','تركيب متنقل','/mobile-tyre-fitting-'+branch+'/'],
+  ['wheel','Tyre fitting','تركيب الإطارات','/tyres-'+branch+'/'],
+  ['align','Wheel alignment','ضبط الزوايا','/wheel-alignment-'+branch+'/'],
+  ['balance','Wheel balancing','ترصيص العجلات','/wheel-balancing-'+branch+'/']
+ ]);
+}
+ const serviceRoot='/car-service-dubai/';
+ const carCare=serviceGroup('Car care','العناية بالسيارة',[
+  ['drop','Oil & filter change','تغيير الزيت والفلتر',oilRoot],
+  ['battery','Car batteries','بطاريات السيارات','/car-battery-dubai/'],
+  ['calendar','Scheduled maintenance','الصيانة الدورية',serviceRoot+'scheduled-maintenance/'],
+  ['brake','Brake pads & discs','فحمات وأقراص الفرامل',serviceRoot+'brakes/']
+ ]);
+ const repairs=serviceGroup('Repairs & diagnostics','الإصلاح والفحص',[
+  ['engine','Engine repair','إصلاح المحرك',serviceRoot+'engine-repair/'],
+  ['gear','Gearbox repair','إصلاح القير',serviceRoot+'gearbox-repair/'],
+  ['spring','Suspension & shocks','التعليق والمساعدات',serviceRoot+'suspension/'],
+  ['cold','A/C repair & recharge','إصلاح المكيّف وشحنه',serviceRoot+'ac-repair/'],
+  ['diag','Electrical diagnostics','الكهرباء وفحص الكمبيوتر',serviceRoot+'electrical-diagnostics/']
+ ]);
+
+const cities=[
+ {id:"dubai", name:t("Dubai services","خدمات دبي"), address:t("Al Quoz 1","القوز ١"), groups:[carCare,repairs,tyreWork("dubai")]},
+ {id:"sharjah",name:t("Sharjah services","خدمات الشارقة"),address:t("Industrial Area 4","الصناعية ٤"),groups:[tyreWork("sharjah")]}
+];
+---
+<div class="kat-service-menu">
+ <div class="shade" hidden data-service-shade></div>
+ <nav id="kat-services" class="servicesBox" hidden tabindex="-1" aria-label={t("Services by branch","الخدمات حسب الفرع")}>
+  <div class="svcTabs">
+   {cities.map(city=><button type="button" data-city={city.id} aria-controls={"svc-"+city.id} aria-pressed={city.id==="dubai"}>{city.name}</button>)}
+  </div>
+  <div class="cityList">
+   {cities.map(city=><section id={"svc-"+city.id} class={"city "+city.id} aria-label={city.name}>
+    <div class="cityHead">
+     <div><h2>{city.name}</h2><p class="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin}/>{city.address}</p></div>
+     {city.id==="dubai" && <a class="cityLink" href={base+serviceRoot}>{t("View workshop","صفحة الورشة")}</a>}
+    </div>
+    <div class="serviceGrid">
+     {city.groups.map(group=><div class="svcGroup">
+       <h3>{group.name}</h3>
+       {group.links.map(([symbol,en,arabic,path])=><a class:list={["slink",{currentOil:path===oilRoot}]} aria-current={Astro.url.pathname===base+path?"page":undefined} href={base+path}>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[symbol]}/><span>{t(en,arabic)}</span>
+       </a>)}
+     </div>)}
+    </div>
+    {city.id==="sharjah" && <a class="slink viewSharjah" href={base+"/tyres-sharjah/"}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.shop}/>{t("View branch","صفحة الفرع")}</a>}
+   </section>)}
+  </div>
+  <div class="svcBottom between">
+   <a href={base+oilRoot+"#range"}>{t("Browse Castrol oils · Dubai","تصفّح زيوت كاسترول في دبي")}</a>
+   <button type="button" class="row" data-services-close><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.x}/>{t("Close menu","إغلاق القائمة")}</button>
+  </div>
+ </nav>
+</div>
+<script>
+ const box=document.querySelector<HTMLElement>("#kat-services")!;
+ const shade=document.querySelector<HTMLElement>("[data-service-shade]")!;
+ const triggers=document.querySelectorAll<HTMLButtonElement>("[data-service-toggle]");
+ const tabs=box.querySelectorAll<HTMLButtonElement>("[data-city]");
+ const compact=matchMedia("(max-width:900px)");
+ let active=location.pathname.includes("-sharjah/")?"sharjah":"dubai";
+ let opener:HTMLButtonElement;
+ function choose(city:string) {
+   active=city;
+   tabs.forEach(tab=>{
+     const current=tab.dataset.city===city;
+     tab.setAttribute("aria-pressed",String(current));
+     document.getElementById(tab.getAttribute("aria-controls")!)!.hidden=compact.matches&&!current;
+   });
+   box.scrollTop=0;
+ }
+ function toggle(open:boolean, restore=false) {
+   if(open){
+     document.getElementById("siteMobileMenu")?.classList.add("hidden");
+     document.getElementById("siteMobileMenuButton")?.setAttribute("aria-expanded","false");
+     document.querySelector("[data-header-whatsapp]")?.removeAttribute("open");
+     choose(active);
+   }
+   box.hidden=shade.hidden=!open;
+   triggers.forEach(b=>b.setAttribute("aria-expanded",String(open)));
+   if(open)box.focus({preventScroll:true});
+   else if(restore)(opener?.offsetWidth?opener:document.getElementById("siteMobileMenuButton"))?.focus({preventScroll:true});
+ }
+ triggers.forEach(button=>button.addEventListener("click",()=>{opener=button;toggle(box.hidden)}));
+ tabs.forEach(tab=>tab.addEventListener("click",()=>choose(tab.dataset.city!)));
+ compact.addEventListener("change",()=>choose(active));
+ document.addEventListener("keydown",event=>{if(!box.hidden&&event.key==="Escape") toggle(false,true)});
+ document.addEventListener("click",event=>{
+   if(box.hidden || !(event.target instanceof Element) || event.target.closest("[data-service-toggle]"))return;
+   if(!box.contains(event.target)||event.target.closest("a,[data-services-close]"))toggle(false,!!event.target.closest("[data-services-close]"));
+ });
+ document.addEventListener("focusin",event=>{
+  if(!box.hidden && event.target instanceof Element && !box.contains(event.target) && !event.target.closest("[data-service-toggle]"))toggle(false);
+ });
+</script>
+<style>
+@font-face{font-family:KAT;src:url(/fonts/kat-workshop/heading.woff) format("woff");font-weight:700;font-display:swap}
+:global(body:has(#kat-services:not([hidden]))){overflow:hidden}
+.kat-service-menu{--gold:#ffbd2d;--title:KAT,Impact,Arial,sans-serif}
+[hidden]{display:none!important}
+.row,.between{display:flex;align-items:center;gap:9px}
+.between{justify-content:space-between}
+svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.shade{position:absolute;inset-inline:0;top:100%;height:100vh;height:100dvh;z-index:1;background:#06070a88}
+.servicesBox{max-height:calc(100dvh - 98px);position:absolute;z-index:3;top:100%;inset-inline:0;margin-inline:auto;width:min(1220px,94vw);overflow:auto;overscroll-behavior:contain;background:#15171c;color:#f9fafc;border:1px solid #373942;box-shadow:0 35px 60px -15px #000a;border-radius:0 0 18px 18px}
+.cityList{display:grid;grid-template-columns:3fr 1.1fr}
+.city{padding:20px 21px 19px;min-width:0}
+.city.sharjah{background:#101216;border-inline-start:1px solid #2d3036}
+.cityHead{isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;overflow:hidden;padding:18px 21px;border-radius:12px;border:1px solid #ffffff1a;background:#1c1f25}
+.cityHead:before{position:absolute;content:"";z-index:-1;inset:0;background:linear-gradient(90deg,#15181e 0%,#15181e 45%,#15181e91 60%,#14171b35 76%,#15181e9c 100%),url(/images/ferrari-service-bay.jpg.webp) 100% 60% / 57% auto no-repeat;background-size:100% 100%,58% auto}
+.sharjah .cityHead:before{background:linear-gradient(90deg,#171a20fc,#171b21bd 52%,#15181e2e),url(/images/workshop/sharjah.webp) center 58% / cover no-repeat}
+:global([dir=rtl]) .cityHead:before{transform:scaleX(-1)}
+.cityHead h2{font:700 32px/1 var(--title);letter-spacing:-.4px;text-transform:uppercase}
+.cityHead p{font-size:14px;color:#e1e4eb;margin-top:8px;gap:5px}
+.cityHead p svg{color:var(--gold);width:16px;height:16px}
+.cityLink{border-radius:7px;border:1px solid #ffffff36;color:white;background:#111318da;font-size:14px;font-weight:600;padding:8px 13px}
+.cityLink:hover{background:#252935;border-color:var(--gold);color:var(--gold)}
+.sharjah .cityHead{padding-inline:15px}
+.sharjah .cityHead h2{font-size:26px}
+.sharjah .cityLink{font-size:13px;padding:7px 9px}
+.serviceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sharjah .serviceGrid{grid-template-columns:minmax(0,1fr)}
+.svcGroup{min-width:0;padding-top:21px}
+.svcGroup h3{font-size:13px;line-height:1.4;text-transform:uppercase;letter-spacing:1.25px;font-weight:700;color:#a9b0bd;margin-bottom:9px;padding-inline:10px}
+.slink{font-weight:500;color:#f1f2f6;display:flex;line-height:1.35;align-items:center;min-height:44px;gap:11px;font-size:15px;padding:10px;border:1px solid transparent;border-radius:8px}
+.slink .ic{width:20px;height:20px;color:#aab2c0}
+.slink:hover,.slink:focus-visible{color:#fff;background:#ffffff0e}
+.slink:hover .ic,.slink:focus-visible .ic{color:var(--gold)}
+.slink.currentOil{background:#f9b42511;border-color:#ffbd2d4d;font-weight:600;color:#ffcb51}
+.slink.currentOil:hover{background:#f9b42524}
+.currentOil svg.ic{color:var(--gold)}
+.svcBottom{background:#0f1115;color:#b7bbc4;font-size:13px;padding:13px 28px;border-top:1px solid #ffffff12}
+.svcBottom button{font-size:14px;line-height:1.4;color:#f3f4f6;flex:none;font-weight:600;gap:5px;padding:6px 4px}
+.svcBottom button:hover{color:var(--gold)}
+.svcBottom .row>svg{width:17px}
+.svcTabs{display:none}
+:global([dir=rtl]) .cityHead h2{font:700 24px/1.2 Tahoma,Arial,sans-serif;letter-spacing:0}
+:global([dir=rtl]) .sharjah .cityHead h2{font-size:21px}
+:global([dir=rtl]) .svcGroup h3{font-size:15px;letter-spacing:0}
+:global([dir=rtl]) .slink{font-size:16px}
+@media(max-width:1180px){
+ .servicesBox{width:96vw}
+ .serviceGrid{gap:4px}
+ .city{padding:15px}
+ .svcGroup h3{font-size:12px;letter-spacing:1px;padding-inline:6px}
+ .slink{font-size:14px;padding:10px 6px;gap:8px}
+ .sharjah .cityHead h2{font-size:23px}
+ .sharjah .cityHead{padding-inline:11px}
+ .sharjah .cityLink{font-size:12px;padding:6px}
+ .cityHead h2{font-size:28px}
+}
+@media(min-width:901px) and (max-width:1040px){
+ .sharjah .cityLink{display:none}
+ .slink .ic{width:17px;height:17px}
+ .slink{font-size:14px}
+ .svcGroup h3{min-height:36px;display:flex;align-items:end}
+ .city{padding:13px}
+}
+@media(max-width:900px){
+ .servicesBox{width:min(96vw,690px);max-height:calc(100dvh - 89px);border-radius:0 0 16px 16px}
+ .cityList{display:block}
+ .city.sharjah{border-inline-start:none;background:none}
+ .svcTabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #393d46;background:#15171c;position:sticky;top:0;z-index:2}
+ .svcTabs button{font-size:16px;min-height:54px;text-align:center;font-weight:700;border-bottom:3px solid transparent;color:#c7cbd4;padding-top:3px}
+ .svcTabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+ .cityHead h2,.sharjah .cityHead h2{font-size:26px}
+ .cityHead p{margin-top:5px}
+ .cityHead,.sharjah .cityHead{padding:14px 16px}
+ .cityHead:before{background-size:100% 100%,68% auto}
+ .svcGroup{padding-top:15px}
+ .slink{min-height:44px}
+ .svcBottom{padding:12px 20px}
+ .sharjah .cityLink{font-size:14px;padding:8px 12px}
+}
+@media(max-width:665px){
+ .cityList .serviceGrid{grid-template-columns:1fr;gap:0}
+ .cityHead:before{background-size:100% 100%,73% auto}
+ .cityHead,.sharjah .cityHead{padding:13px}
+ .cityHead h2,.sharjah .cityHead h2{font-size:23px}
+ :global([dir=rtl]) .cityHead h2,:global([dir=rtl]) .sharjah .cityHead h2{font-size:19px}
+ .servicesBox{width:100%;max-height:calc(100dvh - 84px);border-inline:none}
+ .svcTabs button{font-size:15px;min-height:48px}
+ .city{padding:12px 16px 17px}
+ .cityLink,.sharjah .cityLink{padding:7px 10px;font-size:13px}
+ .svcGroup h3{font-size:12px;margin-bottom:4px;letter-spacing:1.2px;padding-inline:9px}
+ .svcGroup+.svcGroup{border-top:1px solid #ffffff19;margin-top:8px}
+ .slink{font-size:16px;gap:12px;padding:9px 10px;min-height:45px}
+ .svcBottom{font-size:13px;flex-direction:column;gap:4px}
+ .svcBottom button{min-height:42px}
+}
+
+
+
+@media(min-width:901px){
+ .cityHead{height:100px}
+ .cityHead h2,.sharjah .cityHead h2{font-size:clamp(23px,2.15vw,32px)}
+ :global([dir=rtl]) .cityHead h2,:global([dir=rtl]) .sharjah .cityHead h2{font-size:23px}
+ .cityHead p{margin-top:6px}
+}
+.viewSharjah{font-weight:600;color:#ffcd64}
+.viewSharjah svg.ic{color:#ffcd64}
+@media(max-width:665px){
+ .cityHead h2,.sharjah .cityHead h2{font-size:22px}
+ .cityHead .cityLink{font-size:13px;padding:7px}
+ .cityHead{min-height:80px}
+}
+.svcBottom a{color:#ffcb51;font-weight:600}
+@media(max-width:900px){.svcBottom a{display:none}.svcBottom{justify-content:center}}
+</style>

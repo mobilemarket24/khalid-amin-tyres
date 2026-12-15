@@ -1,4 +1,5 @@
 ---
+import ServiceMenu from "./ServiceMenu.astro";
 import CustomerAccess from "./CustomerAccess.astro";
 import BrandLogo from "./BrandLogo.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
@@ -26,28 +27,6 @@ const tyreBrandLinks = tyreBrands
   .filter((b) => listedTyreBrands.has(b.slug))
   .map((b) => ({ label: b.name, href: `/tyres/${b.slug}/` }));
 
-const serviceLinks = isAr
-  ? [
-      { label: "ضبط الزوايا - دبي", href: "/wheel-alignment-dubai/" },
-      { label: "ضبط الزوايا - الشارقة", href: "/wheel-alignment-sharjah/" },
-      { label: "ميزان العجلات - دبي", href: "/wheel-balancing-dubai/" },
-      { label: "ميزان العجلات - الشارقة", href: "/wheel-balancing-sharjah/" },
-      { label: "تركيب متنقل - الشارقة", href: "/mobile-tyre-fitting-sharjah/" },
-      { label: "تركيب متنقل - دبي", href: "/mobile-tyre-fitting-dubai/" },
-      { label: "تركيب الإطارات", href: "/ar/#services" },
-      { label: "بطاريات السيارات - دبي", href: "/car-battery-dubai/" },
-    ]
-  : [
-      { label: "Wheel Alignment - Dubai", href: "/wheel-alignment-dubai/" },
-      { label: "Wheel Alignment - Sharjah", href: "/wheel-alignment-sharjah/" },
-      { label: "Wheel Balancing - Dubai", href: "/wheel-balancing-dubai/" },
-      { label: "Wheel Balancing - Sharjah", href: "/wheel-balancing-sharjah/" },
-      { label: "Mobile Fitting - Sharjah", href: "/mobile-tyre-fitting-sharjah/" },
-      { label: "Mobile Fitting - Dubai", href: "/mobile-tyre-fitting-dubai/" },
-      { label: "Tyre Fitting", href: "/#services" },
-      { label: "Car Batteries - Dubai", href: "/car-battery-dubai/" },
-    ];
-
 const branchLinks = isAr
   ? [
       { label: "فرع دبي", href: "/tyres-dubai/" },
@@ -68,6 +47,7 @@ interface NavGroup {
   fallbackLabel: string;
   href: string;
   children?: NavChild[];
+  services?: boolean;
   wide?: boolean;
   brandType?: "tyres" | "rims";
 }
@@ -77,22 +57,16 @@ const navGroups: NavGroup[] = isAr
       { labelKey: "header_ar_nav_home", fallbackLabel: "الرئيسية", href: "/ar/" },
       { labelKey: "header_ar_nav_tyres", fallbackLabel: "الإطارات", href: "/ar/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
       { labelKey: "header_ar_nav_rims", fallbackLabel: "الجنوط", href: "/ar/rims/", brandType: "rims" },
-      { labelKey: "header_ar_nav_battery", fallbackLabel: "بطاريات السيارات", href: "/car-battery-dubai/" },
-      { labelKey: "header_ar_nav_workshop", fallbackLabel: "صيانة السيارات", href: "/car-service-dubai/" },
-      { labelKey: "header_ar_nav_services", fallbackLabel: "الخدمات", href: "/ar/#services", children: serviceLinks },
+      { labelKey: "header_ar_nav_services", fallbackLabel: "الخدمات", href: "/ar/#services", services: true },
       { labelKey: "header_ar_nav_branches", fallbackLabel: "الفروع", href: "/ar/#branches", children: branchLinks },
-      { labelKey: "header_ar_nav_faq", fallbackLabel: "الأسئلة", href: "/ar/#faq" },
       { labelKey: "header_ar_nav_contact", fallbackLabel: "تواصل معنا", href: "/ar/#contact" },
     ]
   : [
       { labelKey: "header_nav_home", fallbackLabel: "Home", href: "/" },
       { labelKey: "header_nav_tyres", fallbackLabel: "Tyres", href: "/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
       { labelKey: "header_nav_rims", fallbackLabel: "Rims", href: "/rims/", brandType: "rims" },
-      { labelKey: "header_nav_battery", fallbackLabel: "Car Battery", href: "/car-battery-dubai/" },
-      { labelKey: "header_nav_workshop", fallbackLabel: "Car Service", href: "/car-service-dubai/" },
-      { labelKey: "header_nav_services", fallbackLabel: "Services", href: "/#services", children: serviceLinks },
+      { labelKey: "header_nav_services", fallbackLabel: "Services", href: "/#services", services: true },
       { labelKey: "header_nav_branches", fallbackLabel: "Branches", href: "/#branches", children: branchLinks },
-      { labelKey: "header_nav_faq", fallbackLabel: "FAQ", href: "/#faq" },
       { labelKey: "header_nav_contact", fallbackLabel: "Contact", href: "/#contact" },
     ];
 
@@ -127,7 +101,7 @@ const text = isAr
     };
 ---
 
-<header class="sticky top-0 z-50 border-b border-white/10 bg-[#0a0a0e]/90 text-white shadow-2xl shadow-slate-950/20 backdrop-blur-xl">
+<header class="sticky top-0 z-[60] border-b border-white/10 bg-[#0a0a0e]/90 text-white shadow-2xl shadow-slate-950/20 backdrop-blur-xl">
   <div class="mx-auto max-w-[1440px] px-3 sm:px-5">
     <div class="flex h-20 items-center justify-between gap-2 xl:gap-3">
       <a href={homeUrl} class="flex items-center gap-3">
@@ -153,6 +127,12 @@ const text = isAr
       <nav class="hidden items-center gap-1 whitespace-nowrap xl:flex">
         {
           navGroups.map((item) =>
+            item.services ? (
+              <button type="button" data-service-toggle aria-expanded="false" aria-controls="kat-services"
+                class="text-amber-300 rounded-xl px-3 py-3 text-sm font-black hover:bg-white/10">
+                {item.fallbackLabel} <span aria-hidden="true">▾</span>
+              </button>
+            ) :
             (item.children || item.brandType === "rims") ? (
               <div class="group relative">
                 <a
@@ -214,6 +194,10 @@ const text = isAr
           <DynamicSiteText textKey={text.langKey} fallback={text.langFallback} as="span" />
         </a>
 
+        <button type="button" data-service-toggle aria-expanded="false" aria-controls="kat-services"
+          class="kat-mobile-services hidden min-[360px]:block xl:!hidden rounded-xl border border-amber-400/30 px-2 py-3 text-sm font-bold text-amber-300">
+          {isAr ? "الخدمات" : "Services"} <span aria-hidden="true">▾</span>
+        </button>
         <CustomerAccess />
         <WhatsAppFloating />
 
@@ -234,6 +218,12 @@ const text = isAr
       <nav class="grid gap-2">
         {
           navGroups.map((item) =>
+            item.services ? (
+              <button type="button" data-service-toggle aria-expanded="false" aria-controls="kat-services"
+                class="text-amber-300 w-full rounded-xl border border-white/10 px-4 py-4 text-start text-sm font-black">
+                {item.fallbackLabel} <span aria-hidden="true">▾</span>
+              </button>
+            ) :
             (item.children || item.brandType === "rims") ? (
               <div class="rounded-2xl bg-white/5">
                 {item.brandType === "rims" ? (
@@ -354,4 +344,14 @@ const text = isAr
     });
   </script>
 
+  <ServiceMenu />
 </header>
+
+<style>
+  @media (min-width:360px) and (max-width:431px) {
+    header :global(img[src="/images/logo.webp"]) {height:42px}
+    header :global([data-header-whatsapp] summary) {padding-inline:8px}
+    .kat-mobile-services {font-size:13px;padding-inline:6px}
+    #siteMobileMenuButton {width:42px}
+  }
+</style>

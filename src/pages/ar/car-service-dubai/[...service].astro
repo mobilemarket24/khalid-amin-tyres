@@ -1,12 +1,16 @@
 ---
+import OilPage from "../../../components/oils/OilPage.astro";
+import { oils, type DubaiOil } from "../../../data/dubaiOils";
 import WorkshopPage from "../../../components/workshop/WorkshopPage.astro";
 import { repairs } from "../../../data/dubaiWorkshop";
 
+interface Props { oil?: DubaiOil; repair?: (typeof repairs)[number] }
 export function getStaticPaths() {
   return [
     { params: { service: undefined }, props: { repair: undefined } },
     ...repairs.map(repair => ({ params: { service: repair.slug }, props: { repair } })),
+    ...oils.map(oil => ({ params: { service: "oil-filter/" + oil.slug }, props: { oil } })),
   ];
 }
 ---
-<WorkshopPage repair={Astro.props.repair} />
+{Astro.props.oil || Astro.props.repair?.slug === "oil-filter" ? <OilPage oil={Astro.props.oil} /> : <WorkshopPage repair={Astro.props.repair} />}

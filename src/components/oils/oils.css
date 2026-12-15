@@ -1,0 +1,1360 @@
+@font-face {
+  font-family: KAT;
+  src: url(/fonts/kat-workshop/heading.woff) format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+.kat-oil {
+  color-scheme: dark;
+  --black: #0b0c0f;
+  --panel: #17191e;
+  --white: #f8f9fb;
+  --gold: #ffbd2d;
+  --muted: #babec8;
+  --line: #31343c;
+  --font: Inter, Arial, "Noto Sans Arabic", sans-serif;
+  --title: KAT, Impact, var(--font);
+  --shell: 1220px;
+  --side: 5.7vw;
+}
+.kat-oil * {
+  box-sizing: border-box;
+}
+.kat-oil {
+  margin: 0;
+  font: 16px/1.5 var(--font);
+  background: var(--black);
+  color: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+body:has(.kat-oil dialog[open]) {
+  overflow: hidden;
+}
+.kat-oil button,
+.kat-oil input,
+.kat-oil select,
+.kat-oil textarea {
+  font: inherit;
+  color: inherit;
+}
+.kat-oil button,
+.kat-oil select,
+.kat-oil summary,
+.kat-oil a {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.kat-oil button,
+.kat-oil a {
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.kat-oil button {
+  background: none;
+  border: none;
+  padding: 0;
+}
+.kat-oil a {
+  color: inherit;
+  text-decoration: none;
+}
+.kat-oil [hidden] {
+  display: none !important;
+}
+.kat-oil button:disabled,
+.kat-oil select:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.kat-oil :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.kat-oil h1,
+.kat-oil h2,
+.kat-oil h3,
+.kat-oil p {
+  margin: 0;
+}
+.kat-oil h1,
+.kat-oil h2,
+.kat-oil h3 {
+  line-height: 1.04;
+}
+.kat-oil svg {
+  width: 1.27em;
+  height: 1.27em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.kat-oil .frame {
+  width: min(var(--shell), 100% - 2 * var(--side));
+  margin: auto;
+}
+.kat-oil .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kat-oil .between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.kat-oil .gold {
+  color: var(--gold);
+}
+.kat-oil .sub {
+  color: var(--muted);
+}
+.kat-oil .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 21px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+  line-height: 1.3;
+}
+.kat-oil .primary {
+  background: var(--gold);
+  color: #16130b;
+  border: 1px solid var(--gold);
+}
+.kat-oil .primary:hover {
+  background: #ffd365;
+  border-color: #ffd365;
+}
+.kat-oil .secondary {
+  border: 1px solid #494c55;
+  color: var(--white);
+  background: #1d2026;
+}
+.kat-oil .secondary:hover {
+  background: #272a32;
+  border-color: #787e8c;
+}
+.kat-oil .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #090b0d;
+}
+.kat-oil .hero:before,
+.kat-oil .hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.kat-oil .hero:before {
+  background: url(/images/oils/pour.webp) right 58% / cover no-repeat;
+  left: 12%;
+  filter: saturate(0.94);
+}
+.kat-oil .hero:after {
+  background:
+    linear-gradient(
+      90deg,
+      #090a0dfc 0%,
+      #090a0df8 18%,
+      #090a0de8 30%,
+      #090a0d93 46%,
+      #090a0d18 66%,
+      #090a0d00 92%
+    ),
+    linear-gradient(
+      0deg,
+      var(--black) 0%,
+      rgba(11, 12, 15, 0.8) 8%,
+      transparent 35%
+    );
+}
+.kat-oil .hero-inner {
+  padding: clamp(45px, 4.3vw, 68px) 0 132px;
+}
+.kat-oil .loc {
+  color: var(--gold);
+  letter-spacing: 2px;
+  font-size: 13px;
+  text-transform: uppercase;
+  font-weight: 700;
+  gap: 7px;
+}
+.kat-oil .loc svg {
+  width: 18px;
+  height: 18px;
+}
+.kat-oil h1,
+.kat-oil .headline {
+  font-family: var(--title);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.kat-oil h1 {
+  font-size: clamp(68px, 6.7vw, 102px);
+  letter-spacing: -0.015em;
+  line-height: 0.94;
+  margin: 15px 0 20px;
+}
+.kat-oil h1 span {
+  display: block;
+}
+.kat-oil .lede {
+  max-width: 475px;
+  color: #e0e1e7;
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.55;
+}
+.kat-oil .finder {
+  margin-top: -86px;
+  position: relative;
+  background: linear-gradient(130deg, #202228 0%, #181a20 58%, #191b20);
+  border: 1px solid #ffffff26;
+  border-radius: 18px;
+  box-shadow: 0 20px 42px -15px #000a;
+  overflow: hidden;
+}
+.kat-oil .modebar {
+  padding: 0 27px;
+  gap: 34px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.kat-oil .mode {
+  position: relative;
+  min-height: 60px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #bec2cc;
+  line-height: 1.25;
+}
+.kat-oil .mode[aria-pressed="true"] {
+  color: var(--gold);
+}
+.kat-oil .mode[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--gold);
+}
+.kat-oil .mode:hover {
+  color: white;
+}
+.kat-oil .mode svg {
+  width: 22px;
+  height: 22px;
+}
+.kat-oil .note {
+  margin-inline-start: auto;
+  font-size: 14px;
+  color: #bfc2cb;
+  gap: 7px;
+}
+.kat-oil .note svg {
+  color: #bec5d2;
+}
+.kat-oil .formrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr 0.94fr;
+  gap: 15px;
+  padding: 21px 26px 25px;
+  align-items: end;
+}
+.kat-oil label,
+.kat-oil .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 14px;
+  color: #f1f2f5;
+}
+.kat-oil select,
+.kat-oil input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 51px;
+  border: 1px solid #3a3d46;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 9px;
+  background: #0f1014;
+  padding: 0 15px;
+  outline-offset: 2px;
+}
+.kat-oil select {
+  padding-inline-end: 37px;
+  color-scheme: dark;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kat-oil select:enabled:hover,
+.kat-oil input:hover {
+  border-color: #777b87;
+}
+.kat-oil select:invalid,
+.kat-oil input::placeholder {
+  color: #b5bac6;
+}
+.kat-oil option {
+  background: #181b20;
+  color: #fff;
+}
+.kat-oil .select {
+  position: relative;
+  display: block;
+}
+.kat-oil .select svg {
+  position: absolute;
+  inset-inline-end: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #c8cbd4;
+  width: 17px;
+  height: 17px;
+}
+.kat-oil .formrow .primary {
+  height: 51px;
+  white-space: nowrap;
+}
+.kat-oil .subnote {
+  display: none;
+}
+.kat-oil .validation {
+  color: #ffd587;
+  font-size: 14px;
+  padding-inline: 26px;
+  padding-bottom: 19px;
+  display: none;
+}
+.kat-oil .validation:not(:empty) {
+  display: block;
+}
+.kat-oil .catalog {
+  padding: 48px 0 60px;
+}
+.kat-oil .catalog-head {
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kat-oil .headline {
+  font-size: clamp(36px, 3.2vw, 50px);
+  letter-spacing: -0.012em;
+}
+.kat-oil .eyebrow {
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 1.9px;
+  font-size: 13px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.kat-oil .filter {
+  min-width: 182px;
+  position: relative;
+  display: block;
+}
+.kat-oil .filter > .ic {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #c1c6cf;
+  width: 18px;
+  z-index: 1;
+}
+.kat-oil .filter select {
+  padding-inline-start: 44px;
+  background: #15171c;
+  border-color: #343741;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.kat-oil .grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.kat-oil .oilcard {
+  background: linear-gradient(135deg, #1d2025, #131519 85%);
+  border: 1px solid #30323a;
+  border-radius: 16px;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+.kat-oil .oilcard:hover {
+  border-color: #676e78;
+}
+.kat-oil .oilcard:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 53% 87% at 19% 40%,
+    var(--tint),
+    transparent 90%
+  );
+}
+.kat-oil .oilbody {
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: center;
+  min-height: 230px;
+  padding: 19px 15px 14px 7px;
+}
+.kat-oil .productname {
+  font: 700 clamp(27px, 2.6vw, 40px) / 1.12 var(--title);
+  margin: 2px 0 9px;
+  text-transform: uppercase;
+}
+.kat-oil .family {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.9px;
+  color: #d9dce2;
+  line-height: 1.25;
+}
+.kat-oil .bottle {
+  width: 100%;
+  display: block;
+  max-height: 205px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+.kat-oil .oilpic {
+  mix-blend-mode: screen;
+  position: relative;
+}
+.kat-oil .oilpic:before {
+  content: "";
+  position: absolute;
+  inset: 10% 4%;
+  background: radial-gradient(closest-side, #ffffff0a, transparent);
+  pointer-events: none;
+}
+.kat-oil .oilcopy {
+  padding-inline-start: 10px;
+  min-width: 0;
+}
+.kat-oil .grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-block-start: 12px;
+}
+.kat-oil .grade {
+  border: 1px solid #41444d;
+  background: #101216cc;
+  color: #d2d6df;
+  font-size: 14px;
+  line-height: 1.25;
+  padding: 6px 9px;
+  font-weight: 600;
+  border-radius: 6px;
+  direction: ltr;
+}
+.kat-oil .grade.active,
+.kat-oil .grade:hover {
+  border-color: #efb12d;
+  color: #ffcb58;
+  background: #ffc02e0e;
+}
+.kat-oil .grade:only-child {
+  cursor: default;
+}
+.kat-oil .small {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.kat-oil .oilAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-top: 1px solid #ffffff1a;
+  padding: 16px 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold);
+  width: 100%;
+}
+.kat-oil .oilAction:hover {
+  background: var(--gold);
+  color: #08090b;
+}
+.kat-oil .hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14px;
+  color: #b3b9c4;
+  margin-top: 20px;
+}
+.kat-oil .hint svg {
+  width: 17px;
+  margin-top: 2px;
+}
+.kat-oil .faq {
+  border-top: 1px solid var(--line);
+  padding: 56px 0 64px;
+  display: grid;
+  grid-template-columns: 1fr 1.55fr;
+  gap: 45px;
+}
+.kat-oil .faq h2 {
+  max-width: 350px;
+}
+.kat-oil details {
+  border-bottom: 1px solid var(--line);
+}
+.kat-oil summary {
+  padding: 19px 0;
+  font-size: 18px;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.kat-oil details:first-child summary {
+  padding-top: 4px;
+}
+.kat-oil summary::-webkit-details-marker {
+  display: none;
+}
+.kat-oil summary svg {
+  color: var(--gold);
+  transition: transform 0.18s ease;
+}
+.kat-oil details[open] summary svg {
+  transform: rotate(45deg);
+}
+.kat-oil details p {
+  color: #c3c7d0;
+  line-height: 1.6;
+  max-width: 630px;
+  padding-bottom: 24px;
+}
+.kat-oil dialog {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  margin: 0;
+  max-width: min(100%, 495px);
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  color: var(--white);
+  background: #14161b;
+  border: 0;
+  border-inline-start: 1px solid #444750;
+  box-shadow: -12px 0 55px #0008;
+}
+.kat-oil dialog::backdrop {
+  background: #030609b5;
+  backdrop-filter: blur(4px);
+}
+.kat-oil .sheethead {
+  position: sticky;
+  top: 0;
+  background: #14161bfa;
+  z-index: 2;
+  padding: 19px 25px;
+  border-bottom: 1px solid var(--line);
+}
+.kat-oil .sheethead h2 {
+  font-size: 26px;
+}
+.kat-oil .close {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  background: #26292f;
+  border-radius: 50%;
+  place-items: center;
+  flex: none;
+}
+.kat-oil .close:hover {
+  background: #3a3e48;
+}
+.kat-oil .sheetbody {
+  padding: 24px 26px;
+}
+.kat-oil .chosen {
+  border-radius: 12px;
+  background: linear-gradient(125deg, #242830, #191b21);
+  padding: 15px 18px;
+  margin-bottom: 22px;
+  gap: 17px;
+  border: 1px solid #333740;
+}
+.kat-oil .chosen img {
+  width: 69px;
+  height: 100px;
+  mix-blend-mode: screen;
+  object-fit: contain;
+}
+.kat-oil .chosen > .ic {
+  width: 40px;
+  height: 40px;
+  color: var(--gold);
+}
+.kat-oil .chosen h3 {
+  line-height: 1.25;
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.kat-oil .stacked {
+  display: grid;
+  gap: 18px;
+}
+.kat-oil .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.kat-oil .pair select {
+  font-size: 15px;
+  padding-inline-start: 11px;
+}
+.kat-oil .sheetbody .modebar {
+  padding: 0;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+.kat-oil .sheetbody .mode {
+  min-height: 50px;
+}
+.kat-oil .whole {
+  width: 100%;
+}
+.kat-oil .sheetfooter {padding-bottom:20px}
+.kat-oil .sheetfooter .primary {margin-top:21px}
+.kat-oil .sheetfooter .secondary {margin-top:10px}
+.kat-oil .sheetfooter p,
+.kat-oil .detailnote {
+  font-size: 14px;
+  color: #bdc1ca;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+.kat-oil .message {
+  white-space: pre-wrap;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #f6f7f9;
+  overflow-wrap: anywhere;
+  background: #1c302b;
+  border: 1px solid #35534a;
+  padding: 21px;
+  border-radius: 14px 14px 14px 0;
+  user-select: text;
+}
+.kat-oil .via {
+  color: #64d89b;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.kat-oil .callout {
+  font-size: 15px;
+  background: #ffbf2910;
+  border: 1px solid #ffd57b36;
+  color: #ffdc8e;
+  padding: 13px 15px;
+  border-radius: 9px;
+  margin-top: 18px;
+}
+.kat-oil #copyStatus {
+  color: #abe6bf;
+  font-size: 14px;
+  margin-top: 12px;
+}
+.kat-oil .sronly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[dir="rtl"] .kat-oil {
+  font-family: Tahoma, Arial, sans-serif;
+}
+[dir="rtl"] .kat-oil .headline,
+[dir="rtl"] .kat-oil h1 {
+  font-family: Tahoma, Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+[dir="rtl"] .kat-oil h1 {
+  font-size: clamp(54px, 5.3vw, 77px);
+}
+[dir="rtl"] .kat-oil .headline {
+  font-size: clamp(29px, 2.7vw, 39px);
+}
+[dir="rtl"] .kat-oil .loc,
+[dir="rtl"] .kat-oil .eyebrow {
+  letter-spacing: 0;
+}
+[dir="rtl"] .kat-oil .hero:before {
+  inset: 0 12% 0 0;
+  transform: scaleX(-1);
+}
+[dir="rtl"] .kat-oil .hero:after,
+[dir="rtl"] .kat-oil .oilcard:before {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .kat-oil dialog {
+  left: 0;
+  right: auto;
+}
+[dir="rtl"] .kat-oil .oilbody {
+  padding: 19px 7px 14px 15px;
+}
+[dir="rtl"] .kat-oil .oilcopy {
+  text-align: right;
+}
+[dir="rtl"] .kat-oil .grades {
+  justify-content: flex-end;
+}
+[dir="rtl"] .kat-oil .productname {
+  font-family: var(--title);
+  line-height: 1.15;
+  font-size: clamp(27px, 2.6vw, 40px);
+}
+[dir="rtl"] .kat-oil .sheethead h2 {
+  font-size: 23px;
+}
+[dir="rtl"] .kat-oil .message {
+  border-radius: 14px 14px 0 14px;
+}
+@media (min-width: 1680px) {
+  .kat-oil .hero:before {
+    left: 21%;
+  }
+  .kat-oil .hero:after {
+    background:
+      linear-gradient(90deg, #090a0d 23%, #090a0de9 31%, transparent 65%),
+      linear-gradient(0deg, var(--black), transparent 33%);
+  }
+}
+@media (max-width: 1150px) {
+  .kat-oil {
+    --side: 4.5vw;
+  }
+  .kat-oil .grid {
+    gap: 13px;
+  }
+  .kat-oil .oilbody {
+    padding: 20px 10px 16px;
+    grid-template-columns: 40% 60%;
+  }
+  .kat-oil .grades {
+    gap: 5px;
+  }
+  .kat-oil .grade {
+    padding: 6px 7px;
+    font-size: 13px;
+  }
+  .kat-oil .oilcopy {
+    padding-inline-start: 8px;
+  }
+  .kat-oil .hero:before {
+    left: 7%;
+  }
+  .kat-oil .formrow {
+    gap: 11px;
+  }
+}
+@media (max-width: 990px) {
+  .kat-oil .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .kat-oil .modebar {
+    padding: 0 19px;
+  }
+  .kat-oil .formrow {
+    padding: 19px;
+    gap: 10px;
+  }
+  .kat-oil .formrow .primary {
+    padding-inline: 11px;
+  }
+  .kat-oil .note {
+    font-size: 13px;
+  }
+  .kat-oil .grade {
+    font-size: 14px;
+  }
+  .kat-oil .productname,
+  [dir="rtl"] .kat-oil .productname {
+    font-size: 34px;
+  }
+  .kat-oil .oilbody {
+    grid-template-columns: 43% 57%;
+  }
+  .kat-oil .lede {
+    max-width: 390px;
+  }
+  .kat-oil .hero-inner {
+    padding-top: 44px;
+  }
+  .kat-oil .hero:before {
+    left: 0;
+    background-position: 55% 45%;
+  }
+  .kat-oil .hero:after {
+    background:
+      linear-gradient(
+        90deg,
+        #080a0cf7 5%,
+        #090a0dd2 28%,
+        #090a0d40 60%,
+        transparent 92%
+      ),
+      linear-gradient(0deg, var(--black) 1%, transparent 36%);
+  }
+}
+@media (max-width: 835px) {
+  .kat-oil .formrow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kat-oil .note {
+    display: none;
+  }
+  .kat-oil .subnote {
+    display: flex;
+    margin: 0;
+    padding: 0 19px 18px;
+    color: #bfc2cc;
+    font-size: 14px;
+  }
+  .kat-oil .faq {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .kat-oil .faq h2 {
+    max-width: none;
+  }
+  .kat-oil .hero-inner {
+    padding-bottom: 128px;
+  }
+  .kat-oil .lede {
+    max-width: 350px;
+    font-size: 16px;
+  }
+  .kat-oil h1 {
+    font-size: 60px;
+  }
+  .kat-oil .hero:before {
+    background-position: 44% 65%;
+  }
+  .kat-oil .hero:after {
+    background:
+      linear-gradient(90deg, #090a0dfc 0%, #090a0db5 32%, transparent 85%),
+      linear-gradient(0deg, var(--black) 3%, transparent 55%);
+  }
+  .kat-oil .catalog {
+    padding-block: 40px;
+  }
+  .kat-oil .grade {
+    font-size: 13px;
+  }
+  .kat-oil .oilbody {
+    min-height: 220px;
+  }
+  .kat-oil .productname,
+  [dir="rtl"] .kat-oil .productname {
+    font-size: 30px;
+  }
+}
+@media (max-width: 665px) {
+  .kat-oil {
+    --side: 5vw;
+  }
+  .kat-oil .loc {
+    font-size: 12px;
+    letter-spacing: 1.2px;
+  }
+  .kat-oil .hero-inner {
+    padding: 38px 0 106px;
+  }
+  .kat-oil .hero:before,
+  [dir="rtl"] .kat-oil .hero:before {
+    inset: 0;
+    background-position: 35% 45%;
+    background-size: auto 104%;
+  }
+  .kat-oil .hero:after {
+    background:
+      linear-gradient(90deg, #090a0def 0%, #090a0da6 41%, #090a0d11 95%),
+      linear-gradient(0deg, var(--black) 1%, #0b0c0f8c 36%, transparent 71%);
+  }
+  .kat-oil h1 {
+    font-size: clamp(43px, 10.4vw, 62px);
+    margin: 14px 0;
+    line-height: 0.98;
+  }
+  .kat-oil .lede {
+    max-width: min(87%, 360px);
+    line-height: 1.46;
+  }
+  .kat-oil .finder {
+    margin-top: -73px;
+    border-radius: 14px;
+  }
+  .kat-oil .modebar {
+    padding: 0 15px;
+    gap: 22px;
+  }
+  .kat-oil .mode {
+    font-size: 15px;
+    gap: 7px;
+    min-height: 55px;
+  }
+  .kat-oil .mode svg {
+    width: 20px;
+    height: 20px;
+  }
+  .kat-oil .formrow {
+    padding: 16px 15px;
+    gap: 14px 10px;
+  }
+  .kat-oil .formrow select {
+    padding-inline-start: 11px;
+    font-size: 15px;
+  }
+  .kat-oil .formrow .primary {
+    padding: 9px 7px;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .kat-oil .formrow .primary svg {
+    width: 17px;
+    flex: none;
+  }
+  .kat-oil .subnote {
+    font-size: 13px;
+    padding: 0 15px 16px;
+    gap: 6px;
+  }
+  .kat-oil .validation {
+    padding: 0 16px 15px;
+  }
+  .kat-oil .catalog {
+    padding-block: 34px;
+  }
+  .kat-oil .catalog-head {
+    gap: 11px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .kat-oil .filter {
+    min-width: 0;
+    width: 145px;
+  }
+  .kat-oil .filter select {
+    padding-inline: 12px 30px;
+    font-size: 14px;
+    height: 40px;
+  }
+  .kat-oil .filter > .ic {
+    display: none;
+  }
+  .kat-oil .select svg {
+    inset-inline-end: 10px;
+  }
+  .kat-oil .grade {
+    padding: 7px 9px;
+    font-size: 14px;
+  }
+  .kat-oil .grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .kat-oil .oilbody {
+    grid-template-columns: 40% 60%;
+    min-height: 198px;
+    padding-block: 15px;
+  }
+  .kat-oil .bottle {
+    height: 176px;
+  }
+  .kat-oil .productname {
+    font-size: 34px;
+  }
+  .kat-oil .eyebrow {
+    font-size: 12px;
+  }
+  .kat-oil .headline {
+    font-size: clamp(29px, 6.2vw, 38px);
+  }
+  .kat-oil .faq {
+    padding: 38px 0;
+  }
+  .kat-oil summary {
+    font-size: 16px;
+  }
+  .kat-oil .hint {
+    font-size: 14px;
+  }
+  .kat-oil .sheetbody {
+    padding: 18px;
+  }
+  .kat-oil .sheethead {
+    padding: 13px 18px;
+  }
+  .kat-oil .sheethead h2 {
+    font-size: 23px;
+  }
+  [dir="rtl"] .kat-oil h1 {
+    font-size: clamp(35px, 8.2vw, 49px);
+  }
+  [dir="rtl"] .kat-oil .headline {
+    font-size: 24px;
+  }
+  [dir="rtl"] .kat-oil .modebar {
+    gap: 15px;
+  }
+  [dir="rtl"] .kat-oil .mode {
+    font-size: 14px;
+  }
+}
+@media (max-width: 375px) {
+  .kat-oil .modebar {
+    gap: 15px;
+  }
+  .kat-oil .mode {
+    font-size: 14px;
+  }
+  .kat-oil .mode svg,
+  .kat-oil .formrow .primary svg {
+    display: none;
+  }
+  .kat-oil .hero-inner {
+    padding-top: 31px;
+  }
+  .kat-oil .productname {
+    font-size: 30px;
+  }
+  .kat-oil .filter {
+    width: 130px;
+  }
+  .kat-oil .formrow select {
+    font-size: 14px;
+  }
+  .kat-oil .formrow .primary {
+    font-size: 14px;
+  }
+  .kat-oil .lede {
+    font-size: 15px;
+  }
+  .kat-oil .sheetbody .modebar {
+    gap: 15px;
+  }
+  .kat-oil .sheetbody .mode {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kat-oil * {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 835px) {
+  .kat-oil .formrow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kat-oil .formrow.oilOnly > label:first-child,
+  .kat-oil .formrow.oilOnly > button {
+    grid-column: 1/-1;
+  }
+  .kat-oil .formrow.oilOnly select {
+    font-size: 15px;
+  }
+  .kat-oil .formrow .primary {
+    min-width: 0;
+    white-space: normal;
+  }
+}
+@media (max-width: 395px) {
+  .kat-oil .formrow select,
+  .kat-oil .pair select {
+    padding-inline: 9px 27px;
+    font-size: 14px;
+  }
+  .kat-oil .filter select {
+    padding-inline: 9px 25px;
+    font-size: 14px;
+  }
+  .kat-oil .select svg {
+    inset-inline-end: 8px;
+    width: 15px;
+  }
+  .kat-oil .formrow.oilOnly select {
+    font-size: 14px;
+  }
+  .kat-oil .formrow .primary {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .kat-oil .formrow .primary svg {
+    display: none;
+  }
+  .kat-oil .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 9px;
+  }
+}
+@media (max-width: 355px) {
+  .kat-oil .modebar {
+    gap: 12px;
+  }
+  .kat-oil .mode {
+    font-size: 14px;
+  }
+  .kat-oil .filter select {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .kat-oil .filter {
+    width: 122px;
+  }
+  .kat-oil .grades {
+    gap: 5px;
+  }
+  .kat-oil .grade {
+    font-size: 13px;
+  }
+  .kat-oil .productname,
+  [dir="rtl"] .kat-oil .productname {
+    font-size: 26px;
+  }
+  .kat-oil .hero:before,
+  [dir="rtl"] .kat-oil .hero:before {
+    background-position: 38% 45%;
+  }
+  .kat-oil .lede {
+    max-width: 91%;
+  }
+}
+.kat-oil .pickup {
+  background: #ffffff05;
+  color: #edeff2;
+  font-size: 15px;
+  min-height: 51px;
+  line-height: 1.2;
+  font-weight: 500;
+  border: 1px solid #3b3e46;
+  padding: 8px 13px;
+  border-radius: 9px;
+  gap: 7px;
+}
+.kat-oil .pickup .ic {
+  width: 17px;
+  color: var(--gold);
+}
+.kat-oil #range,
+.kat-oil #finder {
+  scroll-margin-block-start: 88px;
+}
+.kat-oil .bottle {
+  height: 205px;
+}
+.kat-oil .oilpic {
+  display: block;
+}
+.kat-oil .specLink {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 0 8px 15px;
+  font-size: 14px;
+  color: #ddd;
+}
+.kat-oil .specLink span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kat-oil .specLink:hover,
+.kat-oil .fine a:hover {
+  color: var(--gold);
+}
+.kat-oil .fine {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #bbc2d0;
+}
+.kat-oil .fine a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.kat-oil .fine a + a {
+  margin-inline-start: 17px;
+}
+.kat-oil .all-oils {
+  margin: 28px 0 0;
+  border-block: 1px solid var(--line);
+}
+.kat-oil .all-oils nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 12px;
+  padding-block-end: 24px;
+}
+.kat-oil .all-oils a {
+  font-size: 15px;
+  padding-block: 5px;
+}
+.kat-oil .all-oils a:hover {
+  color: var(--gold);
+}
+.kat-oil .detail {
+  display: grid;
+  grid-template-columns: minmax(250px, 40%) 1fr;
+  gap: clamp(30px, 5vw, 74px);
+  align-items: center;
+  padding: 38px 0 54px;
+}
+.kat-oil .packshot {
+  display: grid;
+  place-items: center;
+  padding: 28px 0;
+  background:
+    radial-gradient(ellipse at 45% 43%, var(--tint), transparent 69%),
+    linear-gradient(140deg, #1b1e24, #0e1015);
+  border: 1px solid #ffffff1c;
+  border-radius: 20px;
+}
+.kat-oil .packshot img {
+  width: 92%;
+  height: clamp(305px, 36vw, 455px);
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+.kat-oil .detail h1 {
+  font: 700 clamp(43px, 4vw, 66px) / 1.08 var(--title);
+  margin: 12px 0;
+}
+[dir="rtl"] .kat-oil .detail h1 {
+  text-align: right;
+}
+.kat-oil .detail .intro {
+  font-size: 18px;
+  color: #dbdfe7;
+}
+.kat-oil .specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+.kat-oil .specs bdi {
+  background: #191c21;
+  border: 1px solid #363c47;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.kat-oil .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 20px;
+}
+.kat-oil .back {
+  padding-top: 25px;
+}
+.kat-oil .more {
+  padding: 36px 0;
+  border-top: 1px solid var(--line);
+}
+.kat-oil .more nav {
+  margin-top: 18px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.kat-oil .more a {
+  padding: 13px 17px;
+  background: #191c21;
+  color: #ffce6a;
+  border-radius: 8px;
+}
+.kat-oil .more a:hover {
+  background: #252933;
+}
+.kat-oil .select select {
+  color-scheme: dark;
+}
+.kat-oil .faq {
+  padding-bottom: 30px;
+}
+@media (max-width: 730px) {
+  .kat-oil .detail {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 24px 0 38px;
+  }
+  .kat-oil .packshot {
+    padding: 10px;
+  }
+  .kat-oil .packshot img {
+    height: 225px;
+  }
+  .kat-oil .actions .button {
+    flex: 1 1 155px;
+    padding: 10px;
+  }
+  .kat-oil .detail .intro {
+    font-size: 16px;
+  }
+  .kat-oil .bottle {
+    height: 172px;
+  }
+  .kat-oil .hero:before,
+  [dir="rtl"] .kat-oil .hero:before {
+    background-position: 68% center;
+  }
+}
