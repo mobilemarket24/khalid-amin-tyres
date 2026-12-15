@@ -34,9 +34,9 @@ const productType = service === "tyres" ? "tyre" : service === "rims" ? "rim" : 
     {service === "rims" ? <RimCollection branch={branch} heading={sharjahRims ? "جنوط ألمنيوم في الشارقة" : copy.heading} /> : service === "wheel-alignment" ? <WorkshopIntro branch={branch} /> : <SeoPageHero
       imageKey={`${subject.imageKey}_${branch}_hero`}
       badge={`فرع ${city} · ${location}`}
-      title={copy.heading}
+      title={service === "tyres" && branch === "dubai" ? "إطارات في دبي مع تركيب مجاني في القوز" : copy.heading}
       subtitle={service === "tyres" && branch === "dubai"
-        ? "اختر مقاس الإطار لعرض الموديلات المطابقة ومقارنة سعر الإطار الواحد أو طقم من أربعة إطارات، ثم تواصل مع فرعنا في شارع المنارة بالقوز 1 لتأكيد التوفر."
+        ? "قارن سعر الإطار وسعر الطقم حسب المقاس والماركة. يفتح فرع شارع المنارة في القوز ١ يومياً من ٩ صباحاً حتى ٢ بعد منتصف الليل."
         : copy.description}
       message={`مرحباً فرع ${city}، ${subject.request}`}
       defaultType={service === "rims" ? "rim" : "tyre"}

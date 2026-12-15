@@ -54,11 +54,14 @@ small{color:#d0d4dd;font-size:.86rem}
     const size=panel.querySelector<HTMLSelectElement>("[data-dimension]");
     const four=panel.querySelector<HTMLInputElement>("[data-four]");
     const buttons=panel.querySelectorAll<HTMLButtonElement>("[data-loc]");
-    const selected=()=>location.hash==="#dubai"?"dubai":location.hash==="#sharjah"?"sharjah":"all";
+    const selected=()=>["#dubai","#dubai-prices"].includes(location.hash)?"dubai":location.hash==="#sharjah"?"sharjah":"all";
     function apply(){
       if(!panel)return;
       const city=selected();
       const all=city==="all";
+      for (const section of document.querySelectorAll<HTMLElement>('[data-dubai-guide="brand"], [data-dubai-jump]')) {
+        section.hidden = city==="sharjah" || !!size?.value || !!four?.checked;
+      }
       const dim=size?.value;
       let count=0;
       for(const btn of buttons)btn.setAttribute("aria-pressed",String(btn.dataset.loc===city));

@@ -1,0 +1,116 @@
+---
+import { cash } from "../../data/localMarket";
+import { arabicBrandNames } from "../../data/brandArabic";
+import { sizePath } from "../../utils/sizePages";
+import type { DubaiPrice } from "../../utils/dubaiTyres";
+import { getWhatsAppUrl } from "../../utils/whatsapp";
+
+interface Props {
+  rows: DubaiPrice[];
+  brand?: string;
+  tip?: string;
+}
+const {rows, brand, tip} = Astro.props;
+const ar = Astro.url.pathname.startsWith("/ar/");
+const prefix = ar ? "/ar" : "";
+const t = (en:string, arabic:string) => ar ? arabic : en;
+const orderAnchor = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? "#order" : "";
+const url = new URL(Astro.url.pathname,Astro.site!).href;
+const title = brand
+  ? t(brand+" tyre prices in Dubai by size", "أسعار إطارات "+brand+" في دبي حسب المقاس")
+  : t("Compare tyre prices in Dubai by size", "مقارنة أسعار التواير في دبي حسب المقاس");
+const entries = rows.map(({item, size, each, four, alternatives}) => {
+  const name = ar ? arabicBrandNames[item.brandSlug!] || item.brandName : item.brandName;
+  const path = prefix+"/products/"+encodeURIComponent(item.slug)+"/";
+  const year = item.year && !item.title.includes(String(item.year)) ? " · "+item.year : "";
+  const label = item.title + year;
+  const ask = t("Hi, can you check the quantity and fitting time in Al Quoz for ",
+    "مرحباً، كم إطاراً يتوفر في فرع القوز ومتى يمكن تركيب ")+item.title+t("?","؟");
+  return {item, size, name, each, four, alternatives, path, label, ask:getWhatsAppUrl("dubai",ask)};
+});
+const schema = {
+  "@context":"https://schema.org",
+  "@graph":[
+    {"@id":url+"#webpage", hasPart:{"@id":url+"#dubai-prices"}},
+    {"@type":"WebPageElement", "@id":url+"#dubai-prices", name:title,
+      inLanguage:ar?"ar-AE":"en-AE", about:{"@id":new URL("/#dubai-branch",Astro.site!).href},
+      mainEntity:{"@type":"ItemList",numberOfItems:entries.length,
+        itemListElement:entries.map((r,i)=>({"@type":"ListItem",position:i+1,
+          name:r.item.title,url:new URL(r.path,Astro.site!).href}))}}
+  ]
+};
+---
+{entries.length>0 && (
+  <section class="prices" id="dubai-prices" aria-labelledby="dubai-prices-title" data-dubai-guide={brand ? "brand" : "branch"}>
+    <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")} />
+    <div class="wrap">
+      <h2 id="dubai-prices-title">{title}</h2>
+      {tip && <p class="note">{tip}</p>}
+      {!brand && <p>{t("Compare two models at each size. Open the size for more options, or choose a model to check the full specification and production year.",
+        "قارن بين موديلين لكل مقاس. افتح المقاس لعرض الخيارات الأخرى أو اختر الموديل لمراجعة المواصفات وسنة الإنتاج.")}</p>}
+      <p>{t("Fitting and balancing are free in Al Quoz. The prices below are examples for one tyre and four identical tyres. If the front and rear sizes differ, request a quote for both pairs.",
+        "التركيب والترصيص مجاناً في فرع القوز. الأسعار أدناه أمثلة للإطار الواحد ولطقم من أربعة إطارات متطابقة. إذا اختلف مقاس الأمام والخلف، اطلب سعر كل زوج على حدة.")}</p>
+      <div class="list">
+        <table>
+          <caption class="sr-only">{title}</caption>
+          <thead><tr>
+            <th scope="col">{t("Model and size","الموديل والمقاس")}</th>
+            <th scope="col">{t("One tyre","إطار واحد")}</th>
+            <th scope="col">{t("Set of 4","طقم ٤")}</th>
+          </tr></thead>
+          <tbody>
+            {entries.map((r,i) => <tr class:list={{group:!brand && i%2===0}}>
+              <th scope="row">
+                {!brand && <a class="make" href={prefix+"/tyres/"+r.item.brandSlug+"/#dubai"}>{t("All ","كل إطارات ")}<bdi>{r.name}</bdi>{t(" tyres","")}</a>}
+                <a class="model" href={r.path+"?branch=dubai"} data-dubai-item={r.item.slug}>
+                  <bdi dir="ltr">{r.label}</bdi>
+                </a>
+                {(r.alternatives>0 || !brand) && <a class="compare" href={sizePath(ar,r.size)+"?branch=dubai"}>
+                  {t("Compare ","قارن ")}<bdi dir="ltr">{r.size}</bdi>{ar?" ←":" →"}
+                </a>}
+              </th>
+              <td><bdi>{cash(r.each,ar)}</bdi></td>
+              <td>{r.four !== null
+                ? <a href={r.path+"?branch=dubai&units=4"+orderAnchor} aria-label={t("View set of four","عرض طقم من أربعة")+" "+r.item.title+" · "+cash(r.four,ar)}><bdi>{cash(r.four,ar)}</bdi></a>
+                : <a data-local-action="whatsapp" href={r.ask} target="_blank" rel="noopener noreferrer">{t("Check quantity","أكّد الكمية")}</a>}
+              </td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+      <nav aria-label={t("Dubai fitting and prices","الأسعار والتركيب في دبي")}>
+        {brand && <a href={prefix+"/tyres-dubai/#branch-brands"}>{t("All tyre brands in Dubai","كل ماركات الإطارات في دبي")}</a>}
+        <a href={prefix+"/mobile-tyre-fitting-dubai/"}>{t("Ask about mobile fitting in Dubai","استفسر عن التركيب المتنقل في دبي")}</a>
+        <a href={sizePath(ar)+"?branch=dubai"}>{t("Browse all tyre sizes","كل مقاسات الإطارات")}</a>
+      </nav>
+    </div>
+  </section>
+)}
+<style>
+.prices[hidden]{display:none}.prices{background:#fff;color:#161a22;padding:clamp(24px,3vw,44px) 5%;scroll-margin-top:100px}
+.wrap{max-width:1216px;margin:auto}
+h2{font-size:clamp(1.45rem,2.7vw,2.1rem);line-height:1.28;font-weight:850}
+p{max-width:92ch;margin-top:10px;line-height:1.65;color:#414953}
+.note{font-weight:600;color:#212732}
+.list{margin:20px 0 12px;border:1px solid #dfe1e4;border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:1rem}
+th,td{text-align:start;padding:12px 16px;vertical-align:middle;overflow-wrap:anywhere;border-bottom:1px solid #e6e8eb}
+th:first-child{width:58%}
+thead{background:#151823;color:white}
+th,td:last-child{font-weight:750}
+tr:last-child>*{border-bottom:0}
+.group>*{border-top:2px solid #b5bbc2}
+.group:first-child>*{border-top:0}
+a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+a:hover{color:#8e4403}
+.make{display:block;font-size:.86rem;color:#725000;margin-bottom:5px}.model{display:block;line-height:1.55}
+.compare{color:#725000;font-size:.85rem;display:inline-block;padding-block:4px}
+td:last-child a{display:inline-block;color:#714d00;padding:8px 0}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:.93rem}
+nav a{padding:9px 0}
+@media(max-width:640px){
+ .prices{padding-inline:4%}table{font-size:.87rem}th,td{padding:9px 6px}
+ th:first-child{width:49%}.make{font-size:.77rem}
+ .compare{font-size:.77rem}td{font-variant-numeric:tabular-nums}
+}
+</style>
