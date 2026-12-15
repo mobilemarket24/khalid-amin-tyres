@@ -18,29 +18,35 @@ const domain="https://khalidamintyres.com";
 const url=domain+Astro.url.pathname;
 const heading=t("Engine oil & filter change","تغيير زيت المحرك والفلتر");
 const pack=t("4 L","٤ لترات");
+const price=(item:DubaiOil)=>ar?item.priceAED+" درهم":"AED "+item.priceAED;
+const terms=t("Oil only. Filter and labour are extra.","السعر للزيت فقط. الفلتر وأجرة التغيير منفصلان.");
 const name=oil?oil.name+" · "+pack:heading;
 const title=oil?name+t(" in Dubai | Khalid Amin Tyres"," في دبي | خالد أمين"):t("Oil & Filter Change in Dubai | Castrol Oils in Al Quoz","تغيير زيت المحرك والفلتر في دبي | زيوت كاسترول في القوز");
 const description=oil?t(
-  "Check "+oil.name+" 4 L specifications ("+oil.standards.slice(0,2).join(", ")+"). Ask our Al Quoz team for Dubai collection or an oil and filter change quote.",
-  "راجع مواصفات "+oil.name+"، عبوة ٤ لترات. استفسر عن السعر والتوفر للاستلام من القوز في دبي أو اطلب عرضاً لتغيير الزيت والفلتر."
-):t("Explore Castrol EDGE, MAGNATEC and GTX oils. Ask for oil collection or a quote for oil, filter and labour at our Dubai workshop in Al Quoz 1.","تصفّح زيوت كاسترول إيدج وماغناتيك وGTX. اطلب سعراً للاستلام أو لتغيير الزيت مع الفلتر وأجرة العمل في القوز ١ بدبي.");
+  "Check "+oil.name+" 4 L specifications ("+oil.standards.slice(0,2).join(", ")+"). Oil only for "+price(oil)+" in Al Quoz, Dubai. Filter and labour are extra.",
+  "راجع مواصفات "+oil.name+"، عبوة ٤ لترات. السعر "+price(oil)+" للزيت فقط في القوز بدبي. الفلتر وأجرة التغيير منفصلان."
+):t("Explore Castrol EDGE, MAGNATEC and GTX oils. See prices per 4 L bottle for collection in Al Quoz 1, Dubai. Request a separate quote for oil and filter service.","تصفّح زيوت كاسترول إيدج وماغناتيك وGTX. اطّلع على أسعار عبوات ٤ لترات للاستلام من القوز ١ بدبي، واطلب عرضاً منفصلاً لخدمة تغيير الزيت والفلتر.");
 const image=oil?.image??"/images/oils/pour.webp";
 const groups=Object.entries(ranges).map(([family,meta])=>({family,...meta,items:oils.filter(o=>o.family===family)}));
-const choices=oils.map(({family,grade,variant,slug,image})=>({family,grade,variant,slug,image}));
+const choices=oils.map(({family,grade,variant,slug,image,priceAED})=>({family,grade,variant,slug,image,priceAED}));
 const related=oil?oils.filter(o=>o.slug!==oil.slug&&(o.family===oil.family||o.grade===oil.grade)):[];
 const grades=[...new Set(oils.map(o=>o.grade))].sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));
 const crumbs=[[t("Home","الرئيسية"),prefix+"/"],[t("Dubai workshop","ورشة دبي"),workshop],[heading,base]];
 if(oil)crumbs.push([name,path(oil)]);
 const schema={"@context":"https://schema.org","@graph":[
  {"@type":"BreadcrumbList","@id":url+"#oil-breadcrumb",itemListElement:crumbs.map(([name,page],i)=>({"@type":"ListItem",position:i+1,name,item:domain+page}))},
- ...(oil?[{"@type":"Product","@id":url+"#product",url,name,description,image:domain+image,category:"Engine oil",brand:{"@type":"Brand",name:"Castrol"},model:oil.name,size:"4 L",additionalProperty:[{"@type":"PropertyValue",name:"SAE",value:oil.grade}]}]:
+ ...(oil?[{"@type":"Product","@id":url+"#product",url,name,description,image:domain+image,category:"Engine oil",brand:{"@type":"Brand",name:"Castrol"},model:oil.name,size:"4 L",
+   offers:{"@type":"Offer",url,priceCurrency:"AED",price:oil.priceAED,description:terms,
+     availableAtOrFrom:{"@id":domain+"/#dubai-branch"},areaServed:{"@type":"City",name:"Dubai"}},
+   additionalProperty:[{"@type":"PropertyValue",name:"SAE",value:oil.grade}]}]:
  [{"@type":"Service","@id":url+"#service",url,name,description,image:domain+image,areaServed:{"@type":"City",name:"Dubai"},provider:{"@id":domain+"/#dubai-branch"}},
  {"@type":"ItemList","@id":url+"#range",name:t("Castrol engine oils","زيوت كاسترول"),itemListElement:oils.map((item,i)=>({"@type":"ListItem",position:i+1,name:item.name,url:domain+path(item)}))}])
 ]};
 const questions=[
+  [t('Is the filter included in the bottle price?','هل يشمل سعر العبوة الفلتر؟'),t('The price is for one 4 L bottle. The filter and labour are charged separately. Ask the workshop for a complete service quote.','السعر لعبوة زيت واحدة سعة ٤ لترات. يُحسب الفلتر وأجر التغيير بشكل منفصل. اطلب من الورشة عرضاً للخدمة الكاملة.')],
   [t('What does the oil change quote include?','ماذا يشمل عرض تغيير الزيت؟'),t('Ask for one price covering the oil type and quantity, a replacement oil filter and labour. The workshop confirms the total for your engine before you book.','اطلب سعراً يشمل نوع الزيت وكميته والفلتر الجديد وأجرة التغيير. تؤكد الورشة التكلفة المناسبة لمحركك قبل الحجز.')],
   [t('How do I know which oil fits my car?','كيف أعرف الزيت المناسب لسيارتي؟'),t('Check both the viscosity and manufacturer approvals in your owner’s manual. Share your make, model, year and engine with our team so they can check the exact specification.','راجع درجة اللزوجة واعتمادات الشركة المصنّعة في دليل السيارة. أرسل لنا الشركة والموديل والسنة ونوع المحرك لنتحقق من المواصفات المطلوبة.')],
-  [t('Can I buy oil without a service?','هل يمكن شراء الزيت دون خدمة التغيير؟'),t('Yes. Select Oil only, pick a grade and quantity and ask our Al Quoz team to confirm price and stock. Collection is available in Dubai only.','نعم. اختر «زيت فقط» وحدّد الزيت والكمية، ثم استفسر عن السعر والتوفّر من فريق القوز. الاستلام في دبي فقط.')],
+  [t('Can I buy oil without a service?','هل يمكن شراء الزيت دون خدمة التغيير؟'),t('Yes. Select Oil only, pick a grade and quantity and ask our Al Quoz team to confirm stock. Collection is available in Dubai only.','نعم. اختر «زيت فقط» وحدّد الزيت والكمية، ثم تأكد من التوفّر مع فريق القوز. الاستلام في دبي فقط.')],
   [t('Where do you change oil?','أين تتوفر خدمة تغيير الزيت؟'),t('This service is offered at the Dubai workshop in Al Quoz 1. Request a preferred time and wait for confirmation from the workshop.','تتوفر هذه الخدمة في ورشة دبي في القوز ١. اختر الوقت المفضّل وانتظر تأكيد الموعد من الورشة.')]
  ];
 const icons={
@@ -67,10 +73,15 @@ const icons={
      <div class="row loc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin}/>{t("Dubai only · Al Quoz 1","دبي فقط · القوز ١")}</div>
      <h1 dir="ltr">{oil.name}</h1>
      <p class="intro">{ranges[oil.family].blend[ar?1:0]} · {t("4 L bottle","عبوة ٤ لترات")}</p>
+     <div class="pack-price">
+      <strong data-pack-price>{price(oil)}</strong>
+      <span>{t("per 4 L bottle","للعبوة سعة ٤ لترات")}</span>
+     </div>
+     <p class="sale-terms">{terms}</p>
      <div class="specs">{oil.standards.map(spec=><bdi dir="ltr">{spec}</bdi>)}</div>
      <p>{oil.note[ar?1:0]}</p>
      <div class="actions">
-      <button type="button" class="button primary" data-request="oil"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.shop}/>{t("Check price & stock","السعر والتوفّر")}</button>
+      <button type="button" class="button primary" data-request="oil"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.shop}/>{t("Check stock","تحقق من التوفّر")}</button>
       <button type="button" class="button secondary" data-request="service"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.car}/>{heading}</button>
      </div>
      <p class="fine">{t("We check the actual label, required quantity and availability before confirming. A 4 L pack may not cover a full change. Packaging may vary.","نتحقق من ملصق العبوة والكمية المطلوبة والتوفّر قبل التأكيد. قد تحتاج سيارتك لأكثر من ٤ لترات وقد يختلف شكل العبوة.")}</p>
@@ -79,7 +90,7 @@ const icons={
    </section>
    <section class="more">
     <h2 class="headline">{t("Compare other Castrol oils","قارن مع زيوت كاسترول الأخرى")}</h2>
-    <nav>{related.map(item=><a href={path(item)} dir="ltr">{item.name}</a>)}</nav>
+    <nav>{related.map(item=><a href={path(item)}><bdi dir="ltr">{item.name}</bdi> · <bdi>{price(item)}</bdi></a>)}</nav>
    </section>
   </div>
  ) : (
@@ -95,6 +106,7 @@ const icons={
  <section class="frame finder" id="finder">
   <div class="modebar" id="mainModes"></div>
   <div class="formrow" id="mainFields"></div>
+  <div id="mainTotal" class="oilTotal" aria-live="polite" hidden></div>
   <div class="validation" role="alert" id="err"></div>
   <div class="row subnote" id="subnote"></div>
  </section>
@@ -103,6 +115,7 @@ const icons={
    <div><div class="eyebrow">{t("Dubai only · 4 litre packs","دبي فقط · عبوات ٤ لترات")}</div><h2 class="headline">{t("Castrol oils","زيوت كاسترول")}</h2></div>
    <label class="filter"><span class="sronly">{t("Filter by oil grade","تصفية حسب اللزوجة")}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.sliders}/><span class="select"><select id="grade"><option value="">{t("All grades","كل الدرجات")}</option>{grades.map(grade=><option value={grade}>{grade}</option>)}</select><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.down}/></span></label>
   </div>
+  <p class="sale-terms">{t("Prices are per 4 L bottle. Filter and labour are extra.","الأسعار لكل عبوة سعة ٤ لترات. الفلتر وأجرة التغيير منفصلان.")}</p>
   <div class="grid" id="cards">
    {groups.map(({family,items,tint})=><article class="oilcard" style={"--tint:"+tint}>
     <div class="oilbody">
@@ -110,21 +123,23 @@ const icons={
      <div class="oilcopy">
       <div class="family">CASTROL</div>
       <h3 dir="ltr" class="productname">{family}</h3>
-      <div class="small sub">{t("4 L bottle","عبوة ٤ لترات")}</div>
+      <div class="pack-price" aria-live="polite" aria-atomic="true">
+       <strong data-pack-price>{price(items[0])}</strong><span>{t("/ 4 L","لكل ٤ لترات")}</span>
+      </div>
       <div class="grades" dir="ltr" role="group" aria-label={family}>
        {items.map((item,i)=><button type="button" class:list={["grade",{active:i===0}]} data-id={item.slug} data-grade={item.grade} aria-label={item.name} aria-pressed={i===0}>{item.grade}</button>)}
       </div>
      </div>
     </div>
     <a data-product class="specLink" href={path(items[0])}><bdi data-variant dir="ltr">{items[0].grade} {items[0].variant}</bdi><span>{t("View specifications","عرض المواصفات")}</span></a>
-    <button type="button" class="oilAction"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.quote}/>{t("Request a quote","اطلب عرض سعر")}</button>
+    <button type="button" class="oilAction"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.quote}/><span data-action-label>{t("Oil & filter quote","عرض تغيير الزيت والفلتر")}</span></button>
    </article>)}
   </div>
   <details class="all-oils">
    <summary>{t("All Castrol products","جميع منتجات كاسترول")} ({oils.length})<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.plus}/></summary>
-   <nav>{oils.map(item=><a href={path(item)} dir="ltr">{item.name} · 4 L</a>)}</nav>
+   <nav>{oils.map(item=><a href={path(item)}><bdi dir="ltr">{item.name}</bdi> <strong>{price(item)}</strong></a>)}</nav>
   </details>
-  <p class="hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.info}/><span>{t("Oil sales and changes are available only in Al Quoz 1, Dubai. We confirm the specification, price and stock before your visit. Packaging may vary.","بيع الزيت وتغييره في القوز ١ بدبي فقط. نؤكد المواصفات والسعر والتوفّر قبل زيارتك. قد تختلف العبوة.")}</span></p>
+  <p class="hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.info}/><span>{t("Oil sales and changes are available only in Al Quoz 1, Dubai. Please confirm the specification and stock before your visit. Packaging may vary.","بيع الزيت وتغييره في القوز ١ بدبي فقط. تأكد من المواصفات والتوفّر قبل زيارتك. قد تختلف العبوة.")}</span></p>
  </section>
  
  </>

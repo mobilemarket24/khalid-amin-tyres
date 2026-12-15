@@ -661,9 +661,15 @@ body:has(.kat-oil dialog[open]) {
 .kat-oil .whole {
   width: 100%;
 }
-.kat-oil .sheetfooter {padding-bottom:20px}
-.kat-oil .sheetfooter .primary {margin-top:21px}
-.kat-oil .sheetfooter .secondary {margin-top:10px}
+.kat-oil .sheetfooter {
+  padding-bottom: 20px;
+}
+.kat-oil .sheetfooter .primary {
+  margin-top: 21px;
+}
+.kat-oil .sheetfooter .secondary {
+  margin-top: 10px;
+}
 .kat-oil .sheetfooter p,
 .kat-oil .detailnote {
   font-size: 14px;
@@ -1356,5 +1362,84 @@ body:has(.kat-oil dialog[open]) {
   .kat-oil .hero:before,
   [dir="rtl"] .kat-oil .hero:before {
     background-position: 68% center;
+  }
+}
+
+.kat-oil .pack-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  line-height: 1.25;
+  font-size: 14px;
+  color: #c3c9d2;
+}
+.kat-oil [data-pack-price] {
+  font-size: clamp(20px, 1.7vw, 25px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--gold);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.kat-oil .detail .pack-price {
+  margin: 18px 0 4px;
+  gap: 10px;
+  font-size: 16px;
+}
+.kat-oil .detail [data-pack-price] {
+  font-size: clamp(30px, 2.6vw, 40px);
+}
+.kat-oil .sale-terms {
+  font-size: 15px;
+  color: #cdd3de;
+  line-height: 1.5;
+}
+.kat-oil .catalog-head {
+  margin-bottom: 9px;
+}
+.kat-oil .catalog .sale-terms {
+  margin-bottom: 22px;
+}
+.kat-oil .all-oils nav {
+  gap: 8px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(325px, 100%), 1fr));
+}
+.kat-oil .all-oils a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+}
+.kat-oil .all-oils strong {
+  color: var(--gold);
+  white-space: nowrap;
+}
+.kat-oil .oilTotal {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.5;
+  background: #ffbd2d0c;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.kat-oil #mainTotal {
+  margin: 0 18px 16px;
+}
+@media (max-width: 665px) {
+  .kat-oil .catalog .sale-terms {
+    font-size: 14px;
+    margin-bottom: 15px;
+  }
+  .kat-oil .all-oils a {
+    font-size: 14px;
+  }
+  .kat-oil .oilTotal {
+    font-size: 15px;
+    padding: 10px;
   }
 }

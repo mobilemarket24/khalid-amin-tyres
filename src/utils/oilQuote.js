@@ -3,6 +3,23 @@ const root = document.querySelector("[data-oil-app]");
 const $ = (id) => root.querySelector("#" + id);
 const ar = root.lang === "ar";
 const items = JSON.parse(root.dataset.oils);
+const prices = new Map(items.map((item) => [item.slug, item.priceAED]));
+const money = (amount) => (ar ? amount + " درهم" : "AED " + amount);
+function oilSubtotal(selection) {
+  const unit = prices.get(selection.oil);
+  const qty = Number(selection.qty);
+  return (
+    t("Oil only", "الزيت فقط") +
+    " · " +
+    (qty > 1 ? qty + " × " + money(unit) + " = " : "") +
+    money(unit * qty)
+  );
+}
+function showTotal(id, selection) {
+  const el = $(id);
+  el.hidden = selection.mode !== "oil" || !prices.has(selection.oil);
+  el.textContent = el.hidden ? "" : oilSubtotal(selection);
+}
 const pics = Object.fromEntries(items.map((item) => [item.slug, item.image]));
 const families = [...new Set(items.map((i) => i.family))].map((name) => ({
   name,
@@ -307,8 +324,8 @@ function renderFinder() {
     first: t("Castrol", "كاسترول"),
     second: t("Engine oils", "زيوت المحرك"),
     heroText: t(
-      "Choose your oil and quantity. We’ll confirm the price and stock for collection from Al Quoz 1, Dubai.",
-      "اختر نوع الزيت والكمية. نؤكد لك السعر والتوفّر للاستلام من القوز ١ في دبي.",
+      "Choose your oil and quantity to see the total. Check availability for collection in Al Quoz 1, Dubai.",
+      "اختر الزيت والكمية لعرض المجموع، ثم تحقق من التوفّر للاستلام من القوز ١ بدبي.",
     ),
   };
   for (const [key, txt] of Object.entries(oilCopy)) {
@@ -369,7 +386,7 @@ function renderFinder() {
       $("grade").value = "";
       renderCards();
     });
-    watch("mainQty", state, "qty");
+    watch("mainQty", state, "qty", () => showTotal("mainTotal", state));
   }
   $("review").onclick = () => {
     if (service && carError(state, "main", "err")) return;
@@ -402,6 +419,7 @@ function packOptions() {
 }
 
 function renderCards() {
+  showTotal("mainTotal", state);
   root.querySelectorAll(".oilcard").forEach((art, index) => {
     const f = families[index];
     const variants = f.variants.filter(
@@ -414,6 +432,13 @@ function renderCards() {
     const photo = art.querySelector(".bottle");
     photo.src = pics[active[1]];
     photo.alt = oilLabel(f, active);
+    art.querySelector("[data-pack-price]").textContent = money(
+      prices.get(active[1]),
+    );
+    art.querySelector("[data-action-label]").textContent =
+      state.mode === "oil"
+        ? t("Check stock", "تحقق من التوفّر")
+        : t("Oil & filter quote", "عرض تغيير الزيت والفلتر");
     for (const link of art.querySelectorAll("[data-product]")) {
       link.href = root.dataset.base + active[1] + "/";
       link.setAttribute(
@@ -452,14 +477,22 @@ function edit() {
   const d = draft,
     service = d.mode === "service",
     oil = getOil(d.oil);
-  $("drawerTitle").textContent = t("Request a quote", "طلب عرض سعر");
+  $("drawerTitle").textContent = service
+    ? t("Request a service quote", "طلب عرض سعر للخدمة")
+    : t("Check stock", "تحقق من التوفّر");
   const selected = oil
     ? '<img src="' +
       pics[d.oil] +
       '" alt=""><div><h3 dir="ltr">' +
       oil.label +
       '</h3><p class="sub small">' +
-      t("4 L bottle · Subject to availability", "عبوة ٤ لترات حسب التوفّر") +
+      (service
+        ? t(
+            "Oil preference · Service quoted separately",
+            "الزيت المفضّل · يُحدّد سعر الخدمة بشكل منفصل",
+          )
+        : money(prices.get(d.oil)) +
+          t(" per 4 L bottle", " للعبوة سعة ٤ لترات")) +
       "</p></div>"
     : !service
       ? icon("drop") +
@@ -512,7 +545,10 @@ function edit() {
       oilChoices(!service),
       d.oil,
     ) +
-    (service ? "" : oilInputs) +
+    (service
+      ? ""
+      : oilInputs +
+        '<div id="drawerTotal" class="oilTotal" aria-live="polite"></div>') +
     "</div>" +
     '<p class="detailnote">' +
     (service
@@ -521,8 +557,8 @@ function edit() {
           "تتأكد ورشة دبي من مواصفات الزيت والكمية والفلتر قبل تأكيد السعر والموعد.",
         )
       : t(
-          "We’ll confirm the price and stock before collection. Oil is sold only at our Dubai branch.",
-          "نؤكد لك السعر والتوفّر قبل الاستلام. بيع الزيت في فرع دبي فقط.",
+          "Filter and labour are extra. Please confirm stock before collecting in Dubai.",
+          "الفلتر وأجرة التغيير منفصلان. تأكد من التوفّر قبل الاستلام من فرع دبي.",
         )) +
     '</p><div class="sheetfooter"><p id="sheetError" role="alert" style="color:#ffd98b"></p><button class="button primary whole" id="buildMsg">' +
     icon("wa") +
@@ -565,7 +601,8 @@ function edit() {
     };
     watch("dSlot", d, "slot");
   } else {
-    watch("dQty", d, "qty");
+    showTotal("drawerTotal", d);
+    watch("dQty", d, "qty", () => showTotal("drawerTotal", d));
   }
   $("buildMsg").onclick = () => {
     if (service && carError(d, "d", "sheetError")) return;
@@ -650,10 +687,11 @@ function message() {
       ),
     );
     lines.push(d.qty + " × " + oil.label + " (4 L)");
+    lines.push(oilSubtotal(d));
     lines.push(
       t(
-        "Please confirm the exact specification, stock and total price for collection.",
-        "يرجى تأكيد المواصفات والتوفّر والسعر الإجمالي للاستلام.",
+        "Please confirm the specification and availability for collection.",
+        "يرجى تأكيد المواصفات والتوفّر للاستلام.",
       ),
     );
   }
@@ -738,7 +776,13 @@ if (root.dataset.selected) {
       }),
   );
 } else {
-  watch("grade", state, "filter", renderCards);
+  watch("grade", state, "filter", () => {
+    if (state.filter && state.oil && getOil(state.oil)?.v[0] !== state.filter) {
+      state.oil = "";
+      if ($("mainOil")) $("mainOil").value = "";
+    }
+    renderCards();
+  });
   renderFinder();
   renderCards();
 }
