@@ -1,5 +1,9 @@
-// Quantities use integer mL, so rounding never adds a bottle at a 4 L boundary.
-export function estimateBottles(raw: string, priceAED: number) {
+// Quantities use integer mL, so rounding never adds a bottle at a pack boundary.
+export function estimateBottles(
+  raw: string,
+  priceAED: number,
+  litresPerPack: number,
+) {
   const val = raw
     .trim()
     .replace(/[٠-٩۰-۹]/g, (char) => String(char.charCodeAt(0) & 15))
@@ -8,11 +12,13 @@ export function estimateBottles(raw: string, priceAED: number) {
   const ml = Math.round(Number(val) * 1000);
   if (ml <= 0 || ml > 30000 || !Number.isFinite(priceAED) || priceAED <= 0)
     return null;
-  const count = Math.ceil(ml / 4000);
+  if (litresPerPack !== 1 && litresPerPack !== 4) return null;
+  const capacity = litresPerPack * 1000;
+  const count = Math.ceil(ml / capacity);
   return {
     litres: ml / 1000,
     count,
-    spare: (count * 4000 - ml) / 1000,
+    spare: (count * capacity - ml) / 1000,
     amount: count * priceAED,
   };
 }

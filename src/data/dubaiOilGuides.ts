@@ -21,8 +21,8 @@ export const gradeGuides: GradeGuide[] = [
       "هل أستعمل 5W-20 إذا ذكر الدليل 0W-20؟",
     ],
     answer: [
-      "Both end in 20, but the cold-start classes differ. Our two 5W-20 options also carry different performance categories from this 0W-20. Check the permitted grades for the exact engine and market before changing.",
-      "الرقم الأخير 20 مشترك، لكن فئة اللزوجة عند التشغيل البارد تختلف. كما تختلف فئات الأداء في خياري 5W-20 لدينا عن هذا الزيت. راجع الدرجات المسموحة لمحركك وسوق السيارة قبل التغيير.",
+      "Both end in 20, but the cold-start classes differ. Our two 4 L 5W-20 options also carry different performance categories from this 0W-20. Check the permitted grades for the exact engine and market before changing.",
+      "الرقم الأخير 20 مشترك، لكن فئة اللزوجة عند التشغيل البارد تختلف. كما تختلف فئات الأداء في خياري 5W-20 سعة ٤ لترات لدينا عن هذا الزيت. راجع الدرجات المسموحة لمحركك وسوق السيارة قبل التغيير.",
     ],
     labelCheck: [
       "For a hybrid, include the hybrid version and model year. A petrol model with the same name may have a different oil requirement.",
@@ -30,39 +30,59 @@ export const gradeGuides: GradeGuide[] = [
     ],
   },
   {
+    grade: "0W-30",
+    compare: "0W-20",
+    focus: [
+      "The Dubai listing is Castrol EDGE Professional 0W-30 in a 1 L bottle. Check the letters after Professional and the exact approval on your current label before ordering.",
+      "نعرض في دبي زيت كاسترول إيدج بروفيشنال 0W-30 بعبوة لتر واحد. تحقّق من الأحرف التالية لكلمة Professional ورمز الاعتماد على العبوة الحالية قبل الطلب.",
+    ],
+    question: [
+      "Can two EDGE Professional 0W-30 bottles have different approvals?",
+      "هل تختلف اعتمادات عبوتين من إيدج بروفيشنال 0W-30؟",
+    ],
+    answer: [
+      "Yes. The SAE grade describes viscosity, while the full product designation identifies the formulation. Ask for a photo of the label and compare the manufacturer code with your manual before agreeing to a top-up.",
+      "نعم. توضح درجة SAE اللزوجة، أما الاسم الكامل فيحدّد التركيبة. اطلب صورة الملصق وقارن رمز اعتماد الشركة بدليل السيارة قبل تزويد الزيت.",
+    ],
+    labelCheck: [
+      "If your handbook lists 0W-20 and 0W-30 under different conditions, send that page and your exact engine version. The calculator only works out the cost of whole bottles.",
+      "إذا كان الدليل يذكر 0W-20 و0W-30 في ظروف مختلفة فأرسل الصفحة ونسخة المحرك. تحسب الحاسبة تكلفة العبوات الكاملة فقط.",
+    ],
+  },
+  {
     grade: "0W-40",
     compare: "5W-40",
     focus: [
-      "EDGE 0W-40 and EDGE 5W-40 both carry A3/B4. Check the individual approvals before choosing between the two bottles.",
-      "يحمل إيدج 0W-40 وإيدج 5W-40 تصنيف A3/B4. تحقّق من الاعتمادات المحددة قبل اختيار إحدى العبوتين.",
+      "Compare EDGE 0W-40 in 1 L with EDGE 0W-40 A3/B4 in 4 L. Check the approval on each label before deciding which pack to buy.",
+      "قارن عبوة اللتر من إيدج 0W-40 بعبوة ٤ لترات من إيدج 0W-40 A3/B4. تحقّق من الاعتماد على كل عبوة قبل الشراء.",
     ],
     question: [
-      "Does the A3/B4 marking make these two EDGE oils equivalent?",
-      "هل يكفي تصنيف A3/B4 لاعتبار الزيتين متكافئين؟",
+      "Do both 0W-40 sizes meet the same approvals?",
+      "هل تحمل عبوتا 0W-40 الاعتمادات نفسها؟",
     ],
     answer: [
-      "A3/B4 describes a performance category. The 0W and 5W classes refer to different low-temperature requirements. Even where both bottles list Porsche A40, confirm the allowed viscosity in the vehicle manual.",
-      "يشير A3/B4 إلى فئة أداء، بينما تختلف متطلبات اللزوجة في درجات الحرارة المنخفضة بين 0W و5W. حتى إذا ظهر اعتماد Porsche A40 على العبوتين، راجع اللزوجة المسموحة في دليل السيارة.",
+      "The 4 L listing explicitly specifies ACEA A3/B4. Check the 1 L label separately. A matching SAE grade alone cannot confirm the same approvals.",
+      "تذكر مواصفات عبوة ٤ لترات تصنيف ACEA A3/B4 بوضوح. تحقّق من ملصق عبوة اللتر بشكل منفصل، فتطابق اللزوجة وحده لا يثبت تطابق الاعتمادات.",
     ],
     labelCheck: [
-      "For a Mercedes-Benz, send the complete MB number, including the digits after the decimal point. The 0W-40 reference lists 229.3 and 229.5.",
-      "لمرسيدس بنز أرسل رقم MB كاملاً بما فيه الأرقام بعد الفاصلة. تذكر مواصفات هذا الزيت 229.3 و229.5.",
+      "For Mercedes-Benz, share the full MB number including the digits after the decimal point. The 4 L reference lists 229.3 and 229.5.",
+      "لمرسيدس بنز أرسل رقم MB كاملاً مع الأرقام بعد الفاصلة. تذكر مواصفات عبوة ٤ لترات 229.3 و229.5.",
     ],
   },
   {
     grade: "5W-20",
     compare: "0W-20",
     focus: [
-      "Two 5W-20 bottles with different API and ILSAC categories are listed in Dubai. Compare the exact specification before comparing prices.",
-      "نعرض في دبي عبوتين بدرجة 5W-20 تختلفان في تصنيفي API وILSAC. قارن المواصفات المطلوبة قبل مقارنة السعر.",
+      "Dubai offers a 1 L EDGE listing and two 4 L choices, EDGE SL and MAGNATEC. Compare the performance specification and pack size separately.",
+      "في دبي نعرض إيدج بعبوة لتر واحد، وخيارين بحجم ٤ لترات، إيدج SL وماغناتيك. قارن مواصفة الأداء وحجم العبوة كلّاً على حدة.",
     ],
     question: [
       "How do I choose between EDGE and MAGNATEC 5W-20?",
       "كيف أختار بين إيدج وماغناتيك بدرجة 5W-20؟",
     ],
     answer: [
-      "For the regional formulations shown here, EDGE SL lists ILSAC GF-3 and MAGNATEC SN lists GF-5. Match the performance requirement and any manufacturer code in your handbook. A higher price does not establish compatibility.",
-      "بحسب المواصفات الإقليمية المعروضة، يحمل إيدج SL تصنيف ILSAC GF-3 ويحمل ماغناتيك SN تصنيف GF-5. طابق فئة الأداء ورمز الشركة مع الدليل. السعر الأعلى لا يضمن التوافق.",
+      "The 4 L EDGE SL reference lists ILSAC GF-3 and the 4 L MAGNATEC reference lists GF-5. Confirm the API and ILSAC markings on the 1 L bottle independently against your handbook.",
+      "تذكر عبوة إيدج SL سعة ٤ لترات فئة ILSAC GF-3 وعبوة ماغناتيك سعة ٤ لترات فئة GF-5. طابق رموز API وILSAC على عبوة اللتر بشكل مستقل مع دليل السيارة.",
     ],
     labelCheck: [
       "Imported EDGE 5W-20 can have a different label. Send the back of your current bottle and the specification page for your market.",
@@ -93,16 +113,16 @@ export const gradeGuides: GradeGuide[] = [
     grade: "5W-40",
     compare: "0W-40",
     focus: [
-      "Look for the exact A3/B4 version of EDGE 5W-40. The regional specification includes BMW Longlife-01, Porsche A40 and several Mercedes-Benz approvals.",
-      "ابحث عن نسخة A3/B4 المحددة من إيدج 5W-40. تشمل مواصفاتها الإقليمية BMW Longlife-01 وPorsche A40 وعدة اعتمادات لمرسيدس بنز.",
+      "Compare EDGE 5W-40 SN in 1 L and EDGE 5W-40 A3/B4 in 4 L. Verify the required manufacturer code for the pack you select.",
+      "قارن إيدج 5W-40 SN بعبوة لتر مع إيدج 5W-40 A3/B4 بعبوة ٤ لترات. راجع رمز اعتماد الشركة المطلوب للعبوة المختارة.",
     ],
     question: [
       "My handbook lists a VW code. Is 5W-40 enough information?",
       "الدليل يذكر رمز VW، فهل يكفي اختيار 5W-40؟",
     ],
     answer: [
-      "Check the full code. This reference lists VW 502 00 and 505 00. If your handbook specifies another number, ask us to check the actual label before you collect the oil.",
-      "راجع الرمز كاملاً. تذكر المواصفات هنا VW 502 00 و505 00. إذا كان الدليل يشترط رقماً آخر، اطلب منا فحص ملصق العبوة قبل الاستلام.",
+      "Check the full code. The 4 L A3/B4 reference lists VW 502 00 and 505 00. Confirm the 1 L SN label separately before collection.",
+      "راجع الرمز كاملاً. تذكر مواصفات عبوة ٤ لترات A3/B4 اعتمادي VW 502 00 و505 00. تحقّق من ملصق عبوة اللتر SN بشكل مستقل قبل الاستلام.",
     ],
     labelCheck: [
       "For a BMW request, include the complete Longlife designation. A different suffix can change which bottle the workshop needs to source.",
@@ -153,8 +173,8 @@ export const gradeGuides: GradeGuide[] = [
     grade: "10W-60",
     compare: "10W-40",
     focus: [
-      "EDGE 10W-60 SN carries ACEA A3/B4. Start with a handbook entry that explicitly allows 10W-60 for your engine version.",
-      "يحمل إيدج 10W-60 SN تصنيف ACEA A3/B4. ابدأ بالتأكد من ورود 10W-60 ضمن الدرجات المسموحة لنسخة محركك.",
+      "EDGE 10W-60 SN is listed in 1 L and 4 L bottles. Check that your exact engine version permits this viscosity before comparing bottle costs.",
+      "نعرض إيدج 10W-60 SN بعبوتي لتر واحد و٤ لترات. تأكد من أن دليل محركك يسمح بهذه اللزوجة قبل مقارنة تكلفة العبوات.",
     ],
     question: [
       "Should I switch to 10W-60 for summer in Dubai?",

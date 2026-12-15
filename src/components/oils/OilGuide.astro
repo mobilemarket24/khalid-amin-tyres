@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import OilExplore from "./OilExplore.astro";
 import OilLocation from "./OilLocation.astro";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
-import { oilRoot, oils, ranges } from "../../data/dubaiOils";
+import { oilRoot, oils, ranges, packName, packLabel } from "../../data/dubaiOils";
 import { gradePath, type GradeGuide, type VehicleGuide } from "../../data/dubaiOilGuides";
 import "./oils.css";
 import "./oil-guides.css";
@@ -21,18 +21,24 @@ const base=prefix+oilRoot;
 const domain="https://khalidamintyres.com";
 const url=domain+Astro.url.pathname;
 const label=car?read(car.name):grade!.grade;
-const matches=oils.filter(o=>o.grade===grade?.grade).sort((a,b)=>a.priceAED-b.priceAED);
+const matches=oils.filter(o=>o.grade===grade?.grade).sort((a,b)=>b.litres-a.litres || a.priceAED-b.priceAED);
 if(grade && !matches.length) throw new Error("No matching product for "+label);
 const money=(v:number|string)=>ar?v+" درهم":"AED "+v;
-const price=grade?money(matches[0].priceAED)+(matches.length>1?t(" to "," إلى ")+money(matches.at(-1)!.priceAED):""):"";
-const title=car?t(label+" Oil Change in Dubai | Al Quoz 1","تغيير زيت "+label+" في دبي | القوز ١"):t("Castrol "+label+" Engine Oil Price in Dubai | 4 L","سعر زيت كاسترول "+label+" في دبي | ٤ لترات");
+const sizes=[...new Set(matches.map(o=>o.litres))].sort((a,b)=>a-b);
+const sizeList=sizes.map(l=>packLabel(l,ar)).join(t(" & "," و"));
+const priceLines=sizes.map(litres=>{
+  const entries=matches.filter(o=>o.litres===litres);
+  return {label:packLabel(litres,ar),price:money(entries[0].priceAED)+(entries.length>1?t(" to "," إلى ")+money(entries.at(-1)!.priceAED):"")};
+});
+const price=priceLines.map(line=>line.label+" · "+line.price).join(" / ");
+const title=car?t(label+" Oil Change in Dubai | Al Quoz 1","تغيير زيت "+label+" في دبي | القوز ١"):t("Castrol "+label+" Engine Oil Price in Dubai | ","سعر زيت كاسترول "+label+" في دبي | ")+sizeList;
 const engines=car?.variants.map(([name])=>name.split(" · ")[0]).filter((v,i,a)=>a.indexOf(v)===i).join(" / ");
 const description=car?t(
   "Changing oil for a "+label+" ("+engines+") in Al Quoz, Dubai? Identify your engine and request an itemised quote for oil, filter and labour.",
   "تغيير زيت "+label+" ("+engines+") في القوز بدبي. حدّد نوع المحرك واطلب عرضاً يفصّل كمية الزيت وسعر الفلتر وأجرة التغيير."
 ):t(
-  "Castrol "+label+" in Al Quoz, Dubai. "+price+" per 4 L bottle. Check specifications and calculate bottle cost. Filter and labour are extra.",
-  "زيت كاسترول "+label+" في القوز بدبي. سعر عبوة ٤ لترات "+price+". راجع المواصفات واحسب تكلفة العبوات. الفلتر وأجرة التغيير منفصلان."
+  "Castrol "+label+" in Al Quoz, Dubai. "+price+". Compare packs and calculate oil cost. Filter and labour are extra.",
+  "زيت كاسترول "+label+" في القوز بدبي. أسعار العبوات "+price+". راجع المواصفات واحسب تكلفة العبوات. الفلتر وأجرة التغيير منفصلان."
 );
 const image=car?"/images/oils/pour.webp":matches[0].image;
 const crumbs=[[t("Home","الرئيسية"),prefix+"/"],[t("Dubai workshop","ورشة دبي"),prefix+"/car-service-dubai/"],[t("Oil change","تغيير الزيت"),base],[label,Astro.url.pathname]];
@@ -41,10 +47,10 @@ const schema={"@context":"https://schema.org","@graph":[
  {"@id":url+"#webpage",breadcrumb:{"@id":url+"#oil-breadcrumb"},mainEntity:{"@id":mainId}},
  {"@type":"BreadcrumbList","@id":url+"#oil-breadcrumb",itemListElement:crumbs.map(([name,page],i)=>({"@type":"ListItem",position:i+1,name,item:domain+page}))},
  car?{"@type":"Service","@id":mainId,url,name:title,description,serviceType:t("Engine oil and filter change","تغيير زيت المحرك والفلتر"),areaServed:{"@type":"City",name:"Dubai"},provider:{"@id":domain+"/#dubai-branch"}}:
- {"@type":"ItemList","@id":mainId,name:title,numberOfItems:matches.length,itemListElement:matches.map((o,i)=>({"@type":"ListItem",position:i+1,name:o.name,url:domain+base+o.slug+"/"}))}
+ {"@type":"ItemList","@id":mainId,name:title,numberOfItems:matches.length,itemListElement:matches.map((o,i)=>({"@type":"ListItem",position:i+1,name:packName(o),url:domain+base+o.slug+"/"}))}
 ]};
-const message=car?t("Dubai, Al Quoz 1 · "+label+". Please check the oil specification and litres with filter. Can you quote the oil, filter and labour separately and confirm a time?","القوز ١، دبي · "+label+". يرجى التحقق من مواصفة الزيت وكميته مع الفلتر وإرسال سعر الزيت والفلتر والأجرة بالتفصيل وموعد متاح."):t("Dubai, Al Quoz 1 · Please confirm the specification and stock of Castrol "+label+" in 4 L bottles.","القوز ١، دبي · يرجى تأكيد المواصفة وتوفّر زيت كاسترول "+label+" بعبوات ٤ لترات.");
-const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com/en_ae/arabia/home/products/our-brands/viscosity-grades.html"],...matches.map(o=>["Castrol "+o.family,o.source])];
+const message=car?t("Dubai, Al Quoz 1 · "+label+". Please check the oil specification and litres with filter. Can you quote the oil, filter and labour separately and confirm a time?","القوز ١، دبي · "+label+". يرجى التحقق من مواصفة الزيت وكميته مع الفلتر وإرسال سعر الزيت والفلتر والأجرة بالتفصيل وموعد متاح."):t("Dubai, Al Quoz 1 · Please confirm the specification and stock of Castrol "+label+" for the selected bottle.","القوز ١، دبي · يرجى تأكيد المواصفة وتوفّر زيت كاسترول "+label+" للعبوة المختارة.");
+const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com/en_ae/arabia/home/products/our-brands/viscosity-grades.html"],...Array.from(new Map(matches.map(o=>[o.source,"Castrol "+o.family])).entries(),([url,name])=>[name,url])];
 ---
 <BaseLayout lang={lang} title={title} description={description} image={image} preferPageMeta>
  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")}></script>
@@ -58,15 +64,15 @@ const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com
      <p class="eyebrow">{t("Dubai only · Al Quoz 1","دبي فقط · القوز ١")}</p>
      <h1>{ar && <span>{car?"تغيير زيت":"زيت كاسترول"} </span>}<span class="gold"><bdi>{label}</bdi> </span>{ar?"في دبي":car?"Oil change in Dubai":"Engine oil in Dubai"}</h1>
      <p class="lede">{read(car?car.intro:grade!.focus)}</p>
-     {grade && <p class="guide-price"><bdi>{price}</bdi> <small>{t("per 4 L bottle","لكل عبوة ٤ لترات")}</small></p>}
+     {priceLines.map(line=><p class="guide-price"><small>{line.label}</small> · <bdi>{line.price}</bdi></p>)}
      <a class="jump" href="#compare">{car?t("Identify my engine","تحديد المحرك"):t("See Castrol specifications","مواصفات كاسترول")} ↓</a>
     </div>
     <div class="guide-tool" data-guide-tool data-msg={message}>
      {grade && <>
       <h2>{t("How many bottles?","كم عبوة أحتاج؟")}</h2>
       <p>{t("Use the refill amount with filter from your manual. Engine size is a different figure.","استخدم كمية تعبئة الزيت مع الفلتر من دليل السيارة. سعة المحرك رقم مختلف.")}</p>
-      <label>{t("Oil · 4 L","الزيت · ٤ لترات")}
-       <select data-bottle dir="ltr">{matches.map(o=><option value={o.name} data-price={o.priceAED}>{o.name} · AED {o.priceAED}</option>)}</select>
+      <label>{t("Oil and bottle size","الزيت وحجم العبوة")}
+       <select data-bottle dir="ltr">{matches.map(o=><option value={o.slug} data-volume={o.litres} data-price={o.priceAED}>{packLabel(o.litres)} · {o.name} · AED {o.priceAED}</option>)}</select>
       </label>
       <label>{t("Oil required in litres","كمية الزيت المطلوبة باللتر")}
        <input type="text" inputmode="decimal" maxlength="7" autocomplete="off" data-litres aria-describedby="estimate" placeholder={t("Enter litres","أدخل عدد اللترات")}/>
@@ -99,17 +105,17 @@ const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com
    {grade && <>
     <div class="guide-cards">
      {matches.map(o=><article style={"--tint:"+ranges[o.family].tint}>
-      <a class="guide-photo" href={base+o.slug+"/"}><img src={o.image} loading="lazy" alt={o.name+" 4 L"} width="150" height="200"/></a>
+      <a class="guide-photo" href={base+o.slug+"/"}><img src={o.image} loading="lazy" alt={packName(o)} width="150" height="200"/></a>
       <div>
-       <h3><a href={base+o.slug+"/"}><bdi dir="ltr">{o.name}</bdi></a></h3>
-       <p>{read(ranges[o.family].blend)} · {t("4 L","٤ لترات")}</p>
+       <h3><a href={base+o.slug+"/"}><bdi dir="ltr">{packName(o)}</bdi></a></h3>
+       <p>{read(ranges[o.family].blend)} · {packLabel(o.litres,ar)}{o.litres===1 && t(" · Size illustration"," · رسم توضيحي للحجم")}</p>
        <div class="specs">{o.standards.map(s=><bdi dir="ltr">{s}</bdi>)}</div>
-       <strong class="gold">{money(o.priceAED)}</strong> · <small>{money((o.priceAED/4).toFixed(2))} {t("per litre equivalent","ما يعادل سعر اللتر")}</small>
+       <strong class="gold">{money(o.priceAED)}</strong> <small>{t("per bottle","للعبوة")}</small>{o.litres>1 && <small> · {money((o.priceAED/o.litres).toFixed(2))} {t("per litre equivalent","ما يعادل سعر اللتر")}</small>}
        <a class="jump" href={base+o.slug+"/"}>{t("View bottle & enquire","عرض العبوة والاستفسار")} {ar?"←":"→"}</a>
       </div>
      </article>)}
     </div>
-    <p class="sub">{t("Compare the approvals on the actual pack with your handbook. Price covers one 4 L bottle, excluding the filter and labour.","طابق الاعتمادات على العبوة الفعلية مع الدليل. السعر لعبوة واحدة سعة ٤ لترات دون الفلتر والأجرة.")}</p>
+    <p class="sub">{t("Compare the approvals on the actual pack with your handbook. Price covers one bottle of the indicated size, excluding the filter and labour.","طابق الاعتمادات على العبوة الفعلية مع الدليل. السعر لعبوة واحدة بالحجم الموضّح دون الفلتر والأجرة.")}</p>
    </>}
    {car && <>
     <div class="guide-engines">
@@ -125,8 +131,8 @@ const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com
    </div>
    <div>
     <h2>{car?t("How much will the service cost?","كم تكلفة الخدمة؟"):t("Before you order","قبل الطلب")}</h2>
-    <p>{car?t("A 4 L price covers the oil bottle alone. Share the required specification and refill quantity for your "+label+". Check the filter and labour charges with our Al Quoz workshop before booking.","يغطي سعر عبوة ٤ لترات الزيت وحده. أرسل مواصفة الزيت وكمية التعبئة المطلوبة لسيارتك "+label+" وتأكد من تكلفة الفلتر والأجرة مع ورشة القوز قبل الحجز."):read(grade!.labelCheck)}</p>
-    <a class="jump" href={base+"#range"}>{t("All 4 L oil prices","أسعار جميع عبوات ٤ لترات")} {ar?"←":"→"}</a>
+    <p>{car?t("The bottle price covers oil only. Share the required specification and refill quantity for your "+label+". Check the filter and labour charges with our Al Quoz workshop before booking.","يغطي سعر العبوة الزيت وحده. أرسل مواصفة الزيت وكمية التعبئة المطلوبة لسيارتك "+label+" وتأكد من تكلفة الفلتر والأجرة مع ورشة القوز قبل الحجز."):read(grade!.labelCheck)}</p>
+    <a class="jump" href={base+"#range"}>{t("All bottle sizes and prices","جميع أحجام العبوات والأسعار")} {ar?"←":"→"}</a>
    </div>
    <div class="guide-sources">
     <strong>{car?t("Manufacturer references for model identification","مراجع الشركة لتحديد الفئة"):t("Castrol references","مراجع كاسترول")}</strong>

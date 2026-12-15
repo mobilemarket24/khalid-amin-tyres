@@ -1,4 +1,4 @@
-// Selling prices are in AED per 4 L pack collected in Dubai. Filter and labour are separate.
+// Selling prices are in AED per bottle collected in Dubai. Filter and labour are separate.
 // Reference formulations are checked against the actual pack at the workshop.
 export const oilRoot = "/car-service-dubai/oil-filter/";
 export const ranges = {
@@ -27,6 +27,7 @@ function oil(
     .replaceAll("/", "-");
   return {
     family,
+    litres: 4 as const,
     grade,
     variant,
     priceAED,
@@ -41,6 +42,47 @@ function oil(
       ".html",
   };
 }
+// Separate catalogue entries. Approvals and formulations can differ between packs.
+function single(
+  grade: string,
+  variant: "" | "SN" | "Professional",
+  priceAED: number,
+  en: string,
+  ar: string,
+) {
+  const professional = variant === "Professional";
+  const name = [
+    "Castrol EDGE",
+    professional ? "Professional" : "",
+    grade,
+    variant === "SN" ? "SN" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const slug = name.toLowerCase().replaceAll(" ", "-") + "-1l";
+  return {
+    family: "EDGE" as const,
+    litres: 1 as const,
+    grade,
+    variant,
+    priceAED,
+    slug,
+    name,
+    image: "/images/oils/" + slug + ".webp",
+    standards: ["SAE " + grade, ...(variant === "SN" ? ["API SN"] : [])],
+    note: [en, ar],
+    source:
+      "https://www.castrol.com/en_ae/arabia/home/products/our-brands/automotive/edge.html",
+  };
+}
+
+export function packLabel(litres: number, ar = false) {
+  return ar ? (litres === 1 ? "١ لتر" : "٤ لترات") : litres + " L";
+}
+export function packName(o: { name: string; litres: number }) {
+  return o.name + " · " + packLabel(o.litres);
+}
+
 export const oils = [
   oil(
     "EDGE",
@@ -96,6 +138,41 @@ export const oils = [
     ["ACEA A3/B4", "API SN"],
     "Confirm that your engine manual explicitly lists SAE 10W-60. Dubai’s summer temperatures alone are no reason to switch to this grade.",
     "تأكد من ورود درجة SAE 10W-60 في دليل المحرك. حرارة الصيف في دبي وحدها لا تكفي لاختيار هذه الدرجة.",
+  ),
+  single(
+    "0W-40",
+    "",
+    150,
+    "This price covers one litre of EDGE 0W-40. If your handbook requires ACEA A3/B4 or a specific manufacturer approval, ask our Dubai team to check the code on this bottle before collection.",
+    "السعر للتر واحد من إيدج 0W-40. إذا كان دليل السيارة يشترط ACEA A3/B4 أو اعتماداً من الشركة، اطلب من فريق دبي مراجعة الرمز على هذه العبوة قبل الاستلام.",
+  ),
+  single(
+    "5W-20",
+    "",
+    149,
+    "For a top-up, share the back label of your current 5W-20. The API and ILSAC categories on this 1 L bottle need to match your vehicle requirements. Confirm them before choosing between EDGE and MAGNATEC.",
+    "إذا احتجت لتزويد الزيت، أرسل صورة الملصق الخلفي لزيت 5W-20 المستخدم حالياً. تحقّق من مطابقة فئتي API وILSAC على عبوة اللتر لمتطلبات سيارتك قبل الاختيار بين إيدج وماغناتيك.",
+  ),
+  single(
+    "5W-40",
+    "SN",
+    150,
+    "This 1 L option is listed as EDGE 5W-40 SN. API SN describes a performance category. If your manual also requires a VW, BMW or Mercedes-Benz approval, send the full code for a separate label check.",
+    "عبوة اللتر معروضة باسم إيدج 5W-40 SN. يشير API SN إلى فئة الأداء. إذا طلب الدليل اعتماداً محدداً من فولكس واجن أو بي إم دبليو أو مرسيدس، أرسل الرمز كاملاً للتحقق منه على العبوة.",
+  ),
+  single(
+    "10W-60",
+    "SN",
+    150,
+    "Choose the 1 L bottle when you need a smaller quantity of EDGE 10W-60 SN. Confirm the engine version and the full specification in the handbook before ordering, especially for a performance model.",
+    "اختر عبوة اللتر إذا كنت تحتاج كمية صغيرة من إيدج 10W-60 SN. تحقّق من نسخة المحرك والمواصفة الكاملة في الدليل قبل الطلب، خصوصاً للفئات الرياضية.",
+  ),
+  single(
+    "0W-30",
+    "Professional",
+    150,
+    "EDGE Professional 0W-30 comes in different formulations. Share the complete product suffix or the manufacturer approval from your manual so our Al Quoz team can identify the right 1 L bottle.",
+    "يتوفر إيدج بروفيشنال 0W-30 بتركيبات مختلفة. أرسل الأحرف التي تلي اسم المنتج أو رمز اعتماد الشركة في دليل السيارة ليتحقق فريق القوز من عبوة اللتر المناسبة.",
   ),
   oil(
     "MAGNATEC",

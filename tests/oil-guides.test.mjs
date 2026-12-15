@@ -51,26 +51,26 @@ test("Oil guide links preserve language, variant and anchor", () => {
 });
 
 test("Oil-only totals use full bottles with no fee added", () => {
-  for (const o of oils) {
-    assert.deepEqual(estimateBottles("4", o.priceAED), {
+  for (const o of oils.filter((item) => item.litres === 4)) {
+    assert.deepEqual(estimateBottles("4", o.priceAED, 4), {
       litres: 4,
       count: 1,
       spare: 0,
       amount: o.priceAED,
     });
-    assert.deepEqual(estimateBottles("۴٫۰۰۱", o.priceAED), {
+    assert.deepEqual(estimateBottles("۴٫۰۰۱", o.priceAED, 4), {
       litres: 4.001,
       count: 2,
       spare: 3.999,
       amount: 2 * o.priceAED,
     });
-    assert.deepEqual(estimateBottles("٨,٠", o.priceAED), {
+    assert.deepEqual(estimateBottles("٨,٠", o.priceAED, 4), {
       litres: 8,
       count: 2,
       spare: 0,
       amount: 2 * o.priceAED,
     });
-    assert.deepEqual(estimateBottles("9.3", o.priceAED), {
+    assert.deepEqual(estimateBottles("9.3", o.priceAED, 4), {
       litres: 9.3,
       count: 3,
       spare: 2.7,
@@ -89,5 +89,45 @@ test("Oil-only totals use full bottles with no fee added", () => {
     "٩..٤",
     "NaN",
   ])
-    assert.equal(estimateBottles(bad, 290), null);
+    assert.equal(estimateBottles(bad, 290, 4), null);
+});
+
+test("1 L packs stay distinct from 4 L even at the same grade and price", () => {
+  const ids = new Set(oils.map((o) => o.slug));
+  assert.equal(ids.size, oils.length);
+  const small = oils.filter((o) => o.litres === 1);
+  assert.deepEqual(small.map((o) => o.name).sort(), [
+    "Castrol EDGE 0W-40",
+    "Castrol EDGE 10W-60 SN",
+    "Castrol EDGE 5W-20",
+    "Castrol EDGE 5W-40 SN",
+    "Castrol EDGE Professional 0W-30",
+  ]);
+  for (const o of oils) {
+    assert.ok(o.slug.endsWith("-" + o.litres + "l"));
+    assert.ok(o.image.endsWith("-" + o.litres + "l.webp"));
+  }
+  for (const o of small) {
+    assert.equal(o.priceAED, o.grade === "5W-20" ? 149 : 150);
+    assert.deepEqual(estimateBottles("٦٫٥", o.priceAED, o.litres), {
+      litres: 6.5,
+      count: 7,
+      spare: 0.5,
+      amount: 7 * o.priceAED,
+    });
+    assert.deepEqual(estimateBottles("1.001", o.priceAED, o.litres), {
+      litres: 1.001,
+      count: 2,
+      spare: 0.999,
+      amount: 2 * o.priceAED,
+    });
+    assert.deepEqual(estimateBottles("۴", o.priceAED, o.litres), {
+      litres: 4,
+      count: 4,
+      spare: 0,
+      amount: 4 * o.priceAED,
+    });
+    assert.equal(estimateBottles("1", o.priceAED, 0), null);
+    assert.equal(estimateBottles("1", o.priceAED, undefined), null);
+  }
 });

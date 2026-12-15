@@ -21,12 +21,16 @@ function showTotal(id, selection) {
   el.textContent = el.hidden ? "" : oilSubtotal(selection);
 }
 const pics = Object.fromEntries(items.map((item) => [item.slug, item.image]));
-const families = [...new Set(items.map((i) => i.family))].map((name) => ({
-  name,
+const byId = new Map(items.map((item) => [item.slug, item]));
+const groupKey = (item) => item.family + "-" + item.litres;
+const families = [...new Set(items.map(groupKey))].map((key) => ({
+  key,
   variants: items
-    .filter((o) => o.family === name)
-    .map((o) => [o.grade, o.slug, o.variant]),
+    .filter((o) => groupKey(o) === key)
+    .map((o) => [o.grade, o.slug]),
 }));
+const sizeText = (litres) =>
+  ar ? (litres === 1 ? "١ لتر" : "٤ لترات") : litres + " L";
 const icons = {
   eye: '<path d="M2 12c5-10 15-10 20 0-5 10-15 10-20 0Z"/><circle cx="12" cy="12" r="3"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
@@ -171,6 +175,7 @@ const state = {
   qty: "1",
   oil: "",
   filter: "",
+  size: "",
   selected: families.map((f) => f.variants[0][1]),
 };
 let draft,
@@ -212,12 +217,14 @@ function watch(id, obj, key, after) {
     after?.();
   };
 }
-const oilLabel = (f, v) =>
-  "Castrol " + f.name + " " + v[0] + (v[2] ? " " + v[2] : "");
+const oilLabel = (v) => {
+  const item = byId.get(v[1]);
+  return item.name + " · " + item.litres + " L";
+};
 function getOil(id) {
   for (const f of families) {
     const v = f.variants.find((v) => v[1] === id);
-    if (v) return { v, f, label: oilLabel(f, v) };
+    if (v) return { v, f, label: oilLabel(v) };
   }
   return null;
 }
@@ -301,7 +308,7 @@ function oilChoices(selectPrompt = true) {
         ? t("Choose an oil", "اختر الزيت")
         : t("Ask the workshop", "اختيار الورشة"),
     ],
-    ...families.flatMap((f) => f.variants.map((v) => [v[1], oilLabel(f, v)])),
+    ...families.flatMap((f) => f.variants.map((v) => [v[1], oilLabel(v)])),
   ];
 }
 function carError(obj, pre, target) {
@@ -361,7 +368,12 @@ function renderFinder() {
   const controls = service
     ? vehicleFields("main", state)
     : field("mainOil", t("Engine oil", "زيت المحرك"), oilChoices(), state.oil) +
-      field("mainQty", t("Quantity", "الكمية"), packOptions(), state.qty) +
+      field(
+        "mainQty",
+        t("Bottles", "عدد العبوات"),
+        packOptions(state.oil),
+        state.qty,
+      ) +
       pickup();
   $("mainFields").classList.toggle("oilOnly", !service);
   $("mainFields").innerHTML =
@@ -383,6 +395,7 @@ function renderFinder() {
       if (state.oil)
         state.selected[families.indexOf(getOil(state.oil).f)] = state.oil;
       state.filter = "";
+      state.size = "";
       $("grade").value = "";
       renderCards();
     });
@@ -411,27 +424,44 @@ function pickup() {
     "</span></div>"
   );
 }
-function packOptions() {
-  return ["1", "2", "3", "4", "5", "6"].map((n) => [
-    n,
-    n + " × " + t("4 L", "4 لتر"),
+function packOptions(id) {
+  const litres = byId.get(id)?.litres;
+  return Array.from({ length: 12 }, (_, i) => [
+    String(i + 1),
+    String(i + 1) + (litres ? " × " + sizeText(litres) : ""),
   ]);
 }
-
+function matchesFilters(item) {
+  return (
+    (!state.filter || state.filter === item.grade) &&
+    (!state.size || state.size === String(item.litres))
+  );
+}
 function renderCards() {
+  if (state.oil && !matchesFilters(byId.get(state.oil))) {
+    state.oil = "";
+    if ($("mainOil")) $("mainOil").value = "";
+  }
+  if ($("mainQty"))
+    $("mainQty").innerHTML = options(packOptions(state.oil), state.qty);
+  root.querySelectorAll("[data-size]").forEach((button) => {
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.size === state.size),
+    );
+  });
+  $("no-packs").hidden = items.some(matchesFilters);
   showTotal("mainTotal", state);
   root.querySelectorAll(".oilcard").forEach((art, index) => {
     const f = families[index];
-    const variants = f.variants.filter(
-      (v) => !state.filter || v[0] === state.filter,
-    );
+    const variants = f.variants.filter((v) => matchesFilters(byId.get(v[1])));
     art.hidden = !variants.length;
     if (art.hidden) return;
     const active =
       variants.find((v) => v[1] === state.selected[index]) || variants[0];
     const photo = art.querySelector(".bottle");
     photo.src = pics[active[1]];
-    photo.alt = oilLabel(f, active);
+    photo.alt = oilLabel(active);
     art.querySelector("[data-pack-price]").textContent = money(
       prices.get(active[1]),
     );
@@ -446,9 +476,11 @@ function renderCards() {
         t("View specifications for ", "عرض مواصفات ") + photo.alt,
       );
     }
-    art.querySelector("[data-variant]").textContent = [active[0], active[2]]
-      .filter(Boolean)
-      .join(" ");
+    const item = byId.get(active[1]);
+    art.querySelector("[data-variant]").textContent = item.name.replace(
+      "Castrol " + item.family + " ",
+      "",
+    );
     art.querySelectorAll(".grade").forEach((b) => {
       b.hidden = !!state.filter && b.dataset.grade !== state.filter;
       const current = b.dataset.id === active[1];
@@ -492,7 +524,10 @@ function edit() {
             "الزيت المفضّل · يُحدّد سعر الخدمة بشكل منفصل",
           )
         : money(prices.get(d.oil)) +
-          t(" per 4 L bottle", " للعبوة سعة ٤ لترات")) +
+          t(
+            " per " + sizeText(byId.get(d.oil).litres) + " bottle",
+            " للعبوة سعة " + sizeText(byId.get(d.oil).litres),
+          )) +
       "</p></div>"
     : !service
       ? icon("drop") +
@@ -528,7 +563,7 @@ function edit() {
   const oilInputs =
     '<div class="pair">' +
     pickup() +
-    field("dQty", t("Quantity", "الكمية"), packOptions(), d.qty) +
+    field("dQty", t("Bottles", "عدد العبوات"), packOptions(d.oil), d.qty) +
     "</div>";
   $("body").innerHTML =
     '<div class="chosen row">' +
@@ -686,7 +721,7 @@ function message() {
         "أرغب باستلام الزيت التالي من فرع دبي في القوز ١.",
       ),
     );
-    lines.push(d.qty + " × " + oil.label + " (4 L)");
+    lines.push(d.qty + " × " + oil.label);
     lines.push(oilSubtotal(d));
     lines.push(
       t(
@@ -776,13 +811,14 @@ if (root.dataset.selected) {
       }),
   );
 } else {
-  watch("grade", state, "filter", () => {
-    if (state.filter && state.oil && getOil(state.oil)?.v[0] !== state.filter) {
-      state.oil = "";
-      if ($("mainOil")) $("mainOil").value = "";
-    }
-    renderCards();
+  root.querySelector("[data-pack-controls]").hidden = false;
+  root.querySelectorAll("[data-size]").forEach((button) => {
+    button.onclick = () => {
+      state.size = button.dataset.size;
+      renderCards();
+    };
   });
+  watch("grade", state, "filter", renderCards);
   renderFinder();
   renderCards();
 }

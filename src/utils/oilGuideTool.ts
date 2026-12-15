@@ -12,14 +12,26 @@ if (tool) {
     const lines = [tool.dataset.msg!];
     if (litres && bottle && estimate) {
       const price = Number(bottle.selectedOptions[0].dataset.price);
-      const calc = estimateBottles(litres.value, price);
-      lines.push(bottle.value + " · AED " + price + " / 4 L");
+      const pack = Number(bottle.selectedOptions[0].dataset.volume);
+      const packLabel = ar ? (pack === 1 ? "١ لتر" : "٤ لترات") : pack + " L";
+      const calc = estimateBottles(litres.value, price, pack);
+      lines.push(bottle.selectedOptions[0].textContent!);
       estimate.hidden = !litres.value.trim();
       litres.setAttribute("aria-invalid", String(!estimate.hidden && !calc));
       if (calc) {
         const total = ar
-          ? calc.count + " × ٤ لترات · " + calc.amount + " درهم للزيت فقط"
-          : calc.count + " × 4 L · AED " + calc.amount + " for oil only";
+          ? calc.count +
+            " × " +
+            packLabel +
+            " · " +
+            calc.amount +
+            " درهم للزيت فقط"
+          : calc.count +
+            " × " +
+            packLabel +
+            " · AED " +
+            calc.amount +
+            " for oil only";
         estimate.textContent =
           total +
           "\n" +
@@ -45,5 +57,17 @@ if (tool) {
   };
   tool.addEventListener("input", update);
   tool.addEventListener("change", update);
-  update();
+  // Keep the exact formulation and volume when arriving from its product page.
+  const applyProductLink = () => {
+    const slug = window.location.hash.slice(1);
+    if (
+      bottle &&
+      slug &&
+      Array.from(bottle.options).some((o) => o.value === slug)
+    )
+      bottle.value = slug;
+    update();
+  };
+  window.addEventListener("hashchange", applyProductLink);
+  applyProductLink();
 }
