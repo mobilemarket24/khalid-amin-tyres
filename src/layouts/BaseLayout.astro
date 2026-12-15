@@ -3,6 +3,8 @@ import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import "../styles/global.css";
 
 import { createClient } from "@supabase/supabase-js";
+import { localServiceCopy } from "../data/managedServices";
+import { getPublishedServiceContent } from "../lib/serviceAdminContent";
 import SiteHeader from "../components/SiteHeader.astro";
 import WhatsAppMini from "../components/WhatsAppMini.astro";
 import SiteFooter from "../components/SiteFooter.astro";
@@ -243,6 +245,10 @@ if (!preferPageMeta && supabaseUrl && supabaseAnonKey && resolvedMetaTitleKey &&
     }
   }
 }
+
+const serviceCopy = localServiceCopy(await getPublishedServiceContent(routes?.en ?? normalizedPath), isAr);
+if (serviceCopy.title) finalTitle = serviceCopy.title;
+if (serviceCopy.description) finalDescription = serviceCopy.description;
 
 const alternateLinks = routes ? [
   { hreflang: "en-AE", href: absoluteUrl(routes.en) },
@@ -567,6 +573,12 @@ const organizationSchema = {
   <body class="bg-[#0a0a0e] text-slate-100 antialiased">
     <SiteHeader />
     <slot />
+    {serviceCopy.note && <section class="mx-auto w-full max-w-7xl px-5 py-6" aria-label={isAr ? "معلومات الخدمة" : "Service information"}>
+      <div class="rounded-2xl border border-amber-300/20 bg-white/5 px-5 py-4">
+        <h2 class="font-black text-amber-300">{isAr ? "معلومات الخدمة" : "Service information"}</h2>
+        <p class="mt-2 whitespace-pre-line text-slate-200" data-managed-service-note>{serviceCopy.note}</p>
+      </div>
+    </section>}
     <SiteFooter />
     <WhatsAppMini />
     <script>
