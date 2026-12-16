@@ -277,7 +277,7 @@ const pageDescription = bundle ? copy(
   `${[brandName, product.title].filter(Boolean).join(" ")} available at Khalid Amin Tyres in Dubai and Sharjah. Get today's price and availability on WhatsApp.`;
 
 const typeLabel = isRim ? copy("Rims", "الجنوط") : copy("Tyres", "الإطارات");
-const categoryPath = wheel24 ? wheel24Collection(ar) : `${homePath}${isRim ? "rims" : "tyres"}-dubai/`;
+const categoryPath = wheel24 ? wheel24Collection(ar) : isRim ? homePath + "rims/" : sizePath(ar);
 const brandHref = brand?.slug && !isFourRimSet ? `${homePath}${isRim ? "rims" : "tyres"}/${brand.slug}/` : null;
 
 // --- JSON-LD (Product + Breadcrumb) ---
@@ -400,11 +400,11 @@ const breadcrumbSchema = {
       <ol class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-400">
         <li><a href={homePath} class="hover:text-amber-300">{copy("Home", "الرئيسية")}</a></li>
         <li aria-hidden="true">/</li>
-        <li><a href={categoryPath} class="hover:text-amber-300">{typeLabel}</a></li>
+        <li><a data-catalog-category={isRim ? "rims" : "tyres"} href={categoryPath} class="hover:text-amber-300">{typeLabel}</a></li>
         {brandName && brandHref && (
           <>
             <li aria-hidden="true">/</li>
-            <li><a href={brandHref} class="hover:text-amber-300">{brandName}</a></li>
+            <li><a data-product-brand href={brandHref} class="hover:text-amber-300">{brandName}</a></li>
           </>
         )}
         <li aria-hidden="true">/</li>
@@ -521,14 +521,14 @@ const breadcrumbSchema = {
         </h1>
 
         {bundle && <div data-axle-set class="mt-4 grid gap-2">
-          {bundle.axles.map((axle,i)=><a class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-bold hover:border-amber-400" href={sizePath(ar,axle.size)}>
+          {bundle.axles.map((axle,i)=><a class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-bold hover:border-amber-400" data-size-return href={sizePath(ar,axle.size)}>
             <span class="text-sm">{i?copy("Rear","الخلف"):copy("Front","الأمام")}</span>
             <bdi class="text-amber-300" dir="ltr">2 × {axle.size} {axle.load}{axle.speed} XL</bdi>
           </a>)}
         </div>}
         {!bundle && product.size_display && (
           <p class="mt-2 text-2xl font-black tracking-tight text-amber-300">{sizeGuideKey
-            ? <a class="underline decoration-amber-300/40 underline-offset-4" href={sizePath(ar,sizeGuideKey)}><bdi>{product.size_display}</bdi> <small class="text-sm">{comparison ? copy("Compare tyres", "قارن الإطارات") : copy("Size guide", "دليل المقاس")}</small></a>
+            ? <a class="underline decoration-amber-300/40 underline-offset-4" data-size-return href={sizePath(ar,sizeGuideKey)}><bdi>{product.size_display}</bdi> <small class="text-sm">{comparison ? copy("Compare tyres", "قارن الإطارات") : copy("Size guide", "دليل المقاس")}</small></a>
             : <bdi>{product.size_display}</bdi>}</p>
         )}
 
@@ -538,7 +538,9 @@ const breadcrumbSchema = {
         </section>}
         {summary && (
           <p class="mt-4 max-w-xl text-base font-semibold leading-7 text-slate-300">
-            {summary}
+            {isTyre && !bundle && stockByCity && (stockByCity.dubai === "set") !== (stockByCity.sharjah === "set")
+              ? copy("Check each branch’s quantity below before choosing a set of four.", "راجع الكمية في كل فرع أدناه قبل اختيار طقم من أربعة إطارات.")
+              : summary}
           </p>
         )}
 
@@ -556,6 +558,11 @@ const breadcrumbSchema = {
                     {branchMeta[b.id].label} · {stock.label}
                 </span>
               })}</div>
+            </div>}
+            {stockByCity && !bundle && <div class="mt-3 flex flex-wrap gap-2">
+              {branchBlocks.map(b => <span class="rounded-lg border border-white/15 px-2 py-1 text-sm font-bold text-slate-100">
+                {branchMeta[b.id].label} · {stockLabel(stockByCity[b.id], ar, b.status)}
+              </span>)}
             </div>}
             {bundle && <div class="mt-3 flex flex-wrap gap-2">{branchBlocks.map(b=>
               <span data-set-branch={b.id} class="rounded-lg border border-white/15 px-2 py-1 text-xs font-bold">{branchMeta[b.id].label} · {orderStock?.[b.id]==="set" ? setStockLabel(ar) : stockLabel(orderStock?.[b.id] ?? null,ar,b.status)}</span>)}</div>}
@@ -771,6 +778,28 @@ const breadcrumbSchema = {
         back.href = previous.href;
       }
     }
+    // Keep a stable, city-neutral breadcrumb for direct visits and search engines.
+    // Honour the city on inbound shopping links and any later explicit change.
+    const category = document.querySelector<HTMLAnchorElement>("[data-catalog-category]");
+    const productBrand = document.querySelector<HTMLAnchorElement>("[data-product-brand]");
+    const prefix = location.pathname.startsWith("/ar/") ? "/ar" : "";
+    function linkBranch(city: string | null) {
+      if (!category || (city !== "sharjah" && city !== "dubai")) return;
+      category.href = prefix + "/" + category.dataset.catalogCategory + "-" + city + "/";
+      if (productBrand) productBrand.hash = city;
+      if (back && new URL(back.href).pathname !== new URL(category.href).pathname) {
+        back.href = category.href + "#rim-catalog";
+      }
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-size-return], [data-compare-size], [data-wheel24-finish]")) {
+        const to = new URL(link.href);
+        to.searchParams.set("branch", city);
+        link.href = to.href;
+      }
+    }
+    linkBranch(new URLSearchParams(location.search).get("branch"));
+    document.querySelector("[data-website-order]")?.addEventListener("change", (event) => {
+      if (event.target instanceof HTMLInputElement && event.target.name === "branch") linkBranch(event.target.value);
+    });
     const main = document.getElementById("productMainImage");
     const wheelMeta = document.querySelector<HTMLScriptElement>("#wheel24-gallery");
     if (main && wheelMeta) {
