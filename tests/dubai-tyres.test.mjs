@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sizeGroup } from "../src/utils/sizePages.ts";
-import { dubaiPrices, dubaiGuide, dubaiExamples } from "../src/utils/dubaiTyres.ts";
+import { dubaiPrices, dubaiGuide, dubaiExamples, dubaiBrandSets } from "../src/utils/dubaiTyres.ts";
 import { brandTips } from "../src/data/brandTips.ts";
 
 function make(slug,brandSlug,price,qty,visible=true) {
@@ -45,4 +45,29 @@ test("Bilingual editorial references are complete and never mix brands",()=>{
     assert.ok(tip.slugs.every(s=>s.startsWith(brand+"-")));
     assert.equal(new Set(tip.slugs).size,tip.slugs.length);
   }
+});
+
+test("Dubai set links pair an exact model and size with its own local total", () => {
+  const groups = [
+    group(make("sharjah-only", "x", 110, 0), make("limited", "x", 130, 3),
+      make("unconfirmed", "x", 140, null), make("other", "y", 220, 4),
+      make("bulk", "x", 460, 8), make("hidden", "z", 200, 4, false)),
+    {...group({...make("new", "x", 300.25, 4), year:2026, model:"New"},
+      {...make("old", "x", 300.25, 4), year:2025}), size:"275/60R20"}
+  ];
+  const rows = dubaiPrices(groups);
+  const sets = dubaiBrandSets([...rows].reverse());
+  assert.equal(sets.size, 2);
+  assert.equal(sets.get("y").four, 880);
+  assert.ok(!sets.has("z"));
+  const x = sets.get("x");
+  assert.deepEqual([x.item.slug,x.item.model,x.size,x.four],["new","New","275/60R20",1201]);
+  for (const ar of [false, true]) assert.deepEqual(dubaiGuide(groups,"x","X",ar).offer, x);
+});
+test("No set shortcut for kits, hidden prices, missing models, partial stock or unknown quantities", () => {
+  const groups = [group(make("partial","x",150,2),make("check","x",180,null),
+    {...make("unknown","x",175,4),model:" "},make("hidden","x",200,4,false))];
+  assert.equal(dubaiGuide(groups,"x","X",false).offer, undefined);
+  const [single] = dubaiPrices([group(make("a","x",400,4))]);
+  assert.equal(dubaiBrandSets([{...single,item:{...single.item,kit:{total:2590}}}]).size,0);
 });

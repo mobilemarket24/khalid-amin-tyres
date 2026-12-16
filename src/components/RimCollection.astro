@@ -30,6 +30,17 @@ if (branch === "sharjah") {
   const stockRank = (p: any) => ({in_stock: 0, limited: 1, order_only: 2})[(p.product_branch_availability || []).find((a: any) => a.branch_id === "sharjah")?.availability_status as "in_stock" | "limited" | "order_only"] ?? 3;
   items.sort((a, b) => stockRank(a.p) - stockRank(b.p));
 }
+// Keep the catalogue and its size shortcuts on the same price and branch data.
+// Highlighted models are sold as a set. Show four individual rims together
+// only when the Sharjah listing confirms enough to make up the set.
+const sharjahSets = new Map<string, number>();
+if (branch === "sharjah") {
+  for (const { p, amount, diameter, highlight, tags } of items) {
+    if (amount === null || !diameter || !tags.includes(branch) || !wheelStock(p, branch, ar).full) continue;
+    const total = highlight ? amount : amount * 4;
+    sharjahSets.set(diameter, Math.min(sharjahSets.get(diameter) ?? Infinity, total));
+  }
+}
 const filters = [
   { id: "maker", label: tr("Brand","العلامة"), values: items.map(x => x.maker) },
   { id: "diameter", label: tr("Diameter","القطر"), values: items.map(x => x.diameter) },
@@ -50,8 +61,12 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
   <div class="wrap">
     <p class="eyebrow">{branch==="dubai" ? tr("DUBAI · AL QUOZ 1","دبي · القوز ١") : catalogFirst ? tr("SHARJAH · INDUSTRIAL AREA 4", "الشارقة · الصناعية 4") : heading}</p>
     <h1>{catalogFirst ? heading : <><span class="sr-only">{heading}: </span>{tr("BUILT TO", "جنوط تغيّر")}<br />{tr("STAND OUT.", "إطلالة سيارتك")}</>}</h1>
-    <p class="intro">{branch==="dubai" ? tr("Compare alloy wheels by size and bolt pattern. Check fitment on Al Manara Street in Al Quoz 1.","قارن الجنوط حسب المقاس وتوزيع المسامير وتحقّق من التوافق في شارع المنارة بالقوز ١.") : catalogFirst ? tr("Compare wheel designs, sizes and prices from our Industrial Area 4 branch.", "قارن تصاميم الجنوط والمقاسات والأسعار لدى فرعنا في الصناعية 4.") : tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
+    <p class="intro">{branch==="dubai" ? tr("Compare alloy wheels by size and bolt pattern. Check fitment on Al Manara Street in Al Quoz 1.","قارن الجنوط حسب المقاس وتوزيع المسامير وتحقّق من التوافق في شارع المنارة بالقوز ١.") : catalogFirst ? tr("Compare four-rim prices at Industrial Area 4. Send your car model, year and trim to check fitment.", "قارن أسعار أطقم الجنوط في الصناعية ٤. أرسل موديل السيارة وسنتها وفئتها للتأكد من التوافق.") : tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
     <a class="button primary" href="#rim-catalog">{tr("Browse the wheels", "تصفّح الجنوط")} <span aria-hidden="true">↓</span></a>
+    {branch === "sharjah" && <a class="fit-link" data-local-action="whatsapp" href={getWhatsAppUrl(branch, tr(
+      "Hi Sharjah team, please check fitment, availability and the price for four rims. Make, model, year and trim: … Rim size: …",
+      "مرحباً فرع الشارقة، أريد التأكد من التوافق والتوفر وسعر أربعة جنوط. نوع السيارة والموديل والسنة والفئة: … مقاس الجنط: …"
+    ))}>{tr("Check fitment on WhatsApp", "تأكّد من التوافق عبر واتساب")}</a>}
   </div>
   <span class="heroTag">{tr("AI on-car preview", "معاينة على سيارة بالذكاء الاصطناعي")}</span>
 </section>
@@ -60,6 +75,13 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
     <div><p class="eyebrow">{tr("THE RIM COLLECTION","مجموعة الجنوط")}</p><h2>{tr("Browse rims","تصفّح الجنوط")}</h2></div>
     <div class="status" aria-live="polite"><span data-rim-count>{count}</span> {tr("options","خيارات")}</div>
   </div>
+  {sharjahSets.size > 0 && <nav class="size-quotes" aria-label={tr("Sharjah prices for four rims by diameter", "أسعار أربعة جنوط حسب المقاس في الشارقة")}>
+    {[...sharjahSets].sort(([a],[b]) => Number(a) - Number(b)).map(([size, price]) =>
+      <a href={`${prefix}/rims-sharjah/?diameter=${encodeURIComponent(size)}#rim-catalog`}>
+        <bdi>{size}″</bdi> · {tr("Four from", "أربعة جنوط من")} <bdi>{money(price)}</bdi>
+      </a>
+    )}
+  </nav>}
   {has24 && <a class="mb-5 inline-flex min-h-11 items-center rounded-lg border border-amber-300/50 px-4 font-bold text-amber-300" href={wheel24Collection(ar)}>{tr("Explore 24-inch alloy wheels","اكتشف جنوط 24 إنش")}</a>}
   <FilterFrame class:list={[{ "compact-filters": catalogFirst }]}>
     {catalogFirst && <summary>{tr("Filter by size, brand or branch", "فلترة حسب المقاس أو العلامة أو الفرع")}</summary>}
@@ -84,7 +106,8 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
       const wheel=wheel24For(p.slug);
       const name=wheel ? tr(wheel.style+"-style "+wheel.model+" · "+wheel.finish,"طابع "+wheel.styleAr+" "+wheel.model+" · "+wheel.finishAr) : highlight?.name || p.title;
       const displayedMaker=wheel?.style===maker ? "" : maker;
-      const href = `${prefix}/products/${encodeURIComponent(p.slug)}/`;
+      const href = `${prefix}/products/${encodeURIComponent(p.slug)}/${combined ? "" : "?branch=" + branch}`;
+      const showFour = !highlight && branch === "sharjah" && wheelStock(p, branch, ar).full;
       const statusFor = (key: Branch) => p.product_branch_availability?.find((r: any) => r.branch_id === key)?.availability_status;
       const statusCopy = (b:Branch) => wheel ? wheelStock(p,b,ar).label : statusFor(b) === "in_stock" ? tr("In stock","متوفر") : statusFor(b) === "limited" ? tr("Limited","كمية محدودة") : tr("By order","بالطلب");
       return <article class="card" data-rim-item data-wheel24-rim={wheel?.slug} data-branches={tags.join(" ")} data-maker={maker} data-diameter={diameter} data-pcd={pcd} data-finish={finish} hidden={!combined && !tags.includes(branch)}>
@@ -100,7 +123,12 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
           {combined && <ul class="branch-status" data-combined-stock>
             {branchChoices.filter(b => tags.includes(b)).map(b => <li>{cities[b]}: {statusCopy(b)}</li>)}
           </ul>}
-          {amount !== null ? <><p class="price"><bdi>{money(amount)}</bdi></p><p class="underprice">{highlight ? tr("set of four rims","طقم من أربعة جنوط") : tr("per rim","للجنط")}</p></> : <p class="underprice quote">{tr("Ask for price","استفسر عن السعر")}</p>}
+          {amount !== null ? <>
+            <p class="price"><bdi>{money(showFour ? amount * 4 : amount)}</bdi></p>
+            <p class="underprice">{highlight || showFour ? tr("set of four rims","طقم من أربعة جنوط") : tr("per rim","للجنط")}
+              {showFour && <span class="unit-price"><bdi>{money(amount)}</bdi> {tr("per rim","للجنط")}</span>}
+            </p>
+          </> : <p class="underprice quote">{tr("Ask for price","استفسر عن السعر")}</p>}
           <a class="details" href={href}>{tr("View wheel","عرض الجنط")}</a>
         </div>
       </article>;
@@ -157,12 +185,11 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
         card.hidden = (active !== "all" && !card.dataset.branches?.split(" ").includes(active))
           || filters.some(filter => filter.value && card.dataset[filter.dataset.filter!] !== filter.value);
         if (!card.hidden) matches++;
-        if(card.hasAttribute("data-wheel24-rim")){
-          for(const link of card.querySelectorAll<HTMLAnchorElement>('a[href*="/products/"]')){
-            const target=new URL(link.href);
-            if(active==="all")target.searchParams.delete("branch");else target.searchParams.set("branch",active);
-            link.href=target.pathname+target.search;
-          }
+        for (const link of card.querySelectorAll<HTMLAnchorElement>('a[href*="/products/"]')) {
+          const target = new URL(link.href);
+          if (active === "all") target.searchParams.delete("branch");
+          else target.searchParams.set("branch", active);
+          link.href = target.pathname + target.search + target.hash;
         }
         card.querySelectorAll<HTMLElement>("[data-stock]").forEach(badge => { badge.hidden = badge.dataset.stock !== active; });
         const allStock = card.querySelector<HTMLElement>("[data-combined-stock]");
@@ -286,7 +313,13 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
 .rim-collection .filters button{font-size:12px}
 .rim-collection .cardbody .details{margin-top:auto;align-self:stretch;display:grid;place-items:center;min-height:44px;font-size:12px;font-weight:750;border:1px solid #5c5e65;border-radius:5px;padding:4px;text-align:center}
 .rim-collection .cardbody .details:hover{border-color:var(--gold)}
-.rim-collection .underprice{padding-bottom:10px}
+.rim-collection .underprice{padding-bottom:10px;font-size:12px}
+.rim-collection .unit-price{display:block;color:#edeff4;margin-top:3px}
+.rim-collection .fit-link,.rim-collection .size-quotes a{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;min-height:44px;font-size:14px;font-weight:750;border-radius:6px;padding:8px 12px}
+.rim-collection .fit-link{background:#121419;color:white;border:1px solid #d5d7da;margin-inline-start:10px}
+.rim-collection .size-quotes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.rim-collection .size-quotes a{color:var(--gold);border:1px solid #ffc82c80;gap:5px}
+@media(max-width:560px){.rim-collection .fit-link{display:flex;width:fit-content;margin:8px 0 0}.rim-collection .catalog-first:has(.fit-link)>.wrap{padding-bottom:40px}}
 .rim-collection .quote{padding-top:10px}
 .rim-collection .branch-status{padding:0;margin:6px 0 0;list-style:none;color:#c9cbd1;font-size:11px;line-height:1.45}
 .rim-collection .discovery a{margin-inline-start:8px;color:var(--gold);text-decoration:underline}

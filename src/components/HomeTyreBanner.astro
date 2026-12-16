@@ -3,6 +3,7 @@ import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getSiteText } from "../lib/siteContent";
 import QuickQuote from "./QuickQuote.astro";
 import SetOffers from "./SetOffers.astro";
+import { getOptimizedImageSrcSet } from "../utils/images";
 const { arabic = false } = Astro.props;
 const root = arabic ? "/ar/" : "/";
 const locale = arabic ? {
@@ -57,10 +58,13 @@ const cards = [
 ---
 {/* Dune photo by Mitesh Zaveri, Unsplash (uV6UgAL3rKo). */}
 <section class="dune-hero" data-home-dune>
-  <img class="dune-art" alt={locale.alt} width="1440" height="1800" fetchpriority="high"
-    src="/images/home-dune-1440.webp"
-    srcset="/images/home-dune-720.webp 720w, /images/home-dune-1440.webp 1440w"
-    sizes="(max-width: 730px) 100vw, 67vw" />
+  <picture>
+    <source media="(max-width: 540px)" srcset="/images/home-dune-720.webp" />
+    <img class="dune-art" alt={locale.alt} width="1440" height="1800" fetchpriority="high"
+      src="/images/home-dune-1440.webp"
+      srcset="/images/home-dune-720.webp 720w, /images/home-dune-1440.webp 1440w"
+      sizes="(max-width: 730px) 100vw, 67vw" />
+  </picture>
   <div class="wrap dune-copy">
     <p class="eyebrow">{locale.cities}</p>
     <h1>{heroFirst}<br/><em>{heroSecond}</em></h1>
@@ -101,7 +105,10 @@ const cards = [
   <div class="cards">
     {cards.map(({label,href,image}) => (
       <a href={href} class="path-card">
-        <img src={image} alt="" loading="lazy" decoding="async" width="640" height="360" />
+        <img src={image} alt="" loading="lazy" decoding="async" width="640" height="360"
+          srcset={getOptimizedImageSrcSet(image, [360, 480, 720], 76)}
+          sizes="auto, (max-width: 730px) calc(100vw - 34px), (max-width: 1040px) calc((100vw - 90px) / 3), (max-width: 1520px) calc((100vw - 134px) / 3), 462px"
+          onerror="this.onerror=null; this.removeAttribute('srcset')" />
         <span>{label}</span>
       </a>
     ))}

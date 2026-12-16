@@ -7,7 +7,11 @@ interface Props { branch: "dubai" | "sharjah" }
 const { branch } = Astro.props;
 const ar = Astro.url.pathname.startsWith("/ar/");
 const content = copy[branch][ar ? "ar" : "en"];
-const message = ar
+const message = branch === "sharjah"
+  ? (ar
+    ? "مرحباً فرع الشارقة، أريد معرفة سعر فحص زوايا العجلات. هل يشمل السعر الضبط وما أقرب موعد؟ نوع السيارة والموديل والسنة: … المشكلة: …"
+    : "Hi Sharjah team, how much is a wheel alignment check? Does the price include adjustments? When is the next appointment? Make, model and year: … Symptoms: …")
+  : ar
   ? `مرحباً، أود معرفة سعر فحص زوايا العجلات والموعد المتاح في ورشة ${content.location}. نوع السيارة والموديل والسنة: … الأعراض ومتى تظهر: … ما الفحص المناسب وهل الخدمة متوفرة؟`
   : `Hello, I would like a wheel alignment quote and appointment at the ${content.location} workshop. Vehicle make, model and year: … Symptoms and when they occur: … Which check is appropriate and is it available?`;
 ---
@@ -19,7 +23,7 @@ const message = ar
         <p class="font-bold text-amber-300">{content.location}</p>
         <h1 class="mt-4 text-4xl font-black leading-tight lg:text-6xl">{ar ? (branch==="dubai" ? "ميزان أرضي وضبط زوايا في دبي" : "ميزان أرضي وضبط زوايا في الشارقة") : "Wheel alignment in "+(branch==="dubai"?"Dubai":"Sharjah")}</h1>
         <p class="mt-5 max-w-xl text-lg leading-8">{content.summary}</p>
-        <a class="mt-6 inline-block rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950" href={getWhatsAppUrl(branch, message)}>{content.action}</a>
+        <a class="mt-6 inline-block rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950" data-local-action="whatsapp" href={getWhatsAppUrl(branch, message)}>{content.action}</a>
         <a class="mt-4 block w-fit font-bold underline underline-offset-4" href="#branch-guide">{ar?"السعر وموقع الورشة":"Request a quote & get directions"} ↓</a>
       </div>
       <figure class="flex flex-col">
@@ -36,6 +40,10 @@ const message = ar
     <div class="mt-5 rounded-2xl bg-[#21232d] p-5">
       <h2 class="font-bold">{ar ? "موقع الورشة" : "Workshop location"}</h2>
       <p>{content.address}</p>
+      {branch === "sharjah" && <nav class="mt-2 flex flex-wrap gap-x-6 text-amber-300" aria-label={ar ? "خدمات فرع الشارقة" : "Sharjah workshop services"}>
+        <a class="py-2 underline" href={ar ? "/ar/wheel-balancing-sharjah/" : "/wheel-balancing-sharjah/"}>{ar ? "ترصيص الإطارات في الشارقة" : "Wheel balancing in Sharjah"}</a>
+        <a class="py-2 underline" href={ar ? "/ar/tyres-sharjah/" : "/tyres-sharjah/"}>{ar ? "أسعار إطارات الشارقة" : "Sharjah tyre prices"}</a>
+      </nav>}
       <a class="mt-2 inline-block text-amber-300 underline" href="#branch-guide">{ar ? "موقع الورشة وساعات العمل" : "Workshop location and hours"}</a>
     </div>
     <details class="mx-auto mt-8 max-w-lg">

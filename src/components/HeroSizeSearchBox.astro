@@ -1,4 +1,5 @@
 ﻿---
+import { sizePath } from "../utils/sizePages";
 import { getSizeDirectory } from "../lib/sizeDirectory";
 import { getTyreSizeIndex } from "../lib/tyreSizes";
 import { normalizeTyreBrand, tyreResultsPath } from "../utils/tyreResultsRoute";
@@ -71,7 +72,13 @@ const t = isAr
       noSizes: "No sizes available online yet. Contact us on WhatsApp.",
     };
 
-const homeSizes = !selectedBrand ? (await getSizeDirectory()).visible.map(group => group.size).join(" ") : undefined;
+const visibleSizes = selectedBrand ? undefined : (await getSizeDirectory()).visible;
+const homeSizes = visibleSizes?.map(group => group.size).join(" ");
+// Give the directory and selected size pages a direct path without running the finder.
+const shortcuts = compactHome && isHome && visibleSizes
+  ? ["275/60R20", "265/60R18", "215/55R17"].filter(size =>
+      visibleSizes.some(group => group.size === size && group.indexable))
+  : [];
 const { tree: tyreTree, widths: availWidths } = await getTyreSizeIndex();
 const tyreDataJson = JSON.stringify(tyreTree).replace(/</g, "\\u003c");
 
@@ -307,6 +314,19 @@ const carMakes = [
               {viewTyres}
             </button>
 
+            {compactHome && isHome && homeSizes && (
+              <nav class="col-span-full flex flex-wrap items-center gap-x-4 text-sm font-bold"
+                aria-label={isAr ? "تصفّح مقاسات الإطارات" : "Browse tyre sizes"}>
+                <a class="inline-flex min-h-11 items-center text-amber-300 underline underline-offset-4"
+                  href={sizePath(isAr)}>
+                  {isAr ? "كل مقاسات الإطارات" : "All tyre sizes"}
+                </a>
+                {shortcuts.map(size => (
+                  <a class="inline-flex min-h-11 items-center text-white hover:underline"
+                    href={sizePath(isAr, size)}><bdi dir="ltr">{size}</bdi></a>
+                ))}
+              </nav>
+            )}
           </>
         ) : (
           <p class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm font-bold text-slate-300">

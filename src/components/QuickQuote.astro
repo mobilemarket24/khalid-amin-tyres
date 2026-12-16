@@ -42,6 +42,7 @@ const mobile=Boolean(branch);
   <a data-follow hidden rel="noopener noreferrer" target="_blank">{t("Continue on WhatsApp","متابعة عبر واتساب")}</a>
 </dialog>
 <script>
+ import { enquiryRef, recordSavedLead } from "../utils/salesAnalytics";
  import { uaePhone } from "../utils/fitting";
  const dialog=document.querySelector<HTMLDialogElement>("[data-quick-dialog]");
  const form=dialog?.querySelector<HTMLFormElement>("[data-fast-quote]");
@@ -103,15 +104,17 @@ const mobile=Boolean(branch);
       const {createClient}=await import("@supabase/supabase-js");
       const client=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
         {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+      const reference=enquiryRef();
       const {error}=await client.from("leads").insert({
         phone:number,whatsapp:number,branch_id:branch,lead_type:"tyre",status:"new",priority:"normal",
-        language:ar?"ar":"en",source_page:location.pathname,message,tyre_size:/^\d{3}\s*[/ -]\s*\d{2}/.test(size)?size:null,
+        language:ar?"ar":"en",source_page:location.pathname,
+        message:reference ? message+"\nRef: "+reference : message,
+        tyre_size:/^\d{3}\s*[/ -]\s*\d{2}/.test(size)?size:null,
       }).abortSignal(AbortSignal.timeout(12000));
       if(error)throw error;
       form.hidden=true;
       status.textContent=t("Request received. The branch will contact you on WhatsApp.","استلمنا طلبك وسيتواصل معك الفرع عبر واتساب.");
-      // Analytics must never turn a saved enquiry into a failed one.
-      try { (window as any).gtag?.("event","generate_lead",{branch,fitting:mode.value,form_name:"tyre_quote"}); } catch {}
+      recordSavedLead({branch, fitting:mode.value, form:"tyre_quote", category:"tyre", reference});
     }catch{
       controls.forEach(el=>el.disabled=false);
       toggleArea();

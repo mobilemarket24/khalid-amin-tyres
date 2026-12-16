@@ -54,7 +54,7 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
     sectionTitle: "Rims and alloy wheels in Sharjah",
     intro: [
       "Rims are less forgiving than tyres, because a wheel that looks right can still be wrong for your car. Bolt pattern (PCD), offset and centre bore all have to match, and getting one of them wrong means the wheel either will not mount or will not sit true. For that reason we always start from the car rather than the wheel: tell us the make, model and year and we work back to the sizes that actually fit it.",
-      "The Sharjah branch in Industrial Area 4 serves customers from across the emirate and from Ajman, and a good share of our rim work is for SUVs and 4x4s on 18 to 22-inch wheels — the Land Cruiser, Patrol and similar models that are common on UAE roads. If you are changing rims and tyres at the same time, we can handle both in a single visit, which saves fitting the old tyres onto new wheels and then changing them again later.",
+      "Compare the total for four rims before you decide. If a listing shows a single-rim price, ask our Industrial Area 4 team to confirm how many are available. For a tyre and rim package, send your current tyre size and ask for an itemised quote.",
     ],
     highlights: [
       {
@@ -66,8 +66,8 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
         text: "Change both in one visit instead of paying to mount tyres twice.",
       },
       {
-        title: "SUV and 4x4 sizes",
-        text: "Strong coverage of the 18 to 22-inch fitments used on the SUVs most common here.",
+        title: "Need another diameter?",
+        text: "Use the rim size request above to ask our Sharjah team about other options for your car.",
       },
     ],
     closing:
@@ -77,8 +77,8 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
   alignment: {
     sectionTitle: "Wheel alignment at the Sharjah branch",
     intro: [
-      "Alignment goes out of specification gradually, and in the UAE it usually happens for ordinary reasons: a kerb taken slightly too fast, a deep expansion joint on a highway, or simply accumulated kilometres on long inter-emirate drives. The symptoms are easy to miss at first — the car pulls gently to one side, the steering wheel sits slightly off centre when you are driving straight, or one edge of a tyre wears noticeably faster than the rest.",
-      "That last symptom is the expensive one. A car driven out of alignment can wear the shoulder of a tyre away long before the rest of the tread is finished, which means replacing tyres early for no other reason. We carry out alignment at the Sharjah branch in Industrial Area 4, and it is worth having it checked whenever you fit new tyres so the new set starts its life wearing evenly.",
+      "If you are comparing wheel alignment prices, ask for the inspection fee and the cost of any adjustments separately. Tell our Sharjah team if you have changed the tyres or had suspension work done recently.",
+      "Planning a tyre change at Industrial Area 4? Share a photo of any uneven wear before the old tyres are removed. Check whether an alignment inspection can be arranged during the same visit and confirm the total before work starts.",
     ],
     highlights: [
       {
@@ -87,7 +87,7 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
       },
       {
         title: "Check with new tyres",
-        text: "Having alignment checked at fitting time protects the tread life of the new set.",
+        text: "Ask whether a separate alignment check is needed when your new tyres are fitted.",
       },
       {
         title: "Open late",

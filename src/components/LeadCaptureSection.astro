@@ -277,6 +277,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
   </div>
 
   <script>
+    import { enquiryRef, recordSavedLead } from "../utils/salesAnalytics";
     // A lead may still be sent through WhatsApp if saving fails. Load the
     // authenticated database SDK only after a valid submit, not on page view.
     let leadClient;
@@ -445,7 +446,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         .join("\n");
     }
 
-    async function insertLead(data) {
+    async function insertLead(data, reference?: string) {
       // ستون‌ها دقیقاً مطابق schema جدول leads هستند.
       const payload = {
         customer_name: data.name || null,
@@ -457,7 +458,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         priority: "normal",
         language: pageIsArabic ? "ar" : "en",
         source_page: window.location.pathname,
-        message: buildAdminMessage(data),  // متن کامل (شامل note) برای ادمین
+        message: buildAdminMessage(data) + (reference ? "\nRef: " + reference : ""),  // متن کامل (شامل note) برای ادمین
       };
 
       // متن آزادِ «جزئیات» را به ستون ساختاریافته‌ی مناسب نگاشت می‌کنیم.
@@ -506,7 +507,9 @@ const initialType = content.types.find(type => type.value === defaultType) || co
       submitBtn.disabled = true;
 
       try {
-        await insertLead(data);
+        const reference = enquiryRef();
+        await insertLead(data, reference);
+        recordSavedLead({branch: data.branch, form: "contact_enquiry", category: data.requestType, reference});
         showLeadStatus(uiText.success, "success");
 
         setTimeout(() => {

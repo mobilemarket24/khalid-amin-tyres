@@ -11,6 +11,23 @@ export type DubaiPrice = {
   alternatives: number;
 };
 
+// Only promote a matching size, model and total for four identical tyres.
+// A lower single-tyre price may have insufficient stock for a full set.
+export function dubaiBrandSets(rows: DubaiPrice[]) {
+  const sets = new Map<string, DubaiPrice & { four: number }>();
+  for (const row of rows) {
+    const {item, four} = row;
+    if (item.kit || !item.brandSlug || !item.model?.trim() || !item.priceVisible ||
+        item.stock.dubai !== "set" || four == null || !Number.isFinite(four) || four <= 0) continue;
+    const best = sets.get(item.brandSlug);
+    if (!best || four < best.four ||
+        (four === best.four && (item.year ?? 0) > (best.item.year ?? 0))) {
+      sets.set(item.brandSlug, {...row, four});
+    }
+  }
+  return sets;
+}
+
 // Keep product, size and branch pages on the same published catalogue.
 // A price for four from the other shop is not a Dubai offer.
 export function dubaiPrices(groups: SizeGroup[], brand?: string): DubaiPrice[] {
@@ -76,5 +93,5 @@ export function dubaiGuide(groups: SizeGroup[], slug: string, name: string, ar: 
   const detail = ar ? "إطارات "+name+" في دبي. "+product+" بسعر "+unit :
     name+" "+product+" in Dubai at "+unit;
   const description = detail + (detail.length+set.length+more.length<=158 ? set : "") + ". " + more;
-  return {order, tip:matches ? (ar ? tip.ar : tip.en) : "", meta:{title, description}};
+  return {order, offer:dubaiBrandSets(rows).get(slug), tip:matches ? (ar ? tip.ar : tip.en) : "", meta:{title, description}};
 }
