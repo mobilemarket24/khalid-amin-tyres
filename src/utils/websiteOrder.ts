@@ -1,3 +1,4 @@
+import { translatedOrder } from "./orderLocale";
 import { prepareReceipt, rememberReceipt } from "./customerReceipt";
 import { fittingWindow, fittingLabel, uaePhone, type Fitting } from "./fitting";
 import {
@@ -98,6 +99,15 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   const reviewText = t("Review order", "مراجعة الطلب");
   const blocked = new Set<string>();
   let stalePrice = false;
+  const languageLinks = root.ownerDocument.querySelectorAll<HTMLAnchorElement>("a[data-language-switch]");
+  function syncLanguage() {
+    if (form.hidden) return;
+    for (const link of languageLinks) {
+      link.href = translatedOrder(link.href, selected().id, selectedUnits(), review.open && !review.hidden);
+    }
+  }
+  review.addEventListener("toggle", syncLanguage);
+  window.addEventListener("pageshow", syncLanguage);
   function show() {
     const branch = selected(),
       qty = selectedUnits(),
@@ -152,6 +162,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       row.textContent = payments && supports ? aed(payments[i], ar) : "";
     });
     review.hidden = !valid;
+    syncLanguage();
     hint.hidden = valid && (known || supports);
     hint.textContent = invalidMessage();
     more.hidden = valid || !branch.whatsapp;
@@ -419,6 +430,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   fields.hidden = false;
   if (location.hash === "#order" && !review.hidden) {
     review.open = true;
+    syncLanguage();
     root.scrollIntoView({ block: "start", behavior: "instant" });
   }
 }
