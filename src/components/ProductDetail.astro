@@ -1,4 +1,5 @@
 ---
+import { merchantCategory, merchantOffer } from "../utils/merchantProduct";
 import { axleSet, setStockLabel } from "../data/staggeredTyres";
 import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
 import { getSizeDirectory } from "../lib/sizeDirectory";
@@ -294,7 +295,10 @@ const productSchema = {
   ...(bundle ? { model: product.model, size: product.size_display,
     additionalProperty: bundle.axles.map((a,i)=>({"@type":"PropertyValue", name:i?copy("Rear pair","الخلف"):copy("Front pair","الأمام"), value:"2 × "+a.size+" "+a.load+a.speed+" XL"})),
   } : {}),
-  mpn: wheel24 || bundle ? undefined : spec ? spec.part : (product.model || undefined),
+  mpn: spec?.part || undefined,
+  ...(!spec && !bundle && !wheel24 ? {
+    model: product.model || undefined, size: product.size_display || undefined,
+  } : {}),
   ...(wheel24 ? {model: wheel24.model, color: copy(wheel24.finish,wheel24.finishAr), size: product.size_display,
     ...(wheelGroupId ? {"@id":canonical+"#wheel", inProductGroupWithID:"KAT-24-3650", isVariantOf:{"@id":wheelGroupId}} : {}),
     additionalProperty: [
@@ -311,16 +315,10 @@ const productSchema = {
       ...(product.season ? [[copy("Season", "الموسم"), ar ? arabicProductValue(product.season) : product.season]] : []),
     ].map(([name, value]) => ({"@type":"PropertyValue", name, value})),
   } : {}),
-  category: typeLabel,
+  category: merchantCategory(product.product_type),
   brand: brandName && !groupedByStyle ? { "@type": "Brand", name: brandName } : undefined,
-  offers: {
-    "@type": "Offer",
-    url: canonical,
-    priceCurrency: "AED",
-    ...(hasPrice ? { price: isFourRimSet ? priceValue * 4 : priceValue } : {}),
-    availability: schemaAvailability ? `https://schema.org/${schemaAvailability}` : undefined,
-    seller: { "@id": `${SITE_URL}/#organization` },
-  },
+  offers: merchantOffer(canonical, `${SITE_URL}/#organization`,
+    hasPrice ? priceValue : undefined, isFourRimSet, schemaAvailability),
 };
 
 const wheelGroupSchema = wheelGroupId && {
