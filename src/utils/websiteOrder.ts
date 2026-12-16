@@ -1,3 +1,4 @@
+import { recordSavedLead } from "./salesAnalytics";
 import { translatedOrder } from "./orderLocale";
 import { prepareReceipt, rememberReceipt } from "./customerReceipt";
 import { fittingWindow, fittingLabel, uaePhone, type Fitting } from "./fitting";
@@ -380,6 +381,10 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       }
       if (error || typeof data !== "string" || !/^WEB-[A-F0-9]{32}$/.test(data)) throw Error("request");
       saved = true;
+      recordSavedLead({
+        branch: args.p_branch, form: quote.check ? "stock_check" : "website_order",
+        reference: data, fitting: fitting?.mode, slug: args.p_slug, units: quantity,
+      });
       form.hidden = true;
       form.reset();
       status.textContent = wantsTabby

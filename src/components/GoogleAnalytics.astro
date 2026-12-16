@@ -6,3 +6,8 @@
   gtag('js', new Date());
   gtag('config', 'G-YL7XQJDFL6');
 </script>
+<script>
+  import { business } from "../data/business";
+  import { trackBranchLinks } from "../utils/salesAnalytics";
+  trackBranchLinks(business.branches);
+</script>
