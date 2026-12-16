@@ -88,7 +88,7 @@ const cataloguePhotos = hasModelPhoto
 const optimizedPrimaryImage = getOptimizedImageUrl(primaryImage, 1200, 78);
 const optimizedPrimaryImageSrcSet = getOptimizedImageSrcSet(
   primaryImage,
-  [480, 800, 1200],
+  [360, 480, 720, 960, 1200],
   78,
 );
 const primaryAlt = ar ? `صورة ${noun} ${fullName}` :
@@ -445,7 +445,7 @@ const breadcrumbSchema = {
             id="productMainImage"
             src={optimizedPrimaryImage}
             srcset={optimizedPrimaryImageSrcSet}
-            sizes={optimizedPrimaryImageSrcSet ? "(max-width: 1023px) 100vw, 50vw" : undefined}
+            sizes={optimizedPrimaryImageSrcSet ? "(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 64px), (max-width: 1280px) calc(50vw - 68px), 572px" : undefined}
             alt={primaryAlt}
             width="1200"
             height="1200"
@@ -710,7 +710,7 @@ const breadcrumbSchema = {
             <dl class="mt-4 divide-y divide-white/10">
               {specs.map(([label, value]) => (
                 <div class="flex items-center justify-between gap-4 py-3">
-                  <dt class="text-xs font-black uppercase tracking-wide text-slate-500">{ar ? (label==="Design" ? "التصميم" : specLabels[label]) : label}</dt>
+                  <dt class="text-xs font-black uppercase tracking-wide text-slate-300">{ar ? (label==="Design" ? "التصميم" : specLabels[label]) : label}</dt>
                   <dd class="text-sm font-bold text-slate-200"><bdi>{ar ? arabicProductValue(value) : value}</bdi></dd>
                 </div>
               ))}
@@ -721,7 +721,7 @@ const breadcrumbSchema = {
                 </div>)}
               {product.sku && (
                 <div class="flex items-center justify-between gap-4 py-3">
-                  <dt class="text-xs font-black uppercase tracking-wide text-slate-500">{isMethod1056Set ? copy("Shop code", "رمز المتجر") : copy("SKU", "رمز المنتج")}</dt>
+                  <dt class="text-xs font-black uppercase tracking-wide text-slate-300">{isMethod1056Set ? copy("Shop code", "رمز المتجر") : copy("SKU", "رمز المنتج")}</dt>
                   <dd class="text-sm font-bold text-slate-200"><bdi>{product.sku}</bdi></dd>
                 </div>
               )}
@@ -802,6 +802,21 @@ const breadcrumbSchema = {
     });
     const main = document.getElementById("productMainImage");
     const wheelMeta = document.querySelector<HTMLScriptElement>("#wheel24-gallery");
+    const responsive = main?.getAttribute("srcset");
+    const sizes = main?.getAttribute("sizes");
+    const primary = main?.getAttribute("src");
+    function galleryImage(src: string) {
+      if (!main || main.getAttribute("src") === src) return;
+      if (src === primary && responsive && sizes) {
+        main.setAttribute("sizes", sizes);
+        main.setAttribute("srcset", responsive);
+        main.setAttribute("src", src);
+      } else {
+        main.setAttribute("src", src);
+        main.removeAttribute("srcset");
+        main.removeAttribute("sizes");
+      }
+    }
     if (main && wheelMeta) {
       const sources = JSON.parse(wheelMeta.textContent || "{}");
       const controls = [...document.querySelectorAll<HTMLButtonElement>("[data-wheel24-view]")];
@@ -816,16 +831,15 @@ const breadcrumbSchema = {
         main.classList.toggle("object-contain",!!car);
         main.classList.toggle("bg-stone-200",!car);
         main.classList.toggle("bg-[#101215]",!!car);
-        main.removeAttribute("srcset");main.removeAttribute("sizes");
-        main.setAttribute("src", car?sources.car:sources.wheel);
+        galleryImage(car ? sources.car : sources.wheel);
         main.setAttribute("alt", car?sources.carAlt:sources.wheelAlt);
         for(const button of controls) button.setAttribute("aria-pressed",String(button.dataset.wheel24View===target));
         const next=new URL(location.href);
-        next.hash=car?"#on-car":"";
+        next.hash=car?"#on-car":next.hash==="#on-car"?"":next.hash;
         if(next.href!==location.href) history.replaceState(history.state,"",next);
         for(const link of links) {
           const url=new URL(link.href);
-          url.hash=car?"#on-car":"";
+          url.hash=car?"#on-car":url.hash==="#on-car"?"":url.hash;
           link.href=url.href;
         }
       };
@@ -836,9 +850,7 @@ const breadcrumbSchema = {
       btn.addEventListener("click", () => {
         const src = btn.getAttribute("data-thumb");
         if (src && main) {
-          main.removeAttribute("srcset");
-          main.removeAttribute("sizes");
-          main.setAttribute("src", src);
+          galleryImage(src);
           const alt = btn.getAttribute("data-thumb-alt");
           if (alt) main.setAttribute("alt", alt);
         }
