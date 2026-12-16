@@ -1,3 +1,4 @@
+import { axleSet } from "./staggeredTyres.ts";
 import { business, type BranchKey } from "./business.ts";
 import { tyreStock, type StockSource } from "../utils/tyreStock.ts";
 
@@ -110,7 +111,7 @@ export function branchItems<T extends Listing>(items:T[],key:BranchKey){
 export function tyreRange(rows:Listing[]){
   const values=rows.flatMap(p=>{
     const fils=Math.round(Number(p.price??p.price_aed)*100);
-    return p.product_type==="tyre" && p.price_visible!==false && Number.isSafeInteger(fils) && fils>0 ? [fils/100]:[];
+    return !axleSet(p.slug) && p.product_type==="tyre" && p.price_visible!==false && Number.isSafeInteger(fils) && fils>0 ? [fils/100]:[];
   });
   return values.length ? {min:Math.min(...values),max:Math.max(...values)} : undefined;
 }

@@ -47,11 +47,12 @@ const description=t("Find your tyre size, compare brands and prices, and check s
       <div class="size-grid">
         {visible.filter(g=>g.rim===r).map(g=>{
           const set=g.items.find(p=>p.set!==null);
+          const kit=g.items.find(p=>p.kit?.total && (p.stock.dubai==="set" || p.stock.sharjah==="set"))?.kit;
           return <a data-action="open" data-size={g.size} href={sizePath(ar,g.size)}>
             <div><bdi dir="ltr">{g.size}</bdi>
               <small>{g.brandCount===1?<bdi class="one-brand">{g.items[0].brandName}</bdi>:t(g.brandCount+" brands","عدد الماركات "+g.brandCount)}
-                {" · "}{g.low ? (g.low!==g.high?t("From ","من "):"")+money(g.low)+t(" each"," للإطار") : t("Ask for price","استفسر عن السعر")}</small>
-              <small class:list={["list-stock",{confirmed:!!set}]}>{set?.set ? t("4 from ","أربعة من ")+money(set.set):t("Check quantity","تأكّد من الكمية")}</small>
+                {" · "}{g.low ? (g.low!==g.high?t("From ","من "):"")+money(g.low)+t(" each"," للإطار") : kit ? t("2 front + 2 rear","٢ أمامي + ٢ خلفي") : t("Ask for price","استفسر عن السعر")}</small>
+              <small class:list={["list-stock",{confirmed:!!set || !!kit}]}>{set?.set ? t("4 from ","أربعة من ")+money(set.set):kit?.total ? t("Full set ","الطقم الكامل ")+money(kit.total) : t("Check quantity","تأكّد من الكمية")}</small>
             </div>
             <span aria-hidden="true">{ar?"←":"→"}</span>
           </a>

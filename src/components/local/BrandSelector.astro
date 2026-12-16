@@ -69,7 +69,7 @@ small{color:#d0d4dd;font-size:.86rem}
       for(const card of cards){
         const branches=all?["dubai","sharjah"]:[city];
         const available=branches.some(k=>four?.checked?card.dataset[k]==="set":!!card.dataset[k]);
-        card.hidden=(!all||four?.checked) && !available || !!dim && card.dataset.dimension!==dim;
+        card.hidden=(!all||four?.checked) && !available || !!dim && !card.dataset.dimension?.split("|").includes(dim);
         if(card.hidden)continue;
         count++;
         for(const action of card.querySelectorAll<HTMLElement>("[data-shop]"))action.hidden=!all&&action.dataset.shop!==city;

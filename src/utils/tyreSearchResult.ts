@@ -1,3 +1,4 @@
+import { setContents, setStockLabel } from "../data/staggeredTyres";
 import { setSummary, stockLabel, stockTone } from "./tyreStock";
 import { candidates, compareUrl, isCatalogueTyreAvailable } from "./tyreComparison";
 export { isCatalogueTyreAvailable };
@@ -26,9 +27,9 @@ export function renderTyreMatches(size: string, matches: TyreMatch[], labels: La
   if (!matches.length) return `<p class="text-slate-300">${html(labels.notListed)}</p>`;
   return matches.map((product) => {
     const url = localizePath(`/products/${encodeURIComponent(product.slug)}/`, isArabic);
-    const price = product.priceVisible && product.price ? product.price.toLocaleString("en-AE") : "";
+    const price = product.kit?.total ? product.kit.total.toLocaleString("en-AE") + (isArabic ? " للطقم" : " / set") : product.priceVisible && product.price ? product.price.toLocaleString("en-AE") : "";
     const badges = (["sharjah", "dubai"] as const).map((branch) => {
-      const label = stockLabel(product.stock[branch], isArabic, product.availability[branch]);
+      const label = product.kit && product.stock[branch]==="set" ? setStockLabel(isArabic) : stockLabel(product.stock[branch], isArabic, product.availability[branch]);
       const tone = stockTone(product.stock[branch], product.availability[branch]);
       return `<span class="rounded-full px-2.5 py-1 text-[11px] font-black ${tone}">${html(labels[branch])}: ${html(label)}</span>`;
     }).join("");
@@ -49,7 +50,8 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
   const tr = (en: string, arabic: string) => ar ? arabic : en;
   const branchNames = { sharjah: tr("Sharjah", "الشارقة"), dubai: tr("Dubai", "دبي") };
   const sorted = candidates(matches);
-  const groupSize = sameSizeCount ?? sorted.length;
+  const singles = sorted.filter(item=>!item.kit).length;
+  const groupSize = sameSizeCount ?? singles;
   const safeImage = (image: string): string =>
     /^\/(?![\/\\])/.test(image) || /^https:\/\/[^\s]+$/i.test(image) ? image : "";
   const amount = (price: number) => price.toLocaleString("en-AE", { maximumFractionDigits: 2 });
@@ -61,14 +63,14 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
     const message = product
       ? [
           tr("Hi, please confirm the price and availability of this tyre:", "مرحباً، يرجى تأكيد سعر وتوفر هذا الإطار:"),
-          product.title,
+          product.title, product.kit ? setContents(product.kit,ar) : "",
           tr("Size: ", "المقاس: ") + size,
           product.year ? tr("Production year: ", "سنة الصنع: ") + product.year : "",
         ].filter(Boolean).join("\n")
       : tr("Hi, do you have tyres in size ", "مرحباً، هل تتوفر لديكم إطارات بمقاس ") + size + tr("?", "؟");
     return `<div class="${product ? "grid gap-2" : "grid grid-cols-2 gap-2"}">${(["sharjah", "dubai"] as const).map((branch) => {
       const label = tr("Ask on WhatsApp: ", "استفسر عبر واتساب: ") + branchNames[branch];
-      const status = product ? stockLabel(product.stock[branch], ar, product.availability[branch]) : "";
+      const status = product?.kit && product.stock[branch]==="set" ? setStockLabel(ar) : product ? stockLabel(product.stock[branch], ar, product.availability[branch]) : "";
       const tone = product ? stockTone(product.stock[branch], product.availability[branch]) : "";
       const visual = product && branch === "dubai" ? "bg-slate-900 text-white hover:bg-slate-800" : "bg-amber-400 text-slate-950 hover:bg-amber-300";
       const text = product ? tr("WhatsApp ", "واتساب ") + branchNames[branch] : branchNames[branch];
@@ -107,7 +109,7 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
     return `<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div class="flex items-center justify-between gap-2 px-5 pt-4">
         ${logo ? `<img data-card-brand-logo src="${html(logo)}" alt="${html(brand)}" width="105" height="24" class="h-6 w-auto max-w-[105px] object-contain" loading="lazy" decoding="async">` : `<span class="text-sm font-black uppercase tracking-widest">${html(brand)}</span>`}
-        ${sorted.length > 1
+        ${p.kit ? `<span class="font-bold text-xs">${tr("Set of 4","طقم ٤")}</span>` : singles > 1
           ? `<label class="tc-select"><input type="checkbox" data-compare-item value="${html(p.slug)}" aria-label="${html(tr("Compare ", "قارن ") + p.title)}"> ${tr("Compare", "قارن")}</label>`
           : groupSize > 1
             ? `<a class="tc-select" href="${html(compareUrl(ar, size, groupSize, p.slug))}">${tr("Compare size", "قارن المقاس")}</a>`
@@ -128,7 +130,10 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
         </div>
         ${badges || loadFlat ? `<div class="mt-3 flex flex-wrap gap-1.5">${badges}${loadFlat}</div>` : ""}
         <div class="mt-3 border-t border-slate-100 pt-3">
-          ${hasPrice ? `<p class="text-xl font-black text-slate-900">${aed(price)} <span class="text-xs font-bold text-slate-600">/ ${tr("tyre", "إطار")}</span></p><p class="text-xs text-slate-600">${tr("Set of 4:", "طقم 4 إطارات:")} ${setSummary(p.stock, price, ar, aed)}</p>` : `<p class="text-sm font-bold text-slate-800">${tr("Ask for price", "استفسر عن السعر")}</p>`}
+          ${p.kit ? `<a href="${html(url)}" data-axle-price class="block text-sm font-bold">
+            <span>${html(setContents(p.kit,ar))}</span>
+            <span class="mt-1 block text-lg font-black underline">${p.kit.total ? aed(p.kit.total)+" · " : ""}${tr("View full set","عرض الطقم الكامل")}</span>
+          </a>` : hasPrice ? `<p class="text-xl font-black text-slate-900">${aed(price)} <span class="text-xs font-bold text-slate-600">/ ${tr("tyre", "إطار")}</span></p><p class="text-xs text-slate-600">${tr("Set of 4:", "طقم 4 إطارات:")} ${setSummary(p.stock, price, ar, aed)}</p>` : `<p class="text-sm font-bold text-slate-800">${tr("Ask for price", "استفسر عن السعر")}</p>`}
           <p class="mt-2 text-xs font-bold text-amber-800">${tr("Free tyre fitting and wheel balancing", "تركيب الإطارات وترصيص العجلات مجاناً")}</p>
         </div>
         <div class="mt-auto pt-4">${links(p)}</div>

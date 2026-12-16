@@ -1,4 +1,5 @@
 ---
+import { axleSet } from "../data/staggeredTyres";
 import {wheel24For,rimStyleName,wheel24Collection} from "../data/wheels24";
 import DubaiTyrePrices from "./local/DubaiTyrePrices.astro";
 import { dubaiGuide } from "../utils/dubaiTyres";
@@ -61,8 +62,8 @@ const brandLogo=!stylePage && list.find(p=>p.brands?.logo_url)?.brands?.logo_url
 const heading=isTyre?t(name+" Tyres in Dubai & Sharjah","إطارات "+titleName+" في دبي والشارقة"):t(name+" Rims in Dubai & Sharjah","جنوط "+titleName+" في دبي والشارقة");
 const empty=isTyre?t("No tyres listed for this brand. Ask the branch to check your size.","لا توجد إطارات مدرجة لهذه الماركة حالياً. اسأل الفرع عن مقاسك."):
   t("Ask the branch to check rim sizes for your vehicle.","تواصل مع الفرع للتأكد من مقاس الجنط المناسب لسيارتك.");
-const sizes=new Set<string>(list.map(p=>directory?.byProduct.get(p.slug) || p.size_display || "").filter(Boolean));
-const guides=[...new Set(list.map(p=>directory?.byProduct.get(p.slug)).filter(Boolean))].sort();
+const sizes=new Set<string>(list.flatMap(p=>axleSet(p.slug)?.axles.map(a=>a.size) ?? [directory?.byProduct.get(p.slug) || p.size_display || ""]).filter(Boolean));
+const guides=[...new Set(list.flatMap(p=>axleSet(p.slug)?.axles.map(a=>a.size) ?? [directory?.byProduct.get(p.slug)]).filter(Boolean))].sort();
 const catalogueUrl=new URL(Astro.url.pathname,Astro.site!).href;
 const abs=(path:string)=>new URL(path,Astro.site!).href;
 const stockRows=list.filter(p=>visible.includes(p));

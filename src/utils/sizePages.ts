@@ -40,7 +40,7 @@ export function sizeGroup(size: string, matches: TyreMatch[], bySlug: Map<string
   const items = matches.flatMap(p => {
     const data = bySlug.get(p.slug);
     if (!data || !p.slug || seen.has(p.slug)) return [];
-    const stock = tyreStock(data);
+    const stock = p.kit ? p.stock : tyreStock(data);
     if (!stock.sharjah && !stock.dubai) return [];
     seen.add(p.slug);
     const fils = Math.round(Number(p.price) * 100);
@@ -51,7 +51,7 @@ export function sizeGroup(size: string, matches: TyreMatch[], bySlug: Map<string
       (stock[city] === "limited" && (data.product_branch_availability?.find(row => row.branch_id === city)?.quantity ?? 0) >= 2);
     const pairStock = {dubai: pairAt("dubai"), sharjah: pairAt("sharjah")};
     const pair = each !== null && (pairStock.dubai || pairStock.sharjah) ? fils * 2 / 100 : null;
-    return [{...p, price:each, stock, each, pair, pairStock, set, rating, marking: data.size_display || size}];
+    return [{...p, price:each, stock, each, pair, pairStock, set, rating, marking: p.kit ? size : data.size_display || size}];
   }).sort((a,b) => (a.each ?? Infinity) - (b.each ?? Infinity)
     || (b.year ?? 0) - (a.year ?? 0) || a.slug.localeCompare(b.slug));
   const brands = [...new Set(items.map(p => p.brandSlug).filter(Boolean))];
@@ -61,7 +61,7 @@ export function sizeGroup(size: string, matches: TyreMatch[], bySlug: Map<string
   // A single offer can support a useful guide when customers can match the
   // service description and see a real unit price. Never index empty inventory.
   const detailed = priced.some(p => p.brandSlug && p.brandName && p.model && p.title && p.load && p.speed);
-  const indexable = detailed || approvedPair || new Set(priced.map(p => p.brandSlug).filter(Boolean)).size >= 3;
+  const indexable = items.some(p=>p.kit?.total) || detailed || approvedPair || new Set(priced.map(p => p.brandSlug).filter(Boolean)).size >= 3;
   return {size, items, approvedPair, indexable, brandCount:brands.length,
     low:priced[0]?.each, high:priced.at(-1)?.each, rim:Number(size.split("R")[1])};
 }

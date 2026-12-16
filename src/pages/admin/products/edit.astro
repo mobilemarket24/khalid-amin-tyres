@@ -375,6 +375,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
   </style>
 
   <script>
+    import { axleSet } from "../../../data/staggeredTyres";
     import { supabase } from "../../../lib/supabase";
 
     const loading = document.getElementById("loading");
@@ -517,6 +518,15 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
 
     function fillForm(product) {
       loadedProduct = product;
+      if (axleSet(product.slug)) {
+        const price = document.getElementById("price");
+        price.previousElementSibling.textContent = "Price per complete set (AED)";
+        price.nextElementSibling.textContent = "قیمت و موجودی بر حسب ست کامل است. هر ست شامل ۲ حلقه جلو و ۲ حلقه عقب است.";
+        for (const id of ["sharjahQty","dubaiQty"]) {
+          document.getElementById(id).previousElementSibling.textContent = "Complete sets (2 front + 2 rear)";
+        }
+        document.getElementById("slug").readOnly = true;
+      }
 
       setValue("productType", product.product_type);
       setValue("status", product.status);

@@ -1,8 +1,9 @@
+import { axleSet } from "../data/staggeredTyres.ts";
 import type { BranchKey } from "../data/business";
 
 export const cities = ["sharjah", "dubai"] as const;
 type Row = { branch_id: string; availability_status: string; quantity?: number | null };
-export type StockSource = { product_branch_availability?: Row[] | null };
+export type StockSource = { slug?: string; product_branch_availability?: Row[] | null };
 export type TyreStock = Record<BranchKey, "set" | "limited" | "check" | null>;
 
 export function branchStock(data: StockSource, branch: BranchKey): TyreStock[BranchKey] {
@@ -11,7 +12,7 @@ export function branchStock(data: StockSource, branch: BranchKey): TyreStock[Bra
   if (row.quantity == null) return "check";
   const qty = Number(row.quantity);
   if (!Number.isSafeInteger(qty) || qty < 1) return null;
-  return qty >= 4 ? "set" : "limited";
+  return axleSet(data.slug) || qty >= 4 ? "set" : "limited";
 }
 
 // Use the same public states on static pages and in the browser. The search

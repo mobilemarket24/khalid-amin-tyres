@@ -1,3 +1,4 @@
+import { axleSet, setTotal, type AxleSet } from "../data/staggeredTyres.ts";
 import { tyreStock, type TyreStock } from "../utils/tyreStock.ts";
 import { compareGroups } from "../utils/tyreComparison.ts";
 import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference.ts";
@@ -11,6 +12,8 @@ export interface TyreMatch {
   xl?: boolean;
   price: number | null;
   priceVisible: boolean;
+  // Independent of the unit price. Both sizes point to the same sellable set.
+  kit?: AxleSet & { total: number | null };
   image: string;
   imageAlt?: string;
   year?: number;
@@ -53,48 +56,53 @@ export function buildTyreSizeIndex(products: readonly Product[]): TyreSizeIndex 
   const matches: TyreSizeIndex["matches"] = {};
   for (const p of products) {
     if (p.product_type !== "tyre" || p.status !== "active" || !p.slug) continue;
-    const key = productSize(p);
-    if (!key) {
-      console.warn(`[tyre-search] Unrecognized size for ${p.slug}`);
-      continue;
-    }
-    const [w, h, rim] = key.split(/[\/R]/);
-    const rims = ((tree[w] ??= {})[h] ??= []);
-    if (!rims.includes(Number(rim))) rims.push(Number(rim));
+    const set = axleSet(p.slug);
+    const insert = (key:string, axle?:AxleSet["axles"][number]) => {
+      if (!key) {
+        console.warn(`[tyre-search] Unrecognized size for ${p.slug}`);
+        return;
+      }
+      const [w, h, rim] = key.split(/[\/R]/);
+      const rims = ((tree[w] ??= {})[h] ??= []);
+      if (!rims.includes(Number(rim))) rims.push(Number(rim));
 
-    const images = p.product_images || [];
-    const primary = images.find((i: any) => i.is_primary) || images[0];
+      const images = p.product_images || [];
+      const primary = images.find((i: any) => i.is_primary) || images[0];
 
-    const rawBrand = p.brands;
-    const brand = Array.isArray(rawBrand) ? rawBrand[0] : rawBrand;
-    const availability: Record<string, string> = {};
-    for (const row of p.product_branch_availability || []) {
-      availability[row.branch_id] = row.availability_status;
-    }
+      const rawBrand = p.brands;
+      const brand = Array.isArray(rawBrand) ? rawBrand[0] : rawBrand;
+      const availability: Record<string, string> = {};
+      for (const row of p.product_branch_availability || []) {
+        availability[row.branch_id] = row.availability_status;
+      }
 
-    (matches[key] ??= []).push({
-      slug: p.slug,
-      title: p.title,
-      model: p.model || undefined,
-      xl: /\bXL\b/i.test([p.title, p.size_display].join(" ")) || undefined,
-      price: p.price_visible === false ? null : (p.price ?? p.price_aed) ?? null,
-      priceVisible: p.price_visible !== false,
-      image: primary?.image_url || "",
-      imageAlt: primary?.alt_text || "",
-      brandName: brand?.name || undefined,
-      brandSlug: brand?.slug || undefined,
-      brandLogo: brand?.logo_url || undefined,
-      origin: p.origin || undefined,
-      vehicle: p.vehicle_type || undefined,
-      season: p.season || undefined,
-      load: p.load_index ?? undefined,
-      speed: p.speed_rating || undefined,
-      runFlat: p.run_flat === true || undefined,
-      warranty: p.warranty_text || (p.warranty_months ? `${p.warranty_months} months warranty` : undefined),
-      year: /^(19|20)\d{2}$/.test(String(p.manufacture_year)) ? Number(p.manufacture_year) : undefined,
-      stock: tyreStock(p),
-      availability,
-    });
+      (matches[key] ??= []).push({
+        slug: p.slug,
+        title: p.title,
+        model: p.model || undefined,
+        xl: !!set || /\bXL\b/i.test([p.title, p.size_display].join(" ")) || undefined,
+        ...(set ? {kit: {...set,total:setTotal(p)}} : {}),
+        price: set || p.price_visible === false ? null : (p.price ?? p.price_aed) ?? null,
+        priceVisible: !set && p.price_visible !== false,
+        image: primary?.image_url || "",
+        imageAlt: primary?.alt_text || "",
+        brandName: brand?.name || undefined,
+        brandSlug: brand?.slug || undefined,
+        brandLogo: brand?.logo_url || undefined,
+        origin: p.origin || undefined,
+        vehicle: p.vehicle_type || undefined,
+        season: p.season || undefined,
+        load: axle?.load ?? p.load_index ?? undefined,
+        speed: axle?.speed || p.speed_rating || undefined,
+        runFlat: p.run_flat === true || undefined,
+        warranty: p.warranty_text || (p.warranty_months ? `${p.warranty_months} months warranty` : undefined),
+        year: /^(19|20)\d{2}$/.test(String(p.manufacture_year)) ? Number(p.manufacture_year) : undefined,
+        stock: tyreStock(p),
+        availability,
+      });
+    };
+    if (set) set.axles.forEach(a => insert(a.size, a));
+    else insert(productSize(p));
   }
 
   for (const profiles of Object.values(tree)) {

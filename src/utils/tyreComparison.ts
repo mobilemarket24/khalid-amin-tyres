@@ -43,7 +43,7 @@ export function compareUrl(ar: boolean, size: string, count: number, slug: strin
 export function compareGroups(matches: Record<string, TyreMatch[]>) {
   const groups = new Map<string, { size: string; count: number }>();
   for (const [size, matchesForSize] of Object.entries(matches)) {
-    const list = candidates(matchesForSize);
+    const list = candidates(matchesForSize).filter(item=>!item.kit);
     if (list.length > 1) {
       for (const item of list) groups.set(item.slug, { size, count: list.length });
     }

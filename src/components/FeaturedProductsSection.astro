@@ -1,4 +1,5 @@
 ---
+import { axleSet, setStockLabel } from "../data/staggeredTyres";
 import { wheel24For, rimStyleName } from "../data/wheels24";
 import { wheelStock } from "../utils/wheelStock";
 import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
@@ -146,6 +147,10 @@ function renderPrice(product: any) {
   const unitPrice = product.price ?? product.price_aed;
   const price = formatAed(unitPrice);
   if (!price) return "";
+  if (axleSet(product.slug)) {
+    return `<div data-axle-price class="mt-3 border-t border-slate-100 pt-3"><strong class="text-2xl font-black text-slate-900">${escapeHtml(price)}</strong>
+      <p class="text-sm font-bold text-slate-600">${isArabic?"الطقم الكامل · ٢ أمامي + ٢ خلفي":"Full set · 2 front + 2 rear"}</p></div>`;
+  }
 
   if (product.slug === "titania-tba-pm2-17x9-5-5x127-et-38" || product.slug === "7seven-1742-17x9-5x127-et0-matte-black" || product.slug === "titania-ff2131-u4b-17x9-5x127-et-12" || product.slug === "method-1056-silver-17x8-5-5x127-et0" || product.slug === "titania-5643-xtreme-17x9-6x135-et0" || product.slug === "titania-5643-pm2-nut-17x8-5-6x135-et0" || product.slug === "silver-1063-17x8-5-6x139-7-et0") {
     const setPrice = formatAed(Number(unitPrice) * 4);
@@ -313,7 +318,7 @@ function renderBranchBlock(product: any, branchId: "dubai" | "sharjah") {
       </span>
 
       <span class="rounded-full px-2.5 py-1 text-[11px] font-black ${stock ? stockTone(stock[branchId], status) : availabilityClass(status)}">
-        ${stock ? stockLabel(stock[branchId], isArabic, status) : rimLabel || availabilityText(status)}
+        ${axleSet(product.slug) && stock?.[branchId]==="set" ? setStockLabel(isArabic) : stock ? stockLabel(stock[branchId], isArabic, status) : rimLabel || availabilityText(status)}
       </span>
     </a>
   `;
@@ -328,6 +333,7 @@ function shouldShowProductForBranch(product: any) {
 function renderCard(product: any) {
   const imageUrl = getPrimaryImage(product);
   const styleWheel=wheel24For(product.slug);
+  const kit=axleSet(product.slug);
   const wheelTitle=styleWheel ? styleWheel.model+" · "+(isArabic?styleWheel.finishAr:styleWheel.finish) : null;
   const optimizedImageUrl = getOptimizedImageUrl(imageUrl, 480, 76);
   const optimizedImageSrcSet = getOptimizedImageSrcSet(
@@ -348,7 +354,7 @@ function renderCard(product: any) {
     const state=product.product_type==="tyre" ? tyreStock(product)[key] : branchItems([product],key).length?"listed":null;
     return state?`data-${key}="${state}"`:"";
   }).join(" ");
-  const markers=compactCatalog ? `data-local-card="${escapeHtml(product.slug)}" data-dimension="${escapeHtml(byProduct?.get(product.slug) || product.size_display)}" ${tag}` : "";
+  const markers=compactCatalog ? `data-local-card="${escapeHtml(product.slug)}" data-dimension="${escapeHtml(kit?.axles.map(a=>a.size).join("|") || byProduct?.get(product.slug) || product.size_display)}" ${tag}` : "";
   const comparePath=comparison ? compareUrl(isArabic, comparison.size, comparison.count, product.slug) + (branch==="all"?"":"&branch="+branch):"";
   const arabicTypes: Record<string, string> = {
     tyre: "إطار", rim: "جنط", battery: "بطارية", accessory: "إكسسوار", service: "خدمة",
@@ -400,12 +406,13 @@ function renderCard(product: any) {
       </div>
 
       <div class="flex flex-1 flex-col px-5 pb-4 pt-3">
-        <a href="${escapeHtml(productUrl)}" dir="auto" class="${styleWheel ? "line-clamp-2" : "line-clamp-1"} block text-xs font-black uppercase tracking-[0.14em] text-slate-500 transition hover:text-amber-600">
-          ${escapeHtml(wheelTitle || product.title)}
+        <a href="${escapeHtml(productUrl)}" dir="auto" class="${kit || styleWheel ? "line-clamp-2" : "line-clamp-1"} block text-xs font-black uppercase tracking-[0.14em] text-slate-500 transition hover:text-amber-600">
+          ${escapeHtml(kit ? getBrandName(product)+" "+product.model : wheelTitle || product.title)}
         </a>
 
         <div class="mt-1 flex items-end justify-between gap-2">
           ${
+            kit ? `<div class="text-sm font-black text-slate-900">${kit.axles.map((a,i)=>`<p>${i?(isArabic?"خلف":"Rear"):(isArabic?"أمام":"Front")} <bdi dir="ltr">${a.size} ${a.load}${a.speed} XL</bdi></p>`).join("")}</div>` :
             product.size_display
               ? `<p dir="ltr" class="text-2xl font-black leading-none tracking-tight text-slate-900">
                   ${escapeHtml(product.size_display)}

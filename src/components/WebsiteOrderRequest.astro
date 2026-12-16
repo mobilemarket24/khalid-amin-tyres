@@ -8,6 +8,7 @@ interface Props {
  price: number;
  branches: Array<{id: string; label: string; stock: number | null; whatsapp: string}>;
  fourOnly: boolean;
+ setOfFour?: boolean;
  productTitle: string;
 }
 const { isTyre, ar, slug, price, branches, fourOnly, productTitle } = Astro.props;
@@ -42,7 +43,7 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
     </label>)}
    </div>
    <div class="kat-quantity">
-    <strong id="kat-qty-label">{t(fourOnly?"Number of rims":"Quantity",fourOnly?"عدد الجنوط":"الكمية")}</strong>
+    <strong id="kat-qty-label">{Astro.props.setOfFour ? t("Sets (4 tyres each)", "عدد الأطقم (٤ إطارات لكل طقم)") : t(fourOnly?"Number of rims":"Quantity",fourOnly?"عدد الجنوط":"الكمية")}</strong>
     <div class="kat-options" role="group" aria-labelledby="kat-qty-label">
      {orderQuantities(null,fourOnly).map(n=><label hidden={!sizes.includes(n)}>
       <input name="units" type="radio" value={n} checked={n===initial} disabled={!sizes.includes(n)} required />

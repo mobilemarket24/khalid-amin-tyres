@@ -147,8 +147,9 @@ const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search 
       if (!emptyBrand && !unknownBrand) {
         const sameSize = candidates(data[size] || []);
         const visible = candidates(matches);
-        output.innerHTML = renderCatalogueTyres(size, visible, ar, false, sameSize.length);
-        if (visible.length > 1) setupComparison(size, visible, ar, languageLinks);
+        const comparable=visible.filter(p=>!p.kit);
+        output.innerHTML = renderCatalogueTyres(size, visible, ar, false, sameSize.filter(p=>!p.kit).length);
+        if (comparable.length > 1) setupComparison(size, comparable, ar, languageLinks);
         if (brand && sameSize.length > visible.length && visible.length > 1) {
           const all = document.createElement("a");
           all.href = sizePath(ar, size);
