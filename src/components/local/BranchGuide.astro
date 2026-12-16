@@ -1,6 +1,7 @@
 ---
 import DubaiTyrePrices from "./DubaiTyrePrices.astro";
-import { dubaiExamples, dubaiPrices } from "../../utils/dubaiTyres";
+import DubaiBrandSet from "./DubaiBrandSet.astro";
+import { dubaiBrandSets, dubaiExamples, dubaiPrices } from "../../utils/dubaiTyres";
 import { getSizeDirectory } from "../../lib/sizeDirectory";
 import { market, serviceNames, type LocalService } from "../../data/localMarket";
 import type { BranchKey } from "../../data/business";
@@ -24,12 +25,20 @@ const brands=directory?(await getBrandsByCategory(category)).flatMap(brand=>{
   if(!items.length)return [];
   const range=tyreRange(items);
   const name=ar && arabicBrandNames[brand.slug]||brand.name;
-  const hint=range?(range.min===range.max?"":t("From ","من "))+cash(range.min,ar):
+  const hint=range?(range.min===range.max?"":t("From ","من "))+cash(range.min,ar)+(tyre && branch==="dubai"?t(" per tyre"," للإطار"):""):
     [...new Set(items.map(p=>p.size_display).filter(Boolean))].slice(0,2).join(" · ");
   return [{slug:brand.slug,name,hint,url:(ar?"/ar/":"/")+service+"/"+brand.slug+"/",count:items.length}];
 }).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)):[];
 const dubaiShop=tyre && branch==="dubai";
-const examples=dubaiShop ? dubaiExamples(dubaiPrices((await getSizeDirectory()).visible), new Set(brands.map(b=>b.slug))) : [];
+const prices = dubaiShop ? dubaiPrices((await getSizeDirectory()).visible) : [];
+const examples = dubaiExamples(prices, new Set(brands.map(b=>b.slug)));
+const sets = dubaiBrandSets(prices);
+if (dubaiShop) {
+  // Keep the remaining brands in catalogue order when no local set is available.
+  const focus = ["dunlop", "bridgestone", "pirelli", "michelin", "goodyear", "yokohama", "nexen", "continental"];
+  const rank = (slug:string) => sets.has(slug) && focus.includes(slug) ? focus.indexOf(slug) : focus.length;
+  brands.sort((a,b)=>rank(a.slug)-rank(b.slug));
+}
 const label=serviceNames[service][ar?1:0];
 const instructions={
   tyres:t("Send the tyre size and quantity. For different front and rear sizes, send both codes so the branch can price the correct combination.","أرسل المقاس والعدد. إذا اختلف مقاس الأمام والخلف، أرسل المقاسين لتسعير التركيبة المناسبة لسيارتك."),
@@ -56,17 +65,27 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
         </div>
         {tyre && <a class="jump" href={(ar?"/ar":"")+"/tyres/size/"}>{t("Search by size","البحث بالمقاس")} {direction}</a>}
       </div>
-      <p>{tyre?t("Prices are per tyre. Select a brand to check your size at this branch.","الأسعار للإطار الواحد. اختر الماركة لمعرفة توفر مقاسك في هذا الفرع."):
+      <p>{dubaiShop && sets.size ? t("Choose a brand for all models, or open a size to compare Al Quoz prices. Each set shown includes four tyres of the same size.",
+        "اختر الماركة لعرض الموديلات أو المقاس لمقارنة أسعار فرع القوز. كل طقم معروض يضم أربعة إطارات بالمقاس نفسه.") : tyre?t("Prices are per tyre. Select a brand to check your size at this branch.","الأسعار للإطار الواحد. اختر الماركة لمعرفة توفر مقاسك في هذا الفرع."):
         t("Compare the listed wheel sizes. Confirm fitment for your exact vehicle.","قارن مقاسات الجنوط وتأكّد من توافقها مع فئة سيارتك.")}</p>
       {[brands.slice(0,8),brands.slice(8)].map((part,i)=>{
         const Box=i?"details":"div";
         return part.length>0 && <Box>
           {i===1 && <summary>{t("More brands","ماركات أخرى")} ({part.length})</summary>}
           <div class="gridlinks">
-            {part.map(b=><a href={b.url+"#"+branch} data-market-brand>
+            {part.map(b=>{
+              const offer = i===0 && sets.get(b.slug);
+              if (offer) return <div class="brand-set">
+                <a class="brand-link" href={b.url+"#dubai"} data-market-brand>
+                  <span>{ar && "إطارات "}<bdi>{b.name}</bdi>{!ar && " tyres"}</span>
+                  <span aria-hidden="true">{direction}</span>
+                </a>
+                <DubaiBrandSet {offer} />
+              </div>;
+              return <a href={b.url+"#"+branch} data-market-brand>
               <span><strong><bdi>{b.name}</bdi></strong><small><bdi>{b.hint}</bdi></small></span>
               <span aria-hidden="true">{direction}</span>
-            </a>)}
+            </a>})}
           </div>
         </Box>
       })}
@@ -112,6 +131,10 @@ h2{font-size:clamp(1.55rem,2.9vw,2.2rem);font-weight:850;line-height:1.25;margin
 .gridlinks a:hover{border-color:#b18500;box-shadow:0 2px 8px #0001}
 .gridlinks small,aside small{display:block;font-weight:500;color:#53565a;margin-top:4px;font-size:.86rem}
 .gridlinks strong{overflow-wrap:anywhere}
+.brand-set{background:#fff;border:1px solid #dedfdf;border-radius:13px;padding:0 14px 6px;min-width:0}
+.gridlinks .brand-link{border:0;border-bottom:1px solid #dedfdf;padding:11px 0;border-radius:0;gap:4px;overflow-wrap:anywhere}
+.gridlinks .brand-link:hover{box-shadow:none;color:#795500}
+@media(max-width:740px){.brand-set{padding-inline:10px}.gridlinks .brand-link{padding-inline:0}}
 summary{cursor:pointer;width:fit-content}
 .plan{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(20px,4vw,52px);align-items:center;border-top:1px solid #d8d9da;padding-top:26px}
 .plan:first-child{border-top:0;padding-top:0}

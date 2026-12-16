@@ -1,0 +1,35 @@
+---
+import type { DubaiPrice } from "../../utils/dubaiTyres";
+import { sizePath } from "../../utils/sizePages";
+import { cash } from "../../data/localMarket";
+interface Props {
+  offer: DubaiPrice & { four: number };
+  dark?: boolean;
+}
+const {offer: {item, size, four}, dark = false} = Astro.props;
+const ar = Astro.url.pathname.startsWith("/ar/");
+const prefix = ar ? "/ar" : "";
+const anchor = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? "#order" : "";
+const order = prefix+"/products/"+encodeURIComponent(item.slug)+"/?branch=dubai&units=4"+anchor;
+const amount = cash(four,ar);
+const label = ar ? "عرض طقم من أربعة في القوز" : "View four tyres in Al Quoz";
+---
+<div class:list={["set-offer", {dark}]}>
+  <span><bdi dir="ltr">{item.model}{item.year && !item.model?.includes(String(item.year)) ? " · "+item.year : ""}</bdi></span>
+  <a href={sizePath(ar,size)+"?branch=dubai"} aria-label={(ar?"قارن مقاس ":"Compare size ")+size+(ar?" في دبي":" in Dubai")}>
+    <bdi dir="ltr">{size}</bdi>
+  </a>
+  <a class="set-total" href={order} aria-label={label+" · "+item.title+" · "+amount}>
+    {ar ? "طقم ٤" : "Set of 4"} · <bdi>{amount}</bdi>
+  </a>
+</div>
+<style>
+  .set-offer{display:flex;flex-direction:column;align-items:flex-start;padding-top:8px;line-height:1.55;font-size:.92rem;overflow-wrap:anywhere;min-width:0}
+  .set-offer>*{max-width:100%}
+  .set-offer a{font-weight:750;text-decoration:underline;text-underline-offset:3px;padding-block:9px}
+  .set-offer a:hover{color:#8e4403}
+  .set-total{color:#745100}
+  .dark{flex-direction:row;align-items:center;gap:0 14px;padding-top:0}
+  .dark a,.dark a:hover{color:#ffda69}
+  @media(max-width:480px){.set-offer{font-size:.86rem}}
+</style>
