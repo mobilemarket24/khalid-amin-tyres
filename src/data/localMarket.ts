@@ -34,10 +34,10 @@ export function market(city:BranchKey, ar:boolean) {
 type PageMeta = [string,string,string,string];
 const localCopy:Record<string,PageMeta> = {
   "/wheel-alignment-sharjah/":[
-    "Wheel Alignment in Sharjah | Industrial Area 4",
-    "Steering off-centre or uneven tyre wear? Ask our Sharjah Industrial Area 4 workshop about wheel alignment prices and the next appointment. Open until 11:30 PM.",
-    "ميزان أرضي وضبط زوايا في الشارقة | الصناعية ٤",
-    "الدركسون مائل أو التآكل على طرف الإطار؟ اسأل فرع الصناعية ٤ بالشارقة عن سعر فحص الزوايا وأقرب موعد. الفرع مفتوح حتى ١١:٣٠ مساءً."
+    "Wheel Alignment in Sharjah | Price & Appointment Enquiries",
+    "Ask our Sharjah Industrial Area 4 workshop for a wheel alignment quote, what the check covers and the next available time. Open until 11:30 PM.",
+    "ميزان أرضي وضبط زوايا في الشارقة | استفسر عن السعر والموعد",
+    "اسأل فرع الصناعية ٤ بالشارقة عبر واتساب عن تكلفة فحص الزوايا وما يشمله السعر وأقرب موعد للميزان الأرضي. الفرع مفتوح حتى ١١:٣٠ مساءً."
   ],
   "/wheel-alignment-dubai/":[
     "Wheel Alignment in Dubai | Al Quoz 1, Al Manara Street",
@@ -76,10 +76,10 @@ const localCopy:Record<string,PageMeta> = {
     "تصفّح الجنوط في دبي حسب القطر وتوزيع المسامير واللون. قارن أسعار الأطقم وتحقّق مع فرع القوز ١ من الأوفست ومساحة الفرامل قبل التركيب."
   ],
   "/rims-sharjah/":[
-    "Alloy Wheels & Car Rims in Sharjah | Industrial Area 4",
-    "Compare alloy wheel sets in Sharjah Industrial Area 4 by photo, size and bolt pattern. Send the vehicle year and trim to check the price and fit before visiting.",
-    "جنوط ألمنيوم ورنقات في الشارقة | الصناعية ٤",
-    "قارن أطقم الجنوط المتوفرة في الصناعية ٤ بالشارقة بالصور والمقاس وتوزيع المسامير. أرسل سنة السيارة وفئتها للتأكد من السعر والتوافق قبل الزيارة."
+    "Alloy Wheels in Sharjah | 17 & 24 Inch Rim Prices",
+    "Compare 17-inch and 24-inch alloy wheels in Sharjah Industrial Area 4. Check four-rim prices, bolt patterns and fitment for your vehicle on WhatsApp.",
+    "جنوط ألمنيوم في الشارقة | أسعار رنقات 17 و24 إنش",
+    "قارن أسعار أطقم الجنوط 17 و24 إنش وتوزيع المسامير في الصناعية ٤ بالشارقة. أرسل موديل السيارة وسنتها وفئتها عبر واتساب للتأكد من التوافق والتوفر."
   ],
   "/mobile-tyre-fitting-dubai/":[
     "Mobile Tyre Fitting in Dubai | On-site Installation",
