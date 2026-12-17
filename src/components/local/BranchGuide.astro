@@ -3,6 +3,8 @@ import DubaiTyrePrices from "./DubaiTyrePrices.astro";
 import DubaiBrandSet from "./DubaiBrandSet.astro";
 import { dubaiBrandSets, dubaiExamples, dubaiPrices } from "../../utils/dubaiTyres";
 import { getSizeDirectory } from "../../lib/sizeDirectory";
+import { sizePath } from "../../utils/sizePages";
+import { branchDiscoverySizes } from "../../utils/branchDiscoverySizes.mjs";
 import { market, serviceNames, type LocalService } from "../../data/localMarket";
 import type { BranchKey } from "../../data/business";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
@@ -30,7 +32,9 @@ const brands=directory?(await getBrandsByCategory(category)).flatMap(brand=>{
   return [{slug:brand.slug,name,hint,url:(ar?"/ar/":"/")+service+"/"+brand.slug+"/",count:items.length}];
 }).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)):[];
 const dubaiShop=tyre && branch==="dubai";
-const prices = dubaiShop ? dubaiPrices((await getSizeDirectory()).visible) : [];
+const sizeGroups = tyre ? (await getSizeDirectory()).visible : [];
+const sizeLinks = branchDiscoverySizes(sizeGroups, branch);
+const prices = dubaiShop ? dubaiPrices(sizeGroups) : [];
 const examples = dubaiExamples(prices, new Set(brands.map(b=>b.slug)));
 const sets = dubaiBrandSets(prices);
 if (dubaiShop) {
@@ -90,6 +94,13 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
         </Box>
       })}
     </div>}
+    {sizeLinks.length > 0 && <div class="branch-sizes">
+      <h2>{t("Shop tyres by size", "تسوّق الإطارات حسب المقاس")}</h2>
+      <ul>
+        {sizeLinks.map((size:string) => <li><a data-branch-size href={sizePath(ar,size)}><bdi dir="ltr">{size}</bdi></a></li>)}
+      </ul>
+      <a class="jump" href={sizePath(ar)}>{t("Browse all tyre sizes", "تصفّح جميع مقاسات الإطارات")} {direction}</a>
+    </div>}
     <div class="plan" id={dubaiShop ? "dubai-visit" : undefined}>
       <div>
         <p class="over">{t("Plan your visit","قبل الزيارة")} · {here.name}</p>
@@ -136,6 +147,10 @@ h2{font-size:clamp(1.55rem,2.9vw,2.2rem);font-weight:850;line-height:1.25;margin
 .gridlinks .brand-link:hover{box-shadow:none;color:#795500}
 @media(max-width:740px){.brand-set{padding-inline:10px}.gridlinks .brand-link{padding-inline:0}}
 summary{cursor:pointer;width:fit-content}
+.branch-sizes{border-top:1px solid #d8d9da;padding-block:20px;margin-block-end:12px}
+.branch-sizes ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0}
+.branch-sizes li a{display:inline-block;text-decoration:none;font-weight:750;border:1px solid #dedfdf;border-radius:9px;background:white;padding:10px 14px}
+.branch-sizes li a:hover,.branch-sizes li a:focus-visible{border-color:#936100;text-decoration:underline}
 .plan{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(20px,4vw,52px);align-items:center;border-top:1px solid #d8d9da;padding-top:26px}
 .plan:first-child{border-top:0;padding-top:0}
 .chat{display:inline-block;border-radius:10px;background:#ffca33;color:#111;padding:12px 20px;margin-top:19px;font-weight:800}
