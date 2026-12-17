@@ -5,6 +5,7 @@ import QuickQuote from "./QuickQuote.astro";
 import SetOffers from "./SetOffers.astro";
 import { getOptimizedImageSrcSet } from "../utils/images";
 const { arabic = false } = Astro.props;
+const nightPreview = process.env.CONTEXT === "deploy-preview";
 const root = arabic ? "/ar/" : "/";
 const locale = arabic ? {
   cities: "دبي والشارقة", first: "إطارات وجنوط", second: "لكل طريق.",
@@ -57,7 +58,51 @@ const cards = [
 ];
 ---
 {/* Dune photo by Mitesh Zaveri, Unsplash (uV6UgAL3rKo). */}
-<section class="dune-hero" data-home-dune>
+<section class:list={["dune-hero",{"nd-home":nightPreview}]} data-home-dune>
+  {nightPreview ? (
+    <div data-kat-drive class="nd">
+      <div class="nd-image">
+        <div class="nd-stage" role="group" tabindex="0"
+          data-hint={t("Drag to rotate, or use the arrow keys to change brand","اسحب لتدوير العجلة أو استخدم الأسهم لتغيير الماركة")}>
+          <picture>
+            <source media="(max-width: 830px)" srcset="/night-drive/small.webp" />
+            <img src="/night-drive/wide.webp" width="1320" height="770"
+              alt={t("Pirelli tyre and alloy wheel with the Dubai skyline","إطار بيريللي وجنط أمام أفق دبي")} fetchpriority="high" />
+          </picture>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <button class="nd-action nd-film" type="button" data-film aria-haspopup="dialog"
+          aria-label={t("Play the 15-second film","شاهد الفيديو لمدة ١٥ ثانية")}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>
+          <span dir="ltr">0:15</span>
+        </button>
+        <button type="button" class="nd-action nd-pause" data-toggle
+          data-start={t("Play carousel","تشغيل العرض")} data-stop={t("Pause carousel","إيقاف العرض مؤقتاً")}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path class="nd-stop" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+            <path class="nd-start" d="M5 3v18l16-9z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="nd-rail" dir="ltr" role="group" aria-label={t("Choose a tyre brand","اختر ماركة الإطار")}>
+        {["Pirelli","Bridgestone","Continental","Michelin","Dunlop"].map((brand,i)=>(
+          <button type="button" aria-label={brand} aria-pressed={i===0?"true":"false"} data-slide>
+            <img src={"/night-drive/"+brand.toLowerCase()+".webp"} width="142" height="35" alt="" />
+          </button>
+        ))}
+      </div>
+      <dialog aria-label={t("Khalid Amin Tyres film","فيلم خالد أمين للإطارات")}>
+        <video controls playsinline preload="none" data-src="/night-drive/drive.mp4"
+          aria-label={t("Khalid Amin Tyres · Five tyre brands in Dubai and Sharjah","خالد أمين للإطارات · خمس ماركات في دبي والشارقة")}></video>
+        <button type="button" data-exit class="nd-action" aria-label={t("Close film","إغلاق الفيديو")}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 6 12 12M6 18 18 6"/>
+          </svg>
+        </button>
+      </dialog>
+      <script is:inline type="module" src="/night-drive/home.js"></script>
+    </div>
+  ) : (
   <picture>
     <source media="(max-width: 540px)" srcset="/images/home-dune-720.webp" />
     <img class="dune-art" alt={locale.alt} width="1440" height="1800" fetchpriority="high"
@@ -65,6 +110,7 @@ const cards = [
       srcset="/images/home-dune-720.webp 720w, /images/home-dune-1440.webp 1440w"
       sizes="(max-width: 730px) 100vw, 67vw" />
   </picture>
+  )}
   <div class="wrap dune-copy">
     <p class="eyebrow">{locale.cities}</p>
     <h1>{heroFirst}<br/><em>{heroSecond}</em></h1>
@@ -189,4 +235,66 @@ const cards = [
   }
   @media(max-width:370px){.van span{display:none}.buttons .cta{font-size:.76rem;padding-inline:8px}.rim-link{font-size:.74rem}.van{gap:6px}}
   @media(max-width:730px){.finder :global([data-hero-panel] select){font-size:16px}.finder :global([data-hero-tabs] > *){min-height:40px}.finder :global([data-hero-panel="tyre"] > div){gap:7px}.tabby{font-size:.8rem}}
+  /* The shop header, copy, location links and search retain their original actions. */
+  .nd-home{background:#030408}
+  .nd-home::after{display:none}
+  .nd-home .dune-copy{min-height:clamp(474px,37vw,595px);position:relative;pointer-events:none}
+  .nd-home .dune-copy :is(a,button){pointer-events:auto}
+  .nd-home .dune-copy h1{font-size:clamp(2.4rem,4.8vw,5rem)}
+  .nd-home .intro{max-width:min(39vw,430px)}
+  .nd{--nd-light:#ff422d;--nd-gap:11%;position:absolute;inset-block:0;inset-inline-end:max(0px,calc((100% - 1680px)/2));width:min(62%,1020px);display:grid;grid-template-rows:minmax(0,1fr) clamp(63px,5.5vw,86px);user-select:none;isolation:isolate}
+  .nd-image{position:relative}
+  .nd-stage,.nd-stage canvas,.nd-stage img,.nd-stage::after{position:absolute;inset:0;width:100%;height:100%}
+  .nd-stage{touch-action:pan-y pinch-zoom;cursor:grab;overflow:hidden;-webkit-touch-callout:none}
+  .nd-stage img{object-fit:cover;pointer-events:none}
+  .nd-stage canvas{opacity:0;pointer-events:none;transition:opacity .19s}
+  .nd-live .nd-stage canvas{opacity:1}
+  .nd-stage::after{content:"";background:linear-gradient(90deg,#030408,rgba(3,4,8,.8) 11%,transparent 34%),linear-gradient(0deg,#030408,transparent 8%);pointer-events:none}
+  :global([dir="rtl"]) .nd-stage::after{transform:scaleX(-1)}
+  .nd-stage:active{cursor:grabbing}
+  .nd button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .nd :is(button,.nd-stage):focus-visible{outline:2px solid #ffce32;outline-offset:-3px}
+  .nd-action{position:absolute;background:#08090bc2;display:inline-flex;align-items:center;justify-content:center;color:white;border:1px solid #ffffff57;border-radius:99px;height:42px;min-width:42px;bottom:6%}
+  .nd-action:hover{border-color:#ffce32;color:#ffce32}
+  .nd-action[hidden],.nd-pause .nd-start,.nd-pause[data-paused="true"] .nd-stop{display:none}
+  .nd-pause[data-paused="true"] .nd-start{display:block}
+  .nd-pause{inset-inline-end:6.5%}
+  .nd-film{inset-inline-start:calc(var(--nd-gap) + 6.5%);gap:5px;padding-inline:13px;font:700 13px/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
+  .nd-rail{display:flex;align-items:center;gap:clamp(10px,1.36vw,27px);width:81%;margin-left:15%;padding-block:0 9px}
+  :global([dir="rtl"]) .nd-rail{margin-left:4%}
+  .nd-rail button{min-width:0;flex:1;display:grid;place-items:center;position:relative;height:100%;min-height:44px}
+  .nd-rail button::after{content:"";position:absolute;width:100%;height:2px;bottom:7%;opacity:0;background:linear-gradient(90deg,transparent,var(--nd-light),transparent);transition:opacity .2s}
+  .nd-rail button[aria-pressed="true"]::after{opacity:1}
+  .nd-rail img{width:100%;height:100%;object-fit:contain;max-height:34px;opacity:.82;pointer-events:none;transition:transform .25s,opacity .25s}
+  .nd-rail button:first-child img{width:85%}
+  .nd-rail button:hover img,.nd-rail button[aria-pressed="true"] img{opacity:1;transform:scale(1.05)}
+  .nd dialog{padding:0;margin:auto;border:0;background:#000;color:white;max-width:100vw;max-height:100dvh;overflow:hidden}
+  .nd dialog::backdrop{background:#010204ec}
+  .nd dialog video{display:block;object-fit:contain;height:min(100dvh,177.7778vw);width:min(56.25dvh,100vw)}
+  .nd dialog button{top:max(env(safe-area-inset-top),13px);inset-inline-end:14px;bottom:auto;background:#000c}
+  :global(body:has(.nd dialog[open])){overflow:hidden}
+  @media(min-width:1681px){.nd-stage{mask-image:linear-gradient(90deg,transparent,#000 12%,#000 90%,transparent)}}
+  @media(min-width:831px) and (max-width:1070px){
+    .nd-home .dune-copy h1{font-size:4.53vw}
+    .nd-home .buttons{gap:6px}.nd-home .cta{padding-inline:9px;font-size:.8rem}.nd-home .rim-link{padding:7px 2px;font-size:.8rem}
+    .nd-home .van{gap:8px;font-size:clamp(.8rem,1.5vw,.9rem)}
+    .nd-film{inset-inline-start:15%;padding-inline:9px}
+    .nd-pause{inset-inline-end:4%}
+  }
+  @media(max-width:830px){
+    .nd{position:relative;width:100%;height:auto;grid-template-rows:clamp(276px,min(85vw,41svh),408px) 54px}
+    .nd-stage::after{background:linear-gradient(0deg,#030408,transparent 9%)}
+    .nd-home .dune-copy{min-height:0;padding-block:12px 13px}
+    .nd-home .dune-copy h1{font-size:clamp(1.84rem,9.45vw,3.4rem);line-height:.96;margin-bottom:10px}
+    :global([dir="rtl"]) .nd-home .dune-copy h1{line-height:1.1}
+    .nd-home .eyebrow{margin-bottom:8px}
+    .nd-home .intro{max-width:490px;font-size:.92rem;margin-bottom:13px}
+    .nd-rail,:global([dir="rtl"]) .nd-rail{width:min(95%,600px);margin-inline:auto;gap:2vw;padding-bottom:6px}
+    .nd-rail img{max-height:24px}
+    .nd-action{bottom:3%;height:40px;min-width:40px}
+    .nd-pause{inset-inline-end:4%}
+    .nd-film{inset-inline-start:4%;font-size:12px;padding-inline:9px}
+  }
+  @media(max-width:365px){.nd-home .buttons{gap:5px}.nd-home .cta{padding-inline:7px}}
+  @media(prefers-reduced-motion: reduce){.nd *{transition:none!important}}
 </style>
