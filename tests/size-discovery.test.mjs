@@ -56,3 +56,28 @@ test('Build audit detects missing discovery paths and respects intentional noind
     assert(errors.some(x => pattern.test(x)),pattern.toString());
   }
 });
+
+test('A missing language, all products, or a missing branch block cannot pass when expected', async t => {
+  const out = await mkdtemp(join(tmpdir(),'kat-expected-test-'));
+  t.after(() => rm(out,{recursive:true,force:true}));
+  const roots = ['/tyres/size/', '/ar/tyres/size/'];
+  const size = roots[0]+'225-40r19/';
+  const expected = {paths:{
+    [size]: true, [roots[1]+'225-40r19/']: true,
+    '/products/catalogue-tyre/': true, '/ar/products/catalogue-tyre/': true,
+  },links:{
+    '/tyres-dubai/': [], '/ar/tyres-dubai/': [],
+    '/tyres-sharjah/': [size], '/ar/tyres-sharjah/': [],
+  }};
+  for (const path of [...roots,size,...Object.keys(expected.links)]) {
+    const dir = join(out,path.slice(1));
+    await mkdir(dir,{recursive:true});
+    await writeFile(join(dir,'index.html'), `<head><link rel="canonical" href="https://khalidamintyres.com${path}"></head><a href="${size}">Tyre</a>`);
+  }
+  await writeFile(join(out,'sitemap-0.xml'), [...roots,size].map(path=>`<url><loc>https://khalidamintyres.com${path}</loc></url>`).join(''));
+  const {errors} = await checkSizeDiscovery(out,{expected,requireCatalogue:true});
+  for (const path of [roots[1]+'225-40r19/', '/products/catalogue-tyre/', '/ar/products/catalogue-tyre/', '/tyres-sharjah/']) {
+    assert(errors.some(error=>error.startsWith(path+' ')),path);
+  }
+  assert(!errors.some(error=>error.startsWith('/ar/tyres-sharjah/ ')),'genuinely empty branch is allowed');
+});
