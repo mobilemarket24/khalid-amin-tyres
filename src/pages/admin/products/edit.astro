@@ -375,7 +375,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
   </style>
 
   <script>
-    import { axleSet } from "../../../data/staggeredTyres";
+    import { axleSet, urus, urusSingles } from "../../../data/staggeredTyres";
     import { supabase } from "../../../lib/supabase";
 
     const loading = document.getElementById("loading");
@@ -518,6 +518,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
 
     function fillForm(product) {
       loadedProduct = product;
+      if (urusSingles.includes(product.slug)) document.getElementById("slug").readOnly = true;
       if (axleSet(product.slug)) {
         const price = document.getElementById("price");
         price.previousElementSibling.textContent = "Price per complete set (AED)";
@@ -526,6 +527,12 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           document.getElementById(id).previousElementSibling.textContent = "Complete sets (2 front + 2 rear)";
         }
         document.getElementById("slug").readOnly = true;
+        if (product.slug === urus.slug) {
+          price.nextElementSibling.textContent = "موجودی ست اوروس از تعداد تایر جلو و عقب همان شعبه محاسبه می‌شود. برای تغییر، موجودی سایزهای تکی را ویرایش کنید.";
+          for (const city of ["dubai","sharjah"]) {
+            for (const field of ["Qty","Availability","Note"]) document.getElementById(city+field).disabled = true;
+          }
+        }
       }
 
       setValue("productType", product.product_type);
@@ -621,6 +628,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
     }
 
     async function saveBranchAvailability(productIdValue) {
+      if (loadedProduct?.slug === urus.slug) return;
       const rows = [
         {
           product_id: productIdValue,

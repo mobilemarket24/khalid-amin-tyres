@@ -1,5 +1,5 @@
 ---
-import { axleSet, setStockLabel } from "../data/staggeredTyres";
+import { axleSet, setStockLabel, axleMark, urusSingles } from "../data/staggeredTyres";
 import { wheel24For, rimStyleName } from "../data/wheels24";
 import { wheelStock } from "../utils/wheelStock";
 import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
@@ -165,7 +165,7 @@ function renderPrice(product: any) {
   const marketTotal = (key:"dubai"|"sharjah")=>escapeHtml(setSummary(tyreStock(product),Number(unitPrice),isArabic,formatAed,key));
   const selectable = compactCatalog && checkBranchQuantity;
   const setText=selectable?`<span data-total data-all="${escapeHtml(setOfFour)}" data-sharjah="${marketTotal("sharjah")}" data-dubai="${marketTotal("dubai")}">${escapeHtml(setOfFour)}</span>`:escapeHtml(setOfFour);
-  const setLabel = isRim && isArabic ? "طقم 4 جنوط" : labels.setOfFour;
+  const setLabel = urusSingles.includes(product.slug) ? (isArabic ? "٤ من المقاس نفسه" : "4 of this size") : isRim && isArabic ? "طقم 4 جنوط" : labels.setOfFour;
 
   return `
     <div class="mt-3 border-t border-slate-100 pt-3">
@@ -412,7 +412,7 @@ function renderCard(product: any) {
 
         <div class="mt-1 flex items-end justify-between gap-2">
           ${
-            kit ? `<div class="text-sm font-black text-slate-900">${kit.axles.map((a,i)=>`<p>${i?(isArabic?"خلف":"Rear"):(isArabic?"أمام":"Front")} <bdi dir="ltr">${a.size} ${a.load}${a.speed} XL</bdi></p>`).join("")}</div>` :
+            kit ? `<div class="text-sm font-black text-slate-900">${kit.axles.map((a,i)=>`<p>${i?(isArabic?"خلف":"Rear"):(isArabic?"أمام":"Front")} <bdi dir="ltr">${axleMark(a)}</bdi></p>`).join("")}</div>` :
             product.size_display
               ? `<p dir="ltr" class="text-2xl font-black leading-none tracking-tight text-slate-900">
                   ${escapeHtml(product.size_display)}

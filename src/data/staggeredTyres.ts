@@ -7,10 +7,32 @@ const ae51 = {
   ],
 } as const;
 
-export type AxleSet = typeof ae51;
+export const urus = {
+  slug: "pirelli-p-zero-pz4-l-lamborghini-urus-23-inch-set-2025",
+  axles: [
+    { size: "285/35R23", load: "107", speed: "(Y)" },
+    { size: "325/30R23", load: "109", speed: "(Y)" },
+  ],
+} as const;
+
+export const urusSingles = [
+  "pirelli-285-35r23-107y-pzero-pz4-l-2025",
+  "pirelli-p-zero-pz4-l-325-30r23-109y-xl",
+];
+
+export type AxleSet = typeof ae51 | typeof urus;
+
+export function axleMark(a: AxleSet["axles"][number]) {
+  return a.speed === "(Y)" ? a.size.replace("R", "ZR") + " (" + a.load + "Y) XL"
+                           : a.size + " " + a.load + a.speed + " XL";
+}
+
+export function suggestedUnits(slug?: string) {
+  return axleSet(slug) ? "1" : slug && urusSingles.includes(slug) ? "2" : undefined;
+}
 
 export function axleSet(slug?: string) {
-  return slug === ae51.slug ? ae51 : undefined;
+  return slug === urus.slug ? urus : slug === ae51.slug ? ae51 : undefined;
 }
 
 export function setTotal(product: {price?: unknown; price_aed?: unknown; price_visible?: boolean}) {

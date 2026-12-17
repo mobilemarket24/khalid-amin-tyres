@@ -39,3 +39,33 @@ test("Check quantity and hidden prices without inflating regular tyre stock",()=
  assert.deepEqual(tyreStock({...row,slug:"single-tyre"}),{dubai:"limited",sharjah:"limited"});
  assert.deepEqual(buildTyreSizeIndex([{...row,status:"draft"}]).matches,{});
 });
+
+import { urus, urusSingles, axleMark, suggestedUnits } from "../src/data/staggeredTyres.ts";
+test("Urus search links both sizes to one kit without replacing axle offers",()=>{
+  const kit={...row,slug:urus.slug,price:13200,title:"Pirelli Urus",size_display:"285/35R23 + 325/30R23",
+    product_branch_availability:row.product_branch_availability.map(s=>({...s,quantity:2}))};
+  const singles=urus.axles.map((a,i)=>({...row,slug:urusSingles[i],title:axleMark(a),size_display:a.size,
+    load_index:a.load,speed_rating:a.speed,price:i?3500:3100,
+    product_branch_availability:row.product_branch_availability.map(s=>({...s,quantity:4}))}));
+  const catalog=[kit,...singles];
+  const {tree,matches}=buildTyreSizeIndex(catalog);
+  assert.ok(tree["325"]["30"].includes(23) && tree["285"]["35"].includes(23));
+  for (const [i,a] of urus.axles.entries()) {
+    const group=sizeGroup(a.size,matches[a.size],new Map(catalog.map(p=>[p.slug,p])));
+    assert.equal(group.indexable,true);
+    assert.equal(group.items.length,2);
+    const offer=group.items.find(p=>p.kit);
+    const tyre=group.items.find(p=>!p.kit);
+    assert.equal(offer.rating,i?"(109Y)":"(107Y)");
+    assert.equal(axleMark(a),i?"325/30ZR23 (109Y) XL":"285/35ZR23 (107Y) XL");
+    assert.deepEqual([offer.each,offer.pair,offer.set,offer.kit.total],[null,null,null,13200]);
+    assert.equal(tyre.pair,i?7000:6200);
+    assert.equal(suggestedUnits(tyre.slug),"2");
+    assert.equal(suggestedUnits(offer.slug),"1");
+  }
+  assert.equal(tyreRange([kit]),undefined);
+  const branch={stock:2,tabby:true};
+  assert.deepEqual(orderQuote(1320000,1,branch,false).payments,[330000,330000,330000,330000]);
+  assert.equal(orderQuote(1320000,2,branch,false).total,2640000);
+  assert.equal(orderQuote(1320000,4,branch,false),null);
+});

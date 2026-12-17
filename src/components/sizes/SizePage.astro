@@ -1,5 +1,5 @@
 ---
-import { setStockLabel, setContents } from "../../data/staggeredTyres";
+import { setStockLabel, setContents, urus, axleMark, urusSingles } from "../../data/staggeredTyres";
 import { suvTyre } from "../../utils/suvTyres";
 import TyreCompare from "../TyreCompare.astro";
 import SizeSpecs from "./SizeSpecs.astro";
@@ -25,6 +25,10 @@ const orders=import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true";
 const sets=items.filter(p=>p.set!==null);
 const comparable=items.filter(p=>!p.kit);
 const bundle=items.find(p=>p.kit);
+const urusGuide=bundle?.slug===urus.slug;
+const front=size===urus.axles[0].size;
+const axleName=front?t("Front","الأمامي"):t("Rear","الخلفي");
+const otherSize=urus.axles[front?1:0].size;
 const hasSets=sets.length>0 || items.some(p=>p.kit && cities.some(city=>p.stock[city]==="set"));
 const unitNote=sizePrices(items,ar);
 const currencies=(n:number)=>n.toLocaleString("en-AE",{maximumFractionDigits:2});
@@ -36,9 +40,12 @@ const prices=low && high && high!==low?t(cash(low)+" to "+cash(high), "من "+ca
 const suvGuide=size==="295/40R22" && items.some(p=>suvTyre(p.slug)?.code==="MO1") &&
   items.some(p=>suvTyre(p.slug)?.brand==="vitour");
 const singleTitle=single?t(size+" "+brand(items[0])+" Tyres | Dubai & Sharjah", "إطارات "+brand(items[0])+" "+size+" في دبي والشارقة"):"";
-const title=singleTitle || (suvGuide?t("295/40R22 SUV Tyres | MO1 & 112Y Prices in Dubai & Sharjah","أسعار إطارات 295/40R22 في دبي والشارقة | MO1 و112Y"):approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah"+(low?" from "+cash(low):""),"أسعار إطارات "+size+" في دبي والشارقة"+(low?" من "+cash(low):"")));
+const title=urusGuide?t(size+" Tyres | Urus "+axleName+" & Pirelli Set in Dubai & Sharjah",
+  "إطارات "+size+" للمحور "+axleName+" لأوروس في دبي والشارقة"):singleTitle || (suvGuide?t("295/40R22 SUV Tyres | MO1 & 112Y Prices in Dubai & Sharjah","أسعار إطارات 295/40R22 في دبي والشارقة | MO1 و112Y"):approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah"+(low?" from "+cash(low):""),"أسعار إطارات "+size+" في دبي والشارقة"+(low?" من "+cash(low):"")));
 const featured=items[0];
-const description=single && featured.kit ?
+const description=urusGuide?t(
+  "Compare "+size+" Pirelli P ZERO PZ4 L "+axleName.toLowerCase()+" tyres with the complete Lamborghini Urus set including "+otherSize+". Prices and fitting in Dubai and Sharjah.",
+  "قارن سعر إطار بيريللي P ZERO PZ4 L بمقاس "+size+" للمحور "+axleName+" بسعر طقم لامبورغيني أوروس الكامل مع "+otherSize+" في دبي والشارقة."):single && featured.kit ?
   [featured.brandName,featured.model,featured.year,setContents(featured.kit,ar),featured.kit.total?cash(featured.kit.total):"",t("per set of four with fitting in Dubai or Sharjah.","للطقم شاملاً التركيب في دبي أو الشارقة.")].filter(Boolean).join(" ") : single?t(
   [brand(featured),featured.model,size,featured.rating,featured.xl?"XL":"",featured.year].filter(Boolean).join(" ")+(low?" at "+cash(low)+" per tyre.":".")+
   (featured.set?" Four for "+cash(featured.set)+".":" Check quantity before visiting.")+" Free fitting and balancing in Dubai and Sharjah.",
@@ -57,7 +64,9 @@ const withRatings=items.filter(p=>p.rating && p.load && p.speed && p.brandName);
 const first=withRatings[0];
 const other=withRatings.find(p=>p.rating!==first?.rating);
 const extra=featured ? tyreMarks(featured.title,featured.model).join(" ") : "";
-const compareTip=single && featured.kit ?
+const compareTip=urusGuide?t(
+  "For this Urus fitment, "+size+" goes on the "+axleName.toLowerCase()+" axle. The opposite axle takes "+otherSize+". Choose the 2 + 2 set for all four wheels. Check the L marking and model first. Urus SE requires a different specification.",
+  "مقاس "+size+" للمحور "+axleName+" في هذه الفئة من أوروس. يحتاج المحور الآخر إلى "+otherSize+". اختر طقم ٢ + ٢ لاستبدال الإطارات الأربعة. راجع علامة L وفئة السيارة، إذ تختلف مواصفات أوروس SE."):single && featured.kit ?
   t("This set uses different front and rear sizes. Check both axle specifications in your handbook or on the door placard.",
     "هذا المقاس ضمن طقم بمقاسين مختلفين. تحقّق من مقاس كل محور في دليل المالك أو على ملصق الباب.") : single?t(
   "Look for "+[featured.model,featured.rating,featured.xl?"XL":"",extra].filter(Boolean).join(" ")+" on the tyre you are replacing. "+
@@ -78,7 +87,7 @@ const compareTip=single && featured.kit ?
         "تتشارك عدّة خيارات التصنيف "+first.rating+". تحقّق من اسم الطراز بالكامل والعلامات على جانب الإطار، خصوصاً عند تبديل إطار واحد على المحور.")
     : "";
 const innerRadius=Math.round(78*(rim*25.4)/(rim*25.4+2*width*ratio/100));
-const intro=t("Tyres in Dubai & Sharjah","إطارات في دبي والشارقة");
+const intro=urusGuide?t("Lamborghini Urus · "+axleName+" tyres","لامبورغيني أوروس · المحور "+axleName):t("Tyres in Dubai & Sharjah","إطارات في دبي والشارقة");
 const ask=(city:BranchKey,p?:typeof items[number])=>getWhatsAppUrl(city,[
   t("Hello "+cityName(city)+", please check tyre size "+size+".","مرحباً فرع "+cityName(city)+"، أريد التأكد من مقاس الإطارات "+size+"."),
   p?.title, p?.kit ? setContents(p.kit,ar) : "", p?.year?t("Production year ","سنة الإنتاج ")+p.year:"",
@@ -110,8 +119,8 @@ const faq=[
   t("Check the required size for each axle, load index, speed rating and any special markings in your handbook or on the vehicle label. Send a photo of the label and sidewall to your branch if you’re unsure.",
     "راجع مقاس كل محور ومؤشر الحمولة ورمز السرعة والعلامات الخاصة في دليل السيارة أو على ملصقها. أرسل صورة الملصق وجانب الإطار للفرع إذا احتجت مساعدة.")],
  [t("What’s included in the price?","ماذا يشمل السعر؟"),
-  bundle?.kit ? t("The Yokohama AE51 set includes two front tyres and two rear tyres in the sizes shown. Fitting and balancing are included at the branch. Ask about any mobile fitting fee.",
-    "يشمل طقم يوكوهاما AE51 إطارين أماميين وإطارين خلفيين بالمقاسين الموضحين مع التركيب والترصيص في الفرع. استفسر عن تكلفة الخدمة المتنقلة.") :
+  bundle?.kit ? t("The staggered set includes two front tyres and two rear tyres in the sizes shown. Fitting and balancing are included at the branch. Ask about any mobile fitting fee.",
+    "يشمل الطقم بمقاسين إطارين أماميين وإطارين خلفيين بالمقاسين الموضحين مع التركيب والترصيص في الفرع. استفسر عن تكلفة الخدمة المتنقلة.") :
   t("Fitting and wheel balancing are free at the branch. A set is four identical tyres at the listed unit price. Ask the branch to confirm the final quote and any mobile fitting fee before booking.",
     "التركيب والترصيص مجانيان في الفرع. سعر الطقم يساوي سعر أربعة إطارات متطابقة. أكّد السعر النهائي وأي رسوم للتركيب المتنقل مع الفرع قبل الحجز.")],
 ];
@@ -120,7 +129,8 @@ const faq=[
   <Fragment slot="headline">
     <h1><bdi dir="ltr">{size}</bdi> <span>{intro}</span></h1>
     <div class="summary">
-      {single && featured.kit?.total && <strong>{cash(featured.kit.total)} <small>{t("for 2 front + 2 rear","لإطارين أماميين وإطارين خلفيين")}</small></strong>}
+      {urusGuide && bundle?.kit?.total && <a data-action="product" href={detail(bundle.slug)}>{t("Urus set · 2 front + 2 rear","طقم أوروس · ٢ أمامي + ٢ خلفي")} · <bdi>{cash(bundle.kit.total)}</bdi> {ar?"←":"→"}</a>}
+      {!urusGuide && single && featured.kit?.total && <strong>{cash(featured.kit.total)} <small>{t("for 2 front + 2 rear","لإطارين أماميين وإطارين خلفيين")}</small></strong>}
       {prices && <strong>{prices} <small>{t("per tyre","للإطار")}</small></strong>}
       {single ? <span><bdi>{brand(featured)} {featured.model}</bdi></span> :
        <span>{t(brandCount===1?"1 brand":brandCount+" brands","عدد الماركات "+brandCount)}</span>}
@@ -164,7 +174,7 @@ const faq=[
         ] : [
           {qty:1,label:t("Per tyre","للإطار"),price:p.each,city:setCity || pairCity || (p.stock.dubai && p.stock.sharjah ? undefined : p.stock.dubai ? "dubai":"sharjah")},
           {qty:2,label:t("Two tyres","إطاران"),price:p.pair,city:pairCity},
-          {qty:4,label:t("Set of 4","طقم ٤"),price:p.set,city:setCity},
+          {qty:4,label:urusSingles.includes(p.slug)?t("4 of this size","٤ من المقاس نفسه"):t("Set of 4","طقم ٤"),price:p.set,city:setCity},
         ];
         const warranty=ar?arabicWarranty(p.warranty):p.warranty;
         const image=/^(?:\/(?![\\/])|https:\/\/)/i.test(p.image)?p.image:null;
@@ -192,7 +202,7 @@ const faq=[
             {flags.length>0 && <p class="full"><bdi dir="ltr">{flags.join(" · ")}</bdi></p>}
             <p class="care">{[warranty,p.origin && (ar?arabicProductValue(p.origin):p.origin)].filter(Boolean).join(" · ")}</p>
             {p.kit && <div class="axle-list">
-              {p.kit.axles.map((a,n)=><div><strong>{n?t("Rear","الخلف"):t("Front","الأمام")}</strong> <bdi dir="ltr">2 × {a.size} {a.load}{a.speed} XL</bdi></div>)}
+              {p.kit.axles.map((a,n)=><div><strong>{n?t("Rear","الخلف"):t("Front","الأمام")}</strong> <bdi dir="ltr">2 × {axleMark(a)}</bdi></div>)}
             </div>}
             <dl class="totals">
               {offers.map(o=><div data-offer={o.qty} data-place={o.city}>

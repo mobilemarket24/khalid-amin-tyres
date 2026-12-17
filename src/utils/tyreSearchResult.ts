@@ -1,4 +1,4 @@
-import { setContents, setStockLabel } from "../data/staggeredTyres";
+import { setContents, setStockLabel, urusSingles } from "../data/staggeredTyres";
 import { setSummary, stockLabel, stockTone } from "./tyreStock";
 import { candidates, compareUrl, isCatalogueTyreAvailable } from "./tyreComparison";
 export { isCatalogueTyreAvailable };
@@ -133,7 +133,7 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
           ${p.kit ? `<a href="${html(url)}" data-axle-price class="block text-sm font-bold">
             <span>${html(setContents(p.kit,ar))}</span>
             <span class="mt-1 block text-lg font-black underline">${p.kit.total ? aed(p.kit.total)+" · " : ""}${tr("View full set","عرض الطقم الكامل")}</span>
-          </a>` : hasPrice ? `<p class="text-xl font-black text-slate-900">${aed(price)} <span class="text-xs font-bold text-slate-600">/ ${tr("tyre", "إطار")}</span></p><p class="text-xs text-slate-600">${tr("Set of 4:", "طقم 4 إطارات:")} ${setSummary(p.stock, price, ar, aed)}</p>` : `<p class="text-sm font-bold text-slate-800">${tr("Ask for price", "استفسر عن السعر")}</p>`}
+          </a>` : hasPrice ? `<p class="text-xl font-black text-slate-900">${aed(price)} <span class="text-xs font-bold text-slate-600">/ ${tr("tyre", "إطار")}</span></p><p class="text-xs text-slate-600">${urusSingles.includes(p.slug) ? tr("4 of this size","٤ من المقاس نفسه") : tr("Set of 4:", "طقم 4 إطارات:")} ${setSummary(p.stock, price, ar, aed)}</p>` : `<p class="text-sm font-bold text-slate-800">${tr("Ask for price", "استفسر عن السعر")}</p>`}
           <p class="mt-2 text-xs font-bold text-amber-800">${tr("Free tyre fitting and wheel balancing", "تركيب الإطارات وترصيص العجلات مجاناً")}</p>
         </div>
         <div class="mt-auto pt-4">${links(p)}</div>

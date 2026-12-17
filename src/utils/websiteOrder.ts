@@ -1,3 +1,4 @@
+import { suggestedUnits } from "../data/staggeredTyres";
 import { recordSavedLead } from "./salesAnalytics";
 import { translatedOrder } from "./orderLocale";
 import { prepareReceipt, rememberReceipt } from "./customerReceipt";
@@ -186,7 +187,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     const available = orderQuantities(branch.stock, fourOnly);
     const previous = selectedUnits();
     const requested = initial ? new URLSearchParams(location.search).get("units") : null;
-    const next = initial ? defaultQuantity(available, requested) : previous || defaultQuantity(available);
+    const next = initial ? defaultQuantity(available, requested || suggestedUnits(root.dataset.slug)) : previous || defaultQuantity(available);
     for (const control of controls) {
       const n = Number(control.value);
       control.disabled = !available.includes(n);
