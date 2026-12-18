@@ -2,7 +2,7 @@
 // Only advertise sizes with a complete offer in this branch, not the other one.
 const priority = [
   "215/55R17", "225/40R19", "235/40R19", "215/65R16",
-  "245/65R17", "275/60R20", "285/70R17", "295/40R22", "275/45R22", "295/35R24",
+  "245/65R17", "275/60R20", "285/70R17", "295/40R22", "275/45R22", "295/35R24", "285/40R23",
 ];
 
 export function branchDiscoverySizes(groups, branch) {

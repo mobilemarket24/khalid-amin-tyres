@@ -10,6 +10,7 @@ import { getComparisonGroups } from "../lib/tyreSizes";
 import { compareUrl } from "../utils/tyreComparison";
 import { arabicBrandNames } from "../data/brandArabic";
 import { sportContact6 } from "../utils/sportContact6";
+import { sportContact7 } from "../utils/sportContact7";
 import { crossContactRx } from "../utils/crossContactRx";
 import { suvTyre } from "../utils/suvTyres";
 import { approvalFor } from "../utils/porscheTyres";
@@ -138,16 +139,22 @@ const specLabels: Record<string, string> = {
 };
 const rx = isTyre ? crossContactRx(product.slug, product.size_display, loadIndex, speedRating) : undefined;
 const sc6 = isTyre ? sportContact6(product.slug, product.size_display, loadIndex, speedRating) : undefined;
-const continental = rx ?? sc6;
+const candidate7 = isTyre ? sportContact7(product.slug, product.size_display, loadIndex, speedRating) : undefined;
+const sc7 = candidate7 && product.sku === candidate7.sku && /\bXL FR\b/i.test(fullName) ? candidate7 : undefined;
+const sport = sc7 ?? sc6;
+const continental = rx ?? sport;
 const labelSpec = continental ?? spec;
-const referenceSpecs = sc6 ? [
-  [copy("Sidewall marking", "البيانات الجانبية"), "295/35ZR24 (110Y) XL FR"],
-  [copy("Rated load per tyre¹", "الحمولة لكل إطار¹"), copy("1,060 kg", "1,060 كغ")],
-  [copy("Rim width", "عرض الجنط"), copy("10–11.5 in", "10–11.5 بوصة")],
+const sportMark = sport ? `${product.size_display} (${loadIndex}Y) XL FR` : "";
+const sportNameAr = sc7 ? "كونتيننتال سبورت كونتاكت 7" : "كونتيننتال سبورت كونتاكت 6";
+const ratedLoad = sc7 ? "1,090" : "1,060";
+const referenceSpecs = sport ? [
+  [copy("Sidewall marking", "البيانات الجانبية"), sportMark],
+  [copy("Rated load per tyre¹", "الحمولة لكل إطار¹"), copy(ratedLoad+" kg", ratedLoad+" كغ")],
+  ...(sc6 ? [[copy("Rim width", "عرض الجنط"), copy("10–11.5 in", "10–11.5 بوصة")]] : []),
   [copy("Rim protection", "حماية حافة الجنط"), "FR"],
   [copy("Load version", "فئة الحمولة"), "XL"],
-  [copy("Manufacturer reference", "مرجع الشركة"), sc6.part],
-  [copy("Barcode", "الباركود"), sc6.gtin13],
+  [copy("Manufacturer reference", "مرجع الشركة"), sport.part],
+  [copy("Barcode", "الباركود"), sport.gtin13],
 ] : rx ? [
   [copy("Sidewall size", "مقاس الإطار"), "HL 275/45R22 115W XL"],
   [copy("Rated load per tyre¹", "الحمولة لكل إطار¹"), copy("1,215 kg", "1,215 كغ")],
@@ -282,7 +289,9 @@ const details = isUrus && ar ? (urusSet
   " تدل علامة L على إصدار لامبورغيني من بيريللي. قبل الحجز أرسل صورة ملصق المقاسات إلى الفرع للتأكد من فئة السيارة ومواصفات المحورين." : bundle && ar ? "يضمّ الطقم إطارين أماميين 225/40R19 93W XL وإطارين خلفيين 255/35R19 96W XL من إنتاج 2026. يشمل السعر التركيب والترصيص في فرع دبي أو الشارقة. أرسل صورة ملصق السيارة إلى الفرع للتأكد من المقاسين وعرض الجنوط ومؤشرات الحمولة والسرعة." : wheel24 ? copy(wheel24.copy, wheel24.copyAr) : spec && ar ? spec.detailsAr : sizeGuide?.overview ?? (ar && isSilver1063Set ? "جنوط فضية مقاس 17×8.5 بوصة وتوزيع مسامير 6×139.7. الإزاحة 0 مم وفتحة المركز 110.1 مم. رمز التشطيب MS ورمز المخزون 1063. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT بتشطيب رمادي معدني داكن، مقاس 17×8.5 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme بتشطيب رمادي داكن وحافة سوداء، مقاس 17×9 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تأكّد من التوافق مع الفرع قبل الطلب." : ar && isMethod1056Set ? "جنوط مقاس 17×8.5، توزيع مسامير 5×127، إزاحة 0 مم وفتحة مركز 71.6 مم. رمز التشطيب MS، ورمز المتجر 1056. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isFF2131Set ? "جنوط مقاس 17×9 بوصة، توزيع مسامير 5×127، إزاحة −12 مم وفتحة مركز 71.6 مم. رمز التشطيب MR/MXL/S. تحقّق من الخلوص وتصنيف الحمولة ومقاس الإطار مع الفرع قبل الطلب." : ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
   ? arabicModelParagraph(product.description) || descriptiveSpecs || fitmentAdvice
   : englishModelCopy(product.description));
-const summary = sc6 && ar
+const summary = sc7 && ar
+  ? `إطار صيفي للأداء الرياضي من إنتاج ${year} مع حافة لحماية الجنط. راجع مقاسي الأمام والخلف قبل اختيار إطارين أو طقم من أربعة إطارات.`
+  : sc6 && ar
   ? `إطار صيفي من إنتاج ${year} بحافة بارزة لحماية الجنط. يناسب هذا الإصدار عرض جنط من 10 إلى 11.5 بوصة. راجع مقاس المحورين قبل طلب أربعة إطارات.`
   : rx && ar
   ? `إطار كونتيننتال كروس كونتاكت RX عالي الحمولة من إنتاج ${year} بعلامة LR الخاصة بلاند روفر. طابق رمزي HL و115W XL مع ملصق باب السيارة قبل الطلب.`
@@ -292,7 +301,7 @@ const summary = sc6 && ar
   wheel24.style + "-style design. The rim is priced individually; tyres are not included.",
   "تصميم بطابع " + wheel24.styleAr + ". السعر للجنط الواحد ولا يشمل الإطارات.",
 ) : spec && ar ? spec.summaryAr : ar && isSilver1063Set ? "طقم أربعة جنوط فضية برمز المخزون 1063، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitaniaPM2NutSet ? "طقم أربعة جنوط Titania 5643 PM2-NUT باللون الرمادي المعدني الداكن. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isTitania5643Set ? "طقم من أربعة جنوط Titania 5643 Xtreme باللون الرمادي مع حافة سوداء. متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isMethod1056Set ? "طقم من أربعة جنوط Method Race Wheels فضية، رمز المتجر 1056، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isFF2131Set ? "طقم من أربعة جنوط Titania FF2131 U4B بتشطيب ثنائي اللون، متوفر في دبي والشارقة. الإطارات غير مشمولة." : ar && isSevenSet ? "طقم من أربعة جنوط 7SEVEN 1742 باللون الأسود المطفي، متوفر في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar && isTitaniaSet ? "طقم من أربعة جنوط Titania TBA PM2 في دبي والشارقة. الإطارات غير مشمولة في سعر الطقم." : ar ? summaryAr : product.short_description;
-const pageTitle = sc6 && ar ? "كونتيننتال سبورت كونتاكت 6 مقاس 295/35ZR24 (110Y) XL FR" :
+const pageTitle = sport && ar ? `${sportNameAr} مقاس ${sportMark}` :
   rx && ar ? "كونتيننتال كروس كونتاكت RX HL 275/45R22 115W LR | الإمارات" : isUrus ? copy(product.seo_title,urusSet ? "طقم بيريللي PZ4 لأوروس 23 إنش | دبي والشارقة" :
   "بيريللي "+product.size_display+" لأوروس "+position+" | دبي والشارقة") : bundle && ar ? "طقم يوكوهاما AE51 مقاس 225/40R19 و255/35R19 | دبي والشارقة" : wheel24 ? copy(
   product.seo_title || (wheel24.style + "-Style 24” Wheel " + wheel24.model + " | Dubai & Sharjah"),
@@ -302,11 +311,11 @@ const pageTitle = sc6 && ar ? "كونتيننتال سبورت كونتاكت 6 
   [brandName, product.title, product.size_display, "| Khalid Amin Tyres"]
     .filter(Boolean)
     .join(" ");
-const suppliedDescription = sc6 ? [
-  copy(`Continental SportContact 6 295/35ZR24 (110Y) XL FR, ${year}.`,
-       `إطار كونتيننتال سبورت كونتاكت 6 مقاس 295/35ZR24 (110Y) XL FR، إنتاج ${year}.`),
+const suppliedDescription = sport ? [
+  copy(`${fullName}, ${year}.`, `إطار ${sportNameAr} مقاس ${sportMark}، إنتاج ${year}.`),
   hasPrice ? copy(`${priceLabel} per tyre.`, `${priceLabel} للإطار.`) : "",
-  copy("Check rim width and order in Sharjah or Dubai.", "تحقّق من عرض الجنط واطلب من الشارقة أو دبي."),
+  sc7 ? copy("Check fitment and order in Dubai or Sharjah.", "تحقّق من المقاس واطلب من دبي أو الشارقة.")
+      : copy("Check rim width and order in Sharjah or Dubai.", "تحقّق من عرض الجنط واطلب من الشارقة أو دبي."),
 ].filter(Boolean).join(" ") : rx ? [
   copy(`Continental CrossContact RX HL 275/45R22 115W XL LR, ${year}.`,
        `كونتيننتال كروس كونتاكت RX مقاس HL 275/45R22 115W XL بعلامة LR، إنتاج ${year}.`),
@@ -447,7 +456,14 @@ const wheelFaq = wheel24 && [
   {question:copy("How do I check whether this wheel fits?","كيف أتحقق من ملاءمة هذا الجنط؟"),
    answer:copy("Send the selected branch your vehicle model, year and trim. Check the exact bolt pattern, brake and fender clearance, and the required load rating before purchase.","أرسل موديل السيارة وسنتها وفئتها للفرع. تحقّق من نمط المسامير الدقيق، وخلوص المكابح والرفارف، وتصنيف الحمولة قبل الشراء.")},
 ];
-const relatedFaq = sc6 && ar ? [
+const relatedFaq = sc7 && ar ? [
+  {question:"كيف أتأكّد من إصدار سبورت كونتاكت 7 قبل التركيب؟",
+   answer:`ابحث عن المقاس ${sportMark} ورقم الصنف ${sc7.part} والباركود ${sc7.gtin13} على الملصق. اطلب من فرع دبي أو الشارقة صورة الملصق ورمز تاريخ الإنتاج لكل إطار.`},
+  {question:"ما معنى (111Y) وXL؟",
+   answer:"يعادل مؤشر الحمولة 111 حمولة قدرها 1,090 كغ لكل إطار في ظروف التصنيف. يشير القوسان إلى فئة السرعة (Y)، ويرمز XL إلى قدرة تحمّل إضافية. طابق الرمز الكامل مع دليل السيارة وراجع ضغط الإطارات المحدّد لكل محور."},
+  {question:"هل تعني علامة FR أن الإطار من نوع ران فلات؟",
+   answer:"تشير FR إلى بروز مطاطي يساعد على حماية حافة الجنط عند الاحتكاك الخفيف بالرصيف. إذا كانت سيارتك تتطلّب إطارات ران فلات، اطلب من الفرع التحقّق من ذلك قبل الشراء."},
+] : sc6 && ar ? [
   {question:"ما معنى القوسين في رمز (110Y)؟",
    answer:"يدل الرمز (Y) على فئة سرعة تتجاوز 300 كم/س في ظروف اختبار محددة. تختلف حدود السرعة والحمولة حسب الاستخدام. طابق الرمز كاملاً مع دليل السيارة والتزم بحدود السرعة المحلية."},
   {question:"هل يناسب هذا الإطار أي جنط مقاس 24 بوصة؟",
@@ -587,7 +603,7 @@ const breadcrumbSchema = {
           />
         </div>
 
-        {sc6 && <p class="mt-3 text-center text-sm text-slate-300">
+        {sport && <p class="mt-3 text-center text-sm text-slate-300">
           {copy("Continental catalogue image. Price is for the tyre only, excluding the rim.",
             "صورة من كتالوج كونتيننتال. السعر للإطار فقط ولا يشمل الجنط.")}
         </p>}

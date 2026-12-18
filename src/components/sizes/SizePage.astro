@@ -2,6 +2,8 @@
 import { cheapestFour } from "../../utils/storefront";
 import { setStockLabel, setContents, urus, axleMark, urusSingles } from "../../data/staggeredTyres";
 import { crossContactRx } from "../../utils/crossContactRx";
+import { sportContact6 } from "../../utils/sportContact6";
+import { sportContact7 } from "../../utils/sportContact7";
 import { suvTyre } from "../../utils/suvTyres";
 import TyreCompare from "../TyreCompare.astro";
 import SizeSpecs from "./SizeSpecs.astro";
@@ -43,19 +45,21 @@ const suvGuide=size==="295/40R22" && items.some(p=>suvTyre(p.slug)?.code==="MO1"
   items.some(p=>suvTyre(p.slug)?.brand==="vitour");
 const rx=items.find(p=>crossContactRx(p.slug, size, p.load, p.speed));
 const onlyRx=single && rx;
-const sc6=items.find(p=>size==="295/35R24" && p.slug==="continental-sportcontact-6-295-35zr24-110y-xl-fr-2026"
-  && p.marking==="295/35ZR24" && p.rating==="(110Y)" && p.xl && /\bFR\b/i.test(p.title));
-const onlySc6=single && sc6;
-const singleTitle=onlySc6?t("295/35R24 Tyre Prices in Dubai & Sharjah | (110Y) XL",
-  "أسعار إطارات 295/35R24 في دبي والشارقة | (110Y) XL"):onlyRx?t("275/45R22 Tyres in Dubai & Sharjah | HL 115W XL Prices",
+const sport=items.find(p=>p.model && p.marking.replace("ZR","R")===size && p.xl && /\bFR\b/i.test(p.title)
+  && (sportContact6(p.slug,p.marking,p.load,p.speed) || sportContact7(p.slug,p.marking,p.load,p.speed)));
+const onlySport=single ? sport : undefined;
+const sportModel=sport?.model?.replace("SportContact",t("SportContact","سبورت كونتاكت"));
+const sportMark=sport && [sport.marking,sport.rating,"XL FR"].join(" ");
+const singleTitle=onlySport?t(size+" Tyre Prices in Dubai & Sharjah | "+onlySport.rating+" XL",
+  "أسعار إطارات "+size+" في دبي والشارقة | "+onlySport.rating+" XL"):onlyRx?t("275/45R22 Tyres in Dubai & Sharjah | HL 115W XL Prices",
   "أسعار إطارات 275/45R22 في دبي والشارقة | HL 115W XL"):single?t(size+" "+brand(items[0])+" Tyres | Dubai & Sharjah", "إطارات "+brand(items[0])+" "+size+" في دبي والشارقة"):"";
 const title=urusGuide?t(size+" Tyres | Urus "+axleName+" & Pirelli Set in Dubai & Sharjah",
   "إطارات "+size+" للمحور "+axleName+" لأوروس في دبي والشارقة"):singleTitle || (suvGuide?t("295/40R22 SUV Tyres | MO1 & 112Y Prices in Dubai & Sharjah","أسعار إطارات 295/40R22 في دبي والشارقة | MO1 و112Y"):approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah"+(low?" from "+cash(low):""),"أسعار إطارات "+size+" في دبي والشارقة"+(low?" من "+cash(low):"")));
 const featured=items[0];
-const description=onlySc6 ? [
-  t("Continental SportContact 6 295/35ZR24 (110Y) XL FR.", "كونتيننتال سبورت كونتاكت 6 مقاس 295/35ZR24 (110Y) XL FR."),
-  onlySc6.each ? t(cash(onlySc6.each)+" per tyre.",cash(onlySc6.each)+" للإطار.") : "",
-  onlySc6.set ? t(cash(onlySc6.set)+" for four.",cash(onlySc6.set)+" للأربعة.") : "",
+const description=onlySport ? [
+  t(onlySport.title+".", "كونتيننتال "+sportModel+" مقاس "+sportMark+"."),
+  onlySport.each ? t(cash(onlySport.each)+" per tyre.",cash(onlySport.each)+" للإطار.") : "",
+  onlySport.set ? t(cash(onlySport.set)+" for four.",cash(onlySport.set)+" للأربعة.") : "",
   t("Check fitment and stock in Dubai and Sharjah.", "راجع المقاس والتوفر في دبي والشارقة."),
 ].filter(Boolean).join(" "):onlyRx ? [
   t("275/45R22 tyres in Dubai and Sharjah.", "إطارات 275/45R22 في دبي والشارقة."),
@@ -83,9 +87,9 @@ const withRatings=items.filter(p=>p.rating && p.load && p.speed && p.brandName);
 const first=withRatings[0];
 const other=withRatings.find(p=>p.rating!==first?.rating);
 const extra=featured ? tyreMarks(featured.title,featured.model).join(" ") : "";
-const compareTip=onlySc6?t(
-  "Check the front and rear sizes on your door placard. If only one axle takes 295/35R24, use the two-tyre price and check the other axle separately. The four-tyre price covers four identical tyres.",
-  "راجع مقاسي الأمام والخلف على ملصق باب السيارة. إذا كان مقاس 295/35R24 لمحور واحد فقط، راجع سعر الإطارين وتحقّق من مقاس المحور الآخر. سعر الطقم يشمل أربعة إطارات متطابقة."
+const compareTip=onlySport?t(
+  "Check the front and rear sizes on your door placard. If only one axle takes "+size+", use the two-tyre price and check the other axle separately. A set of four here contains four identical "+sportMark+" tyres.",
+  "راجع مقاسي الأمام والخلف على ملصق باب السيارة. إذا كان مقاس "+size+" لمحور واحد فقط، راجع سعر الإطارين وتحقّق من مقاس المحور الآخر. يشمل الطقم هنا أربعة إطارات متطابقة بمقاس "+sportMark+"."
 ):onlyRx?t(
   "Start with the door placard. For this high-load version, look for HL before 275/45R22 and 115W XL after it. Check both axles and the LR marking before choosing four tyres.",
   "ابدأ بملصق باب السيارة. لهذا الإصدار عالي الحمولة ابحث عن HL قبل المقاس 275/45R22 وعن 115W XL بعده. تأكّد من مقاس المحورين وعلامة LR قبل اختيار الطقم."
@@ -130,10 +134,10 @@ const byLocation = cities.map(city=>{
 });
 const faq=[
  ...(unitNote ? [[t("How much do "+size+" tyres cost?","كم سعر إطارات "+size+"؟"),unitNote]] : []),
- ...(sc6 ? [
-   [t("Why does a 295/35R24 search show 295/35ZR24?", "لماذا يظهر مقاس 295/35ZR24 عند البحث عن 295/35R24؟"),
-    t("Both markings describe the same nominal dimensions. ZR identifies a high-speed radial tyre. Check the full (110Y) XL rating on this SportContact 6 against the requirements for each axle in your vehicle handbook.",
-      "المقاسان لهما الأبعاد الاسمية نفسها. يشير رمز ZR إلى إطار شعاعي للسرعات العالية. طابق تصنيف (110Y) XL الكامل لهذا الإصدار من سبورت كونتاكت 6 مع متطلبات كل محور في دليل السيارة.")],
+ ...(sport ? [
+   [t("Why does a "+size+" search show "+sport.marking+"?", "لماذا يظهر مقاس "+sport.marking+" عند البحث عن "+size+"؟"),
+    t("Both markings describe the same nominal dimensions. ZR identifies a high-speed radial tyre. Check the full "+sport.rating+" XL rating on this "+sportModel+" against the requirements for each axle in your vehicle handbook.",
+      "المقاسان لهما الأبعاد الاسمية نفسها. يشير رمز ZR إلى إطار شعاعي للسرعات العالية. طابق تصنيف "+sport.rating+" XL الكامل لهذا الإصدار من "+sportModel+" مع متطلبات كل محور في دليل السيارة.")],
    [t("Does FR mean the tyre goes on the front right?", "هل تعني علامة FR أن الإطار مخصّص للعجلة الأمامية اليمنى؟"),
     t("No. Continental uses FR for a raised rib that helps protect the rim edge from light kerb contact. It does not specify a wheel position.",
       "لا. تستخدم كونتيننتال رمز FR للدلالة على بروز مطاطي يساعد على حماية حافة الجنط عند الاحتكاك الخفيف بالرصيف. لا يحدّد هذا الرمز موضع الإطار على السيارة.")],
@@ -243,12 +247,12 @@ const faq=[
                   <text x="110" y="185" fill="#505050" font-size="13" text-anchor="middle">{t("Size illustration","رسم توضيحي للمقاس")}</text>
                 </svg>
               </div>
-              {image && <img src={image} alt={p===sc6 && ar ? "إطار كونتيننتال سبورت كونتاكت 6 بمقاس 295/35ZR24 (110Y) XL FR" : p.title} width="480" height="320" loading={i<3?"eager":"lazy"} decoding="async" />}
+              {image && <img src={image} alt={p===sport && ar ? "إطار كونتيننتال "+sportModel+" بمقاس "+sportMark : p.title} width="480" height="320" loading={i<3?"eager":"lazy"} decoding="async" />}
             </div>
           </a>
           <div class="info">
             <h3><a href={product} data-view={product} data-action="product"><bdi>{p.model || p.title}</bdi></a></h3>
-            {!p.kit && <p class="mark"><bdi dir="ltr">{p===rx && "HL "}{p.marking} {p.rating} {p===sc6?"XL FR":p.xl?"XL":""} {p.runFlat?"Run Flat":""}</bdi></p>}
+            {!p.kit && <p class="mark"><bdi dir="ltr">{p===rx && "HL "}{p.marking} {p.rating} {p===sport?"XL FR":p.xl?"XL":""} {p.runFlat?"Run Flat":""}</bdi></p>}
             {flags.length>0 && <p class="full"><bdi dir="ltr">{flags.join(" · ")}</bdi></p>}
             <p class="care">{[warranty,p.origin && (ar?arabicProductValue(p.origin):p.origin)].filter(Boolean).join(" · ")}</p>
             {p.kit && <div class="axle-list">
@@ -310,10 +314,10 @@ const faq=[
           <a data-set-quote={city} data-action="product" data-city={city} href={href}>
             <bdi>{cash(total)}</bdi> · <bdi>{brand(item)} {item.model}</bdi> {ar?"←":"→"}
           </a>
-          <bdi dir="ltr">{item.kit?setContents(item.kit,ar):[item===sc6 ? item.marking : size,item.rating,item===sc6 ? "XL FR" : "",item.year].filter(Boolean).join(" · ")}</bdi>
+          <bdi dir="ltr">{item.kit?setContents(item.kit,ar):[item===sport ? item.marking : size,item.rating,item===sport ? "XL FR" : "",item.year].filter(Boolean).join(" · ")}</bdi>
         </p> : <p class="branch-total">{t("Ask this branch to confirm four tyres in "+size+" and the fitted price.",
           "اسأل الفرع عن توفر أربعة إطارات بمقاس "+size+" والسعر مع التركيب.")}</p>}
-        <a class="gold" data-action="whatsapp" data-city={city} href={ask(city,onlySc6 || undefined)} target="_blank" rel="noopener noreferrer">{t("WhatsApp ","واتساب ")}{cityName(city)} ↗</a>
+        <a class="gold" data-action="whatsapp" data-city={city} href={ask(city,onlySport)} target="_blank" rel="noopener noreferrer">{t("WhatsApp ","واتساب ")}{cityName(city)} ↗</a>
         <a class="inline-link" href={root+"/mobile-tyre-fitting-"+city+"/"}>{t("Mobile fitting","التركيب المتنقل")}</a>
       </div>)}
     </div>

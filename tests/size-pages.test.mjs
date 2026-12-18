@@ -7,7 +7,8 @@ import { normalizeTyreSize, sizeSearchUrl } from "../src/utils/tyreResultsRoute.
 import { branchDiscoverySizes } from "../src/utils/branchDiscoverySizes.mjs";
 
 test("One stable URL per reviewed dimension and locale",()=>{
-  assert.equal(new Set(reviewedSizes).size,128);
+  assert.equal(reviewedSizes.length,129);
+  assert.equal(new Set(reviewedSizes).size,reviewedSizes.length);
   for(const s of ["",...reviewedSizes]){
     assert.equal(normalizeTyreSize(s),s);
     assert.equal(getLocalizedRoutes(sizePath(true,s)).en,sizePath(false,s));
@@ -208,5 +209,37 @@ test("295/35ZR24 shares one route with 295/35R24 while keeping the full SportCon
   }
   assert.deepEqual(branchDiscoverySizes([group(4,2)],"sharjah"),[]);
   assert.deepEqual(branchDiscoverySizes([group(4,2)],"dubai"),[size]);
+  assert.equal(group(0,0).indexable,false);
+});
+
+test("SportContact 7 search keeps ZR and (111Y) on a single 285/40R23 route per language",()=>{
+  const size="285/40R23";
+  const listed=new Set(reviewedSizes);
+  for (const input of ["285/40ZR23","285/40 ZR 23","285/40R23","285 40 23","285/40/23","٢٨٥/٤٠/٢٣","۲۸۵/۴۰/۲۳"]) {
+    for (const ar of [false,true])
+      assert.equal(sizeSearchUrl(ar,input,listed),(ar?"/ar":"")+"/tyres/size/285-40r23/");
+  }
+  const match={slug:"continental-sportcontact-7-285-40zr23-111y-xl-fr-2026",brandSlug:"continental",
+    brandName:"Continental",model:"SportContact 7",title:"Continental SportContact 7 285/40ZR23 (111Y) XL FR",
+    xl:true,year:2026,price:2100,priceVisible:true,load:"111",speed:"(Y)"};
+  const group=(dubai,sharjah)=>sizeGroup(size,[match],new Map([[match.slug,{
+    size_display:"285/40ZR23", ...stock(row("dubai",dubai),row("sharjah",sharjah))
+  }]]));
+  const both=group(4,4);
+  assert.ok(both.indexable);
+  const [tyre]=both.items;
+  assert.deepEqual([tyre.marking,tyre.rating,tyre.xl,tyre.year],["285/40ZR23","(111Y)",true,2026]);
+  assert.deepEqual(serviceRating(tyre.load,tyre.speed),{kg:1090,kph:"300+"});
+  assert.deepEqual([tyre.each,tyre.pair,tyre.set],[2100,4200,8400]);
+  assert.deepEqual(tyre.stock,{dubai:"set",sharjah:"set"});
+  assert.match(sizePrices(both.items,false),/Four cost AED 8,400 in Dubai and Sharjah/);
+  assert.match(sizePrices(both.items,true),/8,400 درهم في دبي والشارقة/);
+  const otherSizes=reviewedSizes.filter(s=>s!==size).map(s=>({...both,size:s}));
+  assert.equal(group(2,2).items[0].set,null);
+  for (const city of ["dubai","sharjah"]) {
+    assert.ok(branchDiscoverySizes([...otherSizes,both],city).includes(size));
+  }
+  assert.deepEqual(branchDiscoverySizes([group(2,4)],"dubai"),[]);
+  assert.deepEqual(branchDiscoverySizes([group(2,4)],"sharjah"),[size]);
   assert.equal(group(0,0).indexable,false);
 });
