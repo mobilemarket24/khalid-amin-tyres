@@ -1,5 +1,6 @@
 ---
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
+import { mobileHeroSources } from "../data/homeHero";
 import { getSiteText } from "../lib/siteContent";
 import QuickQuote from "./QuickQuote.astro";
 import SetOffers from "./SetOffers.astro";
@@ -59,6 +60,9 @@ const cards = [
 {/* Dune photo by Mitesh Zaveri, Unsplash (uV6UgAL3rKo). */}
 <section class="dune-hero" data-home-dune>
   <picture>
+    {mobileHeroSources.map(({ media, src }) => (
+      <source media={media} type="image/avif" srcset={src} />
+    ))}
     <source media="(max-width: 540px)" srcset="/images/home-dune-720.webp" />
     <img class="dune-art" alt={locale.alt} width="1440" height="1800" fetchpriority="high"
       src="/images/home-dune-1440.webp"
