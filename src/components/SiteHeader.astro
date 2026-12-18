@@ -1,4 +1,5 @@
 ---
+import TyreMenu from "./local/TyreMenu.astro";
 import WheelMenuFeature from "./local/WheelMenuFeature.astro";
 import { rimNavigation } from "../lib/rimCollection";
 import { wheels24 } from "../data/wheels24";
@@ -27,9 +28,7 @@ const listedTyreBrands = new Set(productPaths.flatMap(({ props: { product } }) =
   product.product_type === "tyre" && product.brands?.slug ? [product.brands.slug] : []
 ));
 const rimMenu = rimNavigation(productPaths.map(({props})=>props.product), new Set(wheels24.map(w=>w.slug)));
-const tyreBrandLinks = tyreBrands
-  .filter((b) => listedTyreBrands.has(b.slug))
-  .map((b) => ({ label: b.name, href: `/tyres/${b.slug}/` }));
+const listedBrands = tyreBrands.filter((b) => listedTyreBrands.has(b.slug));
 
 const branchLinks = isAr
   ? [
@@ -52,14 +51,13 @@ interface NavGroup {
   href: string;
   children?: NavChild[];
   services?: boolean;
-  wide?: boolean;
   brandType?: "tyres" | "rims";
 }
 
 const navGroups: NavGroup[] = isAr
   ? [
       { labelKey: "header_ar_nav_home", fallbackLabel: "الرئيسية", href: "/ar/" },
-      { labelKey: "header_ar_nav_tyres", fallbackLabel: "الإطارات", href: "/ar/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
+      { labelKey: "header_ar_nav_tyres", fallbackLabel: "الإطارات", href: "/ar/#tyres", brandType: "tyres" },
       { labelKey: "header_ar_nav_rims", fallbackLabel: "الجنوط", href: "/ar/rims/", brandType: "rims" },
       { labelKey: "header_ar_nav_services", fallbackLabel: "الخدمات", href: "/ar/#services", services: true },
       { labelKey: "header_ar_nav_branches", fallbackLabel: "الفروع", href: "/ar/#branches", children: branchLinks },
@@ -67,14 +65,13 @@ const navGroups: NavGroup[] = isAr
     ]
   : [
       { labelKey: "header_nav_home", fallbackLabel: "Home", href: "/" },
-      { labelKey: "header_nav_tyres", fallbackLabel: "Tyres", href: "/#tyres", children: tyreBrandLinks, wide: true, brandType: "tyres" },
+      { labelKey: "header_nav_tyres", fallbackLabel: "Tyres", href: "/#tyres", brandType: "tyres" },
       { labelKey: "header_nav_rims", fallbackLabel: "Rims", href: "/rims/", brandType: "rims" },
       { labelKey: "header_nav_services", fallbackLabel: "Services", href: "/#services", services: true },
       { labelKey: "header_nav_branches", fallbackLabel: "Branches", href: "/#branches", children: branchLinks },
       { labelKey: "header_nav_contact", fallbackLabel: "Contact", href: "/#contact" },
     ];
 
-const tyreFinderLabel = isAr ? "ابحث بمقاس الإطار" : "Find tyres by size";
 const viewAllLabel = isAr ? "عرض الكل" : "View all";
 
 const text = isAr
@@ -104,7 +101,7 @@ const text = isAr
       <a href={homeUrl} class="flex items-center gap-3">
         <BrandLogo />
 
-        <div class="hidden md:block xl:hidden min-[1420px]:block">
+        <div class="hidden md:block xl:hidden min-[88.75rem]:block">
           <DynamicSiteText
             textKey={text.logoKey}
             fallback={text.logoFallback}
@@ -130,6 +127,11 @@ const text = isAr
                 {item.fallbackLabel} <span aria-hidden="true">▾</span>
               </button>
             ) :
+            item.brandType === "tyres" ? (
+              <TyreMenu ar={isAr} brands={listedBrands} mobile={false}>
+                <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
+              </TyreMenu>
+            ) :
             item.brandType === "rims" ? (
               <WheelMenuFeature ar={isAr} menu={rimMenu} mobile={false}>
                 <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
@@ -149,8 +151,7 @@ const text = isAr
                   class={`invisible absolute top-full z-50 ${isAr ? "right-0" : "left-0"} pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100`}
                 >
                   <div
-                    class={`max-h-[70vh] overflow-auto rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50 ${item.wide ? "grid w-[420px] grid-cols-2 gap-1" : "grid w-56 gap-1"}`}
-                    data-brand-list={item.brandType}
+                    class="max-h-[70vh] overflow-auto rounded-2xl border border-white/10 bg-[#0e0e14] p-3 shadow-2xl shadow-black/50 grid w-56 gap-1"
                   >
                     {item.children?.map((child) => (
                       <a
@@ -216,6 +217,11 @@ const text = isAr
                 {item.fallbackLabel} <span aria-hidden="true">▾</span>
               </button>
             ) :
+            item.brandType === "tyres" ? (
+              <TyreMenu ar={isAr} brands={listedBrands} mobile={true}>
+                <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
+              </TyreMenu>
+            ) :
             item.brandType === "rims" ? (
               <WheelMenuFeature ar={isAr} menu={rimMenu} mobile={true}>
                 <DynamicSiteText textKey={item.labelKey} fallback={item.fallbackLabel} as="span" />
@@ -231,12 +237,9 @@ const text = isAr
                 <div class="mobile-accordion-panel hidden px-3 pb-3">
                   <a href={localizePath(item.href, isAr)}
                     class="block rounded-xl px-3 py-3 text-sm font-black text-amber-300 hover:bg-white/10">
-                    {item.brandType ? tyreFinderLabel : viewAllLabel}
+                    {viewAllLabel}
                   </a>
-                  <div
-                    class="grid grid-cols-2 gap-1"
-                    data-brand-list={item.brandType}
-                  >
+                  <div class="grid grid-cols-2 gap-1">
                     {item.children?.map((child) => (
                       <a
                         href={localizePath(child.href, isAr)}

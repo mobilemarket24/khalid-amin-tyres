@@ -1,0 +1,333 @@
+---
+import type { BrandEntry } from "../../lib/brands";
+import { arabicBrandNames } from "../../data/brandArabic";
+import { orderTyreBrands } from "../../utils/tyreMenu";
+import logoRows from "../../data/tyreLogos.json";
+import logos from "../../assets/tyre-menu.webp";
+
+interface Props { ar: boolean; mobile: boolean; brands: BrandEntry[] }
+const { ar, mobile, brands } = Astro.props;
+const tr = (en: string, arabic: string) => ar ? arabic : en;
+const prefix = ar ? "/ar" : "";
+const device = mobile ? "mobile" : "desktop";
+const id = device + "TyreMenu";
+const { featured, other } = orderTyreBrands(brands, mobile);
+const groups = [
+  { title: tr("Featured brands", "ماركات مختارة"), items: featured },
+  { title: tr("More brands", "المزيد من الماركات"), items: other },
+];
+const count = featured.length + other.length;
+const prompt = tr(`Search ${count} brands`, `ابحث بين ${count} ماركة`);
+---
+<details class:list={["tyre-nav", {mobile}]} data-tyre-nav={device}>
+  <summary aria-controls={id}><slot /><span aria-hidden="true">▾</span></summary>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="flyout">
+    <section class="menu" id={id} aria-labelledby={id+"Title"}>
+      <div class="topline">
+        <p class="heading" id={id+"Title"}>
+          {tr("Shop by brand", "تسوّق حسب الماركة")}
+          <span class="quantity" aria-live="polite" aria-atomic="true">{count}</span>
+        </p>
+        <div class="find" hidden>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+          </svg>
+          <input type="search" dir="auto" autocomplete="off" maxlength="80" spellcheck="false" aria-label={prompt} placeholder={prompt}/>
+          <button type="button" data-tyre-clear aria-label={tr("Clear search","مسح البحث")} hidden>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke="currentColor" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg>
+          </button>
+        </div>
+        <button type="button" class="end" data-tyre-close aria-label={tr("Close menu","إغلاق القائمة")} hidden>
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke="currentColor" stroke-linecap="round"><path d="m5 5 14 14M5 19 19 5"/></svg>
+        </button>
+      </div>
+      <div class="scroll" tabindex="-1">
+        <div class="br-grid" data-brand-list="tyres">
+          {groups.map(({ title, items }) => items.length > 0 && <>
+            <p class="cap">{title}</p>
+            {items.map(({slug,name}) => {
+              const arabic = arabicBrandNames[slug] || name;
+              const row = logoRows.indexOf(slug);
+              return (
+                <a class="tile" href={prefix+"/tyres/"+slug+"/"} data-brand={slug} data-alias={ar ? name : arabic}>
+                  {row >= 0 && <img src={logos.src} alt="" loading="lazy" decoding="async" width="320" height="100"
+                    style={`object-position:50% ${row * 100 / Math.max(1, logoRows.length-1)}%`}/>}
+                  <bdi class="caption">{ar ? arabic : name}</bdi>
+                </a>
+              );
+            })}
+          </>)}
+        </div>
+        <div class="empty" role="status" hidden>
+          <strong>{tr("No matching brands","لم يتم العثور على ماركة مطابقة")}</strong>
+          <button type="button">{tr("Show all brands","عرض كل الماركات")}</button>
+        </div>
+      </div>
+      <div class="bar">
+        <a href={prefix+"/tyres/size/"}>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg>
+          <span>{tr("Find tyres by size","البحث حسب المقاس")}</span><i aria-hidden="true">{ar?"←":"→"}</i>
+        </a>
+        <button type="button" data-tyre-more hidden>
+          <span>{tr("More brands","المزيد")}</span><span hidden>{tr("Back to top","أعلى القائمة")}</span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+</details>
+<script>
+  import { normalizeBrand } from "../../utils/tyreMenu";
+
+  for (const nav of document.querySelectorAll<HTMLDetailsElement>("[data-tyre-nav]")) {
+    const mobile = nav.dataset.tyreNav === "mobile";
+    const trigger = nav.querySelector("summary")!;
+    const field = nav.querySelector("input")!;
+    const clear = nav.querySelector<HTMLButtonElement>("[data-tyre-clear]")!;
+    const close = nav.querySelector<HTMLButtonElement>("[data-tyre-close]")!;
+    const box = nav.querySelector<HTMLElement>(".scroll")!;
+    const grid = nav.querySelector<HTMLElement>(".br-grid")!;
+    const more = nav.querySelector<HTMLButtonElement>("[data-tyre-more]")!;
+    const [downLabel, upLabel] = more.querySelectorAll("span");
+    const empty = nav.querySelector<HTMLElement>(".empty")!;
+    const quantity = nav.querySelector<HTMLElement>(".quantity")!;
+    const cards = Array.from(grid.querySelectorAll("a"));
+    const names = cards.map(a => [a.textContent, a.dataset.alias, a.dataset.brand].map(s => normalizeBrand(s || "")));
+    const desktop = matchMedia("(min-width: 1280px)");
+    const rtl = document.documentElement.dir === "rtl";
+    let hover = false;
+    let matches = cards;
+    let bottomPadding = 0;
+    close.hidden = field.parentElement!.hidden = false;
+
+    function arrows() {
+      const limit = box.scrollHeight - box.clientHeight;
+      const up = box.scrollTop >= limit - 5;
+      more.hidden = limit <= bottomPadding;
+      more.classList.toggle("up", up);
+      downLabel.hidden = up;
+      upLabel.hidden = !up;
+    }
+    // Stop at a complete row when possible without losing a row for a few pixels.
+    function fitRows() {
+      if (!nav.open) return;
+      box.style.maxHeight = "";
+      grid.style.removeProperty("--tileHeight");
+      const available = box.clientHeight;
+      bottomPadding = parseFloat(getComputedStyle(box).paddingBottom);
+      if (matches.length && box.scrollHeight > available) {
+        const pad = innerWidth <= 750 ? 6 : 9;
+        const top = box.getBoundingClientRect().top - box.scrollTop;
+        let last = 0, rows = 0;
+        for (const card of matches) {
+          const bounds = card.getBoundingClientRect();
+          const end = bounds.bottom - top;
+          if (Math.abs(end - last) < 2) continue; // A hovered tile can rise by 1px.
+          rows++;
+          if (end + pad > available) {
+            const diff = Math.ceil((end + pad - available) / rows);
+            if (diff <= pad) {
+              grid.style.setProperty("--tileHeight", (bounds.height - diff) + "px");
+              last = card.getBoundingClientRect().bottom - top;
+            }
+            break;
+          }
+          last = end;
+        }
+        if (last > 0) box.style.maxHeight = Math.floor(last + pad) + "px";
+      }
+      arrows();
+    }
+    function filter() {
+      const needle = normalizeBrand(field.value);
+      matches = cards.filter((a, i) => {
+        a.hidden = !!needle && !names[i].some(s => s.includes(needle));
+        return !a.hidden;
+      });
+      grid.classList.toggle("filtering", !!needle);
+      quantity.textContent = String(matches.length);
+      empty.hidden = matches.length > 0;
+      clear.hidden = !field.value;
+      box.scrollTop = 0;
+      fitRows();
+    }
+    function reset() {
+      field.value = "";
+      filter();
+      field.focus({preventScroll:true});
+    }
+    function dismiss() {
+      nav.open = false;
+      trigger.focus({preventScroll:true});
+    }
+    field.addEventListener("input", filter);
+    clear.addEventListener("click", reset);
+    empty.querySelector("button")!.addEventListener("click", reset);
+    close.addEventListener("click", dismiss);
+    box.addEventListener("scroll", arrows, {passive:true});
+    more.addEventListener("click", () => box.scrollTo({
+      top: more.classList.contains("up") ? 0 : box.scrollTop + box.clientHeight * .8,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    }));
+    nav.addEventListener("toggle", () => {
+      if (!nav.open) { hover = false; return; }
+      document.querySelectorAll("header [data-rim-nav][open],header [data-header-whatsapp][open]")
+        .forEach(el => el.removeAttribute("open"));
+      field.value = "";
+      filter();
+      if (mobile && trigger.matches(":focus-visible")) field.focus({preventScroll:true});
+    });
+    if (!mobile) {
+      trigger.addEventListener("pointerenter", e => {
+        if (e.pointerType === "mouse" && !nav.open && !document.querySelector("#kat-services:not([hidden])")) {
+          hover = true;
+          nav.open = true;
+        }
+      });
+      trigger.addEventListener("click", e => {
+        if (hover && nav.open) { e.preventDefault(); hover = false; }
+      });
+      nav.addEventListener("pointerleave", e => {
+        if (e.pointerType === "mouse" && !nav.querySelector(":focus-visible") && document.activeElement !== field) nav.open = false;
+      });
+      nav.parentElement?.addEventListener("pointerover", e => {
+        if (e.pointerType === "mouse" && e.target instanceof Element && !nav.contains(e.target) &&
+          e.target.closest("a,button,summary")) nav.open = false;
+      });
+    }
+    nav.addEventListener("focusout", e => {
+      if (e.relatedTarget instanceof Node && !nav.contains(e.relatedTarget)) nav.open = false;
+    });
+    document.addEventListener("click", e => {
+      if (!nav.open || !(e.target instanceof Element)) return;
+      if (!nav.contains(e.target) || e.target.closest("a,.shade")) nav.open = false;
+    });
+    document.addEventListener("keydown", e => {
+      if (e.target === trigger && e.key === "ArrowDown") {
+        e.preventDefault();
+        nav.open = true;
+        field.focus({preventScroll:true});
+        return;
+      }
+      if (!nav.open || e.isComposing) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (field.value) reset(); else dismiss();
+      } else if (e.target === field && (e.key === "Enter" || e.key === "ArrowDown")) {
+        e.preventDefault();
+        matches[0]?.focus();
+      } else if (e.target instanceof HTMLAnchorElement && grid.contains(e.target) && e.key.startsWith("Arrow")) {
+        const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+        const delta = {ArrowDown:cols, ArrowUp:-cols, ArrowLeft:rtl?1:-1, ArrowRight:rtl?-1:1}[e.key];
+        if (!delta) return;
+        e.preventDefault();
+        const target = matches.indexOf(e.target) + delta;
+        if (target < 0) field.focus(); else matches[target]?.focus();
+      }
+    });
+    desktop.addEventListener("change", () => { nav.open = false; });
+    window.addEventListener("resize", fitRows);
+    document.fonts.ready.then(fitRows);
+  }
+</script>
+
+<style>
+  .tyre-nav {font-size:14px;line-height:1.45;text-align:start;white-space:normal;letter-spacing:normal}
+  .tyre-nav [hidden],.filtering .cap {display:none!important}
+  summary {display:flex;align-items:center;gap:4px;line-height:20px;font-weight:900;color:#e2e8f0;padding:12px 10px;border-radius:12px;list-style:none;cursor:pointer}
+  summary::-webkit-details-marker {display:none}
+  summary>span {font-size:10px;opacity:.75}
+  .tyre-nav[open] summary>span {transform:rotate(180deg)}
+  .tyre-nav[open] summary,summary:hover {background:#fdc33012;color:#ffcb33}
+  .shade {position:absolute;z-index:53;top:100%;inset-inline:0;height:100vh;background:#0304087a;pointer-events:none}
+  .flyout {position:absolute;top:calc(100% - 18px);padding-top:18px;left:50%;transform:translateX(-50%);z-index:54;width:min(868px,calc(100vw - 42px))}
+  .mobile {border-radius:16px;background:#ffffff0d}
+  .mobile summary {justify-content:space-between;color:white;padding:16px}
+  .mobile summary>span {font-size:12px}
+  .mobile[open] summary {position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+  .mobile .flyout {top:100%;padding-top:0}
+  .mobile .shade {pointer-events:auto}
+  :global(#siteMobileMenu:has([data-tyre-nav][open])) {padding:0;border:0;overflow:visible}
+  :global(#siteMobileMenu:has([data-tyre-nav][open]) > nav > :not([data-tyre-nav])) {display:none}
+  :global(body:has([data-tyre-nav="mobile"][open])) {overflow:hidden}
+  .menu {max-height:calc(100vh - 105px);max-height:calc(100dvh - 105px);display:flex;flex-direction:column;isolation:isolate;border:1px solid #383a41;background:#111218;color:#fafafa;box-shadow:0 28px 65px #0009,0 6px 12px #0003;border-radius:0 0 20px 20px;border-top:3px solid #ffca36;font-size:14px;line-height:1.4;overflow:hidden}
+  .menu input::-webkit-search-cancel-button {display:none}
+  .menu .cap {grid-column:1/-1}
+  .menu .tile img {display:block;object-fit:cover;width:80%;height:auto;aspect-ratio:3.2;max-width:126px;flex:none}
+  .menu .tile:not(:has(img)) .caption {font-size:14px;font-weight:700}
+  .menu .filtering {padding-block:10px}
+  .menu button,.menu a{cursor:pointer}
+  .menu :is(a,button):focus-visible{outline:2px solid #ffca36;outline-offset:2px}
+  .menu .topline{padding:18px 22px 10px;display:flex;align-items:center;gap:14px}
+  .menu .heading{flex:auto;display:flex;align-items:center;gap:12px;line-height:1.22;font-size:23px;font-weight:780;letter-spacing:-.7px}
+  .menu .quantity{font-size:13px;font-weight:650;line-height:1;color:#ffce4d;letter-spacing:0;border-inline-start:1px solid #4a4952;padding-inline-start:11px}
+  .menu .find{display:flex;align-items:center;background:#20212a;color:#c1c3ce;border:1px solid #3c3e49;border-radius:9px;min-height:40px;padding-inline:12px 9px;width:232px;gap:9px}
+  .menu .find:focus-within{border-color:#ffca36;background:#191a1f}
+  .menu input{background:transparent;outline:0;min-width:0;width:10%;flex:1;font-size:13px;font-weight:480;color:white;padding:7px 0;line-height:22px;border:none;}
+  .menu input::placeholder{color:#a7aab5}
+  .menu [data-tyre-clear]{display:grid;place-items:center;width:30px;height:32px}
+  .menu .end{color:#d2d3dc;border-radius:9px;display:grid;place-items:center;width:38px;height:38px;background:#ffffff0b}
+  .menu .end:hover,.menu [data-tyre-clear]:hover{background:#ffffff1a;color:white}
+  .menu .scroll{padding:2px 20px 18px 22px;overscroll-behavior:contain;overflow-y:auto;scrollbar-color:#71737e transparent;scrollbar-width:thin;min-height:0}
+  .menu .scroll::-webkit-scrollbar{width:7px}
+  .menu .scroll::-webkit-scrollbar-thumb{background:#60616a;border-radius:4px}
+  .menu .cap{display:flex;align-items:center;gap:9px;color:#d2d3dd;font-size:11px;font-weight:730;text-transform:uppercase;letter-spacing:1.45px;margin:6px 0 1px}
+  .menu .cap:before{content:"";height:12px;width:4px;background:#ffca36;transform:skew(-14deg)}
+  .menu .cap:not(:first-child){margin-top:14px}
+  .menu .br-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .menu .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:var(--tileHeight,83px);gap:5px;border:2px solid #fff;border-radius:10px;background:#fff;color:#50535d;transition:box-shadow .16s ease,background .16s,border-color .16s,transform .16s;overflow:hidden}
+  .menu .tile:hover,.menu .tile:focus-visible{box-shadow:0 0 0 1px #ffca36,0 5px 16px #0004;border-color:#ffca36;color:#15161c;transform:translateY(-1px)}
+  .menu .tile:after{content:"";position:absolute;inset-inline-end:0;top:0;width:0;height:0;transition:border-width .17s;border-style:solid;border-color:#ffca36 #ffca36 transparent transparent;border-width:0}
+  .menu .tile:hover:after,.menu .tile:focus-visible:after{border-width:8px}
+  :global([dir=rtl]) .menu .tile:after{transform:scaleX(-1)}
+  .menu .caption{font-size:11.5px;font-weight:550;line-height:1.45}
+  .menu .bar{display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:4px 22px;min-height:52px;gap:10px;color:#e3e3eb;background:#191a21;border-top:1px solid #34353d}
+  .menu .bar a,.menu .bar button{display:inline-flex;align-items:center;gap:8px;min-height:38px;font-weight:650;}
+  .menu .bar a{color:#ffcb3b}
+  .menu .bar i{font-style:normal;font-size:18px}
+  .menu .bar button:hover{color:#ffcb3b}
+  .menu .empty{padding:40px 10px 32px;text-align:center;color:#ddd}
+  .menu .empty button{display:block;margin:10px auto;color:#ffca36;text-decoration:underline}
+  .menu [data-tyre-more].up svg{transform:rotate(180deg)}
+  .menu .bar a:hover{text-decoration:underline;text-underline-offset:4px}
+  .menu .cap:after{content:"";height:1px;flex:auto;background:#303139}
+  :global([dir=rtl]) .menu .heading,:global([dir=rtl]) .menu .cap{letter-spacing:0}
+  :global([dir=rtl]) .menu .cap{font-size:14px}
+  :global([dir=rtl]) .menu .caption{font-size:13px}
+  @media (min-width:751px) {
+    .mobile .br-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media(max-width:750px){
+    .mobile .flyout {width:100%}
+    .menu {max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);border-width:2px 0 0;border-radius:0 0 14px 14px}
+    .menu .tile img {max-width:96px;width:82%}
+    .menu .topline{display:grid;grid-template-columns:1fr 36px;gap:9px;padding:10px 14px 8px}
+    .menu .heading{font-size:20px;letter-spacing:-.4px;gap:9px}
+    .menu .end{grid-area:1/2;width:36px;height:36px}
+    .menu .find{grid-row:2;grid-column:1/-1;width:100%;min-height:40px}
+    .menu input{font-size:16px}
+    .menu input::placeholder{font-size:14px}
+    .menu .scroll{padding:2px 12px 14px}
+    .menu .br-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .menu .tile{height:var(--tileHeight,70px);border-radius:8px;gap:4px}
+    .menu .caption{font-size:10.7px}
+    .menu .cap{margin-block:4px 3px;font-size:10px}
+    .menu .cap:not(:first-child){margin-top:11px}
+    .menu .bar{padding:3px 13px;min-height:47px;font-size:12px}
+    .menu .bar a,.menu .bar button{gap:5px}
+  }
+  @media(max-width:355px){.menu .tile{height:var(--tileHeight,64px)}.menu .caption{font-size:10px}.menu .bar{font-size:11px}}
+  @media(prefers-reduced-motion: reduce){.menu *{transition:none!important}}
+  @media (max-height:440px) {
+    .menu .topline {display:flex;padding:6px 12px;gap:8px}
+    .menu .heading {font-size:16px}
+    .menu .find {flex:1;width:auto;min-width:0;min-height:36px}
+    .menu .bar {min-height:42px}
+    .menu .cap {margin-block:0}
+    .menu .tile {height:var(--tileHeight,63px)}
+    .menu .tile:is(:hover,:focus-visible) {transform:none}
+    .menu .tile img {max-width:95px}
+    .menu .empty {padding:6px}
+  }
+</style>
