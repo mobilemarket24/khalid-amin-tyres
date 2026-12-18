@@ -26,7 +26,7 @@ export const reviewedSizes = [
   "345/30R20", "245/35R21", "265/35R21", "265/40R21", "275/35R21", "275/45R21",
   "275/50R21", "295/35R21", "295/40R21", "325/30R21", "345/25R21", "265/35R22",
   "275/35R22", "275/45R22", "285/35R22", "285/45R22", "295/40R22", "315/30R22", "315/35R22",
-  "285/40R23", "325/35R23", "295/35R24",
+  "275/35R23", "285/35R23", "285/40R23", "315/30R23", "325/30R23", "325/35R23", "295/35R24",
 ];
 
 export function sizePath(ar: boolean, size = "") {
@@ -67,3 +67,21 @@ export function sizeGroup(size: string, matches: TyreMatch[], bySlug: Map<string
     low:priced[0]?.each, high:priced.at(-1)?.each, rim:Number(size.split("R")[1])};
 }
 export type SizeGroup = ReturnType<typeof sizeGroup>;
+
+// A staggered kit is a single catalogue unit. Keep it separate from pairs
+// even if four individual tyres happen to cost the same as the kit.
+export function branchSizeQuotes(items: SizeGroup["items"], city: "dubai" | "sharjah", mode: "axle" | "all") {
+  const quotes: {item: SizeGroup["items"][number]; qty: 1 | 2 | 4; total: number}[] = [];
+  for (const item of items) {
+    if (item.kit) {
+      if (mode==="axle" && item.stock[city]==="set" && item.kit.total) {
+        quotes.unshift({item,qty:1,total:item.kit.total});
+      }
+    } else if (mode==="axle") {
+      if (item.pairStock[city] && item.pair) quotes.push({item,qty:2,total:item.pair});
+    } else if (item.stock[city]==="set" && item.set) {
+      quotes.push({item,qty:4,total:item.set});
+    }
+  }
+  return quotes;
+}

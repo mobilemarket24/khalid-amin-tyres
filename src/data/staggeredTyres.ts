@@ -27,8 +27,16 @@ export function axleMark(a: AxleSet["axles"][number]) {
                            : a.size + " " + a.load + a.speed + " XL";
 }
 
+// Sold individually, with a pair preselected for the matching axle.
+const axleSingles2026 = [
+  "pirelli-p-zero-pz4-hl275-35r23-108y-xl-bmw-star-2026",
+  "pirelli-p-zero-pz4-hl315-30r23-111y-xl-bmw-star-2026",
+  "pirelli-p-zero-pz4-285-35zr23-107y-xl-l-2026",
+  "pirelli-p-zero-pz4-325-30zr23-109y-xl-l-2026",
+];
+
 export function suggestedUnits(slug?: string) {
-  return axleSet(slug) ? "1" : slug && urusSingles.includes(slug) ? "2" : undefined;
+  return axleSet(slug) ? "1" : slug && (urusSingles.includes(slug) || axleSingles2026.includes(slug)) ? "2" : undefined;
 }
 
 export function axleSet(slug?: string) {

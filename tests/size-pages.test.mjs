@@ -7,7 +7,7 @@ import { normalizeTyreSize, sizeSearchUrl } from "../src/utils/tyreResultsRoute.
 import { branchDiscoverySizes } from "../src/utils/branchDiscoverySizes.mjs";
 
 test("One stable URL per reviewed dimension and locale",()=>{
-  assert.equal(reviewedSizes.length,130);
+  assert.equal(reviewedSizes.length,134);
   assert.equal(new Set(reviewedSizes).size,reviewedSizes.length);
   for(const s of ["",...reviewedSizes]){
     assert.equal(normalizeTyreSize(s),s);
@@ -281,4 +281,66 @@ test("EcoContact 6 Q MO sizes keep standard load, separate prices and branch sto
   }
   catalogue.set(slim.slug,availability("285/40R23",2,2));
   assert.deepEqual(comparison().items.map(p=>p.set),[8400,null]);
+});
+
+import { branchSizeQuotes } from "../src/utils/sizePages.ts";
+import { urus, urusSingles } from "../src/data/staggeredTyres.ts";
+
+test("HL and ZR 23-inch offers have normalized routes and retain their own marks, prices and ratings",()=>{
+  const listed=new Set(reviewedSizes);
+  const guides=[];
+  for (const [marking,rating,price,kg,digits] of [
+    ["HL275/35R23","108Y",2675,1000,"٢٧٥/٣٥/٢٣"],
+    ["HL315/30R23","111Y",2990,1090,"٣١٥/٣٠/٢٣"],
+    ["285/35ZR23","(107Y)",3300,975,"٢٨٥/٣٥/٢٣"],
+    ["325/30ZR23","(109Y)",3800,1030,"٣٢٥/٣٠/٢٣"],
+  ]) {
+    const size=marking.replace("HL","").replace("ZR","R");
+    for (const ar of [false,true]) for(const q of [size,marking,marking.replace("HL","HL "),digits]) {
+      assert.equal(sizeSearchUrl(ar,q,listed),sizePath(ar,size));
+    }
+    const load=rating.match(/\d+/)[0],speed=rating.includes("(")?"(Y)":"Y";
+    assert.equal(serviceRating(load,speed).kg,kg);
+    const tyre={slug:marking,price,year:2026,brandSlug:"pirelli",brandName:"Pirelli",model:"P ZERO PZ4",
+      load,speed,xl:true,priceVisible:true,title:"Pirelli P ZERO PZ4 "+marking+" "+rating};
+    const available=qty=>sizeGroup(size,[tyre],new Map([[marking,{size_display:marking,...stock(row("dubai",qty),row("sharjah",4))}]]));
+    const both=available(4);
+    guides.push(both);
+    const [p]=both.items;
+    assert.deepEqual([p.marking,p.rating,p.each,p.pair,p.set,p.year],[marking,rating,price,price*2,price*4,2026]);
+    assert.deepEqual(branchSizeQuotes(both.items,"dubai","axle").map(o=>[o.qty,o.total]),[[2,price*2]]);
+    assert.deepEqual(branchSizeQuotes(available(1).items,"dubai","axle"),[]);
+  }
+  const groups=reviewedSizes.map(size=>guides.find(g=>g.size===size) || {...guides[0],size});
+  for(const city of ["dubai","sharjah"]) {
+    const visible=branchDiscoverySizes(groups,city);
+    for(const size of ["295/40R22",...guides.map(g=>g.size)]) assert.ok(visible.includes(size));
+  }
+});
+
+test("2026 axle pairs, 2025 singles and the 2025 Urus kit stay distinct for each branch",()=>{
+  for(const [i,{size,load,speed}] of urus.axles.entries()){
+    const axle={brandName:"Pirelli",brandSlug:"pirelli",model:"P ZERO PZ4 (L)",title:"P ZERO PZ4 (L)",priceVisible:true,load,speed};
+    const old={...axle,slug:urusSingles[i],price:i?3500:3100,year:2025};
+    const sale={...axle,slug:"new",price:i?3800:3300,year:2026};
+    const kit={...axle,slug:urus.slug,price:null,year:2025,kit:{...urus,total:13200},stock:{dubai:"set",sharjah:null}};
+    const inventory=new Map([[old.slug,stock(row("dubai",4),row("sharjah",1))],
+      [sale.slug,stock(row("dubai",4),row("sharjah",2))],[kit.slug,{}]]);
+    const group=sizeGroup(size,[old,sale,kit],inventory);
+    const quotes=city=>branchSizeQuotes(group.items,city,"axle").map(({item,qty,total})=>[item.year,item.slug,qty,total]);
+    assert.deepEqual(quotes("dubai"),[[2025,urus.slug,1,13200],[2025,old.slug,2,old.price*2],[2026,"new",2,sale.price*2]]);
+    assert.deepEqual(quotes("sharjah"),[[2026,"new",2,sale.price*2]]);
+  }
+});
+
+test("295/40R22 compares both years of MO1 at the same price and all available sets separately",()=>{
+  const tyres=[["vitour",650,2026],["continental",1600,2026],["goodyear",1675,2026],["scorpion-25",1875,2025],["scorpion-26",1875,2026]]
+    .map(([slug,price,year])=>({slug,price,year,priceVisible:true}));
+  const data=new Map(tyres.map(({slug})=>[slug,stock(row("dubai",4),row("sharjah",slug==="scorpion-25"?2:4))]));
+  const group=sizeGroup("295/40R22",tyres,data);
+  const all=branchSizeQuotes(group.items,"dubai","all");
+  assert.deepEqual(all.map(o=>o.total),[2600,6400,6700,7500,7500]);
+  assert.deepEqual(all.slice(-2).map(o=>o.item.year),[2026,2025]);
+  assert.ok(all.every(o=>o.qty===4));
+  assert.equal(branchSizeQuotes(group.items,"sharjah","all").length,4);
 });

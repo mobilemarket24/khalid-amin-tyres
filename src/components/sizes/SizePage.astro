@@ -11,7 +11,8 @@ import SizeSpecs from "./SizeSpecs.astro";
 import { sizePrices, tyreMarks } from "../../utils/sizeSpecs";
 import Frame from "./Frame.astro";
 import { checkSet, cities, setLocation, stockLabel } from "../../utils/tyreStock";
-import { sizePath, type SizeGroup } from "../../utils/sizePages";
+import { premiumTyre } from "../../utils/premiumTyres2026";
+import { branchSizeQuotes, sizePath, type SizeGroup } from "../../utils/sizePages";
 import { business, type BranchKey } from "../../data/business";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
 import { arabicProductValue, arabicWarranty } from "../../utils/productArabic";
@@ -24,13 +25,26 @@ const root=ar?"/ar":"";
 const t=(en:string,arabic:string)=>ar?arabic:en;
 const cityName=(city:BranchKey)=>city==="sharjah"?t("Sharjah","الشارقة"):t("Dubai","دبي");
 const detail=(slug:string)=>root+"/products/"+encodeURIComponent(slug)+"/";
-const links=items.map(p=>({name:p.title,url:detail(p.slug),image:p.image}));
+type Listing=typeof items[number];
+const premium=(p:Listing)=>p.year===2026 && p.xl ? premiumTyre(p.slug,p.marking,p.load,p.speed) : undefined;
+const bmw=items.find(p=>premium(p)?.mark==="(*)");
+const urus26=items.find(p=>premium(p)?.mark==="(L)");
+const continentalFr=items.find(p=>premium(p)?.mark==="FR");
+const scorpion26=items.find(p=>premium(p)?.mark==="MO1");
+const scorpion25=items.find(p=>suvTyre(p.slug)?.brand==="pirelli" && p.year===2025);
+const yearlyScorpion=scorpion25 && scorpion26;
+const withYear=(p:Listing)=>p.year && (urus26 || yearlyScorpion || bmw) && !p.title.includes(String(p.year))
+  ? p.title+" · "+p.year : p.title;
+const links=items.map(p=>({name:withYear(p),url:detail(p.slug),image:p.image}));
 const single=items.length===1;
 const orders=import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true";
 const sets=items.filter(p=>p.set!==null);
 const comparable=items.filter(p=>!p.kit);
 const bundle=items.find(p=>p.kit);
-const urusGuide=bundle?.slug===urus.slug;
+const urusGuide=bundle?.slug===urus.slug || !!urus26;
+const axleGuide=urusGuide || !!bmw;
+const axleItem=urus26 ?? bmw;
+const opposite=axleItem && premium(axleItem)?.other;
 const front=size===urus.axles[0].size;
 const axleName=front?t("Front","الأمامي"):t("Rear","الخلفي");
 const otherSize=urus.axles[front?1:0].size;
@@ -41,8 +55,8 @@ const brand=(p:typeof items[number])=>(ar && arabicBrandNames[p.brandSlug||""]) 
 const names=[...new Set(items.map(brand).filter(Boolean))].slice(0,3).join(t(", ","، "));
 const [width,ratio]=size.split(/[R/]/).map(Number);
 const prices=low && high && high!==low?t(cash(low)+" to "+cash(high), "من "+cash(low)+" إلى "+cash(high)):low?cash(low):"";
-const suvGuide=size==="295/40R22" && items.some(p=>suvTyre(p.slug)?.code==="MO1") &&
-  items.some(p=>suvTyre(p.slug)?.brand==="vitour");
+const suvGuide=size==="295/40R22" && !!(scorpion26 || items.some(p=>suvTyre(p.slug)?.code==="MO1")) &&
+  !!(continentalFr || items.some(p=>suvTyre(p.slug)?.brand==="vitour"));
 const rx=items.find(p=>crossContactRx(p.slug, size, p.load, p.speed));
 const onlyRx=single && rx;
 const sport=items.find(p=>p.model && p.marking.replace("ZR","R")===size && p.xl && /\bFR\b/i.test(p.title)
@@ -55,16 +69,38 @@ const eco=items.find(p=>p.marking===size && !p.xl && /\bMO\b/i.test(p.title) &&
 const onlyEco=single ? eco : undefined;
 const compareContinental=!!(sport && eco && size==="285/40R23");
 const ecoMark=eco && [size,eco.rating,"MO ContiSilent FR"].join(" ");
-const unitNote=compareContinental ? items.map(p=>sizePrices([p],ar)).filter(Boolean).join(" ") : sizePrices(items,ar);
+const codeSuffix=(p:Listing)=>{
+  const mark=premium(p)?.mark || suvTyre(p.slug)?.code || (urusSingles.includes(p.slug) ? "(L)" : "");
+  if(mark) return [p.xl?"XL":"",mark].filter(Boolean).join(" ");
+  return p===eco?"MO ContiSilent FR":p===sport?"XL FR":p.xl?"XL":"";
+};
+const unitNote=axleGuide ? comparable.filter(p=>p.each).map(p=>[
+  [p.year,p.marking,p.rating].filter(Boolean).join(" · "),
+  t(cash(p.each!)+" per tyre",cash(p.each!)+" للإطار"),
+  p.pair ? t(cash(p.pair)+" for two",cash(p.pair)+" للإطارين") : ""
+].filter(Boolean).join(" — ")+".").join(" ") : compareContinental ? items.map(p=>sizePrices([p],ar)).filter(Boolean).join(" ") : sizePrices(items,ar);
 const singleTitle=onlyEco?t(size+" Tyres in Dubai & Sharjah | "+onlyEco.rating+" MO Prices",
   "أسعار إطارات "+size+" في دبي والشارقة | "+onlyEco.rating+" MO"):onlySport?t(size+" Tyre Prices in Dubai & Sharjah | "+onlySport.rating+" XL",
   "أسعار إطارات "+size+" في دبي والشارقة | "+onlySport.rating+" XL"):onlyRx?t("275/45R22 Tyres in Dubai & Sharjah | HL 115W XL Prices",
   "أسعار إطارات 275/45R22 في دبي والشارقة | HL 115W XL"):single?t(size+" "+brand(items[0])+" Tyres | Dubai & Sharjah", "إطارات "+brand(items[0])+" "+size+" في دبي والشارقة"):"";
-const title=compareContinental?t("285/40R23 Tyres in Dubai & Sharjah | 107Y MO vs (111Y) XL",
-  "إطارات 285/40R23 في دبي والشارقة | 107Y MO و(111Y) XL"):urusGuide?t(size+" Tyres | Urus "+axleName+" & Pirelli Set in Dubai & Sharjah",
+const title=bmw?t(bmw.marking+" Tyres in Dubai & Sharjah | "+bmw.rating+" XL BMW (*)",
+  "إطارات "+bmw.marking+" في دبي والشارقة | "+bmw.rating+" XL BMW (*)"):compareContinental?t("285/40R23 Tyres in Dubai & Sharjah | 107Y MO vs (111Y) XL",
+  "إطارات 285/40R23 في دبي والشارقة | 107Y MO و(111Y) XL"):urusGuide?t(size+" Tyres | Urus "+axleName+" Prices in Dubai & Sharjah",
   "إطارات "+size+" للمحور "+axleName+" لأوروس في دبي والشارقة"):singleTitle || (suvGuide?t("295/40R22 SUV Tyres | MO1 & 112Y Prices in Dubai & Sharjah","أسعار إطارات 295/40R22 في دبي والشارقة | MO1 و112Y"):approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah"+(low?" from "+cash(low):""),"أسعار إطارات "+size+" في دبي والشارقة"+(low?" من "+cash(low):"")));
 const featured=items[0];
-const description=compareContinental ? [
+const description=bmw ? [
+  t("Pirelli P ZERO PZ4 ","بيريللي بي زيرو PZ4 ")+bmw.marking+" "+bmw.rating+" XL (*) · "+bmw.year+".",
+  bmw.each ? t(cash(bmw.each)+" per tyre.",cash(bmw.each)+" للإطار.") : "",
+  bmw.pair ? t(cash(bmw.pair)+" for two.",cash(bmw.pair)+" للإطارين.") : "",
+  t("Check BMW axle sizes in Dubai or Sharjah.","تحقّق من مقاسي محوري BMW في دبي أو الشارقة."),
+].filter(Boolean).join(" ") : urus26 ? [
+  t("Urus "+axleName.toLowerCase()+" tyres","إطارات أوروس للمحور "+axleName)+" · "+urus26.marking+" "+urus26.rating+" XL (L).",
+  urus26.each ? t("2026 Pirelli PZ4 at "+cash(urus26.each)+" per tyre.", "بيريللي PZ4 إنتاج 2026 بسعر "+cash(urus26.each)+" للإطار.") : "",
+  bundle?.kit?.total ? t("Compare the 2025 Urus set in Dubai and Sharjah.","قارن بطقم أوروس إنتاج 2025 في دبي والشارقة.") : t("Check both axles in Dubai and Sharjah.","راجع مقاسي المحورين في دبي والشارقة."),
+].filter(Boolean).join(" ") : continentalFr && yearlyScorpion ? t(
+  "Compare 295/40R22 tyres in Dubai and Sharjah. Check Pirelli Scorpion Zero 112W XL MO1 prices for 2025 and 2026 alongside Continental 112Y XL FR.",
+  "قارن أسعار إطارات 295/40R22 في دبي والشارقة. راجع بيريللي سكوربيون زيرو 112W XL MO1 من إنتاج 2025 و2026 وكونتيننتال 112Y XL FR."
+) : compareContinental ? [
   t("Compare Continental 285/40R23 tyres in Dubai and Sharjah.", "قارن إطارات كونتيننتال 285/40R23 في دبي والشارقة."),
   "EcoContact 6 Q 107Y MO"+(eco?.each?" "+cash(eco.each):""),
   t("and","و")+" SportContact 7 (111Y) XL"+(sport?.each?" "+cash(sport.each):"")+".",
@@ -105,7 +141,10 @@ const withRatings=items.filter(p=>p.rating && p.load && p.speed && p.brandName);
 const first=withRatings[0];
 const other=withRatings.find(p=>p.rating!==first?.rating);
 const extra=featured ? tyreMarks(featured.title,featured.model).join(" ") : "";
-const compareTip=compareContinental?t(
+const compareTip=bmw?t(
+  "Check the HL prefix before "+size+" and the "+bmw.rating+" XL rating after it. Match the BMW star on your current P ZERO PZ4 and check both axle sizes on the door placard. If only one axle uses this size, select two tyres.",
+  "راجع علامة HL قبل مقاس "+size+" وتصنيف "+bmw.rating+" XL بعده. طابق نجمة BMW على إطار بي زيرو PZ4 الحالي وراجع مقاس كل محور على ملصق الباب. إذا كان هذا المقاس لمحور واحد فقط، اختر إطارين."
+):compareContinental?t(
   "Look for the full code in your handbook. The EcoContact 6 Q has a 107Y standard load rating and the Mercedes-Benz MO marking. The SportContact 7 carries (111Y) XL. If your car requires 111 XL, the 107Y version falls below its load requirement.",
   "راجع الرمز الكامل في دليل السيارة. يحمل إيكو كونتاكت 6 Q تصنيف 107Y بحمولة عادية وعلامة MO لمرسيدس بنز. يحمل سبورت كونتاكت 7 تصنيف (111Y) XL. إذا اشترطت سيارتك مؤشر 111 مع XL، فإن حمولة إصدار 107Y أقل من المطلوب."
 ):onlyEco?t(
@@ -118,8 +157,8 @@ const compareTip=compareContinental?t(
   "Start with the door placard. For this high-load version, look for HL before 275/45R22 and 115W XL after it. Check both axles and the LR marking before choosing four tyres.",
   "ابدأ بملصق باب السيارة. لهذا الإصدار عالي الحمولة ابحث عن HL قبل المقاس 275/45R22 وعن 115W XL بعده. تأكّد من مقاس المحورين وعلامة LR قبل اختيار الطقم."
 ):urusGuide?t(
-  "For this Urus fitment, "+size+" goes on the "+axleName.toLowerCase()+" axle. The opposite axle takes "+otherSize+". Choose the 2 + 2 set for all four wheels. Check the L marking and model first. Urus SE requires a different specification.",
-  "مقاس "+size+" للمحور "+axleName+" في هذه الفئة من أوروس. يحتاج المحور الآخر إلى "+otherSize+". اختر طقم ٢ + ٢ لاستبدال الإطارات الأربعة. راجع علامة L وفئة السيارة، إذ تختلف مواصفات أوروس SE."):single && featured.kit ?
+  "For this Urus fitment, "+size+" goes on the "+axleName.toLowerCase()+" axle. The opposite axle takes "+otherSize+". Check both sizes and the L approval against your handbook. Urus SE requires a different specification.",
+  "مقاس "+size+" للمحور "+axleName+" في هذه الفئة من أوروس. يحتاج المحور الآخر إلى "+otherSize+". راجع المقاسين وعلامة L في دليل السيارة، إذ تختلف مواصفات أوروس SE."):single && featured.kit ?
   t("This set uses different front and rear sizes. Check both axle specifications in your handbook or on the door placard.",
     "هذا المقاس ضمن طقم بمقاسين مختلفين. تحقّق من مقاس كل محور في دليل المالك أو على ملصق الباب.") : single?t(
   "Look for "+[featured.model,featured.rating,featured.xl?"XL":"",extra].filter(Boolean).join(" ")+" on the tyre you are replacing. "+
@@ -142,29 +181,44 @@ const compareTip=compareContinental?t(
 const innerRadius=Math.round(78*(rim*25.4)/(rim*25.4+2*width*ratio/100));
 const intro=urusGuide?t("Lamborghini Urus · "+axleName+" tyres","لامبورغيني أوروس · المحور "+axleName):t("Tyres in Dubai & Sharjah","إطارات في دبي والشارقة");
 const ask=(city:BranchKey,p?:typeof items[number])=>getWhatsAppUrl(city,[
-  t("Hello "+cityName(city)+", please check tyre size "+size+".","مرحباً فرع "+cityName(city)+"، أريد التأكد من مقاس الإطارات "+size+"."),
+  t("Hello "+cityName(city)+", please check tyre size "+(p?.marking||size)+".","مرحباً فرع "+cityName(city)+"، أريد التأكد من مقاس الإطارات "+(p?.marking||size)+"."),
   p?.title, !p && compareContinental ? [sport?.title,eco?.title].join("\n") : "",
   p?.kit ? setContents(p.kit,ar) : "", p?.year?t("Production year ","سنة الإنتاج ")+p.year:"",
   t("Can you confirm fitment, quantity and the final price including installation?","هل يمكن تأكيد الملاءمة والكمية والسعر النهائي مع التركيب؟"),
   new URL(p?detail(p.slug):sizePath(ar,size),Astro.site!).href
 ].filter(Boolean).join("\n"));
-// Link each branch to a sale unit it can actually fulfil. Do not multiply a staggered kit.
+// A pair is priced independently of any staggered kit offered for the vehicle.
+const showAll=compareContinental || suvGuide;
 const byLocation = cities.map(city=>{
-  const best = cheapestFour(items.filter(p=>!urusSingles.includes(p.slug)),city);
-  const kit = items.find(p=>p.kit?.total && p.stock[city]==="set");
-  const item=best ?? kit;
-  const total=best?.set ?? kit?.kit?.total;
-  const orderLink=(p:typeof items[number])=>detail(p.slug)+"?branch="+city+"&units="+(p.kit?1:4)+(orders?"#order":"");
-  const offers=item && total ? [{item,total,href:orderLink(item)}] : [];
-  if (compareContinental) {
-    for (const p of items) {
-      if (p!==item && !p.kit && p.stock[city]==="set" && p.set) offers.push({item:p,total:p.set,href:orderLink(p)});
-    }
+  const offers=axleGuide || showAll ? branchSizeQuotes(items,city,axleGuide?"axle":"all") : [];
+  if (!showAll && !axleGuide) {
+    const best=cheapestFour(items.filter(p=>!urusSingles.includes(p.slug)),city);
+    const kit=items.find(p=>p.kit?.total && p.stock[city]==="set");
+    if(best?.set) offers.push({item:best,qty:4,total:best.set});
+    else if(kit?.kit?.total) offers.push({item:kit,qty:1,total:kit.kit.total});
   }
-  return {city,item,offers};
+  return {city,offers};
 });
 const faq=[
  ...(unitNote ? [[t("How much do "+size+" tyres cost?","كم سعر إطارات "+size+"؟"),unitNote]] : []),
+ ...(bmw ? [
+   [t("Why is HL printed before "+size+"?", "لماذا تظهر علامة HL قبل مقاس "+size+"؟"),
+    t("HL means High Load. For this Pirelli, look for "+bmw.marking+" "+bmw.rating+" XL together. A tyre marked XL alone may have a lower load index. Check the full specification for each axle.",
+      "تشير HL إلى حمولة عالية. ابحث عن الرمز الكامل "+bmw.marking+" "+bmw.rating+" XL على إطار بيريللي. قد يحمل إطار بعلامة XL وحدها مؤشر حمولة أقل. راجع المواصفات الكاملة لكل محور.")],
+   [t("What does the star (*) on this P ZERO PZ4 mean?", "ما معنى النجمة (*) على إطار بي زيرو PZ4؟"),
+    t("The star identifies a BMW-approved version. Send the branch a photo of the vehicle’s tyre label so the team can check the exact wheel and axle requirements for your model.",
+      "تدلّ النجمة على إصدار معتمد من BMW. أرسل صورة ملصق مقاسات السيارة إلى الفرع للتحقّق من الجنوط ومقاس كل محور حسب فئة سيارتك.")],
+ ] : []),
+ ...(urus26 && bundle?.kit?.total ? [
+   [t("Does the 2026 price include both Urus axle sizes?", "هل يشمل سعر إنتاج 2026 مقاسي أوروس الأمامي والخلفي؟"),
+    t("The 2026 price covers one "+urus26.marking+" tyre. For the "+axleName.toLowerCase()+" axle select two. The separate "+cash(bundle.kit.total)+" offer is the 2025 set with two 285/35ZR23 fronts and two 325/30ZR23 rears.",
+      "سعر إنتاج 2026 يخصّ إطاراً واحداً بمقاس "+urus26.marking+". اختر إطارين للمحور "+axleName+". عرض "+cash(bundle.kit.total)+" يخصّ طقم 2025 المنفصل، بإطارين أماميين 285/35ZR23 وإطارين خلفيين 325/30ZR23.")],
+ ] : []),
+ ...(yearlyScorpion ? [
+   [t("Why are there two Scorpion Zero Asimmetrico MO1 offers?", "لماذا يوجد عرضان لإطار سكوربيون زيرو أسيمتريكو MO1؟"),
+    t("Both are 112W XL MO1. The production years are 2025 and 2026. Compare the warranty on each card, select the year you want and ask the branch to confirm the date codes before fitting.",
+      "كلا العرضين بتصنيف 112W XL MO1. أحدهما من إنتاج 2025 والآخر من إنتاج 2026. قارن الضمان على كل بطاقة واختر سنة الإنتاج واطلب من الفرع تأكيد رمز التاريخ قبل التركيب.")],
+ ] : []),
  ...(compareContinental ? [
    [t("Can I choose a 285/40R23 tyre by price alone?", "هل يكفي السعر لاختيار إطار 285/40R23؟"),
     t("Check the load index first. Under rated conditions, 107 corresponds to 975 kg per tyre and 111 to 1,090 kg. Check the speed rating, XL requirement and any manufacturer approval for your vehicle before you compare prices.",
@@ -185,7 +239,7 @@ const faq=[
     t("Both markings describe the same nominal dimensions. ZR identifies a high-speed radial tyre. Check the full "+sport.rating+" XL rating on this "+sportModel+" against the requirements for each axle in your vehicle handbook.",
       "المقاسان لهما الأبعاد الاسمية نفسها. يشير رمز ZR إلى إطار شعاعي للسرعات العالية. طابق تصنيف "+sport.rating+" XL الكامل لهذا الإصدار من "+sportModel+" مع متطلبات كل محور في دليل السيارة.")],
  ] : []),
- ...(sport || eco ? [
+ ...(sport || eco || continentalFr ? [
    [t("Does FR mean the tyre goes on the front right?", "هل تعني علامة FR أن الإطار مخصّص للعجلة الأمامية اليمنى؟"),
     t("No. Continental uses FR for a raised rib that helps protect the rim edge from light kerb contact. It does not specify a wheel position.",
       "لا. تستخدم كونتيننتال رمز FR للدلالة على بروز مطاطي يساعد على حماية حافة الجنط عند الاحتكاك الخفيف بالرصيف. لا يحدّد هذا الرمز موضع الإطار على السيارة.")],
@@ -221,6 +275,8 @@ const faq=[
   t("Check the required size for each axle, load index, speed rating and any special markings in your handbook or on the vehicle label. Send a photo of the label and sidewall to your branch if you’re unsure.",
     "راجع مقاس كل محور ومؤشر الحمولة ورمز السرعة والعلامات الخاصة في دليل السيارة أو على ملصقها. أرسل صورة الملصق وجانب الإطار للفرع إذا احتجت مساعدة.")],
  [t("What’s included in the price?","ماذا يشمل السعر؟"),
+  urusGuide && bundle?.kit ? t("The individual prices cover the selected size and production year. Only the 2025 Urus set combines both axle sizes. Branch fitting and balancing are included. Ask about mobile fitting fees.",
+    "يخصّ السعر الفردي المقاس وسنة الإنتاج المختارين. طقم أوروس 2025 وحده يجمع مقاسي المحورين. يشمل السعر التركيب والترصيص في الفرع. استفسر عن رسوم التركيب المتنقل.") :
   bundle?.kit ? t("The staggered set includes two front tyres and two rear tyres in the sizes shown. Fitting and balancing are included at the branch. Ask about any mobile fitting fee.",
     "يشمل الطقم بمقاسين إطارين أماميين وإطارين خلفيين بالمقاسين الموضحين مع التركيب والترصيص في الفرع. استفسر عن تكلفة الخدمة المتنقلة.") :
   t("Fitting and wheel balancing are free at the branch. A set is four identical tyres at the listed unit price. Ask the branch to confirm the final quote and any mobile fitting fee before booking.",
@@ -229,9 +285,9 @@ const faq=[
 ---
 <Frame {title} {description} {size} {links} noindex={!indexable}>
   <Fragment slot="headline">
-    <h1><bdi dir="ltr">{size}</bdi> <span>{intro}</span></h1>
+    <h1><bdi dir="ltr">{bmw?.marking || size}</bdi> <span>{intro}</span></h1>
     <div class="summary">
-      {urusGuide && bundle?.kit?.total && <a data-action="product" href={detail(bundle.slug)}>{t("Urus set · 2 front + 2 rear","طقم أوروس · ٢ أمامي + ٢ خلفي")} · <bdi>{cash(bundle.kit.total)}</bdi> {ar?"←":"→"}</a>}
+      {urusGuide && bundle?.kit?.total && <a data-action="product" href={detail(bundle.slug)}>{t("2025 Urus set · 2 front + 2 rear","طقم أوروس 2025 · ٢ أمامي + ٢ خلفي")} · <bdi>{cash(bundle.kit.total)}</bdi> {ar?"←":"→"}</a>}
       {!urusGuide && single && featured.kit?.total && <strong>{cash(featured.kit.total)} <small>{t("for 2 front + 2 rear","لإطارين أماميين وإطارين خلفيين")}</small></strong>}
       {prices && <strong>{prices} <small>{t("per tyre","للإطار")}</small></strong>}
       {single ? <span><bdi>{brand(featured)} {featured.model}</bdi></span> :
@@ -247,15 +303,23 @@ const faq=[
           <option value="any">{t("Both branches","الفرعان")}</option>
           {cities.map(city=><option value={city}>{cityName(city)}</option>)}
         </select>
-        <label hidden={single || !hasSets}><input type="checkbox" data-sets /> {t("Sets of 4 in stock","طقم ٤ متوفر")}</label>
+        <label hidden={single || !hasSets}><input type="checkbox" data-sets /> {urusGuide?t("4 tyres in stock","٤ إطارات متوفرة"):t("Sets of 4 in stock","طقم ٤ متوفر")}</label>
         <a href="#specifications" class="spec-jump">{t("Size guide","دليل المقاس")} ↓</a>
       </div>}
     </div>
     <p class="hint">{t("Free fitting and balancing at the branch.","تركيب وترصيص مجاناً في الفرع.")}{" "}
       {orders && items.some(p=>p.pair!==null || p.kit?.total) && t("Select a price to review your order.","اختر السعر لمراجعة طلبك.")}
       {!hasSets && items.length>0 && t("Ask the branch to confirm the quantity you need.","اطلب من الفرع تأكيد الكمية المطلوبة.")}</p>
-    {suvGuide && <p class="hint"><strong dir="ltr">112W XL MO1 · 112Y XL</strong>{" · "}
-      {t("Check whether your vehicle requires MO1. The Vitour 112Y XL listed here has no verified MO1 marking.",
+    {bmw && <p class="hint"><strong dir="ltr">{bmw.marking} {bmw.rating} XL (*)</strong>{" · "}
+      {t("Check the BMW star and both axle sizes before ordering. Four tyres here are all the same size.",
+         "راجع نجمة BMW ومقاس كل محور قبل الطلب. الإطارات الأربعة هنا من المقاس نفسه.")}</p>}
+    {urus26 && bundle?.kit && <p class="hint">
+      {t("Choose the production year and quantity for this axle. Only the 2025 Urus set includes both front and rear sizes.",
+         "اختر سنة الإنتاج وعدد الإطارات لهذا المحور. طقم أوروس 2025 وحده يشمل مقاسي الأمام والخلف.")}</p>}
+    {suvGuide && <p class="hint"><strong dir="ltr">112W XL MO1 · 112Y XL{continentalFr ? " FR" : ""}</strong>{" · "}
+      {continentalFr ? t("FR identifies Continental’s rim protection. If your car requires MO1, look for that code on the tyre and check the production year.",
+        "تشير FR إلى حماية حافة الجنط في إطار كونتيننتال. إذا اشترطت سيارتك MO1، تحقّق من الرمز على الإطار وراجع سنة الإنتاج.") :
+        t("Check whether your vehicle requires MO1. The Vitour 112Y XL listed here has no verified MO1 marking.",
         "تأكّد من حاجة سيارتك لاعتماد MO1. لا توجد علامة MO1 موثّقة لإطار فيتور 112Y XL المعروض هنا.")}</p>}
     {approvedPair && <p class="hint"><strong dir="ltr">305/30ZR20 (103Y) XL</strong>{" · "}
       {t("Check the Porsche N code and both axle sizes before ordering. Keep the same make and approval code on the vehicle.",
@@ -265,21 +329,22 @@ const faq=[
         "تختلف حمولة الإطارين. طابق الرمز الكامل المطلوب لكل محور قبل اختيار السعر.")}</p>}
     {comparable.length>1 && <>
       <TyreCompare ar={ar} />
-      <script type="application/json" data-size-choices set:html={JSON.stringify(comparable).replace(/</g, "\\u003c")} />
+      <script type="application/json" data-size-choices set:html={JSON.stringify(comparable.map(p=>({...p,title:withYear(p)}))).replace(/</g, "\\u003c")} />
     </>}
     <div class:list={["choices",{four:items.length===4, pair:items.length===2, solo:single}]}>
       {items.map((p,i)=>{
         const product=detail(p.slug);
+        const ref=premium(p);
         const location=setLocation(p.stock,ar);
         const pairCity=p.pairStock.dubai===p.pairStock.sharjah?undefined:p.pairStock.dubai?"dubai":"sharjah";
         const setCity=location?(p.stock.dubai==="set"?"dubai":"sharjah"):undefined;
         const flags=p===eco ? [t("Standard load (SL)","حمولة عادية (SL)")] : p===rx ? ["LR","FR","M+S"] : tyreMarks(p.title,p.model);
         const offers=p.kit ? [
-          {qty:1,label:t("Full set · 2 front + 2 rear","الطقم الكامل · ٢ أمامي + ٢ خلفي"),price:p.kit.total,city:setCity}
+          {qty:1,label:p.slug===urus.slug?t("2025 set · 2 front + 2 rear","طقم 2025 · ٢ أمامي + ٢ خلفي"):t("Full set · 2 front + 2 rear","الطقم الكامل · ٢ أمامي + ٢ خلفي"),price:p.kit.total,city:setCity}
         ] : [
           {qty:1,label:t("Per tyre","للإطار"),price:p.each,city:setCity || pairCity || (p.stock.dubai && p.stock.sharjah ? undefined : p.stock.dubai ? "dubai":"sharjah")},
           {qty:2,label:t("Two tyres","إطاران"),price:p.pair,city:pairCity},
-          {qty:4,label:urusSingles.includes(p.slug)?t("4 of this size","٤ من المقاس نفسه"):t("Set of 4","طقم ٤"),price:p.set,city:setCity},
+          {qty:4,label:axleGuide || urusSingles.includes(p.slug)?t("4 of this size","٤ من المقاس نفسه"):t("Set of 4","طقم ٤"),price:p.set,city:setCity},
         ];
         const warranty=ar?arabicWarranty(p.warranty):p.warranty;
         const image=/^(?:\/(?![\\/])|https:\/\/)/i.test(p.image)?p.image:null;
@@ -298,12 +363,12 @@ const faq=[
                   <text x="110" y="185" fill="#505050" font-size="13" text-anchor="middle">{t("Size illustration","رسم توضيحي للمقاس")}</text>
                 </svg>
               </div>
-              {image && <img src={image} alt={p===eco && ar ? "إطار كونتيننتال إيكو كونتاكت 6 Q بمقاس "+ecoMark : p===sport && ar ? "إطار كونتيننتال "+sportModel+" بمقاس "+sportMark : p.title} width="480" height="320" loading={i<3?"eager":"lazy"} decoding="async" />}
+              {image && <img src={image} alt={ref && ar ? "إطار "+ref.nameAr+" "+ref.marking+" · "+p.year : p===eco && ar ? "إطار كونتيننتال إيكو كونتاكت 6 Q بمقاس "+ecoMark : p===sport && ar ? "إطار كونتيننتال "+sportModel+" بمقاس "+sportMark : withYear(p)} width="480" height="320" loading={i<3?"eager":"lazy"} decoding="async" />}
             </div>
           </a>
           <div class="info">
             <h3><a href={product} data-view={product} data-action="product"><bdi>{p.model || p.title}</bdi></a></h3>
-            {!p.kit && <p class="mark"><bdi dir="ltr">{p===rx && "HL "}{p.marking} {p.rating} {p===eco?"MO ContiSilent FR":p===sport?"XL FR":p.xl?"XL":""} {p.runFlat?"Run Flat":""}</bdi></p>}
+            {!p.kit && <p class="mark"><bdi dir="ltr">{p===rx && "HL "}{p.marking} {p.rating} {codeSuffix(p)} {p.runFlat?"Run Flat":""}</bdi></p>}
             {flags.length>0 && <p class="full"><bdi dir={ar && p===eco?"rtl":"ltr"}>{flags.join(" · ")}</bdi></p>}
             <p class="care">{[warranty,p.origin && (ar?arabicProductValue(p.origin):p.origin)].filter(Boolean).join(" · ")}</p>
             {p.kit && <div class="axle-list">
@@ -315,7 +380,7 @@ const faq=[
                 <dd data-set-price={o.qty===4 || undefined} data-pair-price={o.qty===2 || undefined}>
                   {o.price && <span data-value>
                     {orders ? <a href={product+"?units="+o.qty+(o.city?"&branch="+o.city:"")+"#order"}
-                      aria-label={t("Review order","مراجعة الطلب")+" · "+p.title+" × "+o.qty+" · "+cash(o.price)}
+                      aria-label={t("Review order","مراجعة الطلب")+" · "+withYear(p)+" × "+o.qty+" · "+cash(o.price)}
                       data-action="order" data-base={product}><bdi>{cash(o.price)}</bdi></a> : <bdi>{cash(o.price)}</bdi>}
                     {o.qty>1 && o.city && <small data-set-city>{o.city==="dubai"?t("Dubai only","دبي فقط"):t("Sharjah only","الشارقة فقط")}</small>}
                   </span>}
@@ -324,7 +389,7 @@ const faq=[
               </div>)}
             </dl>
             {!p.kit && comparable.length > 1 && <label class="tc-select" hidden>
-              <input type="checkbox" data-compare-item value={p.slug} aria-label={t("Compare ","قارن ") + p.title} />
+              <input type="checkbox" data-compare-item value={p.slug} aria-label={t("Compare ","قارن ") + withYear(p)} />
               {t("Compare","قارن")}
             </label>}
             <a class="detail" data-view={product} data-action="product" href={product}>{p.kit?t("View full set","عرض الطقم الكامل"):t("View tyre","عرض الإطار")} <span aria-hidden="true">{ar?"←":"→"}</span></a>
@@ -348,6 +413,12 @@ const faq=[
         <h2>{t("Choosing ","اختيار إطار ")}<bdi>{size}</bdi></h2>
         {ratings && <p>{t("Listed load and speed ratings","مؤشرات الحمولة والسرعة المدرجة")}<bdi dir="ltr" class="rating">{ratings}</bdi></p>}
         {compareTip && <p>{compareTip}</p>}
+        {opposite && <p>
+          {t("If the other axle specifies ","إذا حدّد ملصق المحور الآخر مقاس ")}
+          <a class="city-link" href={sizePath(ar,opposite.size.replace(/^HL/,"").replace("ZR","R"))}>
+            <bdi dir="ltr">{opposite.size} {opposite.rating} XL {opposite.mark}</bdi>
+          </a>{t(", check its prices separately.", "، راجع أسعاره بشكل منفصل.")}
+        </p>}
 
         {size==="275/60R20" && <p>{t("Looking for Nissan Patrol tyres? Check your grade in the local guide.","تبحث عن إطارات نيسان باترول؟ تحقّق من الفئة في دليل الفرع.")} {cities.map(city=><a class="city-link" href={root+"/tyres-"+city+"/nissan-patrol/"}>{cityName(city)}</a>)}</p>}
       </div>
@@ -355,20 +426,24 @@ const faq=[
     </div>
   </section>
   <section class="shell fitting" data-branch-comparison>
-    <h2>{byLocation.some(row=>row.item?.kit) ? t("What does the front and rear set cost?","كم سعر الطقم الأمامي والخلفي؟")
+    <h2>{urusGuide ? t("Urus axle prices by year and branch","أسعار إطارات أوروس لكل محور حسب السنة والفرع")
+      : bmw ? t("How much are two "+bmw.marking+" tyres at each branch?","كم سعر إطارين بمقاس "+bmw.marking+" في كل فرع؟")
+      : byLocation.some(row=>row.offers.some(o=>o.item.kit)) ? t("What does the front and rear set cost?","كم سعر الطقم الأمامي والخلفي؟")
       : t("How much are four "+size+" tyres at each branch?","كم سعر أربعة إطارات بمقاس "+size+" في كل فرع؟")}</h2>
     <div class="split">
       {byLocation.map(({city,offers})=><div>
         <h3><a href={root+business.branches[city].pageUrl}>{cityName(city)} · {city==="sharjah"?t("Industrial Area 4","الصناعية ٤"):t("Al Quoz 1","القوز ١")}</a></h3>
-        {offers.length ? offers.map(({item,total,href},i)=><p class="branch-total">
-          <span>{item.kit ? t("Front and rear set","طقم أمامي وخلفي") : eco ? t("Four identical tyres","أربعة إطارات متطابقة") : t("Lowest listed set of four","أقل سعر مدرج لأربعة إطارات")}</span>
-          <a data-set-quote={i===0?city:undefined} data-action="product" data-city={city} href={href}>
-            <bdi>{cash(total)}</bdi> · <bdi>{brand(item)} {item.model}</bdi> {ar?"←":"→"}
+        {offers.length ? offers.map(({item,total,qty},i)=><p class="branch-total">
+          <span>{item.kit ? t("Front and rear set","طقم أمامي وخلفي") : qty===2 ? t("Two tyres","إطاران") : showAll || eco ? t("Four identical tyres","أربعة إطارات متطابقة") : t("Lowest listed set of four","أقل سعر مدرج لأربعة إطارات")}</span>
+          <a data-set-quote={i===0 && qty!==2?city:undefined} data-pair-quote={qty===2?city:undefined}
+            data-action="product" data-city={city} href={detail(item.slug)+"?branch="+city+"&units="+qty+(orders?"#order":"")}>
+            <bdi>{cash(total)}</bdi> · <bdi>{brand(item)} {item.model}</bdi>{(axleGuide || suvGuide) && item.year && " · "+item.year} {ar?"←":"→"}
           </a>
-          <bdi dir="ltr">{item.kit?setContents(item.kit,ar):[item===sport ? item.marking : size,item.rating,item===eco ? "MO ContiSilent FR" : item===sport ? "XL FR" : "",item.year].filter(Boolean).join(" · ")}</bdi>
-        </p>) : <p class="branch-total">{t("Ask this branch to confirm four tyres in "+size+" and the fitted price.",
+          <bdi dir="ltr">{item.kit?setContents(item.kit,ar):[item.marking,item.rating,codeSuffix(item),!axleGuide && !suvGuide && item.year].filter(Boolean).join(" · ")}</bdi>
+        </p>) : <p class="branch-total">{axleGuide ? t("Check the quantity and production year with this branch.","تحقّق من الكمية وسنة الإنتاج مع هذا الفرع.") :
+          t("Ask this branch to confirm four tyres in "+size+" and the fitted price.",
           "اسأل الفرع عن توفر أربعة إطارات بمقاس "+size+" والسعر مع التركيب.")}</p>}
-        <a class="gold" data-action="whatsapp" data-city={city} href={ask(city,onlySport ?? onlyEco)} target="_blank" rel="noopener noreferrer">{t("WhatsApp ","واتساب ")}{cityName(city)} ↗</a>
+        <a class="gold" data-action="whatsapp" data-city={city} href={ask(city,onlySport ?? onlyEco ?? bmw)} target="_blank" rel="noopener noreferrer">{t("WhatsApp ","واتساب ")}{cityName(city)} ↗</a>
         <a class="inline-link" href={root+"/mobile-tyre-fitting-"+city+"/"}>{t("Mobile fitting","التركيب المتنقل")}</a>
       </div>)}
     </div>
