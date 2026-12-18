@@ -177,5 +177,16 @@ const initialBrands = Object.entries(brandStyles).map(([slug, style]) => ({
     track.innerHTML = pills + pills;
   }
 
-  loadBrands();
+  // The static badges are already usable. Refresh once as the strip approaches.
+  const strip = document.querySelector("[data-brands-strip]");
+  if (strip && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      void loadBrands();
+    }, { rootMargin: "600px 0px" });
+    observer.observe(strip);
+  } else if (strip) {
+    void loadBrands();
+  }
 </script>

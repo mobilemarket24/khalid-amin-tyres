@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { inlineHomeStyles } from './scripts/inline-home-styles.mjs';
 
 /**
  * Pages decide their own indexability via the robots meta tag (BaseLayout's
@@ -82,6 +83,7 @@ export default defineConfig({
       },
     }),
     dropNoindexFromSitemap(),
+    inlineHomeStyles(),
   ],
   vite: {
     plugins: [tailwindcss()]
