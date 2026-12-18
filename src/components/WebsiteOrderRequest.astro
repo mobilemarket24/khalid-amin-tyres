@@ -29,7 +29,7 @@ const review = t("Review order","مراجعة الطلب");
 const stockRequest = t("Request a stock check","طلب التحقق من التوفر");
 const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","الدفعة الثالثة","الدفعة الرابعة"] : ["First payment","Second payment","Third payment","Fourth payment"];
 ---
-<section id="order" class="kat-order" data-website-order data-slug={slug} data-product={productTitle}
+<section id="order" class="kat-order" data-website-order data-order-unit={Astro.props.setOfFour ? "set" : isTyre ? "tyre" : "rim"} data-slug={slug} data-product={productTitle}
   data-unit={price} data-lang={ar ? "ar" : "en"} data-four-only={String(fourOnly)} data-stores={JSON.stringify(options)}>
  <form autocomplete="on" method="post">
   <fieldset data-selection disabled>

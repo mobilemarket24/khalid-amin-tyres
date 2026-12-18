@@ -1,4 +1,6 @@
 ---
+import { rimGuides } from "../data/rimGuides";
+import { arabicBrandNames } from "../data/brandArabic";
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
@@ -140,6 +142,12 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
       <a href={contact(b)} data-rim-contact={b} target="_blank" rel="noopener">{tr("WhatsApp","واتساب")} {cities[b]}</a>
     )}
   </p>
+  <nav class="rim-guides" aria-labelledby="by-vehicle">
+    <h2 id="by-vehicle">{tr("Rim fitment guides by car make","دليل مقاسات الجنوط حسب نوع السيارة")}</h2>
+    <div>{rimGuides.map(g=>
+      <a data-guide-link={g.slug} href={prefix+"/rims/"+g.slug+"/"}>{ar?arabicBrandNames[g.slug]:g.make}</a>
+    )}</div>
+  </nav>
   <details class="size-request">
     <summary>{tr("Request another rim size", "استفسر عن مقاس جنط آخر")}</summary>
     <div class="request-form"><HeroSizeSearchBox defaultBranch={combined ? "sharjah" : branch} defaultType="rim" /></div>
@@ -247,6 +255,11 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
 .rim-collection .hero p{max-width:385px;color:#ededed;margin:17px 0 21px;font-size:15px}
 .rim-collection .primary{background:var(--gold);color:#121211;border:0;font-weight:900;border-radius:5px;padding:12px 17px;display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:46px}
 .rim-collection .heroTag{position:absolute;inset-inline-end:15px;bottom:12px;padding:3px 7px;border-radius:4px;background:#111a;color:#fff;font-size:10px}
+.rim-guides{margin-block:28px 16px;color:#fff}
+.rim-guides h2{font-weight:800;font-size:20px;line-height:1.4;margin-bottom:12px}
+.rim-guides div{display:flex;gap:8px;flex-wrap:wrap}
+.rim-guides a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #515660;border-radius:8px;font-size:15px;font-weight:650}
+.rim-guides a:hover,.rim-guides a:focus-visible{color:var(--gold);border-color:var(--gold)}
 .rim-collection .content{padding:31px 0 45px}
 .rim-collection .toprow{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:17px}
 .rim-collection .toprow h2{font-size:31px;line-height:1.08;letter-spacing:-.035em}

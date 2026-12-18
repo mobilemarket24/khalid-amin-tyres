@@ -34,9 +34,9 @@ export function market(city:BranchKey, ar:boolean) {
 type PageMeta = [string,string,string,string];
 const localCopy:Record<string,PageMeta> = {
   "/wheel-alignment-sharjah/":[
-    "Wheel Alignment in Sharjah | Price & Appointment Enquiries",
-    "Ask our Sharjah Industrial Area 4 workshop for a wheel alignment quote, what the check covers and the next available time. Open until 11:30 PM.",
-    "ميزان أرضي وضبط زوايا في الشارقة | استفسر عن السعر والموعد",
+    "Wheel Alignment in Sharjah | Industrial Area 4 Workshop",
+    "Get a wheel alignment quote in Sharjah Industrial Area 4. Send your car model and describe the steering issue. Open daily from 8 AM to 11:30 PM.",
+    "ميزان أرضي وضبط زوايا في الشارقة | الصناعية ٤",
     "اسأل فرع الصناعية ٤ بالشارقة عبر واتساب عن تكلفة فحص الزوايا وما يشمله السعر وأقرب موعد للميزان الأرضي. الفرع مفتوح حتى ١١:٣٠ مساءً."
   ],
   "/wheel-alignment-dubai/":[

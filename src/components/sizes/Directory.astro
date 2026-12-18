@@ -16,7 +16,7 @@ const description=t("Find your tyre size, compare brands and prices, and check s
 <Frame {title} {description} {links} noindex={!visible.length}>
   <Fragment slot="headline">
     <h1>{t("Shop tyres ","تسوّق الإطارات ")}<em>{t("by size","حسب المقاس")}</em></h1>
-    <p class="intro">{t("Match the three numbers on your driver’s door label. Check both axles if the front and rear sizes differ.","طابق الأرقام الثلاثة مع ملصق باب السائق. إذا اختلف مقاس الأمام والخلف، راجع مقاس كل محور.")}</p>
+    <p class="intro">{t("For 225/45R17, choose width 225, profile 45 and a 17-inch wheel. Check the label on the driver’s door for both axles.","لمقاس 225/45R17 اختر العرض 225 والنسبة 45 وقطر الجنط 17 بوصة. راجع مقاس المحورين على ملصق باب السائق.")}</p>
     {sizes.length>0 && <form class="size-search" action={ar?"/ar/tyre-results/":"/tyre-results/"} method="get">
       <select aria-label={t("Choose a tyre size","اختر مقاس الإطار")} name="size" dir="ltr" required>
         <option value="">{t("Choose a size","اختر المقاس")}</option>

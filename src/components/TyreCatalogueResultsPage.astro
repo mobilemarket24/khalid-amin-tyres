@@ -16,7 +16,7 @@ const brandData = JSON.stringify(brands.map(({ slug, name }) => ({
 const title = ar ? "نتائج البحث عن الإطارات" : "Tyre search results";
 ---
 <BaseLayout title={`${title} | Khalid Amin Tyres`} lang={ar ? "ar" : "en"} noindex={true}>
-  <main data-tyre-results-page data-lang={ar ? "ar" : "en"} class="min-h-[65vh] bg-[#0a0a0e] text-white">
+  <main id="kat-content" tabindex="-1" data-tyre-results-page data-lang={ar ? "ar" : "en"} class="min-h-[65vh] bg-[#0a0a0e] text-white">
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <a data-results-back class="rounded-md text-sm font-bold text-amber-300 hover:underline" href={ar ? "/ar/#tyres" : "/#tyres"}>

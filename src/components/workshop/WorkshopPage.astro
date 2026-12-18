@@ -31,7 +31,7 @@ const schema = {
 ---
 <BaseLayout lang={ar?"ar":"en"} title={title} description={description} image="/images/ferrari-service-bay.jpg.webp" preferPageMeta>
  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")}></script>
- <main class="workshop">
+ <main id="kat-content" tabindex="-1" class="workshop">
   <section class="intro">
    <div class="inside stage">
     <div class="visual">
@@ -47,7 +47,7 @@ const schema = {
   </section>
   {repair && <section class="inside guidance">
     <div><p class="over">{t("Before your visit","قبل زيارتك")}</p><h2>{read(repair.question)}</h2><p>{read(repair.answer)}</p></div>
-    <aside><Icon name={repair.icon}/><h3>{t("Useful details for your quote","معلومات تساعدنا في التسعير")}</h3><p>{read(repair.prompt)}</p>
+    <aside><Icon name={repair.icon}/><h3>{t("How do I get a quote in Al Quoz?","كيف أطلب عرض سعر في القوز؟")}</h3><p>{read(repair.prompt)}</p>
       <a href="#workshop-quote">{t("Start your enquiry ↑","ابدأ طلبك ↑")}</a>
     </aside>
   </section>}

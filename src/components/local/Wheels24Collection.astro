@@ -16,16 +16,17 @@ const countLabel=(city:typeof cities[number])=>city==="dubai"?tr("Dubai","دبي
 const styles=[...new Set(designs.map(w=>ar?w.styleAr:w.style))].join(" · ");
 const title=tr("24-Inch Alloy Wheels in Dubai & Sharjah | Khalid Amin Tyres","جنوط 24 إنش في دبي والشارقة | خالد أمين تايرز");
 const description=tr("Compare 24×10 alloy wheel designs, including 3650 in black and grey. View each finish and check price, fitment and availability with Dubai or Sharjah.","قارن تصاميم جنوط 24×10، ومنها موديل 3650 بالأسود والرمادي. تصفّح التشطيبات واستفسر عن السعر والملاءمة والتوفر لدى فرع دبي أو الشارقة.");
-const collectionSchema={"@context":"https://schema.org","@type":"ItemList",itemListElement:designs.map((w,i)=>({"@type":"ListItem",position:i+1,url:new URL(wheel24Detail(ar,w.slug),Astro.site).href}))};
+const collectionSchema={"@context":"https://schema.org","@type":"ItemList",
+  "@id":new URL(Astro.url.pathname,Astro.site!).href+"#designs",name:title,numberOfItems:designs.length,itemListElement:designs.map((w,i)=>({"@type":"ListItem",position:i+1,url:new URL(wheel24Detail(ar,w.slug),Astro.site).href}))};
 ---
 <BaseLayout lang={ar?"ar":"en"} title={title} description={description} image={hero} preferPageMeta noindex={!designs.length}>
- <main class="mx-auto max-w-[1340px] px-5 pb-14 sm:px-8">
+ <main id="kat-content" tabindex="-1" class="mx-auto max-w-[1340px] px-5 pb-14 sm:px-8">
   <p class="pb-2 pt-6 text-sm"><a class="text-amber-300 hover:underline" href={tr("/rims/","/ar/rims/")}>{tr("All rims","جميع الجنوط")}</a> <span aria-hidden="true"> / </span> {tr("24-inch wheels","جنوط 24 إنش")}</p>
   <section class="grid items-center gap-7 py-6 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
    <div><p class="mb-3 text-sm font-bold text-amber-300">{tr("Khalid Amin Tyres · Dubai & Sharjah","خالد أمين تايرز · دبي والشارقة")}</p>
     <h1 class="text-5xl font-black leading-[1.05] sm:text-6xl">{tr("24-inch alloy wheels","جنوط ألمنيوم 24 إنش")}</h1>
     <p class="mt-4 text-lg font-bold text-amber-300">{styles}</p>
-    <p class="my-4 max-w-md text-base leading-7 text-slate-300">{tr("Compare 24×10 wheels on a vehicle, see stock by finish and check fitment with your branch.","قارن تصاميم جنوط 24×10 على السيارة، وشاهد الكمية المتوفرة لكل لون في كل فرع. تواصل مع الفرع للتأكد من التوافق.")}</p>
+    <p class="my-4 max-w-md text-base leading-7 text-slate-300">{tr("Prices are per 24×10 wheel. Choose a finish to check stock at each branch, then confirm fitment for your vehicle.","السعر للجنط الواحد بمقاس 24×10. اختر التشطيب لمراجعة الكمية في كل فرع، ثم تأكد من التوافق مع سيارتك.")}</p>
     <a href="#wheel-designs" class="inline-flex min-h-11 items-center rounded-lg bg-amber-400 px-5 font-bold text-slate-950">{tr("Explore the designs","تصفّح التصاميم")}</a>
    </div>
    {hero&&<div class="relative overflow-hidden rounded-2xl border border-white/10"><img src={getOptimizedImageUrl(hero,1400,80)} srcset={getOptimizedImageSrcSet(hero,[560,900,1400],80)} sizes="(max-width: 1023px) 100vw, 55vw" class="aspect-[3/2] w-full object-cover" width="1200" height="800" alt={tr("On-car styling preview of model ","تصوّر على السيارة لموديل ")+designs[0].model} fetchpriority="high"/><span class="absolute start-4 top-4 rounded-md bg-black/80 px-3 py-1 text-xs">{tr("On-car visualisation","تصوّر على السيارة")}</span></div>}

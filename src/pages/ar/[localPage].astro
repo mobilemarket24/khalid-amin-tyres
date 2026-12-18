@@ -30,7 +30,7 @@ const productType = service === "tyres" ? "tyre" : service === "rims" ? "rim" : 
 ---
 
 <BaseLayout lang="ar" preferPageMeta={sharjahRims} title={sharjahRims ? "جنوط ألمنيوم في الشارقة | تصفّح الأطقم | خالد أمين تايرز" : copy.title} description={sharjahRims ? "تصفّح أطقم الجنوط في الصناعية 4 بالشارقة. قارن الصور والمقاسات وأسعار الأطقم المدرجة، وتواصل مع الفرع للتأكد من توافق الجنط مع سيارتك." : copy.description}>
-  <main>
+  <main id="kat-content" tabindex="-1">
     {service === "rims" ? <RimCollection branch={branch} heading={sharjahRims ? "جنوط ألمنيوم في الشارقة" : copy.heading} /> : service === "wheel-alignment" ? <WorkshopIntro branch={branch} /> : <SeoPageHero
       imageKey={`${subject.imageKey}_${branch}_hero`}
       badge={`فرع ${city} · ${location}`}

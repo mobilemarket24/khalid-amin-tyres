@@ -48,8 +48,8 @@ if(oil)crumbs.push([name,path(oil)]);
 const schema={"@context":"https://schema.org","@graph":[
  {"@id":url+"#webpage",breadcrumb:{"@id":url+"#oil-breadcrumb"},mainEntity:{"@id":url+(oil?"#product":"#service")}},
  {"@type":"BreadcrumbList","@id":url+"#oil-breadcrumb",itemListElement:crumbs.map(([name,page],i)=>({"@type":"ListItem",position:i+1,name,item:domain+page}))},
- ...(oil?[{"@type":"Product","@id":url+"#product",url,name,description,image:new URL(image,domain).href,category:"Engine oil",brand:{"@type":"Brand",name:"Castrol"},model:oil.name,size:packLabel(oil.litres),sku:oil.slug.toUpperCase(),
-   offers:{"@type":"Offer",url,priceCurrency:"AED",price:oil.priceAED,description:terms,
+ ...(oil?[{"@type":"Product","@id":url+"#product",url,name,description,image:new URL(image,domain).href,category:"Engine oil",size:pack,mainEntityOfPage:{"@id":url+"#webpage"},brand:{"@type":"Brand",name:"Castrol"},model:oil.name,size:packLabel(oil.litres),sku:oil.slug.toUpperCase(),
+   offers:{"@type":"Offer",url,priceCurrency:"AED",price:oil.priceAED,description:priceBasis(oil)+". "+terms,
      ...(oil.stockState === "in_stock" ? {availability:"https://schema.org/InStock"} : oil.stockState === "out_of_stock" ? {availability:"https://schema.org/OutOfStock"} : {}),
      availableAtOrFrom:{"@id":domain+"/#dubai-branch"},areaServed:{"@type":"City",name:"Dubai"}},
    additionalProperty:[{"@type":"PropertyValue",name:"SAE",value:oil.grade}]}]:
@@ -57,6 +57,8 @@ const schema={"@context":"https://schema.org","@graph":[
  {"@type":"ItemList","@id":url+"#range",name:t("Castrol engine oils","زيوت كاسترول"),itemListElement:oils.map((item,i)=>({"@type":"ListItem",position:i+1,name:packName(item),url:domain+path(item)}))}])
 ]};
 const questions=[
+  ...(oil ? [[t("How much is a "+bottle(oil)+" of "+oil.name+" in Dubai?","كم سعر "+bottle(oil)+" من "+oil.name+" في دبي؟"),
+    t(price(oil)+" per "+bottle(oil)+" at Al Quoz 1. Filter and labour are extra.",price(oil)+" للعبوة سعة "+size(oil)+" في القوز الصناعية ١. الفلتر وأجرة التغيير منفصلان.")]] : []),
   [t("Is the 1 L oil identical to the 4 L oil?","هل زيت اللتر مطابق لعبوة ٤ لترات؟"),t("The viscosity can match while the formulation differs. Check the complete name and approvals on both labels. For a top-up, share the oil you already use with the Dubai team.","قد تتطابق اللزوجة وتختلف التركيبة. طابق اسم المنتج والاعتمادات على العبوتين. أرسل لفريق دبي نوع الزيت المستخدم حالياً قبل التزويد.")],
   [t('Is the filter included in the bottle price?','هل يشمل سعر العبوة الفلتر؟'),t('The price is for one bottle in the size shown. The filter and labour are charged separately. Ask the workshop for a complete service quote.','السعر لعبوة واحدة بالحجم الموضّح. يُحسب الفلتر وأجر التغيير بشكل منفصل. اطلب من الورشة عرضاً للخدمة الكاملة.')],
   [t('What does the oil change quote include?','ماذا يشمل عرض تغيير الزيت؟'),t('Ask for one price covering the oil type and quantity, a replacement oil filter and labour. The workshop confirms the total for your engine before you book.','اطلب سعراً يشمل نوع الزيت وكميته والفلتر الجديد وأجرة التغيير. تؤكد الورشة التكلفة المناسبة لمحركك قبل الحجز.')],
@@ -78,7 +80,7 @@ const icons={
 ---
 <BaseLayout lang={lang} title={title} description={description} image={image} preferPageMeta>
 <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")}></script>
-<main class="kat-oil" lang={lang} data-oil-app data-number={branch.whatsappNumber} data-base={base} data-oils={JSON.stringify(choices)} data-selected={oil?.slug}>
+<main id="kat-content" tabindex="-1" class="kat-oil" lang={lang} data-oil-app data-number={branch.whatsappNumber} data-base={base} data-oils={JSON.stringify(choices)} data-selected={oil?.slug}>
  {oil ? (
   <div class="frame">
    <nav class="fine back"><a href={workshop}>{t("Dubai workshop","ورشة دبي")}</a><a href={base+"#range"}>{t("All Castrol oils","كل زيوت كاسترول")}</a></nav>
@@ -86,7 +88,7 @@ const icons={
     <div class="packshot"><img src={oil.image} alt={imgAlt(oil)} fetchpriority="high"/>{illustrated(oil) && <small class="pack-caption">{t("Size illustration · Check the actual label","رسم توضيحي للحجم · تحقّق من الملصق الفعلي")}</small>}</div>
     <div>
      <div class="row loc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin}/>{t("Dubai only · Al Quoz 1","دبي فقط · القوز ١")}</div>
-     <h1 dir="ltr">{oil.name.includes(oil.grade) ? <>{oil.name.split(oil.grade)[0]}<bdi style="white-space:nowrap">{oil.grade}</bdi>{oil.name.split(oil.grade).slice(1).join(oil.grade)}</> : oil.name}{oil.litres===1 && <bdi style="white-space:nowrap">{" · 1 L"}</bdi>}</h1>
+     <h1 dir="ltr">{oil.name.includes(oil.grade) ? <>{oil.name.split(oil.grade)[0]}<bdi style="white-space:nowrap">{oil.grade}</bdi>{oil.name.split(oil.grade).slice(1).join(oil.grade)}</> : oil.name}<bdi dir={ar?"rtl":"ltr"} style="white-space:nowrap">{" · "+pack}</bdi></h1>
      <p class="intro">{ranges[oil.family].blend[ar?1:0]} · {bottle(oil)}</p>
      <div class="pack-price">
       <strong data-pack-price>{price(oil)}</strong>

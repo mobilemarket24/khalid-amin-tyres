@@ -1,4 +1,5 @@
 ---
+import SkipLink from "./SkipLink.astro";
 import CustomerAccess from "./CustomerAccess.astro";
 import { vehicleFitments } from "../data/vehicleFitments";
 import { getTyreSizeIndex } from "../lib/tyreSizes";
@@ -34,13 +35,14 @@ const examples = [
   <title>{title} | Khalid Amin Tyres</title>
 </head>
 <body>
+  <SkipLink />
   <header><nav class="wrap">
     <a class="logo" href={ar ? "/ar/" : "/"}><img src="/images/logo.webp" width="88" height="66" alt="Khalid Amin Tyres" /></a>
     <a class="bySize" href={ar ? "/ar/#tyres" : "/#tyres"}>{t("Search by size", "البحث بالمقاس")}</a>
     <CustomerAccess />
     <a id="language" href={ar ? "/tyres-by-vehicle/" : "/ar/tyres-by-vehicle/"} lang={ar ? "en" : "ar"}>{t("العربية", "English")}</a>
   </nav></header>
-  <main>
+  <main id="kat-content" tabindex="-1">
     <div class="banner"><div class="wrap intro">
       <div class="kicker">{t("Selected UAE models", "طرازات مختارة بمواصفات الإمارات")}</div>
       <h1>{title}</h1>

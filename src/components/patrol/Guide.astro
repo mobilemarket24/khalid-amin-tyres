@@ -50,6 +50,9 @@ const graph=[
  ...(rows.length?[{"@type":"ItemList","@id":canonical+"#options",numberOfItems:rows.length,itemListElement:rows.map((row,i)=>({"@type":"ListItem",position:i+1,name:row.title,url:abs(detail(row.slug))}))}]:[])
 ];
 const faqs=[
+ [t("Can I compare Patrol tyres at the "+city+" branch?","هل يمكنني مقارنة إطارات باترول في فرع "+city+"؟"),
+  t("Use the door label to pick the size for your Patrol. Compare the production year, ratings and quantity for "+district+" before requesting a fitting time.",
+    "اختر المقاس من ملصق باب سيارتك باترول. قارن سنة الإنتاج ومؤشرات الحمولة والسرعة والكمية في فرع "+district+" قبل طلب موعد.")],
  [t("Where can I find my tyre size?","أين أجد مقاس الإطار؟"),t("Open the driver’s door and check the label on the door frame. Compare it with the tyre sidewall. If they differ, share both photos with the branch before ordering.","افتح باب السائق وابحث عن الملصق على إطار الباب. قارن المقاس بما هو مكتوب على جانب الإطار، وإذا اختلفا أرسل الصورتين للفرع قبل الطلب.")],
  [t("Do all Platinum City models use the same tyres?","هل تستخدم كل فئات بلاتينيوم سيتي المقاس نفسه؟"),t("No. The 2023 Nissan guide lists 275/60R20 for LE Platinum City. The newer Patrol range lists 275/50R22 for LE Platinum City. Check the generation, wheel and exact vehicle specification.","لا. يذكر دليل نيسان لعام 2023 مقاس 275/60R20 لفئة LE Platinum City، بينما تذكر مواصفات الجيل الجديد مقاس 275/50R22 لهذه الفئة. تأكد من الجيل والجنط ومواصفات سيارتك.")],
  [t("What do the numbers and letters after the size mean?","ماذا تعني الأرقام والحروف بعد المقاس؟"),t("In 115H, 115 is the load index and H is the speed rating. A tyre marked 119T has a different rating for each. Have the branch check both against your vehicle requirements.","في الرمز 115H، الرقم 115 هو مؤشر الحمولة والحرف H هو رمز السرعة. يختلف كلاهما في الرمز 119T. اطلب من الفرع مطابقة الاثنين مع متطلبات سيارتك.")],
@@ -59,7 +62,7 @@ const faqs=[
 ---
 <BaseLayout {title} {description} lang={ar?"ar":"en"} image="/images/patrol-uae.webp" preferPageMeta>
   <script type="application/ld+json" set:html={JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c")} />
-  <main class="patrol" data-patrol={branch} lang={ar?"ar":"en"}>
+  <main id="kat-content" tabindex="-1" class="patrol" data-patrol={branch} lang={ar?"ar":"en"}>
     <section class="cover">
       <div class="wrap">
         <nav aria-label={t("Breadcrumbs","مسار التنقل")}>

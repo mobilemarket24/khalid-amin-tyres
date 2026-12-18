@@ -41,3 +41,16 @@ export function arabicModelParagraph(description?: string | null): string {
   }
   return "";
 }
+
+// Older catalogue imports append a translated counterpart below the English
+// prose. Preserve codes, punctuation, and later English-only paragraphs.
+export function englishModelCopy(description?: string | null): string {
+  const lines = (description ?? "").split(/\r?\n/);
+  const english = lines.filter((line,i) => {
+    if (arabicLetters.test(line)) return false;
+    // Some Arabic sections start with a repeated Latin model and size heading.
+    if (/ — \d{3}\/\d{2}Z?R\d{2}\b/.test(line) && arabicLetters.test(lines[i+1] || "")) return false;
+    return true;
+  });
+  return english.join("\n").replace(/\n{3,}/g,"\n\n").trim();
+}

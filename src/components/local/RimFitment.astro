@@ -1,0 +1,70 @@
+---
+import type {RimGuide} from "../../data/rimGuides";
+import {getSizeDirectory} from "../../lib/sizeDirectory";
+import {sizePath} from "../../utils/sizePages";
+interface Props { guide:RimGuide; ar:boolean; }
+const {guide,ar} = Astro.props;
+const i=ar?1:0;
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const sizes=new Set((await getSizeDirectory()).visible.map(g=>g.size));
+const hasTyre = guide.specs.some(s=>s.tyre);
+const hasLabel = guide.specs.some(s=>s.label);
+const prefix=ar?"/ar":"";
+---
+<section data-rim-guide={guide.slug} aria-labelledby="fitment-heading">
+  <div class="fit-grid">
+    <div>
+      <p class="subject"><bdi dir="ltr">{guide.model}</bdi></p>
+      <h2 id="fitment-heading">{guide.question[i]}</h2>
+      <p>{guide.answer[i]}</p>
+      <table>
+        <caption class="sr-only">{t("Manufacturer examples for ","أمثلة من الشركة لسيارة ")}{guide.model}</caption>
+        <thead><tr>
+          {hasLabel && <th scope="col">{t("Version","التفاصيل")}</th>}
+          <th scope="col">{t("Wheel","الجنط")}</th>
+          {hasTyre && <th scope="col">{t("Tyre size","مقاس الإطار")}</th>}
+        </tr></thead>
+        <tbody>{guide.specs.map(s=><tr>
+          {hasLabel && <td>{s.label?.[i]}</td>}
+          <td><bdi dir="ltr">{s.wheel}</bdi></td>
+          {hasTyre && <td><bdi dir="ltr">{s.tyre && sizes.has(s.tyre)
+            ? <a href={sizePath(ar,s.tyre)} aria-label={t("Compare tyres in ","قارن إطارات بمقاس ")+s.tyre}>{s.tyre}</a>
+            : s.tyre}</bdi></td>}
+        </tr>)}</tbody>
+      </table>
+      <p class="ref">{t("Source","المصدر")} · <bdi dir="ltr">{guide.url
+        ? <a href={guide.url} target="_blank" rel="noopener noreferrer">{guide.source} ↗</a> : guide.source}</bdi></p>
+      <p class="ref">{t("These examples describe specific factory options. Check your vehicle’s specification before ordering.",
+        "هذه أمثلة لفئات محددة من المصنع. راجع مواصفات سيارتك قبل طلب الجنط.")}</p>
+    </div>
+    <aside>
+      <h3>{t("What to send for a rim quote","ماذا ترسل لطلب سعر الجنط؟")}</h3>
+      <p>{guide.tip[i]}</p>
+      <p>{t("Include the quantity. Ask your branch to confirm fitment, availability and the price per rim or for the full set.",
+        "اذكر العدد المطلوب، واطلب من الفرع تأكيد التوافق والتوفر وسعر الجنط الواحد أو الطقم الكامل.")}</p>
+      <div class="actions">
+        <a href="#outlet-dubai">{t("Dubai","دبي")} ↓</a>
+        <a href="#outlet-sharjah">{t("Sharjah","الشارقة")} ↓</a>
+      </div>
+      <a href={prefix+"/rims/#rim-catalog"}>{t("Browse all wheel designs","تصفّح كل تصاميم الجنوط")}</a>
+    </aside>
+  </div>
+</section>
+<style>
+section{background:#fff;color:#171b21;padding:clamp(22px,3.6vw,48px) 5%}
+.fit-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,5vw,72px);max-width:1240px;margin:auto;align-items:start;overflow-wrap:anywhere}
+.subject{font-size:14px;font-weight:800;color:#715007;border-inline-start:5px solid #ffc72e;padding-inline-start:10px;margin:0 0 10px}
+h2,h3{font-weight:850;line-height:1.28;text-wrap:balance}
+h2{font-size:clamp(23px,2.25vw,34px)}h3{font-size:21px}
+p{font-size:16px;line-height:1.65;margin-top:12px;color:#3d4450}
+table{font-size:clamp(14px,1.5vw,16px);width:100%;border-collapse:collapse;margin:20px 0 10px}
+th,td{padding:11px clamp(6px,1.35vw,18px);text-align:start;border-bottom:1px solid #dadde1}
+th{font-weight:700;background:#f3f3ef}td bdi{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.ref{font-size:13px;color:#515a67;margin-top:7px}
+a{text-decoration:underline;text-underline-offset:4px;color:#214971}
+aside{padding:clamp(18px,2.4vw,30px);background:#151922;color:#fff;border-radius:14px}
+aside p,aside>a{color:#e4e7eb}aside>a{font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
+.actions a{background:#ffca36;color:#161a23;border-radius:9px;font-weight:750;padding:12px 16px;text-decoration:none}
+@media(max-width:800px){.fit-grid{grid-template-columns:minmax(0,1fr)}}
+</style>

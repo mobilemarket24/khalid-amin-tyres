@@ -1,4 +1,5 @@
 ---
+import { cheapestFour } from "../../utils/storefront";
 import { setStockLabel, setContents, urus, axleMark, urusSingles } from "../../data/staggeredTyres";
 import { suvTyre } from "../../utils/suvTyres";
 import TyreCompare from "../TyreCompare.astro";
@@ -94,6 +95,15 @@ const ask=(city:BranchKey,p?:typeof items[number])=>getWhatsAppUrl(city,[
   t("Can you confirm fitment, quantity and the final price including installation?","هل يمكن تأكيد الملاءمة والكمية والسعر النهائي مع التركيب؟"),
   new URL(p?detail(p.slug):sizePath(ar,size),Astro.site!).href
 ].filter(Boolean).join("\n"));
+// Link each branch to a sale unit it can actually fulfil. Do not multiply a staggered kit.
+const byLocation = cities.map(city=>{
+  const best = cheapestFour(items.filter(p=>!urusSingles.includes(p.slug)),city);
+  const kit = items.find(p=>p.kit?.total && p.stock[city]==="set");
+  const item=best ?? kit;
+  const total=best?.set ?? kit?.kit?.total;
+  const href=item ? detail(item.slug)+"?branch="+city+"&units="+(item.kit?1:4)+(orders?"#order":"") : ask(city);
+  return {city,item,total,href};
+});
 const faq=[
  ...(unitNote ? [[t("How much do "+size+" tyres cost?","كم سعر إطارات "+size+"؟"),unitNote]] : []),
  ...(suvGuide ? [
@@ -243,23 +253,37 @@ const faq=[
         <h2>{t("Choosing ","اختيار إطار ")}<bdi>{size}</bdi></h2>
         {ratings && <p>{t("Listed load and speed ratings","مؤشرات الحمولة والسرعة المدرجة")}<bdi dir="ltr" class="rating">{ratings}</bdi></p>}
         {compareTip && <p>{compareTip}</p>}
-        {sets.length>0 && <p>{bundle?t("Lowest set of four identical tyres","أقل سعر لأربعة إطارات متطابقة"):t("Lowest confirmed set","أقل سعر لطقم مؤكد")} · <strong>{cash(sets[0].set!)}</strong>{" · "}<a data-action="product" href={detail(sets[0].slug)}><bdi>{brand(sets[0])} {sets[0].model} {sets[0].year}</bdi></a> {setLocation(sets[0].stock,ar)}</p>}
+
         {size==="275/60R20" && <p>{t("Looking for Nissan Patrol tyres? Check your grade in the local guide.","تبحث عن إطارات نيسان باترول؟ تحقّق من الفئة في دليل الفرع.")} {cities.map(city=><a class="city-link" href={root+"/tyres-"+city+"/nissan-patrol/"}>{cityName(city)}</a>)}</p>}
       </div>
       <div>{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div>
     </div>
   </section>
-  <section class="shell fitting">
-    <h2>{t("Choose your fitting location","اختر مكان التركيب")}</h2>
+  <section class="shell fitting" data-branch-comparison>
+    <h2>{byLocation.some(row=>row.item?.kit) ? t("What does the front and rear set cost?","كم سعر الطقم الأمامي والخلفي؟")
+      : t("How much are four "+size+" tyres at each branch?","كم سعر أربعة إطارات بمقاس "+size+" في كل فرع؟")}</h2>
     <div class="split">
-      {cities.map(city=><div>
+      {byLocation.map(({city,item,total,href})=><div>
         <h3><a href={root+business.branches[city].pageUrl}>{cityName(city)} · {city==="sharjah"?t("Industrial Area 4","الصناعية ٤"):t("Al Quoz 1","القوز ١")}</a></h3>
+        {item && total ? <p class="branch-total">
+          <span>{item.kit ? t("Front and rear set","طقم أمامي وخلفي") : t("Lowest listed set of four","أقل سعر مدرج لأربعة إطارات")}</span>
+          <a data-set-quote={city} data-action="product" data-city={city} href={href}>
+            <bdi>{cash(total)}</bdi> · <bdi>{brand(item)} {item.model}</bdi> {ar?"←":"→"}
+          </a>
+          <bdi dir="ltr">{item.kit?setContents(item.kit,ar):[size,item.rating,item.year].filter(Boolean).join(" · ")}</bdi>
+        </p> : <p class="branch-total">{t("Ask this branch to confirm four tyres in "+size+" and the fitted price.",
+          "اسأل الفرع عن توفر أربعة إطارات بمقاس "+size+" والسعر مع التركيب.")}</p>}
         <a class="gold" data-action="whatsapp" data-city={city} href={ask(city)} target="_blank" rel="noopener noreferrer">{t("WhatsApp ","واتساب ")}{cityName(city)} ↗</a>
         <a class="inline-link" href={root+"/mobile-tyre-fitting-"+city+"/"}>{t("Mobile fitting","التركيب المتنقل")}</a>
       </div>)}
     </div>
   </section>
 </Frame>
+<style>
+  .branch-total{margin-block:12px 18px;display:grid;gap:4px;line-height:1.55;overflow-wrap:anywhere}
+  .branch-total a{display:block;padding-block:10px;font-weight:800;color:inherit;text-decoration:underline;text-underline-offset:4px}
+  .branch-total>bdi{font-size:.9rem;text-align:match-parent}
+</style>
 <script>
   import { setupComparison } from "../../utils/comparePanel";
   for (const image of document.querySelectorAll<HTMLImageElement>(".sizes .photo img")) {

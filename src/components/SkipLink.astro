@@ -1,0 +1,11 @@
+---
+const ar = Astro.url.pathname.startsWith("/ar/");
+---
+<a class="kat-skip" href="#kat-content">{ar ? "انتقل إلى المحتوى" : "Skip to content"}</a>
+<style>
+  .kat-skip{position:fixed;z-index:9999;inset-block-start:8px;inset-inline-start:12px;
+    padding:12px 20px;background:#ffcc4d;color:#111;font-weight:800;border-radius:8px;
+    transform:translateY(-150%);text-decoration:underline}
+  .kat-skip:focus{transform:none;outline:3px solid white;outline-offset:2px}
+  :global(#kat-content){scroll-margin-block-start:96px}
+</style>

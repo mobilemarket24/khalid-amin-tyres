@@ -20,6 +20,9 @@ const highlights=batteryBrands.map(brand=>batteries.find(item=>item.brand===bran
 const range=[...highlights,...batteries.filter(item=>!highlights.includes(item))];
 const maxYear=new Date().getUTCFullYear()+1;
 const faqs=[
+ [t("What should I send for a Dubai battery quote?","ماذا أرسل للحصول على سعر بطارية في دبي؟"),
+  t("Send the vehicle make, model, year and a clear photo of the battery label. Include your area in Dubai if you need a mobile visit.",
+    "أرسل نوع السيارة والموديل وسنة الصنع وصورة واضحة لملصق البطارية. اذكر منطقتك في دبي إذا طلبت زيارة متنقلة.")],
  [t("Can you come to my car in Dubai?","هل تصلون إلى موقعي في دبي؟"),t("Yes. Tell us your area in Dubai. We’ll confirm coverage, timing and the total price before dispatch. You can share a pin in WhatsApp.","نعم، اذكر منطقتك في دبي لنؤكد التغطية والوقت والتكلفة الإجمالية قبل إرسال الفني. يمكنك مشاركة موقعك عبر واتساب.")],
  [t("How do I know which battery fits?","كيف أعرف البطارية المناسبة؟"),t("Send the make, model and year of your car. A photo of the battery label helps us check the code and specifications. Capacity alone doesn’t confirm fit.","أرسل نوع السيارة والموديل وسنة الصنع. تساعدنا صورة ملصق البطارية الحالية على التحقق من الرمز والمواصفات، فالسعة وحدها لا تكفي لتحديد الملاءمة.")],
  [t("What is free?","ما الخدمات المجانية؟"),t("Battery testing and installation are free. Ask for the battery price and any call-out fee for your area before confirming.","فحص البطارية وتركيبها مجاناً. اسأل عن سعر البطارية وأي رسوم انتقال إلى منطقتك قبل التأكيد.")],
@@ -33,7 +36,7 @@ const schema={"@context":"https://schema.org","@type":"Service","@id":new URL(As
 ---
 <BaseLayout {lang} {title} {description} image="/images/dubai-battery.webp" preferPageMeta>
   <script type="application/ld+json" set:html={JSON.stringify(schema)}></script>
-  <main class="battery" data-battery data-phone={dubai.whatsappNumber} lang={lang}>
+  <main id="kat-content" tabindex="-1" class="battery" data-battery data-phone={dubai.whatsappNumber} lang={lang}>
     <section class="hero">
       <div class="wrap split">
         <div class="intro">

@@ -54,7 +54,7 @@ const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com
 ---
 <BaseLayout lang={lang} title={title} description={description} image={image} preferPageMeta>
  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")}></script>
- <main class="kat-oil oil-guide" lang={lang}>
+ <main id="kat-content" tabindex="-1" class="kat-oil oil-guide" lang={lang}>
   <div class="guide-splash">
    <nav class="frame trail" aria-label={t("Breadcrumb","مسار التنقل")}>
     {crumbs.map(([name,path],i)=>i===crumbs.length-1?<bdi aria-current="page">{name}</bdi>:<a href={path}>{name}</a>)}
@@ -133,7 +133,7 @@ const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com
    <div>
     <h2>{car?t("How much will the service cost?","كم تكلفة الخدمة؟"):t("Before you order","قبل الطلب")}</h2>
     <p>{car?t("The bottle price covers oil only. Share the required specification and refill quantity for your "+label+". Check the filter and labour charges with our Al Quoz workshop before booking.","يغطي سعر العبوة الزيت وحده. أرسل مواصفة الزيت وكمية التعبئة المطلوبة لسيارتك "+label+" وتأكد من تكلفة الفلتر والأجرة مع ورشة القوز قبل الحجز."):read(grade!.labelCheck)}</p>
-    <a class="jump" href={base+"#range"}>{t("All bottle sizes and prices","جميع أحجام العبوات والأسعار")} {ar?"←":"→"}</a>
+    <a class="jump" href={base+"#range"}>{t("Compare Castrol 1 L and 4 L bottle prices in Dubai","قارن أسعار عبوات كاسترول ١ و٤ لتر في دبي")} {ar?"←":"→"}</a>
    </div>
    <div class="guide-sources">
     <strong>{car?t("Manufacturer references for model identification","مراجع الشركة لتحديد الفئة"):t("Castrol references","مراجع كاسترول")}</strong>

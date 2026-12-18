@@ -12,9 +12,13 @@ const ar = lang === "ar";
     ? "تصفّح كتالوج جنوط فرعي دبي والشارقة في صفحة واحدة. اختر الفرع وفلتر بالعلامة والمقاس وتوزيع المسامير، ثم تحقّق من التوافق عبر واتساب."
     : "Browse alloy wheels from our Dubai and Sharjah branches in one catalogue. Filter by branch, brand, size and bolt pattern, then confirm fitment on WhatsApp."}
 >
-  <main>
+  <main id="kat-content" tabindex="-1">
     <RimCollection branch="all" heading={ar ? "جنوط ورنقات السيارات في دبي والشارقة" : "Rims & Alloy Wheels in Dubai and Sharjah"} />
     <section class="mx-auto max-w-7xl px-5 pb-10 text-slate-200 sm:px-8" aria-labelledby="wheel-selection">
+      <h2 class="mb-2 text-xl font-black text-white">{ar?"هل سعر الجنط للقطعة أو للطقم؟":"Is the rim price for one wheel or four?"}</h2>
+      <p class="mb-6 max-w-3xl leading-7">{ar
+        ? "راجع وصف السعر على البطاقة. بعض الموديلات تُباع كطقم من أربعة جنوط، بينما تُسعّر تصاميم 24 إنش للجنط الواحد. الإطارات منفصلة."
+        : "Check the price label on each card. Some designs are sold as four-rim sets. The 24-inch collection lists a price per wheel. Tyres are separate."}</p>
       <h2 id="wheel-selection" class="text-xl font-black text-white">{ar ? "كيف تختار الجنط المناسب؟" : "How to choose a rim"}</h2>
       <p class="mt-3 max-w-3xl leading-7">
         {ar

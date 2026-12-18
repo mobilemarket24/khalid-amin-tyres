@@ -44,6 +44,13 @@ if (dubaiShop) {
   brands.sort((a,b)=>rank(a.slug)-rank(b.slug));
 }
 const label=serviceNames[service][ar?1:0];
+const questions={
+  tyres:t("How do I get a fitted tyre price in "+here.name+"?", "كيف أعرف سعر الإطارات مع التركيب في "+here.name+"؟"),
+  rims:t("Will these wheels fit my car?", "هل تناسب هذه الجنوط سيارتي؟"),
+  "wheel-alignment":t("How much is wheel alignment in "+here.name+"?", "كم سعر ضبط الزوايا في "+here.name+"؟"),
+  "wheel-balancing":t("How do I get a balancing quote in "+here.name+"?", "كيف أعرف تكلفة الترصيص في "+here.name+"؟"),
+  "mobile-tyre-fitting":t("What does a mobile fitting visit cost in "+here.name+"?", "كم تكلفة التركيب المتنقل في "+here.name+"؟"),
+};
 const instructions={
   tyres:t("Send the tyre size and quantity. For different front and rear sizes, send both codes so the branch can price the correct combination.","أرسل المقاس والعدد. إذا اختلف مقاس الأمام والخلف، أرسل المقاسين لتسعير التركيبة المناسبة لسيارتك."),
   rims:t("Send your vehicle year, trim and wheel size. Ask the team to check the bolt pattern, offset and brake clearance before fitting.","أرسل سنة السيارة وفئتها ومقاس الجنط. اطلب من الفريق مراجعة توزيع المسامير والأوفست ومساحة الفرامل قبل التركيب."),
@@ -97,15 +104,19 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
     {sizeLinks.length > 0 && <div class="branch-sizes">
       <h2>{t("Shop tyres by size", "تسوّق الإطارات حسب المقاس")}</h2>
       <ul>
-        {sizeLinks.map((size:string) => <li><a data-branch-size href={sizePath(ar,size)}><bdi dir="ltr">{size}</bdi></a></li>)}
+        {sizeLinks.map((size:string) => <li><a data-branch-size href={sizePath(ar,size)} data-store-size={branch}><bdi dir="ltr">{size}</bdi></a></li>)}
       </ul>
       <a class="jump" href={sizePath(ar)}>{t("Browse all tyre sizes", "تصفّح جميع مقاسات الإطارات")} {direction}</a>
     </div>}
     <div class="plan" id={dubaiShop ? "dubai-visit" : undefined}>
       <div>
         <p class="over">{t("Plan your visit","قبل الزيارة")} · {here.name}</p>
-        <h2>{service==="mobile-tyre-fitting"?t("Before dispatch","قبل إرسال السيارة"):t("What to send for a quote","معلومات لطلب السعر")}</h2>
-        <p class="prompt">{instructions[service]}</p>
+        <h2>{questions[service]}</h2>
+        <p class="prompt">{service==="wheel-alignment" && t(
+          "The quote depends on your car and which adjustments it needs. Send the model and year to "+here.area+" for a price before booking. ",
+          "يعتمد السعر على السيارة والتعديلات المطلوبة. أرسل الموديل وسنة الصنع لفرع "+here.area+" قبل الحجز. ")}
+          {service==="mobile-tyre-fitting" && t("The branch quotes the visit separately based on your location. ","يحدد الفرع رسوم الزيارة بشكل منفصل حسب موقعك. ")}
+          {instructions[service]}</p>
         <a class="chat" data-local-action="whatsapp" href={getWhatsAppUrl(branch,request)} target="_blank" rel="noopener noreferrer">{t("Ask ","واتساب ")}{here.name}{t(" on WhatsApp","")} ↗</a>
       </div>
       <aside>
@@ -123,6 +134,14 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
     </nav>
   </div>
 </section>
+<script>
+  // Preserve clean static links for discovery, then carry the branch into the existing size filters.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("a[data-store-size]")) {
+    const dest=new URL(a.href);
+    dest.searchParams.set("branch",a.dataset.storeSize!);
+    a.href=dest.href;
+  }
+</script>
 {dubaiShop && (examples.length ? <DubaiTyrePrices rows={examples}/> :
   <p class="p-5 text-center" id="dubai-prices"><a class="font-bold underline" href={getWhatsAppUrl("dubai",request)}>{t("Ask Al Quoz for a set price","استفسر عن سعر الطقم من فرع القوز")}</a></p>)}
 <style>

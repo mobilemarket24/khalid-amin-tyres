@@ -31,7 +31,7 @@ const graph=[
 ---
 <BaseLayout {title} {description} {noindex} preferPageMeta lang={ar?"ar":"en"} image={preview || "/images/home-tyre-tread-1600.webp"}>
   <script type="application/ld+json" set:html={JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c")} />
-  <main class="sizes" data-size-page={size||"directory"} lang={ar?"ar":"en"}>
+  <main id="kat-content" tabindex="-1" class="sizes" data-size-page={size||"directory"} lang={ar?"ar":"en"}>
     <header class="mast">
       <img src="/images/home-tyre-tread-720.webp" srcset="/images/home-tyre-tread-720.webp 720w, /images/home-tyre-tread-1600.webp 1600w" sizes="(min-width:900px) 55vw,100vw" alt="" width="720" height="480" fetchpriority="high" />
       <div class="shell">

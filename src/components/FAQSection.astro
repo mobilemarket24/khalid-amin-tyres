@@ -114,6 +114,19 @@ const faqs = isArabic
       },
     ];
 
+// A distinct buying question on the two home pages; the same localized answer
+// is used for the visible FAQ and JSON-LD.
+if (["/", "/ar/"].includes(Astro.url.pathname)) {
+  faqs.unshift({
+    questionKey: isArabic ? "faq_ar_price_basis_question" : "faq_price_basis_question",
+    answerKey: isArabic ? "faq_ar_price_basis_answer" : "faq_price_basis_answer",
+    fallbackQuestion: isArabic ? "كيف أعرف إن كان السعر لإطار واحد أو لأربعة؟" : "Is the tyre price for one tyre or a full set?",
+    fallbackAnswer: isArabic
+      ? "راجع الوحدة بجانب السعر. سعر الإطار الواحد يختلف عن إجمالي الأربعة. إذا اختلف المقاس بين الأمام والخلف، يعرض الطقم سعر إطارين لكل محور معاً. اختر الفرع للتأكد من الكمية."
+      : "Read the unit next to the price. A single-tyre price covers one tyre. A front and rear set covers two tyres of each size for one total. Select your branch to check the quantity before ordering.",
+  });
+}
+
 // Resolve the real (DB-overridden) question/answer text at build time and emit
 // FAQPage structured data so the answers can show as rich results in Google.
 const resolvedFaqs = await Promise.all(
@@ -204,5 +217,5 @@ const faqSchema = {
     </div>
   </div>
 
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema).replace(/</g,"\\u003c")} />
 </section>

@@ -1,13 +1,12 @@
 ---
+import { enquiry, dubaiService } from "../utils/storefront";
 import { business } from "../data/business";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 
 const ar = /^\/ar(?:\/|$)/.test(Astro.url.pathname);
-const intro = ar ? "مرحبا، أريد معرفة السعر والتوفر." : "Hi, I need price and availability.";
 const battery = /\/car-battery-dubai\/?$/.test(Astro.url.pathname);
 const oil = /\/car-service-dubai\/oil-filter(?:\/|$)/.test(Astro.url.pathname);
-const dubaiOnly = oil || battery;
-const oilIntro = (ar ? "أود الاستفسار عن زيت المحرك في القوز، دبي." : "I’d like to ask about engine oil in Al Quoz, Dubai.") + " https://khalidamintyres.com" + Astro.url.pathname;
+const dubaiOnly = dubaiService(Astro.url.pathname);
 const branches = [
   { id: "dubai" as const, label: ar ? "دبي" : "Dubai" },
   { id: "sharjah" as const, label: ar ? "الشارقة" : "Sharjah" },
@@ -18,7 +17,7 @@ const callDubai = ar ? "اتصل بفرع دبي" : "Call Dubai";
 const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.25c1.15.38 2.37.58 3.63.58.65 0 1.17.52 1.17 1.17v3.44c0 .65-.52 1.16-1.17 1.16A17.43 17.43 0 0 1 2.7 3.87c0-.65.52-1.17 1.17-1.17H7.3c.65 0 1.17.52 1.17 1.17 0 1.26.2 2.48.58 3.63.13.4.03.83-.25 1.11Z";
 ---
 
-<div class="contact-mini" data-contact-mini data-safe="false" dir={ar ? "rtl" : "ltr"}>
+<div class="contact-mini" data-contact-mini data-enquiry-page={new URL(Astro.url.pathname,Astro.site!).href} data-safe="false" dir={ar ? "rtl" : "ltr"}>
   {dubaiOnly ? (
     <a class="wa-mini-button call-button" href={`tel:+${business.branches.dubai.whatsappNumber}`}
        data-call-mini-branch="dubai" aria-label={callDubai} title={callDubai}>
@@ -49,9 +48,9 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
       </svg>
     </summary>
     <div class="wa-mini-options">
-      <p>{oil ? (ar ? "زيوت دبي" : "Dubai engine oils") : battery ? (ar ? "بطاريات دبي" : "Dubai batteries") : ar ? "اختر الفرع" : "Choose a branch"}</p>
+      <p>{oil ? (ar ? "زيوت دبي" : "Dubai engine oils") : battery ? (ar ? "بطاريات دبي" : "Dubai batteries") : dubaiOnly ? (ar ? "ورشة دبي" : "Dubai workshop") : ar ? "اختر الفرع" : "Choose a branch"}</p>
       {branches.map(({ id, label }) => (
-        <a href={getWhatsAppUrl(id, oil ? oilIntro : battery ? (ar ? "أود الاستفسار عن بطارية سيارتي في دبي." : "I need help with a car battery in Dubai.") : intro)} data-wa-mini-branch={id}>
+        <a href={getWhatsAppUrl(id, enquiry(Astro.url.pathname,id))} data-wa-mini-branch={id}>
           <strong>{label}</strong><bdi dir="ltr">{business.branches[id].whatsappLocal}</bdi>
         </a>
       ))}
@@ -95,6 +94,29 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
 <script>
   const dock = document.querySelector<HTMLElement>("[data-contact-mini]");
   if (dock) {
+    // Use the selected quantity only for the selected store. No form fields or query parameters.
+    const order = document.querySelector<HTMLElement>("[data-website-order]");
+    if (order) {
+      const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-wa-mini-branch],[data-header-whatsapp-branch]")];
+      const original = links.map(a => a.href);
+      const sync = () => {
+        const selected = order.querySelector<HTMLInputElement>('input[name="branch"]:checked')?.value;
+        const count = order.querySelector<HTMLInputElement>('input[name="units"]:checked:enabled')?.value;
+        const ar = document.documentElement.lang === "ar";
+        const label = order.dataset.orderUnit === "set" ? (ar ? "عدد أطقم الإطارات" : "Sets of four tyres")
+          : order.dataset.orderUnit === "rim" ? (ar ? "عدد الجنوط" : "Rims") : (ar ? "عدد الإطارات" : "Tyres");
+        links.forEach((a,i) => {
+          const url = new URL(original[i]);
+          if (selected === (a.dataset.waMiniBranch || a.dataset.headerWhatsappBranch) && count && /^[1-9]\d?$/.test(count)) {
+            url.searchParams.set("text", [url.searchParams.get("text"),order.dataset.product,label+" × "+count].filter(Boolean).join("\n"));
+          }
+          a.href = url.href;
+        });
+      };
+      order.addEventListener("change", () => queueMicrotask(sync));
+      for (const a of links) a.closest("details")?.addEventListener("toggle",sync);
+      sync();
+    }
     const menus = Array.from(dock.querySelectorAll("details"));
     const avoid = 'a[href],button,input,select,textarea,summary,label,[role="button"],[role="link"],[tabindex]' +
       (document.querySelector("[data-oil-app]") ? ",.kat-oil .detail p,.kat-oil .detail h1,.kat-oil .specs,.kat-oil .lede,.kat-oil .hint" : "") +
