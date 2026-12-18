@@ -7,7 +7,7 @@ import { normalizeTyreSize, sizeSearchUrl } from "../src/utils/tyreResultsRoute.
 import { branchDiscoverySizes } from "../src/utils/branchDiscoverySizes.mjs";
 
 test("One stable URL per reviewed dimension and locale",()=>{
-  assert.equal(reviewedSizes.length,129);
+  assert.equal(reviewedSizes.length,130);
   assert.equal(new Set(reviewedSizes).size,reviewedSizes.length);
   for(const s of ["",...reviewedSizes]){
     assert.equal(normalizeTyreSize(s),s);
@@ -242,4 +242,43 @@ test("SportContact 7 search keeps ZR and (111Y) on a single 285/40R23 route per 
   assert.deepEqual(branchDiscoverySizes([group(2,4)],"dubai"),[]);
   assert.deepEqual(branchDiscoverySizes([group(2,4)],"sharjah"),[size]);
   assert.equal(group(0,0).indexable,false);
+});
+
+test("EcoContact 6 Q MO sizes keep standard load, separate prices and branch stock",()=>{
+  const listed=new Set(reviewedSizes);
+  for (const ar of [false,true]) {
+    for (const input of ["325/35R23","325/35 R 23","325 35 23","325/35/23","٣٢٥/٣٥/٢٣","۳۲۵/۳۵/۲۳"]) {
+      assert.equal(sizeSearchUrl(ar,input,listed),(ar?"/ar":"")+"/tyres/size/325-35r23/");
+    }
+  }
+  const ec=(size,load,price)=>({
+    slug:"continental-ecocontact-6-q-"+size.replace("/","-").toLowerCase()+"-"+load+"y-mo-contisilent-fr-2026",
+    brandSlug:"continental",brandName:"Continental",model:"EcoContact 6 Q",speed:"Y",load,
+    title:"Continental EcoContact 6 Q "+size+" "+load+"Y MO ContiSilent FR",year:2026,price,priceVisible:true
+  });
+  const sport={slug:"continental-sportcontact-7-285-40zr23-111y-xl-fr-2026",brandSlug:"continental",
+    brandName:"Continental",model:"SportContact 7",title:"Continental SportContact 7 285/40ZR23 (111Y) XL FR",
+    xl:true,year:2026,price:2100,priceVisible:true,load:"111",speed:"(Y)"};
+  const slim=ec("285/40R23","107",3250), wide=ec("325/35R23","111",3300);
+  const availability=(size_display,dubai=4,sharjah=4)=>({size_display,...stock(row("dubai",dubai),row("sharjah",sharjah))});
+  const catalogue=new Map([[sport.slug,availability("285/40ZR23")],[slim.slug,availability("285/40R23")],
+    [wide.slug,availability("325/35R23")]]);
+  const comparison=()=>sizeGroup("285/40R23",[slim,sport],catalogue);
+  const narrow=comparison(), broad=sizeGroup("325/35R23",[wide],catalogue);
+  assert.ok(narrow.indexable && broad.indexable);
+  assert.deepEqual([narrow.low,narrow.high,narrow.brandCount],[2100,3250,1]);
+  assert.deepEqual([...narrow.items,...broad.items].map(p=>[p.marking,p.rating,!!p.xl,p.each,p.pair,p.set]),[
+    ["285/40ZR23","(111Y)",true,2100,4200,8400],
+    ["285/40R23","107Y",false,3250,6500,13000],
+    ["325/35R23","111Y",false,3300,6600,13200],
+  ]);
+  assert.deepEqual(serviceRating("107","Y"),{kg:975,kph:300});
+  assert.deepEqual(serviceRating("111","Y"),{kg:1090,kph:300});
+  const groups=reviewedSizes.map(size=>size===narrow.size?narrow:{...broad,size});
+  for (const city of ["dubai","sharjah"]) {
+    assert.ok(branchDiscoverySizes(groups,city).includes(broad.size));
+    assert.ok(branchDiscoverySizes(groups,city).includes(narrow.size));
+  }
+  catalogue.set(slim.slug,availability("285/40R23",2,2));
+  assert.deepEqual(comparison().items.map(p=>p.set),[8400,null]);
 });
