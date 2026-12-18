@@ -6,7 +6,7 @@ import { branchStock, tyreStock, setSummary, stockLabel } from "../src/utils/tyr
 import { normalizeTyreSize, sizeSearchUrl } from "../src/utils/tyreResultsRoute.ts";
 
 test("One stable URL per reviewed dimension and locale",()=>{
-  assert.equal(new Set(reviewedSizes).size,126);
+  assert.equal(new Set(reviewedSizes).size,127);
   for(const s of ["",...reviewedSizes]){
     assert.equal(normalizeTyreSize(s),s);
     assert.equal(getLocalizedRoutes(sizePath(true,s)).en,sizePath(false,s));
@@ -151,4 +151,34 @@ test("Sidewall guide uses nominal dimensions, preserves special ratings and omit
   assert.deepEqual(tyreMarks("Pilot Sport 4 S 235/35ZR20 N0"),["N0"]);
   assert.deepEqual(tyreMarks("P ZERO PZ4 107Y BMW * — 2025"),["BMW *"]);
   assert.deepEqual(tyreMarks("SCORPION ZERO MO1","SCORPION ZERO MO1"),[]);
+});
+
+test("HL sizes use the dedicated route and keep the full load designation on the offer", () => {
+  const size = "275/45R22";
+  for (const input of ["HL275/45R22","HL 275/45 R22","hl 275/45/22","۲۷۵/۴۵/۲۲","٢٧٥/٤٥/٢٢"]) {
+    assert.equal(normalizeTyreSize(input),size);
+    for (const ar of [false,true])
+      assert.equal(sizeSearchUrl(ar,input,new Set(reviewedSizes)),(ar?"/ar":"")+"/tyres/size/275-45r22/");
+  }
+  assert.equal(normalizeTyreSize("HL275/45R22.5"),"");
+  assert.deepEqual(serviceRating("115","W"),{kg:1215,kph:270});
+  const match={slug:"rx",brandSlug:"continental",brandName:"Continental",model:"CrossContact RX",
+    title:"Continental CrossContact RX HL 275/45R22 115W XL LR FR M+S",xl:true,price:1800,priceVisible:true,load:"115",speed:"W"};
+  const group=sizeGroup(size,[match],new Map([["rx",stock(row("dubai",4),row("sharjah",4))]]));
+  assert.ok(group.indexable);
+  const [tyre]=group.items;
+  assert.deepEqual([tyre.each,tyre.pair,tyre.set,tyre.rating],[1800,3600,7200,"115W"]);
+  assert.deepEqual(tyre.stock,{dubai:"set",sharjah:"set"});
+});
+
+import { crossContactRx } from "../src/utils/crossContactRx.ts";
+test("The Continental LR label belongs to the exact 115W version", () => {
+  const slug="continental-crosscontact-rx-hl-275-45r22-115w-xl-lr-2026";
+  const variant=crossContactRx(slug,"275/45R22","115","W");
+  assert.equal(variant.part,"0359486");
+  assert.equal(variant.gtin13,"4019238065053");
+  assert.equal(variant.label,"646819");
+  assert.equal(crossContactRx(slug,"275/45R22",112,"W"),undefined);
+  assert.equal(crossContactRx("other","275/45R22",115,"W"),undefined);
+  assert.equal(crossContactRx(slug,"275/45R22",115,"Y"),undefined);
 });
