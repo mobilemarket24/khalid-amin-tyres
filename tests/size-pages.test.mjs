@@ -4,9 +4,10 @@ import { reviewedSizes, sizePath, sizeGroup } from "../src/utils/sizePages.ts";
 import { getLocalizedRoutes } from "../src/utils/localizedRoutes.ts";
 import { branchStock, tyreStock, setSummary, stockLabel } from "../src/utils/tyreStock.ts";
 import { normalizeTyreSize, sizeSearchUrl } from "../src/utils/tyreResultsRoute.ts";
+import { branchDiscoverySizes } from "../src/utils/branchDiscoverySizes.mjs";
 
 test("One stable URL per reviewed dimension and locale",()=>{
-  assert.equal(new Set(reviewedSizes).size,127);
+  assert.equal(new Set(reviewedSizes).size,128);
   for(const s of ["",...reviewedSizes]){
     assert.equal(normalizeTyreSize(s),s);
     assert.equal(getLocalizedRoutes(sizePath(true,s)).en,sizePath(false,s));
@@ -181,4 +182,31 @@ test("The Continental LR label belongs to the exact 115W version", () => {
   assert.equal(crossContactRx(slug,"275/45R22",112,"W"),undefined);
   assert.equal(crossContactRx("other","275/45R22",115,"W"),undefined);
   assert.equal(crossContactRx(slug,"275/45R22",115,"Y"),undefined);
+});
+
+test("295/35ZR24 shares one route with 295/35R24 while keeping the full SportContact 6 rating and local stock",()=>{
+  const size="295/35R24";
+  for (const input of ["295/35ZR24","295/35 ZR 24","295/35R24","295 35 24","295/35/24","٢٩٥/٣٥/٢٤","۲۹۵/۳۵/۲۴"]) {
+    for (const ar of [false,true])
+      assert.equal(sizeSearchUrl(ar,input,new Set(reviewedSizes)),(ar?"/ar":"")+"/tyres/size/295-35r24/");
+  }
+  const match={slug:"continental-sportcontact-6-295-35zr24-110y-xl-fr-2026",brandSlug:"continental",
+    brandName:"Continental",model:"SportContact 6",title:"Continental SportContact 6 295/35ZR24 (110Y) XL FR",
+    xl:true,year:2026,price:2475,priceVisible:true,load:"110",speed:"(Y)"};
+  const group=(dubai,sharjah)=>sizeGroup(size,[match],new Map([[match.slug,{
+    size_display:"295/35ZR24", ...stock(row("dubai",dubai),row("sharjah",sharjah))
+  }]]));
+  const both=group(4,4);
+  assert.ok(both.indexable);
+  const [tyre]=both.items;
+  assert.deepEqual([tyre.marking,tyre.rating,tyre.xl,tyre.year],["295/35ZR24","(110Y)",true,2026]);
+  assert.deepEqual([tyre.each,tyre.pair,tyre.set],[2475,4950,9900]);
+  assert.deepEqual(tyre.stock,{dubai:"set",sharjah:"set"});
+  for(const city of ["dubai","sharjah"]) {
+    assert.deepEqual(branchDiscoverySizes([both],city),[size]);
+    assert.deepEqual(branchDiscoverySizes([group(2,2)],city),[]);
+  }
+  assert.deepEqual(branchDiscoverySizes([group(4,2)],"sharjah"),[]);
+  assert.deepEqual(branchDiscoverySizes([group(4,2)],"dubai"),[size]);
+  assert.equal(group(0,0).indexable,false);
 });
