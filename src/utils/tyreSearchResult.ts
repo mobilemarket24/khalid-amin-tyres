@@ -93,7 +93,6 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
     const url = localizePath(`/products/${encodeURIComponent(p.slug)}/`, ar);
     const price = p.priceVisible ? Number(p.price) : 0;
     const hasPrice = Number.isFinite(price) && price > 0;
-    const imageIsIllustrative = /illustrat|representative|placeholder|توضيحي/i.test(p.imageAlt || "");
     const brand = p.brandName || tr("Tyre", "إطار");
     const logo = safeImage(p.brandLogo || "");
     const warranty = p.warranty ? (ar ? arabicWarranty(p.warranty) : p.warranty) : "";
@@ -121,7 +120,6 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
         </a>` : `<div class="grid h-44 place-items-center rounded-lg bg-slate-50 text-sm font-semibold text-slate-600">${tr("Photo not available", "الصورة غير متوفرة")}</div>`}
         ${warranty ? `<span class="absolute bottom-1 start-5 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white">${html(warranty)}</span>` : ""}
       </div>
-      ${imageIsIllustrative && image ? `<p class="px-5 pt-1 text-center text-xs text-slate-600">${tr("Model illustration", "صورة توضيحية")}</p>` : ""}
       <div class="flex flex-1 flex-col px-5 pb-4 pt-3">
         <a href="${html(url)}" class="block break-words text-xs font-black uppercase tracking-wide text-slate-600 transition hover:text-amber-700"><bdi>${html(p.title)}</bdi></a>
         <div class="mt-1 flex flex-wrap items-baseline justify-between gap-2">

@@ -353,14 +353,13 @@ const faq=[
             <div class="maker"><bdi>{brand(p)}</bdi><small>{p.year?t("Made in ","إنتاج ")+p.year:t("Check year","تأكد من السنة")}</small></div>
             <div class="photo">
               <div class="size-illustration" aria-hidden="true">
-                <svg viewBox="0 0 220 194" height="164" width="200" fill="none">
+                <svg viewBox="0 0 220 168" height="164" width="200" fill="none">
                   <circle cx="110" cy="84" r="78" fill="#272a2f"/>
                   <circle cx="110" cy="84" r="75" stroke="#777" stroke-width="3" stroke-dasharray="1 5"/>
                   <circle cx="110" cy="84" r={innerRadius} stroke="#e2e2e2" stroke-width="2" fill="#fafafa"/>
                   <path d="M32 84h156" stroke="#ae8031" stroke-dasharray="3 3"/>
                   <text x="110" y="74" fill="#101115" font-size="21" font-weight="800" text-anchor="middle" direction="ltr">{rim}″</text>
                   <text x="110" y="104" fill="#101115" font-size="13" font-weight="700" text-anchor="middle" direction="ltr">{size}</text>
-                  <text x="110" y="185" fill="#505050" font-size="13" text-anchor="middle">{t("Size illustration","رسم توضيحي للمقاس")}</text>
                 </svg>
               </div>
               {image && <img src={image} alt={ref && ar ? "إطار "+ref.nameAr+" "+ref.marking+" · "+p.year : p===eco && ar ? "إطار كونتيننتال إيكو كونتاكت 6 Q بمقاس "+ecoMark : p===sport && ar ? "إطار كونتيننتال "+sportModel+" بمقاس "+sportMark : withYear(p)} width="480" height="320" loading={i<3?"eager":"lazy"} decoding="async" />}

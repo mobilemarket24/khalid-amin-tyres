@@ -109,7 +109,7 @@ const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com
       <a class="guide-photo" href={base+o.slug+"/"}><img src={o.image} loading="lazy" alt={packName(o)} width="150" height="200"/></a>
       <div>
        <h3><a href={base+o.slug+"/"}><bdi dir="ltr">{packName(o)}</bdi></a></h3>
-       <p>{read(ranges[o.family].blend)} · {packLabel(o.litres,ar)}{o.litres===1 && t(" · Size illustration"," · رسم توضيحي للحجم")}</p>
+       <p>{read(ranges[o.family].blend)} · {packLabel(o.litres,ar)}</p>
        <div class="specs">{o.standards.map(s=><bdi dir="ltr">{s}</bdi>)}</div>
        <strong class="gold">{money(o.priceAED)}</strong> <small>{t("per bottle","للعبوة")}</small>{o.litres>1 && <small> · {money((o.priceAED/o.litres).toFixed(2))} {t("per litre equivalent","ما يعادل سعر اللتر")}</small>}
        <a class="jump" href={base+o.slug+"/"}>{t("View bottle & enquire","عرض العبوة والاستفسار")} {ar?"←":"→"}</a>
