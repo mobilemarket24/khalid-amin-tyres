@@ -66,3 +66,23 @@
   PUBLIC_WEBSITE_ORDERS_ENABLED = "true"
   PUBLIC_WEBSITE_TABBY_BRANCHES = "dubai,sharjah"
   PUBLIC_WEBSITE_TABBY_ADMIN = "true"
+
+# Private fitment trial. Only a deploy preview builds the guarded function.
+[context.deploy-preview]
+  command = "node private/prepare-wheel-lab.mjs && npm run build"
+
+[[headers]]
+  for = "/admin/wheel-lab/*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    X-Frame-Options = "DENY"
+
+[[headers]]
+  for = "/admin/wheel-lab-ar/*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    X-Frame-Options = "DENY"
