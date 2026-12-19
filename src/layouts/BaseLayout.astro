@@ -28,6 +28,7 @@ interface Props {
   noindex?: boolean;
   // The product page owns its variant identifier. Keep wheel-group IDs stable.
   productId?: string;
+  article?: boolean;
 }
 
 const siteUrl = "https://khalidamintyres.com";
@@ -578,7 +579,7 @@ const organizationSchema = {
 
     <GoogleAnalytics />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={Astro.props.article ? "article" : "website"} />
     <meta property="og:site_name" content="KHALID AMIN TYRES" />
     <meta property="og:title" content={finalTitle} />
     <meta property="og:description" content={finalDescription} />

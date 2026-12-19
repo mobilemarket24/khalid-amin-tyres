@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getBrandProducts } from '../../lib/brandListing';
+import { getWhatsAppUrl } from '../../utils/whatsapp';
+import { tyreStock } from '../../utils/tyreStock';
+import { getOptimizedImageUrl } from '../../utils/images';
+import { oeStock, examples, photos, marques, sources, heroCredit } from '../../data/pirelliOE';
+import '../../styles/pirelli-oe.css';
+interface Props { ar: boolean }
+const { ar }=Astro.props;
+const t=(en:string,arabic:string)=>ar?arabic:en;
+const prefix=ar?'/ar':'', site='https://khalidamintyres.com';
+const brand=prefix+'/tyres/pirelli/', canonical=site+brand+'oe-markings/';
+const title=t('Pirelli Tyre Markings Explained | BMW ★, Porsche N & Ferrari F','رموز إطارات بيريللي | نجمة BMW واعتماد بورشه وفيراري');
+const description=t('See real Pirelli sidewall markings for BMW, Porsche, Ferrari and Mercedes. Compare two 315/30R22 versions and check UAE prices in Dubai and Sharjah.','تعرّف بالصور على رموز إطارات بيريللي لبي إم دبليو وبورشه وفيراري ومرسيدس. قارن نسختين بمقاس 315/30R22 وتصفّح الأسعار والتوافر في دبي والشارقة.');
+const heading=t('How to read Pirelli tyre markings','كيف تقرأ رموز إطارات بيريللي؟');
+const imgPath='/images/pirelli-oe/',hero=imgPath+'pirelli-p-zero-bmw-star-moe.jpg';
+const photoUrl=(name:string,w:number)=>getOptimizedImageUrl(name,w,85);
+const list=await getBrandProducts('tyre','pirelli');
+const link=(slug:string)=>prefix+'/products/'+slug+'/';
+const product=(slug:string)=>list?.find(p=>p.slug===slug && p.price_visible!==false && Number(p.price??p.price_aed)>0);
+const currency=(n:number)=>t('AED ','')+n.toLocaleString('en-GB',{maximumFractionDigits:2})+t('',' درهم');
+const stock=oeStock.flatMap(([id,code,pattern,size,slug])=>{
+  const p=product(slug);
+  if(!p || Number(p.manufacture_year)!==2026)return [];
+  const availability=tyreStock(p);
+  if(availability.dubai!=='set'||availability.sharjah!=='set')return [];
+  return [{id,code,pattern,size,slug,price:Number(p.price??p.price_aed)}];
+});
+const versions=examples.map(([code,en,arabic,pattern,slug])=>{
+ const p=product(slug);
+ return {code,make:t(en,arabic),pattern,slug,active:p && p.size_display==='315/30R22' && Object.values(tyreStock(p)).some(Boolean)};
+});
+const message=t('Hi, please check the Pirelli specification for my car. I will attach the sidewall photo. Model and year: ___ . Front size and mark: ___ . Rear size and mark: ___ .','السلام عليكم، أريد التأكد من مواصفات إطار بيريللي المناسب لسيارتي. سأرفق صورة جانب الإطار. السيارة وسنة الصنع ___، المقاس والرمز الأمامي ___، المقاس والرمز الخلفي ___.');
+const faqs=[
+ [t('What is the difference between Porsche N0 and N1?','ما الفرق بين N0 وN1 على إطارات بورشه؟'),t('The number identifies an approval series. When a revised version of the same tyre receives a fresh Porsche approval, the number can change. N1 is not a score for grip. Check the complete code, including any extra letter, against the specification for your model.','يشير الرقم إلى تسلسل الاعتماد. عند اعتماد نسخة محدّثة من الإطار نفسه قد يتغيّر الرقم. لا يعني N1 بالضرورة تماسكاً أفضل. طابق الرمز كاملاً، بما فيه أي حرف إضافي، مع مواصفات طراز بورشه لديك.')],
+ [t('Does the BMW star mean run-flat?','هل تعني نجمة بي إم دبليو أن الإطار رن فلات؟'),t('No. The star identifies BMW approval. In the photo, the separate RSC mark identifies a run-flat tyre. Verify both the approval and the tyre technology before replacing it.','لا. النجمة علامة اعتماد بي إم دبليو. في الصورة يشير رمز RSC المنفصل إلى تقنية رن فلات. تحقّق من الاعتماد ومن تقنية الإطار قبل الاستبدال.')],
+ [t('Can two Ferrari tyres in the same size have different codes?','هل يوجد أكثر من اعتماد لفيراري بالمقاس نفسه؟'),t('Yes. For 285/35ZR20, Pirelli lists a P ZERO (100Y) with F01 and a P ZERO PZ4 XL (104Y) with F03. Even the load index differs. Check the exact Ferrari model and axle before ordering.','نعم. في مقاس ⁦285/35ZR20⁩ تدرج بيريللي ⁦P ZERO (100Y)⁩ باعتماد ⁦F01⁩ و⁦P ZERO PZ4 XL (104Y)⁩ باعتماد ⁦F03⁩. حتى مؤشر الحمولة مختلف. تحقّق من طراز فيراري والمحور قبل الطلب.')],
+ [t('Is Lamborghini L the same as L1?','هل رمزا L وL1 متساويان على إطارات لامبورغيني؟'),t('They identify different approvals. For 325/30ZR23, Pirelli lists the P ZERO PZ4 with L and the P ZERO PZ5 with L1. Confirm the approved version for your car before changing between them.','لكل منهما اعتماد مختلف. في مقاس ⁦325/30ZR23⁩ تدرج بيريللي ⁦P ZERO PZ4⁩ برمز L و⁦P ZERO PZ5⁩ برمز L1. تحقّق من النسخة المعتمدة لسيارتك قبل التبديل.')],
+ [t('Why do two Pirelli tyres in one size cost different amounts?','لماذا يختلف سعر إطارين من بيريللي بالمقاس نفسه؟'),t('Check the full quote. The pattern, load and speed ratings, run-flat technology, production year and included fitting services can differ. An approval mark alone does not explain a price difference.','قارن تفاصيل عرض السعر. قد يختلف طراز الإطار ومؤشرا الحمولة والسرعة وتقنية رن فلات وسنة الإنتاج وخدمات التركيب المشمولة. رمز الاعتماد وحده لا يفسّر فرق السعر.')],
+ [t('Can I fit a Porsche-marked tyre on a BMW?','هل أستطيع تركيب إطار معتمد لبورشه على بي إم دبليو؟'),t('A Porsche mark by itself does not establish BMW fitment. Check the approved specification for the exact vehicle, wheel and axle in the owner’s manual or with the manufacturer. Do not assume a matching size is enough.','اعتماد بورشه وحده لا يثبت أن الإطار مناسب لسيارة بي إم دبليو. راجع دليل المالك أو الشركة المصنّعة للتأكد من مواصفات السيارة والجنط والمحور. تطابق المقاس وحده لا يكفي.')]
+];
+const crumbs=[{name:t('Home','الرئيسية'),url:site+prefix+'/'},{name:t('Pirelli tyres','إطارات بيريللي'),url:site+brand},{name:t('OE markings','رموز الاعتماد'),url:canonical}];
+const graph=[
+ {'@type':'Article','@id':canonical+'#article',mainEntityOfPage:{'@id':canonical+'#webpage'},url:canonical,headline:heading,description,inLanguage:ar?'ar-AE':'en-AE',author:{'@id':site+'/#organization'},publisher:{'@id':site+'/#organization'},image:[site+hero,...photos.map(r=>site+imgPath+r[0])],citation:sources.map(s=>s[2])},
+ {'@type':'BreadcrumbList','@id':canonical+'#breadcrumb',itemListElement:crumbs.map((c,i)=>({'@type':'ListItem',position:i+1,name:c.name,item:c.url}))},
+ ...(stock.length?[{'@type':'ItemList','@id':canonical+'#selection',name:t('Pirelli tyres in Dubai and Sharjah','إطارات بيريللي في دبي والشارقة'),itemListElement:stock.map((p,i)=>({'@type':'ListItem',position:i+1,url:site+link(p.slug),name:'Pirelli '+p.pattern+' '+p.size+' '+p.code}))}]:[])
+];
+---
+<BaseLayout {title} {description} image={hero} lang={ar?'ar':'en'} dir={ar?'rtl':'ltr'} article preferPageMeta>
+<main id="kat-content" class="poe" tabindex="-1" dir={ar?'rtl':'ltr'} lang={ar?'ar':'en'}>
+<script type="application/ld+json" is:inline set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')} />
+<article>
+<div class="oe-first">
+<section class="oe-hero">
+ <div class="oe-inner oe-split">
+  <div class="oe-copy">
+   <nav aria-label={t('Breadcrumbs','مسار التنقّل')}>{crumbs.map((c,i)=> i===2?<span aria-current="page">{c.name}</span>:<><a href={c.url}>{c.name}</a><i>/</i></>)}</nav>
+   <h1>{heading}</h1>
+   <p>{t('The star on this P ZERO is a BMW approval. MOE is a Mercedes-Benz marking. Pirelli lists both on this 275/30R20 97Y run-flat version.','النجمة على إطار P ZERO علامة اعتماد بي إم دبليو، وMOE علامة مرسيدس بنز. تجمع هذه النسخة من بيريللي بمقاس ⁦275/30R20 97Y⁩ بين الاعتمادين وتقنية رن فلات.')}</p>
+   <div class="oe-actions">
+    <a href="#lookup" class="oe-yellow">{t('Look up a code','ابحث عن رمز')}<span aria-hidden="true">↓</span></a>
+    <a href="#stock">{t('View UAE prices','أسعار الإمارات')} <span aria-hidden="true">↓</span></a>
+   </div>
+  </div>
+  <button type="button" class="oe-shot oe-mainpic" data-zoom={hero} aria-label={t('Enlarge Pirelli sidewall photograph','تكبير صورة جانب إطار بيريللي')} dir="ltr">
+   <img src={photoUrl(hero,1440)} srcset={photoUrl(hero,850)+' 850w, '+photoUrl(hero,1440)+' 1440w'} sizes="(max-width:840px) 138vw, 85vw" alt={t('BMW star, RSC and Mercedes MOE embossed on one Pirelli P ZERO sidewall','نجمة بي إم دبليو ورمز RSC واعتماد مرسيدس MOE على جانب إطار بيريللي واحد')} width="2048" height="1536" fetchpriority="high"/>
+   <span class="oe-target oe-star" aria-hidden="true"><b>BMW</b></span>
+   <span class="oe-target oe-moe" aria-hidden="true"><b>Mercedes-Benz</b></span>
+   <span class="oe-zoom" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 17 17 3M10 3h7v7M3 10v7h7"/></svg></span>
+  </button>
+ </div>
+</section>
+<section class="oe-photos oe-inner">
+ <div class="oe-sectionhead">
+  <h2>{t('Find the mark on the sidewall','أين تجد الرمز على الإطار؟')}</h2>
+  <p>{t('Look along the sidewall for a small moulded symbol. Tap a photo to see the full detail.','ابحث على جانب الإطار عن حروف أو رموز صغيرة بارزة. اضغط على الصورة لتكبيرها.')}</p>
+ </div>
+ <div class="oe-gallery">{photos.map(([file,en,arabic,mark,x,y,scale,alt,altAr])=>
+  <button type="button" data-zoom={imgPath+file} aria-label={t('Enlarge '+en+' '+mark,'تكبير رمز '+arabic+' '+mark)}>
+   <span class="oe-brand">{t(en,arabic)}<bdi dir="ltr">{mark}</bdi></span>
+   <span class="oe-shot oe-closeup" style={'--shift:translate(-'+x+',-'+y+');--mag:'+scale}>
+    <img src={photoUrl(imgPath+file,800)} alt={t(alt,altAr)} loading="lazy" width="800" height="600"/>
+    <span class="oe-zoom" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 17 17 3M10 3h7v7M3 10v7h7"/></svg></span>
+   </span>
+  </button>
+ )}</div>
+</section>
+<section class="oe-pair oe-inner">
+ <div><h2>{t('Same size, different approvals','المقاس واحد والاعتماد مختلف')}</h2>
+ <p>{t('Both 2025 tyres below read 315/30R22 107Y. The size, load index and speed symbol match. Look at the pattern name and the approval before choosing.','يحمل الإطاران من إنتاج 2025 المقاس ⁦315/30R22⁩ ومؤشر الحمولة 107 ورمز السرعة Y. قارن اسم الطراز وعلامة الاعتماد قبل الاختيار.')}</p>
+ <p class="oe-minor">{t('Open each listing to check the specification. Confirm quantities with the branch.','افتح صفحة كل إطار لمراجعة مواصفاته، وأكّد الكمية مع الفرع.')}</p></div>
+ <div class="oe-twins">{versions.map(v=>
+   <a href={v.active?link(v.slug):brand} data-compare={v.code}>
+    <span><bdi dir="ltr">{v.code}</bdi>{v.make}</span>
+    <strong dir="ltr">{v.pattern}</strong><bdi dir="ltr">315/30R22 107Y</bdi>
+    <em>{t('View tyre','تفاصيل الإطار')} <i aria-hidden="true">{ar?'←':'→'}</i></em>
+   </a>
+ )}</div>
+</section>
+</div>
+<div class="oe-second">
+<section class="oe-gloss" id="lookup">
+ <div class="oe-inner">
+ <div class="oe-sectionhead">
+ <div><h2>{t('Pirelli OE codes by car maker','رموز بيريللي حسب الشركة المصنّعة للسيارة')}</h2>
+ <p>{t('Original equipment (OE) markings identify tyre versions developed with a car maker. The rubber compound or tread can vary to suit a particular model.','تدلّ علامة التجهيز الأصلي (OE) على نسخة طوّرتها بيريللي بالتعاون مع الشركة المصنّعة للسيارة. قد يختلف مزيج المطاط أو تصميم المداس ليلائم طرازاً بعينه.')}</p></div>
+ <label hidden class="oe-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+ <input type="search" aria-label={t('Filter by car maker or marking','تصفية حسب الشركة أو الرمز')} placeholder={t('Try N0, MO1 or Ferrari','جرّب N0 أو MO1 أو فيراري')} dir="auto" maxlength="40" autocomplete="off" />
+ </label>
+ </div>
+ <div class="oe-grid">
+ {marques.map(([id,en,name,codes,info,infoAr])=>
+  <div class="oe-record" data-maker={id} data-codes={codes} data-query={en+' '+name+' '+codes+(id==='bmw'?' * star نجمة بی ام':'')+(id==='porsche'?' بورش پورش':'')}>
+   <div><h3>{t(en,name)}</h3><div dir="ltr">{codes.split(' ').map(code=><bdi>{code}</bdi>)}</div></div>
+   <p>{t(info,infoAr)}</p>
+  </div>
+ )}
+ </div>
+ <p class="oe-missing" role="status" hidden>{t('No matching code in this guide. Check the characters or send a sidewall photo to a branch.','لم نجد هذا الرمز في الدليل. راجع الحروف والأرقام أو أرسل صورة جانب الإطار إلى الفرع.')}</p>
+ <p class="oe-read">{t('Reading tip','نصيحة للقراءة')} <i></i> {t('HL means high load and XL means extra load. Neither is a car maker’s approval.','يشير HL إلى الحمولة العالية وXL إلى الحمولة الإضافية. كلاهما يصف قدرة التحميل ولا يحدّد اعتماد السيارة.')}</p>
+ </div>
+</section>
+<section class="oe-stock oe-inner" id="stock">
+ <div class="oe-sectionhead"><div>
+ <h2>{t('Pirelli tyres in Dubai and Sharjah','إطارات بيريللي في دبي والشارقة')}</h2>
+ <p>{t('Selected 2026 tyres listed in stock at both branches. Prices are per tyre. Open the product to confirm availability.','مختارات من إنتاج 2026 مدرجة كمتوفرة في الفرعين. السعر للإطار الواحد. افتح صفحة الإطار للتأكد من التوافر.')}</p></div>
+ <a href={brand}>{t('All Pirelli tyres','جميع إطارات بيريللي')} {ar?'←':'→'}</a>
+ </div>
+ <div class="oe-filters" hidden>
+ {['all',...new Set(stock.map(p=>p.id))].map(id=>{
+   const row=marques.find(m=>m[0]===id);
+   return <button type="button" data-filter={id} aria-pressed={id==='all'?'true':'false'}>{row?t(row[1],row[2]):t('All','الكل')}</button>
+ })}
+ </div>
+ <div class="oe-products">
+ {stock.map(p=>{
+  const m=marques.find(m=>m[0]===p.id)!;
+  return <a data-item={p.id} href={link(p.slug)}>
+   <span class="oe-make"><bdi dir="ltr">{p.code}</bdi><span>{t(m[1],m[2])}</span></span>
+   <bdi dir="ltr" class="oe-size">{p.size}</bdi>
+   <bdi class="oe-name" dir="ltr">{p.pattern}</bdi>
+   <strong>{currency(p.price)}</strong>
+   <span class="oe-arrow" aria-hidden="true">{ar?'←':'→'}</span>
+  </a>
+ })}
+ </div>
+ <p class="oe-hint">{t('A marking helps identify a tyre. For the correct fit, check the exact model, year, wheel size and axle in the vehicle handbook.','يساعدك الرمز على تحديد نسخة الإطار. للتأكد من ملاءمته راجع دليل السيارة وطابق الطراز والسنة ومقاس الجنط والمحور.')}</p>
+</section>
+</div>
+<div class="oe-third">
+<section class="oe-ask" id="check">
+ <div class="oe-inner oe-contact">
+  <div><h2>{t('Want us to check your tyre?','تريد التأكد من الإطار المناسب؟')}</h2>
+   <p>{t('Send the car model and year with a clear photo of the size and approval mark. If the front and rear differ, photograph both.','أرسل طراز السيارة وسنة الصنع مع صورة واضحة للمقاس ورمز الاعتماد. إذا اختلف الإطار الأمامي عن الخلفي، أرسل صورة لكل منهما.')}</p>
+  </div>
+  <div class="oe-options">
+  {(['dubai','sharjah'] as const).map(city=>
+  <a href={getWhatsAppUrl(city,message)} target="_blank" rel="noopener" data-city={city}><span>{t('WhatsApp','واتساب')} {city==='dubai'?t('Dubai','دبي'):t('Sharjah','الشارقة')}</span><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" style="display:inline-block;vertical-align:middle" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></span></a>)}
+  </div>
+ </div>
+</section>
+<section class="oe-faq oe-inner">
+ <h2>{t('Questions before you buy','أسئلة قبل شراء الإطار')}</h2>
+ {faqs.map(([q,a],i)=><details open={i===0}><summary>{q}</summary><p>{a}</p></details>)}
+</section>
+<section class="oe-src oe-inner">
+ <details><summary>{t('Manufacturer references and photography','مراجع الشركات ومصادر الصور')}</summary>
+ <div class="oe-sourcelinks">
+  <div>{sources.map(([en,arabic,url])=><a href={url} target="_blank" rel="noopener noreferrer">{t(en,arabic)} <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" style="display:inline-block;vertical-align:middle" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></a>)}</div>
+  <div>
+   <p>{t('The photographs show how to identify the marks. For the tyres on sale, see the individual product pages.','توضّح الصور شكل علامات الاعتماد. لمعاينة الإطارات المعروضة للبيع راجع صفحة كل منتج.')}</p>
+   <a href={heroCredit} target="_blank" rel="noopener noreferrer"><bdi>★ / MOE · Flash Tire Auto Repair</bdi> <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" style="display:inline-block;vertical-align:middle" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></a>
+   {photos.map(p=><a href={p[9]} target="_blank" rel="noopener noreferrer"><bdi>{p[3]} · {p[10]}</bdi> <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" style="display:inline-block;vertical-align:middle" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></a>)}
+  </div>
+ </div>
+ </details>
+</section>
+</div>
+</article>
+<dialog class="oe-dialog" aria-label={t('Full sidewall photo','صورة جانب الإطار كاملة')}><button type="button" aria-label={t('Close image','إغلاق الصورة')}>×</button><img alt=""/></dialog>
+</main>
+<script is:inline>
+/*OESTART*/
+(function(){
+ const root=document.querySelector('.poe');
+ if(!root)return;
+ const field=root.querySelector('.oe-search input'),missing=root.querySelector('.oe-missing'),rows=[...root.querySelectorAll('[data-maker]')];
+ const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15)).replace(/[أإآ]/g,'ا').replace(/ی/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u065F\s.\-]/g,'').replaceAll('★','*').replaceAll('☆','*');
+ field.parentElement.hidden=false;
+ field.addEventListener('input',()=>{
+   const needle=norm(field.value);
+   const exact=rows.filter(row=>row.dataset.codes.split(' ').some(code=>norm(code)===needle));
+   for(const row of rows)row.hidden=exact.length>0?!exact.includes(row):!norm(row.dataset.query).includes(needle);
+   missing.hidden=rows.some(row=>!row.hidden);
+ });
+ const filters=root.querySelector('.oe-filters');
+ if(root.querySelector('[data-item]'))filters.hidden=false;
+ filters.addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b)return;
+   for(const el of filters.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===b));
+   for(const el of root.querySelectorAll('[data-item]'))el.hidden=b.dataset.filter!=='all' && el.dataset.item!==b.dataset.filter;
+ });
+ const modal=root.querySelector('dialog'),img=modal.querySelector('img');
+ let last;
+ for(const photo of root.querySelectorAll('[data-zoom]'))photo.addEventListener('click',()=>{
+   last=photo;img.src=photo.dataset.zoom;img.alt=photo.querySelector('img').alt;
+   modal.showModal();document.documentElement.style.overflow='hidden';
+ });
+ modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('button'))modal.close()});
+ modal.addEventListener('close',()=>{document.documentElement.style.overflow='';last?.focus({preventScroll:true})});
+})();
+/*OEEND*/
+</script>
+</BaseLayout>
