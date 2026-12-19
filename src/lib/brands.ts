@@ -24,6 +24,7 @@ const FALLBACK_TYRE_BRANDS: BrandEntry[] = [
   { slug: "kumho", name: "Kumho", category: "tyre" },
   { slug: "goodyear", name: "Goodyear", category: "tyre" },
   { slug: "zeetex", name: "Zeetex", category: "tyre" },
+  { slug: "zetum", name: "Zetum", category: "tyre" },
   { slug: "vitour", name: "Vitour", category: "tyre" },
 ];
 

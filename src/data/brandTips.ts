@@ -154,4 +154,9 @@ export const brandTips: Record<string, {en: string; ar: string; slugs: string[]}
     ar: "لطلب سعر زيتكس لجنط 17 إنش بمقاس 215/55R17 98W، افتح بطاقة HP5000. سعر HP6000 إيكو المعروض هنا يخصّ مقاس 225/60R17 99H.",
     slugs: ["zeetex-hp5000-215-55r17-98w", "zeetex-hp6000-eco-225-60r17-99h-2026"],
   },
+  "zetum": {
+    en: "Both KL51 listings carry the same pattern code. Check the last two digits of the size before requesting a quote in Al Quoz. The 265/65R17 takes a 17-inch wheel and the 275/60R20 takes a 20-inch wheel.",
+    ar: "تحمل البطاقتان رمز النقشة نفسه KL51. راجع آخر رقمين من المقاس قبل طلب السعر من فرع القوز. مقاس 265/65R17 لجنط 17 إنش ومقاس 275/60R20 لجنط 20 إنش.",
+    slugs: ["zetum-kl51-265-65r17-2026", "zetum-kl51-275-60r20-2026"],
+  },
 };

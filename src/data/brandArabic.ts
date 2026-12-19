@@ -6,7 +6,7 @@ export const arabicBrandNames: Record<string, string> = {
   aeolus: "أيولس", bfgoodrich: "بي إف جودريتش", bridgestone: "بريدجستون",
   continental: "كونتيننتال", cooper: "كوبر", davanti: "دافانتي", dunlop: "دنلوب",
   falken: "فالكن", goodyear: "جوديير", kumho: "كومهو", michelin: "ميشلان",
-  nexen: "نكسن", pirelli: "بيريللي", vitour: "فيتور", yokohama: "يوكوهاما", zeetex: "زيتكس",
+  nexen: "نكسن", pirelli: "بيريللي", vitour: "فيتور", yokohama: "يوكوهاما", zeetex: "زيتكس", zetum: "زيتوم",
   audi: "أودي", bmw: "بي إم دبليو", chevrolet: "شفروليه", ford: "فورد", gmc: "جي إم سي",
   honda: "هوندا", hyundai: "هيونداي", infiniti: "إنفينيتي", kia: "كيا", lexus: "لكزس",
   mercedes: "مرسيدس بنز", mitsubishi: "ميتسوبيشي", nissan: "نيسان", porsche: "بورشه",
@@ -14,6 +14,11 @@ export const arabicBrandNames: Record<string, string> = {
 };
 
 export const arabicTyreGuides: Record<string, { heading: string; intro: string; detail: string }> = {
+  zetum: {
+    heading: "كيف تجد إطار زيتوم بالمقاس المطلوب؟",
+    intro: "ابدأ بالمقاس الكامل على ملصق السيارة. لجنط 17 إنش، تجد زيتوم KH25 بمقاس 215/55R17، وKL21 بمقاس 225/65R17، وKL51 بمقاس 265/65R17. ولجنط 18 إنش، تجد KU26 بمقاس 235/45R18.",
+    detail: "لجنط 20 إنش، يأتي KL51 بمقاس 275/60R20، وتجد KU39 بمقاسين هما 245/40ZR20 و275/35ZR20. إذا اختلف مقاس الأمام عن الخلف، أرسل المقاسين وعدد الإطارات لكل محور إلى فرع القوز أو الصناعية 4 لتسعير طلبك.",
+  },
   davanti: {
     heading: "كيف تقارن مقاسات دافانتي DX640؟",
     intro: "يأتي DX640 بمقاسات متعددة. طابق العرض وارتفاع الجدار وقطر الجنط مع المقاس المعتمد لسيارتك، ثم تحقّق من رمز الحمولة والسرعة.",

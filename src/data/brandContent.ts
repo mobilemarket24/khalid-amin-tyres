@@ -17,6 +17,31 @@ export interface BrandContent {
 }
 
 export const BRAND_CONTENT: Record<string, BrandContent> = {
+  zetum: {
+    metaTitle: "Zetum Tyres in Dubai & Sharjah | Prices by Size",
+    metaDescription:
+      "Compare Zetum KH25, KL21, KL51, KU26 and KU39 tyres by size. Check the price per tyre and ask about fitting in Al Quoz or Sharjah Industrial Area 4.",
+    heroSubtitle: "Find your Zetum pattern by size and compare prices at the Dubai and Sharjah branches.",
+    sectionTitle: "Which Zetum pattern matches your tyre size?",
+    intro: [
+      "Start with the full size on your vehicle’s tyre placard. If it lists different sizes for the front and rear, send both sizes and the quantity for each axle to Al Quoz or Sharjah Industrial Area 4 for a quote.",
+    ],
+    highlights: [
+      {
+        title: "17-inch wheels",
+        text: "Look for KH25 in 215/55R17, KL21 in 225/65R17 and KL51 in 265/65R17.",
+      },
+      {
+        title: "18-inch wheels",
+        text: "For 235/45R18, open the KU26 listing. Check the load and speed codes on your tyre when asking for a matching replacement.",
+      },
+      {
+        title: "20-inch wheels",
+        text: "For 275/60R20, look for KL51. The two KU39 listings cover 245/40ZR20 and 275/35ZR20. Each size has its own price.",
+      },
+    ],
+  },
+
   davanti: {
     metaTitle: "Davanti Tyres in Dubai & Sharjah | Khalid Amin Tyres",
     metaDescription:
