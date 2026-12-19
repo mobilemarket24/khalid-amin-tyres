@@ -11,6 +11,7 @@ import { localizePath } from "../utils/localizedRoutes";
 import { arabicProductValue, arabicWarranty } from "../utils/productArabic";
 import { createClient } from "@supabase/supabase-js";
 import { productCardFields } from "../lib/brandListing";
+import RelatedTyres from "./RelatedTyres.astro";
 import {
   getOptimizedImageSrcSet,
   getOptimizedImageUrl,
@@ -505,6 +506,7 @@ const groups = visibleProducts.some(p => p.product_type === "tyre") ? await getC
 const byProduct = compactCatalog ? (await getSizeDirectory()).byProduct : undefined;
 const gridHtml = visibleProducts.map(renderCard).join("");
 const hasProducts = visibleProducts.length > 0;
+const discoveryPage = /^\/(?:ar\/)?(?:tyres-(?:dubai|sharjah)\/)?$/.test(Astro.url.pathname.replace(/\/?$/, "/"));
 
 const bodyHtml = hasProducts
   ? `<div class="${compactCatalog ? "mt-3 sm:mt-5" : "mt-10"} grid gap-6 md:grid-cols-2 xl:grid-cols-4">${gridHtml}</div>`
@@ -535,6 +537,7 @@ const bodyHtml = hasProducts
     <Fragment set:html={bodyHtml} />
   </div>
 </section>
+{discoveryPage && <RelatedTyres exclude={visibleProducts.map(p => p.slug)} />}
 
 <style is:global>
 [data-brand-products] [data-local-card][hidden],[data-brand-products] [data-shop][hidden]{display:none!important}

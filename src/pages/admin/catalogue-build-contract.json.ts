@@ -10,14 +10,24 @@ export const GET: APIRoute = async () => {
   const [products, sizes] = await Promise.all([getProductDetailPaths(),getSizeDirectory()]);
   const paths: Record<string,boolean> = {};
   const links: Record<string,string[]> = {};
+  const listings: Record<string,string[]> = {};
   for (const ar of [false, true]) {
     const prefix = ar ? "/ar" : "";
     for (const {params:{slug}} of products) paths[prefix+"/products/"+slug+"/"] = true;
     for (const {size,indexable} of sizes.entries) paths[sizePath(ar,size)] = indexable;
+    // Check every stock item, including both axle sizes of a single kit.
+    // Short recommendation lists must never be the only route to a new tyre.
+    for (const {size, items} of sizes.visible) {
+      for (const item of items) {
+        const target = prefix + "/products/" + encodeURIComponent(item.slug) + "/";
+        (listings[sizePath(ar, size)] ??= []).push(target);
+        if (item.brandSlug) (listings[prefix + "/tyres/" + item.brandSlug + "/"] ??= []).push(target);
+      }
+    }
     for (const branch of ["dubai","sharjah"] as const) {
       links[prefix+"/tyres-"+branch+"/"] = branchDiscoverySizes(sizes.visible,branch)
         .map((size:string) => sizePath(ar,size));
     }
   }
-  return Response.json({paths,links});
+  return Response.json({paths,links,listings});
 };

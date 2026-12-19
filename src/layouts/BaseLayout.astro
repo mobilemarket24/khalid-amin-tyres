@@ -10,6 +10,7 @@ import { getPublishedServiceContent } from "../lib/serviceAdminContent";
 import SiteHeader from "../components/SiteHeader.astro";
 import WhatsAppMini from "../components/WhatsAppMini.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import RelatedTyres from "../components/RelatedTyres.astro";
 import { business, sharjahOpeningHours } from "../data/business";
 import { mobileHeroSources } from "../data/homeHero";
 import { getLocalizedRoutes, localizePath } from "../utils/localizedRoutes";
@@ -214,6 +215,7 @@ const resolvedMetaDescriptionKey =
   metaDescriptionKey || mappedMetaKeys?.descriptionKey;
 
 const servicePath = routes?.en || normalizedPath;
+const showTyreLinks = !noindex && /^\/(?:tyres\/size\/.+|tyres\/pirelli\/oe-markings|rims\/24-inch|(?:rims|wheel-alignment|wheel-balancing|mobile-tyre-fitting)-(?:dubai|sharjah))\/$/.test(servicePath);
 const pageMeta = marketMeta(servicePath,isAr);
 let finalTitle = pageMeta?.title ?? title;
 let finalDescription = pageMeta?.description ?? description;
@@ -611,6 +613,7 @@ const organizationSchema = {
         <p class="mt-2 whitespace-pre-line text-slate-200" data-managed-service-note>{serviceCopy.note}</p>
       </div>
     </section>}
+    {showTyreLinks && <RelatedTyres />}
     <SiteFooter />
     <WhatsAppMini />
     <script>

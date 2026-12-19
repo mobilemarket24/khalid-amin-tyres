@@ -1,0 +1,55 @@
+---
+import { getRelatedTyres } from "../lib/relatedTyres";
+
+interface Props { exclude?: string[] }
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const ar = path.startsWith("/ar/");
+const sections = await getRelatedTyres(path, Astro.props.exclude ?? []);
+---
+{sections.length > 0 && (
+  <nav data-tyre-links aria-label={ar ? "روابط الإطارات ذات الصلة" : "Related tyres and services"}>
+    {sections.map(section => (
+      <div class="grouping">
+        <h2>{section.title}</h2>
+        {section.note && <p>{section.note}</p>}
+        <ul class:list={{ cards: section.links.some(link => link.detail) }}>
+          {section.links.map(link => (
+            <li>
+              <a data-tyre-link href={link.href}>
+                <span>
+                  <bdi>{link.label}</bdi>
+                  {link.detail && <bdi class="spec" dir="ltr">{link.detail}</bdi>}
+                </span>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d={ar ? "M14 8H2m5-5L2 8l5 5" : "M2 8h12M9 3l5 5-5 5"}
+                    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+)}
+
+<style>
+  nav { background:#0a0a0e; color:#f8fafc; padding:clamp(1.5rem,3vw,2.5rem) 0; }
+  .grouping { max-width:80rem; margin-inline:auto; padding-inline:clamp(1.25rem,4vw,3rem); }
+  .grouping + .grouping { margin-top:1.75rem; }
+  h2 { margin:0; font-size:clamp(1.18rem,2vw,1.5rem); font-weight:850; line-height:1.45; }
+  p { margin:.35rem 0 0; color:#cbd5e1; font-size:.92rem; line-height:1.65; }
+  ul { display:flex; flex-wrap:wrap; gap:.65rem; list-style:none; margin:1rem 0 0; padding:0; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+  li { min-width:0; max-width:100%; }
+  a { display:flex; align-items:center; justify-content:space-between; gap:.75rem; min-height:46px;
+    height:100%; padding:.65rem .95rem; border:1px solid #38404e; border-radius:.85rem;
+    color:inherit; background:#14171e; font-size:.92rem; line-height:1.55; font-weight:750;
+    text-decoration:none; overflow-wrap:anywhere; }
+  .cards a { padding:1rem; }
+  a:hover, a:focus-visible { border-color:#fcd34d; background:#20232c; }
+  a:focus-visible { outline:2px solid #fcd34d; outline-offset:3px; }
+  svg { color:#fcd34d; flex:none; }
+  .spec { display:block; margin-top:.2rem; color:#cbd5e1; font-size:.86rem; font-weight:550;
+    font-variant-numeric:tabular-nums; text-align:match-parent; }
+</style>

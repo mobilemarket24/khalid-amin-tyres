@@ -21,6 +21,7 @@ import { pilotTyreGuide } from "../utils/tyreSizeGuide";
 import WebsiteOrderRequest from "./WebsiteOrderRequest.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BranchesSection from "./BranchesSection.astro";
+import RelatedTyres from "./RelatedTyres.astro";
 import FinalCtaSection from "./FinalCtaSection.astro";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
 import { wheelStock } from "../utils/wheelStock";
@@ -1048,6 +1049,12 @@ const breadcrumbSchema = {
         )}
       </div>
     </section>
+
+    {isTyre && <RelatedTyres exclude={[
+      ...otherZetumSizes.map(p => p.slug),
+      ...(relatedTyre ? [relatedTyre.slug] : []),
+      ...(isUrus ? urusSingles : []),
+    ]} />}
 
     {faqItems.length > 0 && (
       <section class="mx-auto max-w-7xl px-5 pb-14 sm:px-8 lg:px-12">
