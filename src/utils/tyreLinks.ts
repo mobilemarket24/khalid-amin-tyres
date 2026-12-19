@@ -3,11 +3,12 @@ import { patrolSizes } from "../data/patrol.ts";
 import { examples, oeStock } from "../data/pirelliOE.ts";
 import { cities } from "./tyreStock.ts";
 import { sizePath, type SizeGroup } from "./sizePages.ts";
+import { amountLabel } from "./tyreSearchCopy.ts";
 import { tyreMarks } from "./sizeSpecs.ts";
 
 type Tyre = SizeGroup["items"][number];
 type City = typeof cities[number];
-type Link = { href: string; label: string; detail?: string };
+type Link = { href: string; label: string; detail?: string; price?: string };
 type Section = { title: string; links: Link[]; note?: string };
 const guide = "/tyres/pirelli/oe-markings/";
 const featuredInGuide = new Set<string>([...oeStock, ...examples].map(row => row[4]));
@@ -67,6 +68,7 @@ export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>,
     const card = (p: Tyre): Link => ({
       href: root + "/products/" + p.slug + "/",
       label: p.model ? [brand(p), p.model].filter(Boolean).join(" ") : p.title || p.marking,
+      price: p.each ? amountLabel(p.each,ar) + t(" per tyre"," للإطار") : undefined,
       detail: [p.marking, p.load && p.speed && p.rating, p.xl && "XL", p.runFlat && "Run Flat",
         ...tyreMarks(p.title || "", p.model)]
         .filter(Boolean).join(" ") + (p.year ? " · " + p.year : ""),

@@ -10,7 +10,7 @@ export async function brandPagePaths(category: Category) {
 
 export function productCardFields(filterBrand: boolean) {
   return `id, title, slug, product_type, status, featured, model, short_description,
-    size_display, price, price_visible, price_aed, manufacture_year, origin, vehicle_type, season, load_index,
+    size_display, suitable_cars, price, price_visible, price_aed, manufacture_year, origin, vehicle_type, season, load_index,
     speed_rating, run_flat, warranty_text, sort_order,
     brands${filterBrand ? "!inner" : ""} (name, slug, logo_url),
     product_images (image_url, is_primary, sort_order),

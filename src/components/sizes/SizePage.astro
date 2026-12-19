@@ -1,4 +1,6 @@
 ---
+import { vehicleExamples } from "../../utils/tyreVehicles";
+import { places, amountLabel } from "../../utils/tyreSearchCopy";
 import { cheapestFour } from "../../utils/storefront";
 import { setStockLabel, setContents, urus, axleMark, urusSingles } from "../../data/staggeredTyres";
 import { crossContactRx } from "../../utils/crossContactRx";
@@ -88,7 +90,7 @@ const title=bmw?t(bmw.marking+" Tyres in Dubai & Sharjah | "+bmw.rating+" XL BMW
   "إطارات 285/40R23 في دبي والشارقة | 107Y MO و(111Y) XL"):urusGuide?t(size+" Tyres | Urus "+axleName+" Prices in Dubai & Sharjah",
   "إطارات "+size+" للمحور "+axleName+" لأوروس في دبي والشارقة"):singleTitle || (suvGuide?t("295/40R22 SUV Tyres | MO1 & 112Y Prices in Dubai & Sharjah","أسعار إطارات 295/40R22 في دبي والشارقة | MO1 و112Y"):approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah"+(low?" from "+cash(low):""),"أسعار إطارات "+size+" في دبي والشارقة"+(low?" من "+cash(low):"")));
 const featured=items[0];
-const description=bmw ? [
+const originalDescription=bmw ? [
   t("Pirelli P ZERO PZ4 ","بيريللي بي زيرو PZ4 ")+bmw.marking+" "+bmw.rating+" XL (*) · "+bmw.year+".",
   bmw.each ? t(cash(bmw.each)+" per tyre.",cash(bmw.each)+" للإطار.") : "",
   bmw.pair ? t(cash(bmw.pair)+" for two.",cash(bmw.pair)+" للإطارين.") : "",
@@ -136,6 +138,20 @@ const description=bmw ? [
   "قارن سعر ميشلان بايلوت سبورت 4 إس N0 وبيريللي بي زيرو N1 بمقاس 305/30ZR20. تحقّق من اعتماد بورش وتوفر الإطارات في فرعي دبي والشارقة."
 ):t("Compare "+size+" tyres"+(low?" from "+cash(low):"")+" in Dubai and Sharjah. Check "+names+" for ratings, availability and fitting.",
   "قارن إطارات "+size+(low?" ابتداءً من "+cash(low):"")+" في دبي والشارقة. راجع خيارات "+names+" والتصنيفات والتوفر والتركيب في الفرعين.");
+// Size pages compare the visible catalogue. Quote one actual listing and
+// keep the vehicle dimension guide separate from any individual offer.
+const sizeExamples = items.length ? vehicleExamples(size, ar) : [];
+const example = items.find(p => !p.kit && p.each && p.model && p.brandName);
+const localOffer = example ? places(example.stock,ar) : undefined;
+const specialised = bmw || onlyRx || onlySport || onlyEco || compareContinental || urusGuide || suvGuide || approvedPair;
+const description = !specialised && example?.each && localOffer?.city ? [
+  t("Compare "+size+" tyre prices in ","أسعار إطارات "+size+" في ")+localOffer.city+".",
+  [brand(example),example.model,example.rating].filter(Boolean).join(" ")+
+    t(" at "+amountLabel(example.each,ar)+" per tyre.", " بسعر "+amountLabel(example.each,ar)+" للإطار."),
+  !localOffer.exact ? t("Confirm stock before visiting.","تحقّق من التوفر قبل الزيارة.") :
+    sizeExamples.length ? t("Check "+sizeExamples[0].name+" sizes by trim.","راجع مقاس "+sizeExamples[0].name+" حسب الفئة.")
+      : t("Check the load and speed ratings before fitting.","راجع مؤشري الحمولة والسرعة قبل التركيب."),
+].join(" ") : originalDescription;
 const ratings=[...new Set(items.map(p=>p.rating).filter(Boolean))].join(" · ");
 const withRatings=items.filter(p=>p.rating && p.load && p.speed && p.brandName);
 const first=withRatings[0];
@@ -404,6 +420,16 @@ const faq=[
     </div>
     <p class="empty" role="status" hidden={items.length>0}>{t("No confirmed match. Ask a branch to check this size below.","لا يوجد خيار مؤكّد. تواصل مع أحد الفرعين أدناه للتحقق من المقاس.")}</p>
   </section>
+  {sizeExamples.length > 0 && <section class="shell vehicle-references" data-vehicle-references>
+    <h2>{t("Which vehicles use ","ما السيارات التي تستخدم مقاس ")}<bdi dir="ltr">{size}</bdi>{t("?","؟")}</h2>
+    <p>{t("These are examples of factory sizes. Confirm your trim, axle, load and speed ratings before choosing a tyre.",
+      "هذه أمثلة لمقاسات المصنع. تحقّق من فئة السيارة والمحور ومؤشّري الحمولة والسرعة قبل اختيار الإطار.")}</p>
+    <ul>{sizeExamples.map(row => <li>
+      <a href={row.source} target="_blank" rel="noopener noreferrer">
+        <strong><bdi>{row.name}</bdi></strong> <bdi>{row.version}</bdi> <span aria-hidden="true">↗</span>
+      </a>
+    </li>)}</ul>
+  </section>}
   {items.length>0 && <SizeSpecs group={Astro.props.group} {ar} />}
   <section class="guide">
     <div class="shell split">
@@ -524,4 +550,14 @@ const faq=[
   .sizes [data-axle-kit] .info .totals{grid-template-columns:1fr}
   .sizes [data-axle-kit] .info .totals div{display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap}
   .sizes [data-axle-kit] .info .totals dd{margin:0;font-weight:900}
+</style>
+
+
+<style>
+  .vehicle-references {padding-block:1.6rem;color:#172033}
+  .vehicle-references p {margin:.5rem 0 .75rem;line-height:1.65}
+  .vehicle-references ul {display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;margin:0;padding:0}
+  .vehicle-references a {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;min-height:46px;
+    border:1px solid #d3d7df;border-radius:.75rem;padding:.55rem .85rem;background:white;color:#172033}
+  .vehicle-references a:hover,.vehicle-references a:focus-visible {border-color:#996400;text-decoration:underline}
 </style>

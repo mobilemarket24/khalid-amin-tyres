@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { tyreSearchCopy } from "../src/utils/tyreSearchCopy.ts";
+import { vehicleCheck, vehicleExamples } from "../src/utils/tyreVehicles.ts";
+import { urus } from "../src/data/staggeredTyres.ts";
+
+const stock = (branch_id, quantity) => ({branch_id,quantity,availability_status:"in_stock"});
+const fresh = {
+  slug:"new-tyre", title:"Example Test 275/60R20 115H", brands:{name:"Example",slug:"example"},
+  model:"Test", size_display:"275/60R20", load_index:"115", speed_rating:"H",
+  manufacture_year:2026, price:"735.50", product_branch_availability:[stock("sharjah",2),stock("dubai",0)],
+};
+for (const ar of [false,true]) {
+  const copy = data => tyreSearchCopy({...fresh,...data},ar);
+  test("brand, size, car, current branch and public price at publish "+ar,()=>{
+    const page=copy({});
+    assert.match(page.title,/Example Test 275\/60R20 115H/);
+    assert.match(page.description,ar?/735\.5 درهم للإطار الواحد في الشارقة/:/AED 735\.5 per tyre in Sharjah/);
+    assert.doesNotMatch(page.description,/Dubai|دبي/);
+    assert.match(page.description,ar?/نيسان باترول/:/Nissan Patrol/);
+    assert.match(page.vehicle.version,/Y63/);
+    const changed=copy({price:1000,product_branch_availability:[stock("dubai",4)]});
+    assert.match(changed.description,/1,000/);
+    assert.doesNotMatch(changed.description,/735|الشارقة|Sharjah/);
+    assert.notEqual(page.title,copy({manufacture_year:2025}).title);
+  });
+  test("unconfirmed stock, private prices and missing year "+ar,()=>{
+    const listing=copy({price_visible:false,manufacture_year:null});
+    assert.doesNotMatch(listing.title+listing.description,/735|درهم|AED|2026/);
+    assert.match(copy({product_branch_availability:[stock("dubai",null)]}).description,ar?/تأكّد من التوفر/:/Confirm stock/);
+    assert.doesNotMatch(copy({product_branch_availability:[]}).description,/Dubai|دبي|Sharjah|الشارقة/);
+  });
+  test("axle sets are priced once, no generic fitment "+ar,()=>{
+    const page=tyreSearchCopy({...fresh,slug:urus.slug,price:13200},ar,"urus");
+    assert.match(page.description,/13,200/);
+    assert.match(page.description,ar?/للطقم/:/per set of 4/);
+    assert.doesNotMatch(page.description,/52,800|per tyre|للإطار الواحد/);
+    assert.match(page.description,/285\/35ZR23/);
+    assert.match(page.description,/325\/30ZR23/);
+    assert.match(page.description,/SE/);
+  });
+}
+test("no unrelated cars for generic, unreviewed, LT, non-XL or conflicting OE products",()=>{
+  assert.equal(vehicleCheck({size:"295/28R26",cars:["May fit selected models"]},false),undefined);
+  assert.equal(vehicleCheck({size:"LT275/60R20"},false),undefined);
+  assert.equal(vehicleCheck({size:"235/35ZR20",title:"Tyre Porsche N0"},false),undefined);
+  assert.equal(vehicleCheck({size:"255/45R19",title:"Tyre 104W"},false),undefined);
+  assert.equal(vehicleCheck({size:"295/28R26",cars:["BMW X5"]},false).name,"BMW X5");
+  assert.ok(vehicleExamples("235/35R20",false).some(row=>row.version.includes("front")));
+  assert.ok(vehicleExamples("275/30R20",true).some(row=>row.version.includes("خلفي")));
+});
+test("keep the variant, approval and service description intact",()=>{
+  const copy=tyreSearchCopy({...fresh,title:"Test 235/35ZR20 (92Y) XL N0",size_display:"235/35ZR20",load_index:92,speed_rating:"(Y)"},false);
+  assert.match(copy.title,/235\/35ZR20 \(92Y\) XL N0/);
+  assert.equal(copy.vehicle,undefined);
+});

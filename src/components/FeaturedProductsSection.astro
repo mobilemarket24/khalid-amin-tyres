@@ -11,6 +11,7 @@ import { localizePath } from "../utils/localizedRoutes";
 import { arabicProductValue, arabicWarranty } from "../utils/productArabic";
 import { createClient } from "@supabase/supabase-js";
 import { productCardFields } from "../lib/brandListing";
+import { vehicleCheck } from "../utils/tyreVehicles";
 import RelatedTyres from "./RelatedTyres.astro";
 import {
   getOptimizedImageSrcSet,
@@ -349,6 +350,10 @@ function renderCard(product: any) {
     : "";
 
   const comparison = product.product_type === "tyre" && groups.get(product.slug);
+  const check = product.product_type === "tyre" && !kit ? vehicleCheck({
+    size: product.size_display || byProduct?.get(product.slug), title:product.title,
+    model:product.model, cars:product.suitable_cars,
+  },isArabic) : undefined;
   const scope = branch==="all"?"":"?branch="+branch;
   const productUrl = localizePath(`/products/${encodeURIComponent(product.slug)}/`, isArabic)+scope;
   const tag=markets.map(key=>{
@@ -428,6 +433,8 @@ function renderCard(product: any) {
           }
         </div>
 
+        ${check ? `<a data-check-model href="${escapeHtml(productUrl)}#vehicle-check" class="mt-2 text-sm font-semibold text-slate-700 underline underline-offset-4">
+          ${isArabic ? "تحقّق من مقاس" : "Check size for"} <bdi>${escapeHtml(check.name)}</bdi></a>` : ""}
         ${renderSpecBadges(product)}
 
         ${renderPrice(product)}

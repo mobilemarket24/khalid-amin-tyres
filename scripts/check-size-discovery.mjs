@@ -1,3 +1,4 @@
+import { createTyreSearchCheck } from './check-tyre-search-copy.mjs';
 import { readFile, readdir, unlink } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -59,6 +60,7 @@ export async function checkSizeDiscovery(dist, { requireCatalogue = false, expec
   }
   const pages = new Map();
   const outgoing = new Map();
+  const checkTyre = createTyreSearchCheck();
   async function page(path) {
     const html = await readFile(join(dist,path.slice(1),'index.html'),'utf8');
     const head = html.split(/<\/head>/i, 1)[0];
@@ -66,6 +68,11 @@ export async function checkSizeDiscovery(dist, { requireCatalogue = false, expec
     const noindex = tags.some(attr => /^(robots|googlebot)$/i.test(attr.name ?? '') && /(?:^|[\s,])(?:noindex|none)(?:$|[\s,])/i.test(attr.content ?? ''));
     const canonicals = tags.filter(attr => attr.rel === 'canonical').map(attr => attr.href);
     pages.set(path, {noindex, canonicals});
+    const tyreUnit = expected?.tyrePages?.[path];
+    if (tyreUnit && !html.includes('data-tyre-search="' + tyreUnit + '"')) {
+      errors.push(path + ' missing automatic tyre search text or incorrect unit');
+    }
+    checkTyre(path, html, errors);
     if (expected?.listings?.[path]) {
       const direct = new Set([...html.matchAll(/<a\b[^>]*>/gi)].map(([tag]) => attributes(tag).href));
       for (const href of new Set(expected.listings[path])) {
@@ -181,5 +188,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const {checked, products, errors} = await checkSizeDiscovery('dist', { expected, requireCatalogue: process.env.CONTEXT === 'production' });
   for (const error of errors) console.error(error);
   if (errors.length) process.exitCode = 1;
-  else console.log(`SEO discovery check: ${checked} indexable tyre-size pages and ${products} product pages passed.`);
+  else console.log(`SEO discovery check: ${checked} indexable tyre-size pages and ${products} product pages passed. Verified ${Object.keys(expected.tyrePages ?? {}).length} bilingual tyre offers.`);
 }
