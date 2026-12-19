@@ -1,5 +1,6 @@
 ﻿---
 import BranchCallLink from "./BranchCallLink.astro";
+import BranchInstagramLink from "./BranchInstagramLink.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
 import DynamicSiteImage from "./DynamicSiteImage.astro";
 import { business } from "../data/business";
@@ -247,7 +248,10 @@ const branches = isArabic
                 )}
               </div>
 
-              <BranchCallLink branch={branch.branchKey} />
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <BranchCallLink branch={branch.branchKey} />
+                <BranchInstagramLink branch={branch.branchKey} placement="card" />
+              </div>
 
               <div class="grid gap-3 sm:grid-cols-2">
                 <a

@@ -4,9 +4,10 @@ import { business, type BranchKey } from "../data/business";
 interface Props {
   branch: BranchKey;
   showCity?: boolean;
+  placement?: "footer" | "card";
 }
 
-const { branch, showCity = false } = Astro.props;
+const { branch, showCity = false, placement = "footer" } = Astro.props;
 const { instagramHandle, shortLabel } = business.branches[branch];
 const ar = Astro.url.pathname.startsWith("/ar");
 const label = ar ? "إنستغرام" : "Instagram";
@@ -14,7 +15,8 @@ const city = ar ? (branch === "sharjah" ? "الشارقة" : "دبي") : shortLa
 ---
 
 <a
-  data-footer-instagram={branch}
+  data-footer-instagram={placement === "footer" ? branch : undefined}
+  data-branch-instagram={placement === "card" ? branch : undefined}
   href={`https://www.instagram.com/${instagramHandle}/`}
   target="_blank"
   rel="noopener noreferrer"
