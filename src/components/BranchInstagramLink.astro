@@ -1,0 +1,67 @@
+---
+import { business, type BranchKey } from "../data/business";
+
+interface Props {
+  branch: BranchKey;
+  showCity?: boolean;
+}
+
+const { branch, showCity = false } = Astro.props;
+const { instagramHandle, shortLabel } = business.branches[branch];
+const ar = Astro.url.pathname.startsWith("/ar");
+const label = ar ? "إنستغرام" : "Instagram";
+const city = ar ? (branch === "sharjah" ? "الشارقة" : "دبي") : shortLabel;
+---
+
+<a
+  data-footer-instagram={branch}
+  href={`https://www.instagram.com/${instagramHandle}/`}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={`${label} · ${city} · @${instagramHandle}`}
+  class="branch-instagram"
+>
+  <span class="instagram-icon">
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4.25" />
+      <circle cx="17.4" cy="6.7" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  </span>
+  <span class="account">
+    <span>{label}{showCity && " · "+city}</span>
+    <bdi dir="ltr">@{instagramHandle}</bdi>
+  </span>
+</a>
+
+<style>
+  .branch-instagram {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:fit-content;
+    max-width:100%;
+    min-height:44px;
+    padding-block:4px;
+    border-radius:6px;
+    color:white;
+    text-align:start;
+    font-size:14px;
+    font-weight:700;
+    line-height:20px;
+  }
+  .branch-instagram:hover {color:#ffda66}
+  .branch-instagram:focus-visible {outline:2px solid #ffda66;outline-offset:4px}
+  .instagram-icon {
+    display:grid;
+    place-items:center;
+    width:32px;
+    height:32px;
+    flex-shrink:0;
+    border-radius:10px;
+    color:white;
+    background:linear-gradient(45deg,#ffb712 5%,#e51975 48%,#7233ed);
+  }
+  .account {min-width:0}
+  bdi {display:block;font-size:12px;font-weight:600;color:#cbd5e1;overflow-wrap:anywhere}
+</style>

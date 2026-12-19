@@ -14,6 +14,7 @@ export const business = {
     sharjah: {
       label: "Sharjah Branch",
       shortLabel: "Sharjah",
+      instagramHandle: "khalidamintyres",
       code: "SHJ",
       whatsappLocal: "050 737 4697",
       whatsappNumber: "971507374697",
@@ -28,6 +29,7 @@ export const business = {
     dubai: {
       label: "Dubai Branch",
       shortLabel: "Dubai",
+      instagramHandle: "f3tyres",
       code: "DXB",
       whatsappLocal: "056 161 5010",
       whatsappNumber: "971561615010",

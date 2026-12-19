@@ -1,5 +1,6 @@
 ﻿---
 import BranchCallLink from "./BranchCallLink.astro";
+import BranchInstagramLink from "./BranchInstagramLink.astro";
 import BrandLogo from "./BrandLogo.astro";
 import DynamicSiteText from "./DynamicSiteText.astro";
 import { business } from "../data/business";
@@ -358,6 +359,7 @@ const dubaiMessage = isAr
                   data-footer-directions="sharjah" href={business.branches.sharjah.mapUrl} target="_blank" rel="noopener noreferrer">
                   {isAr ? "موقع فرع الشارقة على الخريطة" : "Directions to Industrial Area 4"} ↗
                 </a>
+                <BranchInstagramLink branch="sharjah" />
               </div>
             </div>
 
@@ -421,6 +423,7 @@ const dubaiMessage = isAr
                   data-footer-directions="dubai" href={business.branches.dubai.mapUrl} target="_blank" rel="noopener noreferrer">
                   {isAr ? "موقع فرع دبي على الخريطة" : "Directions to Al Quoz 1"} ↗
                 </a>
+                <BranchInstagramLink branch="dubai" />
               </div>
             </div>
           </div>
