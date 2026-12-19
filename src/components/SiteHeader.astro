@@ -24,11 +24,16 @@ const [tyreBrands, productPaths] = await Promise.all([
   getBrandsByCategory("tyre"),
   getProductDetailPaths(),
 ]);
-const listedTyreBrands = new Set(productPaths.flatMap(({ props: { product } }) =>
-  product.product_type === "tyre" && product.brands?.slug ? [product.brands.slug] : []
-));
+const listedTyreBrands = new Map<string, string | undefined>();
+for (const { props: { product } } of productPaths) {
+  if (product.product_type === "tyre" && product.brands?.slug) {
+    listedTyreBrands.set(product.brands.slug, product.brands.logo_url || undefined);
+  }
+}
 const rimMenu = rimNavigation(productPaths.map(({props})=>props.product), new Set(wheels24.map(w=>w.slug)));
-const listedBrands = tyreBrands.filter((b) => listedTyreBrands.has(b.slug));
+const listedBrands = tyreBrands
+  .filter((b) => listedTyreBrands.has(b.slug))
+  .map((b) => ({ ...b, logoUrl: listedTyreBrands.get(b.slug) }));
 
 const branchLinks = isAr
   ? [

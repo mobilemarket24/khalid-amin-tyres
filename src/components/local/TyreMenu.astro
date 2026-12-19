@@ -2,10 +2,11 @@
 import type { BrandEntry } from "../../lib/brands";
 import { arabicBrandNames } from "../../data/brandArabic";
 import { orderTyreBrands } from "../../utils/tyreMenu";
+import { getOptimizedImageUrl } from "../../utils/images";
 import logoRows from "../../data/tyreLogos.json";
 import logos from "../../assets/tyre-menu.webp";
 
-interface Props { ar: boolean; mobile: boolean; brands: BrandEntry[] }
+interface Props { ar: boolean; mobile: boolean; brands: (BrandEntry & { logoUrl?: string })[] }
 const { ar, mobile, brands } = Astro.props;
 const tr = (en: string, arabic: string) => ar ? arabic : en;
 const prefix = ar ? "/ar" : "";
@@ -46,13 +47,18 @@ const prompt = tr(`Search ${count} brands`, `ابحث بين ${count} ماركة
         <div class="br-grid" data-brand-list="tyres">
           {groups.map(({ title, items }) => items.length > 0 && <>
             <p class="cap">{title}</p>
-            {items.map(({slug,name}) => {
+            {items.map(({slug,name,logoUrl}) => {
               const arabic = arabicBrandNames[slug] || name;
               const row = logoRows.indexOf(slug);
               return (
                 <a class="tile" href={prefix+"/tyres/"+slug+"/"} data-brand={slug} data-alias={ar ? name : arabic}>
-                  {row >= 0 && <img src={logos.src} alt="" loading="lazy" decoding="async" width="320" height="100"
-                    style={`object-position:50% ${row * 100 / Math.max(1, logoRows.length-1)}%`}/>}
+                  {row >= 0 ? (
+                    <img src={logos.src} alt="" loading="lazy" decoding="async" width="320" height="100"
+                      style={`object-position:50% ${row * 100 / Math.max(1, logoRows.length-1)}%`}/>
+                  ) : logoUrl && (
+                    <img class="catalogue-logo" src={getOptimizedImageUrl(logoUrl, 180)}
+                      alt="" loading="lazy" decoding="async" width="320" height="100"/>
+                  )}
                   <bdi class="caption">{ar ? arabic : name}</bdi>
                 </a>
               );
@@ -255,6 +261,8 @@ const prompt = tr(`Search ${count} brands`, `ابحث بين ${count} ماركة
   .menu input::-webkit-search-cancel-button {display:none}
   .menu .cap {grid-column:1/-1}
   .menu .tile img {display:block;object-fit:cover;width:80%;height:auto;aspect-ratio:3.2;max-width:126px;flex:none}
+  .menu .tile img.catalogue-logo {object-fit:contain}
+  .menu .tile[data-brand="zetum"] .catalogue-logo {filter:contrast(1.2);transform:scale(1.1)}
   .menu .tile:not(:has(img)) .caption {font-size:14px;font-weight:700}
   .menu .filtering {padding-block:10px}
   .menu button,.menu a{cursor:pointer}
