@@ -1,4 +1,5 @@
 import { suggestedUnits } from "../data/staggeredTyres";
+import { bindPaidOrder } from "./chatgptAds";
 import { recordSavedLead } from "./salesAnalytics";
 import { translatedOrder } from "./orderLocale";
 import { prepareReceipt, rememberReceipt } from "./customerReceipt";
@@ -397,6 +398,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
         branch: args.p_branch, form: quote.check ? "stock_check" : "website_order",
         reference: data, fitting: fitting?.mode, slug: args.p_slug, units: quantity,
       });
+      if (proof) bindPaidOrder(proof);
       form.hidden = true;
       form.reset();
       address?.sync(false);

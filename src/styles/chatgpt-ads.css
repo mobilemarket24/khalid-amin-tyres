@@ -1,0 +1,17 @@
+#kat-ad-choice:not([hidden]) {
+  position:fixed; z-index:1050; inset-inline:14px; bottom:max(14px,env(safe-area-inset-bottom));
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:430px;
+  margin-inline:auto; padding:16px; border-radius:16px; border:1px solid #545961;
+  background:#10141b; color:#fafafa; box-shadow:0 10px 36px #0005;
+  font: 14px/1.5 system-ui,sans-serif; text-align:start;
+  max-height:75dvh; overflow:auto;
+}
+#kat-ad-choice[hidden]{ display:none }
+#kat-ad-choice p{grid-column:1/-1; margin:0; font:inherit; color:inherit}
+#kat-ad-choice button,#kat-ad-settings {
+  font:600 14px/1.3 system-ui,sans-serif; cursor:pointer; padding:10px 15px;
+  min-height:44px; color:#f8fafc; border-radius:10px; background:#202833; border:1px solid #657282;
+}
+#kat-ad-choice button:is(:hover,:focus-visible),#kat-ad-settings:focus-visible{outline:2px solid #ffce50}
+#kat-ad-settings{display:block; margin:8px auto; background:#111827; text-decoration:underline; text-underline-offset:3px}
+@media (min-width:640px){#kat-ad-choice:not([hidden]){margin-inline:12px auto; bottom:22px}}

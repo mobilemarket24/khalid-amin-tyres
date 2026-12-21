@@ -59,6 +59,7 @@ const branches = [["sharjah",t("Sharjah","الشارقة")],["dubai",t("Dubai","
  import { prepareReceipt, rememberReceipt } from "../utils/customerReceipt";
  import { aed, paymentText } from "../utils/tabbyEstimate";
  import { uaePhone } from "../utils/fitting";
+ import { bindPaidOrder } from "../utils/chatgptAds";
  import { recordSavedLead } from "../utils/salesAnalytics";
 
  function mount() {
@@ -172,6 +173,7 @@ const branches = [["sharjah",t("Sharjah","الشارقة")],["dubai",t("Dubai","
       method?t('The branch will confirm stock before sending your payment link.','سيؤكد الفرع التوفر قبل إرسال رابط الدفع.')
        :t('The branch will confirm stock and fitting.','سيؤكد الفرع التوفر والتركيب.')].join(' · ');
     recordSavedLead({form:'website_order',branch,reference:ref,fitting:'branch',slug:root.dataset.slug,units:4});
+    if (proof) bindPaidOrder(proof);
     if(proof)rememberReceipt({proof,ref,name:customer,phone});
     status.scrollIntoView({block:'center'});
     const download=el<HTMLAnchorElement>('[data-order-download]'),retry=el<HTMLButtonElement>('[data-order-retry]');

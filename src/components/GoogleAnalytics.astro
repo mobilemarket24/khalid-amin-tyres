@@ -9,5 +9,19 @@
 <script>
   import { business } from "../data/business";
   import { trackBranchLinks } from "../utils/salesAnalytics";
+  import { setupChatGPTAds } from "../utils/chatgptAds";
+  import "../styles/chatgpt-ads.css";
   trackBranchLinks(business.branches);
+  const project = import.meta.env.PUBLIC_SUPABASE_URL;
+  const anon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+  if (project && anon) void setupChatGPTAds(async (name, body) => {
+    const response = await fetch(project + "/rest/v1/rpc/" + name, {
+      method: "POST", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
+      headers: { apikey: anon, "Content-Type": "application/json" },
+      body: JSON.stringify(body), keepalive: name !== "kat_ads_config",
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) throw new Error("Measurement unavailable");
+    return name === "kat_ads_config" ? response.json() : null;
+  });
 </script>

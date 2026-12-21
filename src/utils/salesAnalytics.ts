@@ -1,3 +1,4 @@
+import { measureContact, measureSavedLead } from "./chatgptAds.ts";
 // Keep the analytics contract closed: never pass contact details, link URLs,
 // free-text messages, receipt proofs or form objects into analytics.
 type Branch = "sharjah" | "dubai";
@@ -46,6 +47,7 @@ export function recordSavedLead(lead: Lead) {
   if (reference && /^WEB-[A-F0-9]{32}$/.test(reference)) fields.lead_ref = reference.slice(0, 24);
   // A saved request is unpaid and is never purchase revenue.
   record("generate_lead", fields);
+  measureSavedLead(reference);
 }
 
 export function trackBranchLinks(contacts: Contacts) {
@@ -63,5 +65,6 @@ export function trackBranchLinks(contacts: Contacts) {
     const slug = document.querySelector<HTMLElement>("[data-website-order]")?.dataset.slug;
     if (slug && /^[a-z0-9-]+$/.test(slug)) fields.item_id = slug.slice(0, 100);
     record(phone ? "phone_click" : "whatsapp_click", fields);
+    measureContact(phone ? "phone_click" : "whatsapp_click");
   });
 }
