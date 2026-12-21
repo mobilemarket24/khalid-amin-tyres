@@ -1,0 +1,55 @@
+---
+import {path,endsAt} from '../campaign/michelin.js';
+const ar=Astro.url.pathname.startsWith('/ar/');
+const t=(english:string,arabic:string)=>ar?arabic:english;
+---
+{Date.now() < endsAt && <aside id="kat-michelin-band" hidden lang={ar?'ar':'en'} dir={ar?'rtl':'ltr'}>
+  <a href={(ar?'/ar':'')+path}>
+    <img src="/michelin/primacy.webp" width="100" height="100" alt="" />
+    <div class="kat-set-model">
+      <strong dir="ltr">Michelin Primacy SUV+</strong>
+      <span dir="ltr">275/60R20 115H · 2025</span>
+    </div>
+    <div class="kat-set-price">
+      <strong>{t("AED 2,799","2,799 درهم")}</strong> <del>{t('3,300','3,300')}</del>
+      <small>{t("4 tyres · VAT included","4 إطارات شاملة الضريبة")}</small>
+    </div>
+    <div class="kat-set-perks">
+      <b>{t("Free fitting, balancing & valves","تركيب وترصيص وبلف لكل إطار مجاناً")}</b>
+      <span>{t("20% off the full oil change with this fitting","خصم 20% على كامل قيمة تغيير الزيت عند تركيب الطقم")}</span>
+    </div>
+    <div class="kat-set-cta">
+      <span>{t("Offer ends in","ينتهي العرض خلال")}</span>
+      <time dir="ltr"></time>
+    </div>
+    <b class="kat-set-link">{t('View offer →','تفاصيل العرض ←')}</b>
+  </a>
+  <script is:inline src="/michelin/clock.js" defer></script>
+</aside>}
+<style>
+ #kat-michelin-band[hidden]{display:none!important}
+ aside{background:#07192d linear-gradient(113deg,#07192d 40%,#142e4c 75%,#08213d);color:white;border-bottom:2px solid #ffda33}
+ a{display:flex;align-items:center;justify-content:center;gap:clamp(15px,2.1vw,43px);max-width:1450px;margin:auto;padding:8px 3%;line-height:1.45;font-size:14px;color:inherit;text-decoration:none}
+ img{width:93px;height:93px;flex-shrink:0;object-fit:contain}
+ strong{display:block;font-size:clamp(17px,1.36vw,22px);font-weight:850}
+ .kat-set-model{font-size:15px;white-space:nowrap}
+ .kat-set-model span,.kat-set-price small,.kat-set-perks span,.kat-set-cta span{display:block;color:#e3ecf8}
+ .kat-set-price{white-space:nowrap}
+ .kat-set-price strong{color:#ffda33;display:inline;font-size:clamp(20px,1.65vw,27px)}
+ .kat-set-price del{opacity:.83;margin-inline-start:5px}
+ .kat-set-price small{font-size:13px;font-weight:650}
+ .kat-set-cta{font-size:12px;line-height:1.55;text-align:center;white-space:nowrap}
+ time{display:block;color:#ffda33;font:700 17px/1.45 ui-monospace,monospace}
+ .kat-set-link{background:#ffda33;border-radius:6px;padding:12px 19px;color:#07192d;white-space:nowrap}
+ a:hover .kat-set-link{background:#ffec8c}
+ a:focus-visible{outline:2px solid #ffda33;outline-offset:-3px}
+ @media(max-width:1110px){.kat-set-perks{display:none}a{gap:3vw}}
+ @media(max-width:790px){a{display:grid;grid-template-columns:58px 1fr auto;gap:6px 12px;padding:11px 4%;font-size:12px}
+ img{width:58px;height:64px;grid-row:1/3}
+ strong{font-size:15px}.kat-set-model{font-size:12px}.kat-set-price{text-align:end}.kat-set-price strong{font-size:17px}
+ .kat-set-price small{font-size:11px}.kat-set-price del{display:none}
+ .kat-set-cta{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12;gap:2px;font-size:11px}
+ time{font-size:14px}.kat-set-link{padding:9px 10px;text-align:center}}
+ @media(max-width:440px){a{grid-template-columns:1fr auto;column-gap:5px}img{display:none}.kat-set-cta{flex-flow:row wrap;align-items:center;column-gap:6px}}
+ @media(max-width:358px){strong{font-size:13px}.kat-set-price strong{font-size:15px}.kat-set-price small{font-size:10px}.kat-set-link{padding-inline:6px}}
+</style>

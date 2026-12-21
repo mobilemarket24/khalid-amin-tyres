@@ -1,4 +1,5 @@
 ﻿---
+import MichelinBanner from "../components/MichelinBanner.astro";
 import SkipLink from "../components/SkipLink.astro";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import "../styles/global.css";
@@ -606,6 +607,7 @@ const organizationSchema = {
   <body class="bg-[#0a0a0e] text-slate-100 antialiased">
     <SkipLink />
     <SiteHeader />
+    {["/","/tyres/michelin/","/tyres/size/275-60r20/","/tyres-sharjah/","/tyres-dubai/"].includes(routes?.en ?? normalizedPath) && <MichelinBanner />}
     <slot />
     {serviceCopy.note && <section class="mx-auto w-full max-w-7xl px-5 py-6" aria-label={isAr ? "معلومات الخدمة" : "Service information"}>
       <div class="rounded-2xl border border-amber-300/20 bg-white/5 px-5 py-4">

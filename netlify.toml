@@ -66,3 +66,14 @@
   PUBLIC_WEBSITE_ORDERS_ENABLED = "true"
   PUBLIC_WEBSITE_TABBY_BRANCHES = "dubai,sharjah"
   PUBLIC_WEBSITE_TABBY_ADMIN = "true"
+
+# Permanent product information with a time-limited four-tyre promotion.
+[[redirects]]
+  from = "/michelin-deal/"
+  to = "/offers/michelin-primacy-suv-plus-275-60r20-115h-2025/"
+  status = 302
+
+[[redirects]]
+  from = "/ar/michelin-deal/"
+  to = "/ar/offers/michelin-primacy-suv-plus-275-60r20-115h-2025/"
+  status = 302

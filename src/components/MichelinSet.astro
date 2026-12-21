@@ -1,0 +1,55 @@
+---
+import GoogleAnalytics from './GoogleAnalytics.astro';
+import WhatsAppMini from './WhatsAppMini.astro';
+import SkipLink from './SkipLink.astro';
+import { path, campaign } from '../campaign/michelin.js';
+const ar = Astro.url.pathname.startsWith('/ar/');
+const enURL = new URL(path, Astro.site).href;
+const arURL = new URL('/ar' + path, Astro.site).href;
+// Never bake a limited-time price into a static Netlify deployment.
+const { meta, body } = campaign(ar);
+---
+<!doctype html>
+<html lang={ar?'ar':'en'} dir={ar?'rtl':'ltr'}>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#06162d" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href={ar?arURL:enURL} />
+<link rel="alternate" hreflang="en-AE" href={enURL} />
+<link rel="alternate" hreflang="ar-AE" href={arURL} />
+<link rel="alternate" hreflang="x-default" href={enURL} />
+<link rel="icon" href="/images/logo.webp" />
+<link rel="preload" href="/michelin/primacy.webp" as="image" />
+<link rel="preload" href="/michelin/dubai.webp" as="image" />
+<link rel="preload" href="/fonts/kat-workshop/heading.woff" as="font" type="font/woff" crossorigin />
+<link rel="stylesheet" href="/michelin/set.css" />
+<meta name="kat-set-meta" content="begin" />
+<Fragment set:html={meta} />
+<meta name="kat-set-meta" content="end" />
+<GoogleAnalytics />
+</head>
+<body id="top">
+<SkipLink />
+<svg aria-hidden="true" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.2-8 12-8 12s-8-6.8-8-12a8 8 0 0116 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+<symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.5"/><path d="M9 2h6m-3 0v3m6 2 2-2m-8 4v5l3 2"/></symbol>
+<symbol id="discount" viewBox="0 0 24 24"><path d="m8 16 8-8M2 12l2-3 .9-4.1L9 4l3-2 3 2 4.1.9L20 9l2 3-2 3-.9 4.1L15 20l-3 2-3-2-4.1-.9L4 15Z"/><circle cx="8.4" cy="8.5" r="1.25"/><circle cx="15.6" cy="15.5" r="1.25"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="wrench" viewBox="0 0 32 32"><path d="M27.7 11a8.6 8.6 0 0 1-10.6 10.1L9.7 28a4.3 4.3 0 1 1-6-6l7.2-7.1A8.6 8.6 0 0 1 21 4.3l-5.3 5.4 1.6 5 5 1.6Z"/><circle cx="6.8" cy="25" r=".65"/></symbol>
+<symbol id="balance" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.5"/><circle cx="16" cy="16" r="7"/><path d="M16 1v6m0 18v6M1 16h6m18 0h6M13 16h6m-3-3v6"/></symbol>
+<symbol id="valve" viewBox="0 0 32 32"><g transform="rotate(32 16 16)"><rect x="12.5" y="2" width="7" height="7.5" rx="1"/><path d="M13.5 10v4.5c0 5-4 5.5-4 10h13c0-4.5-4-5-4-10V10M8 25h16v4H8zM13 6h6"/></g></symbol>
+<symbol id="oil" viewBox="0 0 32 32"><path d="M16 2C14 7 6.5 14.6 6.5 20a9.5 9.5 0 1 0 19 0C25.5 14.6 18 7 16 2Z"/><path d="M11 20a5 5 0 0 0 5 5"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21.5 11.9a9.5 9.5 0 0 1-14 8.4L2.2 22l1.5-5.4A9.5 9.5 0 1 1 21.5 12Z"/><path stroke="none" fill="currentColor" d="M8.5 6.9c-.35 0-1.6.68-1.6 2.44 0 2.61 4.1 7.31 8.02 7.31 1.3 0 2.45-1.07 2.45-2.24 0-.42-2.53-1.6-2.87-1.6-.41 0-.98 1.26-1.46 1.26-.6 0-2.92-1.53-3.48-2.95-.17-.45 1.01-.99 1.01-1.56 0-.28-.66-2.04-.94-2.46-.13-.2-.75-.2-1.13-.2Z"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+</defs></svg>
+
+<div id="kat-michelin-start" hidden></div>
+<Fragment set:html={body} />
+<div id="kat-michelin-end" hidden></div>
+<WhatsAppMini />
+<script is:inline src="/michelin/clock.js" defer></script>
+</body></html>
