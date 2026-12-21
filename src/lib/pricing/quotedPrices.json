@@ -1,0 +1,980 @@
+{
+  "davanti-dx640-245-40zr20-99y-xl": {
+    "oldFils": 25900,
+    "quotes": [
+      "2abb7a047cd68b20ff1a4532ab1dfa9f",
+      "88f9d12a703ef9a8bbccd75ecd20a05e",
+      "d5d02b97265e5e439ed62e60244c6c5b",
+      "2a705d5ded12d154dddca3c0378e64fe",
+      "7672733bd7f6557932cb68935952aeeb"
+    ]
+  },
+  "titania-5643-pm2-nut-17x8-5-6x135-et0": {
+    "oldFils": 70000,
+    "quotes": [
+      "fc09396910bd707d33e136e49bc98c76",
+      "854970c7e581b92a24435fc9571a34a0"
+    ]
+  },
+  "davanti-dx640-245-40zr17-95y": {
+    "oldFils": 23900,
+    "quotes": [
+      "aefd53e71a939f3e03c493837bd59938",
+      "fed9589443e89801f684fa28cdf201c9",
+      "83aa25d487835fea1fecfa10ada77f93",
+      "8fb7f3b5880025fd916f3279ce65ec9d",
+      "941f45ac646fd5cada05eb127b5ad84a"
+    ]
+  },
+  "michelin-pilot-sport-4-s-235-35zr20-92y-xl": {
+    "oldFils": 195900,
+    "quotes": [
+      "561d3cc179ff62c819f9002b3427ac28",
+      "6516cea8d9fbbc41593646baf25da433",
+      "9a8071d5bf17183f45835b784f44e4a5",
+      "589527d5fa720cde5b09834eff7de3ab",
+      "9ab2c5fcbfb250eba31c85b3dc54cd3f"
+    ]
+  },
+  "davanti-dx640-275-30zr19-96y": {
+    "oldFils": 25900,
+    "quotes": [
+      "0fb4c66b49ab16c8d031da789406acda",
+      "091691acd6ea22f6b17e449b64ddafee",
+      "8bdae342333c35a2fe98228d0adad80f",
+      "2a705d5ded12d154dddca3c0378e64fe",
+      "7672733bd7f6557932cb68935952aeeb"
+    ]
+  },
+  "davanti-dx640-295-40zr21-111y-xl": {
+    "oldFils": 35900,
+    "quotes": [
+      "5d889758646e3d7a9a4d53150822830a",
+      "6be92381af9e37b3bcae917ff4bd28b7",
+      "7b586e3087b2a3a2c1423a19cef04170",
+      "e27cb14337b057763f3fe0f8e4397d70",
+      "a9b97c8a2563cd6f8ffeee07a9087860"
+    ]
+  },
+  "davanti-dx640-275-30zr20-97y": {
+    "oldFils": 27900,
+    "quotes": [
+      "2fa98b2c06811322f21cc2f12dfe8dcf",
+      "ab75875a9817f9d5c31c8ed0c2549ef7",
+      "da4671b36171be48d6be4210b4d54903",
+      "1223d564dd32c2e080dde3e0b486b06a",
+      "ef220c7d59caff14dd5d2d0162b8fa98"
+    ]
+  },
+  "bridgestone-dueler-h-t-d684-275-60r20-115h-2026": {
+    "oldFils": 96000,
+    "quotes": [
+      "b51e61fffedf79819994654b1f82c938",
+      "c0624683f7d9c335767e04b74d2b954e",
+      "bda208b36d22d664277930abc6fdd0f1",
+      "5a2c9aace08c5440a7267ed1268bb930",
+      "d6f2745d54cb0ff4ab81559d15cbf0ef",
+      "2ca4290db25484a6e2fec3535427d3c0"
+    ]
+  },
+  "michelin-pilot-sport-4-s-265-40zr19-102y-xl-mo1": {
+    "oldFils": 197900,
+    "quotes": [
+      "c32b0400e226c25f33c667e738c6aad2",
+      "c7b5de1393e1960c3d5fb1d069bacc85",
+      "17a3f629af1afb8666d0ea5ce4b21665",
+      "94ce6de2adb90777dfdd435f76fb97b2",
+      "1ab010cc30e2c69343e421078d2e96b0"
+    ]
+  },
+  "pirelli-p-zero-pz4-325-30zr23-109y-xl-l-2026": {
+    "oldFils": 380000,
+    "quotes": [
+      "eb395de583a0d70c5856f1fc6f307bf3"
+    ]
+  },
+  "pirelli-p-zero-pz4-hl275-35r23-108y-xl-bmw-star-2026": {
+    "oldFils": 267500,
+    "quotes": [
+      "631d2032bf34049298a88609b3d1daf0"
+    ]
+  },
+  "yokohama-geolandar-at-g015-275-70r16-114h-2026": {
+    "oldFils": 54725,
+    "quotes": [
+      "e54b88d3e19da659c6a687c7df680802",
+      "cc47d460e865e14893b19a695ab372b2",
+      "9bca14f0e129930d4c170d94634f1dcf",
+      "89f458dd56a9045fc7ee4b5a2ae5087d",
+      "bc0515e1b0d0518378633118afc903d3",
+      "aa2ebb8f351630df7e9fe811a13a8d1a"
+    ]
+  },
+  "davanti-dx640-255-55zr18-109w-xl": {
+    "oldFils": 45900,
+    "quotes": [
+      "6a7e819198cc972e6eb3eb84cfbd9aa9",
+      "4eb342f1291062cb507d20f29ba137d9",
+      "6b6cbcf95dff12ec7d2c88cddee2fc9a",
+      "aff72bfd515030424ca18aabffdb9e62",
+      "96652776297002e4a2b95d3fc40794ad"
+    ]
+  },
+  "davanti-dx640-245-35zr20-95w": {
+    "oldFils": 25900,
+    "quotes": [
+      "5257475922acd1e171065de86844449a",
+      "e9a1cf36375a8e6e9947805995098979",
+      "0f6414d5b00f0d2998a99086f33a34ba",
+      "2a705d5ded12d154dddca3c0378e64fe",
+      "7672733bd7f6557932cb68935952aeeb"
+    ]
+  },
+  "davanti-dx640-275-35zr19-100w-xl": {
+    "oldFils": 41900,
+    "quotes": [
+      "99f94aef49f1c0ea05e19963b8bb00ef",
+      "7eca7932badeb3c19eaba139b739b891",
+      "40b0e224320ac10a2a0d7ed841ec62c3",
+      "7e2c5eeb329cf6e10d0063b0b27b090e",
+      "11ef23ae3f67a872ed4f2d05449f1057"
+    ]
+  },
+  "pirelli-cinturato-p7-225-40r19-93y-xl-2026": {
+    "oldFils": 98000,
+    "quotes": [
+      "b77e88a4085f0e6d3f1b61b5e4612830",
+      "f84cba9cdae35630c84897928946531a",
+      "e9df8e11561ee5a80a05957ff840e0b5",
+      "e5907ae135f6bdf969a8382c4f59c118",
+      "7be86ac9a3f398579f011db3bbd09d3a",
+      "41cde8c17b65fce6572ec2d46ade5bd8",
+      "54bb4ddf512020912cc234ede77e539c"
+    ]
+  },
+  "titania-5643-xtreme-17x9-6x135-et0": {
+    "oldFils": 80000,
+    "quotes": [
+      "3228a5221c7e6b1976bdec7096e4c15b",
+      "45487ebaaabf2cdedf1519efb4f5b425"
+    ]
+  },
+  "davanti-dx640-255-35zr20-97y": {
+    "oldFils": 26900,
+    "quotes": [
+      "ef6efd76645eae3b0ff728cceb4d5e6f",
+      "955962e75edf1f96db7ca7dbd4c45909",
+      "6ef1adde25a5b643c0804388399681fa",
+      "fb53b0f97de38e0c8fb4aaa18ea7dae6",
+      "974785a0997238fbae0ed96af74ba80c"
+    ]
+  },
+  "davanti-dx640-265-40zr20-104y": {
+    "oldFils": 31900,
+    "quotes": [
+      "41e146bece4a38db3d4c7cef8193b732",
+      "4c545133771f65fcb1ad1808507d437a",
+      "dbe93b5f86bdf7860c106993febd895d",
+      "05a71d359bbf9d5408ac497e6c3e02a0",
+      "222d810e8c0fb48eee407b1aaf32efb9"
+    ]
+  },
+  "zetum-kl51-265-65r17-2026": {
+    "oldFils": 44000,
+    "quotes": [
+      "de1d7e60ff99adf5da40a72fb43d33e7"
+    ]
+  },
+  "cooper-discoverer-at3-xlt-lt285-70r17-121-118s-2026": {
+    "oldFils": 89000,
+    "quotes": [
+      "ad708e459ad69683a39d78901f250220",
+      "f4e2e751afea407e603ec1290c7d57f6",
+      "38c28ae9180e2ccc32e75e38df45cc2b",
+      "a5792a9efd523523fd447a53b591bf0b",
+      "8a11a84040692db108cd8237bedc0cf0",
+      "f7befbf8a3e6ce64de7f96266218b15e"
+    ]
+  },
+  "davanti-dx640-315-35zr20-110w-xl": {
+    "oldFils": 31900,
+    "quotes": [
+      "655a972856370c9213c75134d66aa01b",
+      "f2e6b5c5752c1b53ecee12118f55c243",
+      "8ac050ec76bde66c0ae992a4ce1c781e",
+      "05a71d359bbf9d5408ac497e6c3e02a0",
+      "222d810e8c0fb48eee407b1aaf32efb9"
+    ]
+  },
+  "davanti-dx640-235-60r16-104v-xl": {
+    "oldFils": 42900,
+    "quotes": [
+      "bd00844e71206d40e1c555307d58dd85",
+      "786e947af812b2e38c09ffd6f8fe472e",
+      "7eb20c290aea6e99adf13df8ca2bbcc2",
+      "02b00f1ea3009960abb880f7c9e2f539",
+      "d63c7c5b7d2298fb5033740bbe7de335"
+    ]
+  },
+  "davanti-dx640-245-45zr20-103y-xl": {
+    "oldFils": 26900,
+    "quotes": [
+      "70025c17cb311045ec97af856de975af",
+      "859107219185673fcde1bedcd9016ef8",
+      "e988549b50949ef4fe39aec685548161",
+      "fb53b0f97de38e0c8fb4aaa18ea7dae6",
+      "974785a0997238fbae0ed96af74ba80c"
+    ]
+  },
+  "zetum-kl21-225-65r17-2026": {
+    "oldFils": 36000,
+    "quotes": [
+      "a612837eb077e439c9dbdc83f035c510"
+    ]
+  },
+  "pirelli-cinturato-p7-235-40r19-96w-xl-seal-inside-2026": {
+    "oldFils": 89000,
+    "quotes": [
+      "1a6a7a91d8228502803380fac0eed7e8",
+      "0d9537f2e34360f2ec2b986bcec626ee",
+      "835e40549152274b51a5c19880b67dc0",
+      "67d5b7e3cccd594f042fb0f6cc011c0c",
+      "7098b52a04e6d53d9a23ecd2f43da3f5",
+      "9f0406adf4857214c1a93e15e5841c3f"
+    ]
+  },
+  "zetum-ku39-245-40zr20-2026": {
+    "oldFils": 42000,
+    "quotes": [
+      "518941f660c607338416a81202a240ae"
+    ]
+  },
+  "yokohama-advan-v61-235-55r19-105v-japan-2026": {
+    "oldFils": 47250,
+    "quotes": [
+      "5ba3b911ee5efa10ad0287bcd3ca6e2c",
+      "4ba91c54f7cd402f24937a5c5f6f0ef3",
+      "3c621441a2b66977ba14660e7839b1a6",
+      "9f7d6cb2749161a462eee24de93619c8",
+      "73081263514f8306d6fd01668a5c724b",
+      "4b8ad35f7834449f454c39979d00dd00"
+    ]
+  },
+  "michelin-pilot-sport-4-s-265-35zr21-101y-xl-t0-acoustic": {
+    "oldFils": 235900,
+    "quotes": [
+      "0834280652cd0164a99286d7a0092ed2",
+      "0b0c7098dede080242448a6289a866fc",
+      "98784d8a5714f648d2bf9ef8a19d7ee3",
+      "3a040862a2e98bf928d1ee4a4256fdc2",
+      "66ea429ef7336438ee3e21e2a620617b"
+    ]
+  },
+  "davanti-dx640-255-40zr20-101y-xl": {
+    "oldFils": 32900,
+    "quotes": [
+      "d82410c5e8c0bcd56c80e512b87d811e",
+      "67c66d86882c0ca14cfbf5e552a2a605",
+      "8a9e60ce6b2192243104c103c1c34f29",
+      "6e36f3fdcdeeeebb70dc1cc0c391ae3f",
+      "4a47df835db11b408a53d52523dd0f92"
+    ]
+  },
+  "davanti-dx640-275-60r20-115h": {
+    "oldFils": 58900,
+    "quotes": [
+      "27f2162b8a071b6926f3e187b6a7258a",
+      "c11318e86da216a2c0879893fe1a0607",
+      "00a537daa4a43048a6f5fb107314df4f",
+      "f39a3d1bc578fdb825652148a6e3bd74",
+      "3659ae8620eb601aa88b575db3781cc0"
+    ]
+  },
+  "pirelli-p-zero-pz4-285-35zr23-107y-xl-l-2026": {
+    "oldFils": 330000,
+    "quotes": [
+      "0d5e5b6baa86dab36ace97220d3b2f89"
+    ]
+  },
+  "davanti-dx640-215-50zr17-95w-xl": {
+    "oldFils": 33900,
+    "quotes": [
+      "3249237c09eb8987ab6912be1cee14bc",
+      "23d6624a13d976d4f787269027fec7b9",
+      "10673713d01d7262c562c6dfc5673132",
+      "80d8631588debf71297c4d98c7c1da92",
+      "7a1d044f45e7c1bda73371bc6ab3fda7"
+    ]
+  },
+  "michelin-pilot-sport-4-s-255-30zr19-91y-xl-run-flat": {
+    "oldFils": 199900,
+    "quotes": [
+      "64c3236099acc2bb16a28666bce6124c",
+      "e84330ca8d79b959489fdd398fa27952",
+      "160de04559e48551e00c857aad37a11c",
+      "651673dffc5ee527b85ef62d7c1bd3c9",
+      "a49b82eb533a716abd80b79115934f4f"
+    ]
+  },
+  "davanti-dx640-275-50r21-113v-xl": {
+    "oldFils": 62900,
+    "quotes": [
+      "6775b9f0103586bc895aa050c801f67d",
+      "5b0dd39f13a2e489b78a5ff68e1a5c13",
+      "1abb0c84bc0648a0a7f7eced8a8738e3",
+      "2742c56d0b23226c8bfbed421946bad6",
+      "4c8c447605140abfa07e327ac4fd0a7e"
+    ]
+  },
+  "michelin-pilot-sport-4-s-295-35zr20-105y-xl-na0": {
+    "oldFils": 248900,
+    "quotes": [
+      "de1460286e330b9ba204c2b35b00de32",
+      "f5b7b8ae360f8ca3bc2d6d3752f2b6c5",
+      "7443ee423f58478449335616fa6c0a8e",
+      "b1c385fea6048465e4028400b278408f",
+      "8e09f047000e212ad92fb252b463ae2c"
+    ]
+  },
+  "pirelli-p-zero-pz4-275-35r22-104y-bmw-star-2025": {
+    "oldFils": 130000,
+    "quotes": [
+      "e46c7fb557d120484b1f489a6aabb7fc",
+      "3fdc3d2c0ab48191fad23962e407d7fd",
+      "364a7fe1445dd0942f7f661b02fa43d5",
+      "24a5d926c4c4b2d2cbce313abe39da45",
+      "2d5edbaa6c27a54c9a1ba172bbeb42db",
+      "58412c4078f64f9427b5e8ae6a39d7c7"
+    ]
+  },
+  "davanti-dx640-255-40zr18-99y": {
+    "oldFils": 27900,
+    "quotes": [
+      "63edf413cab373d2635f47d74a32acb9",
+      "a2c42532d26068a1c9cbf0fb4ebdca02",
+      "aee5338286905d89d4e0453783619adb",
+      "1223d564dd32c2e080dde3e0b486b06a",
+      "ef220c7d59caff14dd5d2d0162b8fa98"
+    ]
+  },
+  "michelin-pilot-sport-4-s-345-30zr20-106y": {
+    "oldFils": 368900,
+    "quotes": [
+      "8ecf2443caa373239d2b0a82bdcc0ae7",
+      "16132d859b574176915f1f217f38f0a6",
+      "3238106f910950c093429bce6cd47391",
+      "ddabade6912a7c1abeae59b31d41f936",
+      "e972a2728a1fce822faf422f8c567987"
+    ]
+  },
+  "pirelli-p-zero-pz4-hl315-30r23-111y-xl-bmw-star-2026": {
+    "oldFils": 299000,
+    "quotes": [
+      "11b5a5c2fa45053195c7b833c69c7836"
+    ]
+  },
+  "michelin-pilot-sport-4-s-235-30zr20-88y-xl": {
+    "oldFils": 179900,
+    "quotes": [
+      "6dbcf70e12ffcb3ec5271618ed2bbfce",
+      "c336f148b0ba4c15d09331ac1c8d389e",
+      "658cfbec1e3f37c404e0444b0e025233",
+      "2a3c9812557b8fc00a893be2a0230309",
+      "a4c5ba13bb3416367510fe77e8dd302b"
+    ]
+  },
+  "pirelli-p-zero-c1-315-30r22-107y-porsche-n0-2025": {
+    "oldFils": 130000,
+    "quotes": [
+      "a39d25e93b6dfb538279e7212bfbb858",
+      "6c881486537188b8abf80c7e7bcef23a",
+      "364a7fe1445dd0942f7f661b02fa43d5",
+      "1c1cce3065be3c48ce6811317bfb606f",
+      "2d5edbaa6c27a54c9a1ba172bbeb42db",
+      "58412c4078f64f9427b5e8ae6a39d7c7"
+    ]
+  },
+  "pirelli-scorpion-zero-asimmetrico-mo1-295-40r22-112w-xl-2026": {
+    "oldFils": 187500,
+    "quotes": [
+      "3404864675d783783345b9e1eed1683c"
+    ]
+  },
+  "davanti-dx640-265-35zr22-102w": {
+    "oldFils": 31900,
+    "quotes": [
+      "451c7153a9ff2c5e093874a0488d3bb1",
+      "95ac45058954673c345de0dc211dff21",
+      "9a20b37a0ba86ad82e7654a2324666f2",
+      "05a71d359bbf9d5408ac497e6c3e02a0",
+      "222d810e8c0fb48eee407b1aaf32efb9"
+    ]
+  },
+  "michelin-pilot-sport-4-s-275-35zr19-100y-xl-bmw-star": {
+    "oldFils": 214900,
+    "quotes": [
+      "9692b711af6f9b5c0dbd6d4fa6d014cf",
+      "0a319d268bf487893be92fa7e2777bd8",
+      "e9e5bc38fa63585e3db5bce7b79ec3ed",
+      "6a0d56f9505e38668f89e7bffa1010db",
+      "4f7efd7d10bf15d2c7c6c4ed99a7e8ea"
+    ]
+  },
+  "method-1056-silver-17x8-5-5x127-et0": {
+    "oldFils": 40000,
+    "quotes": [
+      "bb6a03157d8e190c12b21c5ae8012896",
+      "af5f442cbb906d07a45cf59549597247"
+    ]
+  },
+  "michelin-pilot-sport-4-s-255-30zr19-91y-xl": {
+    "oldFils": 185900,
+    "quotes": [
+      "f7956894f6ab70ce4496f72b2282123b",
+      "d76d83412df625adf8dcbc1b12644a89",
+      "3835f581f2a2cce960cec29adf7d5880",
+      "e92b7cd951cd6a30dbfc9d4d729e4f89",
+      "be2bb222133450e09a7f01cf43928cd2"
+    ]
+  },
+  "davanti-dx640-235-55r19-105v-xl": {
+    "oldFils": 49900,
+    "quotes": [
+      "43422649ce0ee038ca933eb20c5c0673",
+      "84d5a40af053263121a2a87ec28d82b0",
+      "4ddb224ef207930a076776b14c49292b",
+      "422786bb3065cfa150b4fa9274901765",
+      "0bcb87678a873fd7d5792d7735bfb3fb"
+    ]
+  },
+  "davanti-dx640-235-35zr19-91y": {
+    "oldFils": 23900,
+    "quotes": [
+      "2dc3d521d0c533c5e1f863f82fb550e6",
+      "e46091e82162456674feb7c90c3f07bb",
+      "e751052556db4e313a614e535a6e5e99",
+      "8fb7f3b5880025fd916f3279ce65ec9d",
+      "941f45ac646fd5cada05eb127b5ad84a"
+    ]
+  },
+  "davanti-dx640-265-50zr20-111w-xl": {
+    "oldFils": 64900,
+    "quotes": [
+      "32c79f45a25b654a4f6196ccfdade5b6",
+      "9abc6befb6e66554cf63b54558c6799f",
+      "da0d989e72f8da12ed63b08f6282c598",
+      "2b4a2e3f26073f9734d03bf44783eef6",
+      "3c4c053aeed04163a10ad38d0531b6b9"
+    ]
+  },
+  "davanti-dx640-255-50zr19-107w-xl": {
+    "oldFils": 32900,
+    "quotes": [
+      "7d42c5a2afd5c3efbe04bb4bee2a876a",
+      "cfae88f4aec21800bace72f52fb31220",
+      "a05c7827fd0de02f55df0ac517d0ec4d",
+      "6e36f3fdcdeeeebb70dc1cc0c391ae3f",
+      "4a47df835db11b408a53d52523dd0f92"
+    ]
+  },
+  "continental-contisportcontact-5-suv-295-40r22-112y-xl-fr-2026": {
+    "oldFils": 160000,
+    "quotes": [
+      "eab4fd3b700485d03541bd40ea0513e4"
+    ]
+  },
+  "davanti-dx640-265-35zr18-97y-xl": {
+    "oldFils": 25900,
+    "quotes": [
+      "bb711fc62d01a76800de445bebf7e329",
+      "2d9277a04003b1422acc3b3e09ef8b64",
+      "b460767d379058a9695ef84f1ee1320d",
+      "2a705d5ded12d154dddca3c0378e64fe",
+      "7672733bd7f6557932cb68935952aeeb"
+    ]
+  },
+  "michelin-pilot-sport-4-s-275-35zr21-103y-xl-mo1-acoustic": {
+    "oldFils": 287900,
+    "quotes": [
+      "42fb6ff32973aa6c8d33dc5283d93050",
+      "4e182b4debc1ddeed94cfaa6e1b26198",
+      "8f656f5a7077d0dcbb2d48df579483c1",
+      "0184be28e8d7e45e6dfe40656739bba7",
+      "986d5b70f29cf7f1569ab127c624e803"
+    ]
+  },
+  "davanti-dx640-285-65r17-116h": {
+    "oldFils": 33900,
+    "quotes": [
+      "e6f5dc5c49f8240a5681616f8b4c927d",
+      "5a5b0a92f32ac36fca6b943e89ce99ea",
+      "1bc962062ba0ac477aa4fc20f6205b37",
+      "80d8631588debf71297c4d98c7c1da92",
+      "7a1d044f45e7c1bda73371bc6ab3fda7"
+    ]
+  },
+  "titania-tba-pm2-17x9-5-5x127-et-38": {
+    "oldFils": 75000,
+    "quotes": [
+      "1c49ee752e27ee0d6b4109c918ed6537",
+      "1d710815e5b9f6a3d90a7494fd9a648d"
+    ]
+  },
+  "davanti-dx640-265-40zr21-105y": {
+    "oldFils": 34900,
+    "quotes": [
+      "a755e64bfd3e6d2b04b7d4d57beaf1c1",
+      "a93feacf995f7a38bd74c1bd8a81f3e8",
+      "5e0874e7dad4f753a6c2145c2939b000",
+      "613e2d87691da4eca9d5c6e73d61495c",
+      "23f8dcbf96c0fca092347d41f6c85e38"
+    ]
+  },
+  "pirelli-p-zero-pz4-315-30r22-107y-bmw-star-2025": {
+    "oldFils": 130000,
+    "quotes": [
+      "3cc9b4894cbaf528e4c3781931668c6b",
+      "652d2f09cdf3461371f48b0c817b942e",
+      "364a7fe1445dd0942f7f661b02fa43d5",
+      "7b2a9138c65b24e671b75bdcdb081b81",
+      "2d5edbaa6c27a54c9a1ba172bbeb42db",
+      "58412c4078f64f9427b5e8ae6a39d7c7"
+    ]
+  },
+  "davanti-dx640-275-40zr20-106y-xl": {
+    "oldFils": 28900,
+    "quotes": [
+      "a35930b21326cab422f554433c9dedce",
+      "513d6fc8d5060eb526643a78ef6881bf",
+      "ec99d554ddb96771387097dc17e759dd",
+      "81f9d6ca81d0b7f49d4770b182368adc",
+      "8076e8b9cb322fb7adc98465569f7555"
+    ]
+  },
+  "michelin-pilot-sport-4-s-345-25zr21-104y-xl-run-flat": {
+    "oldFils": 301900,
+    "quotes": [
+      "6927c97c7be808075b174503cd1b4209",
+      "efc68eacd177f19d43c37044e340a703",
+      "c42f7ceddedddf0cd631f1336159d903",
+      "f21125f8a7e5cdd4f49ada051520b4c9",
+      "8ca26942ba21fb5b6dede9d11f6635fa"
+    ]
+  },
+  "davanti-dx640-215-40zr18-89y-xl": {
+    "oldFils": 20900,
+    "quotes": [
+      "cb54a9bfa13c32a86ea577d44ae9a695",
+      "7f98805a6f2742ea0d171ccb02c3f551",
+      "7046adbc5ea8fabef9cc3d34a05afba0",
+      "b9c2a689c8aa4a40370a326d2e6ca4d8",
+      "575081585c96c81f6fd6da967c5277c1"
+    ]
+  },
+  "titania-ff2131-u4b-17x9-5x127-et-12": {
+    "oldFils": 80000,
+    "quotes": [
+      "f56dd067face191a23c5b12b019fe405",
+      "45487ebaaabf2cdedf1519efb4f5b425"
+    ]
+  },
+  "davanti-dx640-285-35zr22-106w-xl": {
+    "oldFils": 52900,
+    "quotes": [
+      "d576b7e4e92d30bddfe8e192a1ca361c",
+      "0694ce14ec89db1ec43a822d9ef5bc64",
+      "0edd442f46b59426d4850042321e2226",
+      "db40f57349e97f4c288189a5028c3487",
+      "56be82b7ea7c8d193ab6e54fc3c3961e"
+    ]
+  },
+  "michelin-pilot-sport-4-s-295-35zr21-107y-xl-mo1": {
+    "oldFils": 232900,
+    "quotes": [
+      "8f4d74511a37d70046ead50af624e82c",
+      "4f37a55474310fcdaf2fc4d6a2966fda",
+      "22ae603477380a23683a3ca9d8cbc95e",
+      "9d16cb794a9eeb5963bc8f696fcac5d3",
+      "2f3be480a8eff19db8aff4520dd5c137"
+    ]
+  },
+  "silver-1063-17x8-5-6x139-7-et0": {
+    "oldFils": 47500,
+    "quotes": [
+      "64f032bba197b59a3d4b5e88134ab6c3",
+      "0ce4e44c14559ddbd837df5e63d5d313"
+    ]
+  },
+  "bridgestone-dueler-h-t-d684-275-60r20-115h-2025": {
+    "oldFils": 74000,
+    "quotes": [
+      "ed33ea013272bb574c6205d537a504f1",
+      "c21ce1242e2c70bf14bc6d3a5aaed593",
+      "a9bfd2ce908c335514327a0ffa585270",
+      "08147dfaa7a0e4ef64740764ed7e67f4"
+    ]
+  },
+  "davanti-dx640-245-40zr18-97y-xl": {
+    "oldFils": 25900,
+    "quotes": [
+      "b944ca1361bf39ffa4a342950c2696b4",
+      "cdc70e99e3b788568a4a838b35f4914a",
+      "8ad2cab167e4999c892e502962f13032",
+      "2a705d5ded12d154dddca3c0378e64fe",
+      "7672733bd7f6557932cb68935952aeeb"
+    ]
+  },
+  "davanti-dx640-205-55zr17-95w-xl": {
+    "oldFils": 23900,
+    "quotes": [
+      "c2001c0d0f61ae4c7b4c74c08f4a1b3a",
+      "5671f129b966b1e5011822d41a8d7766",
+      "9b6e7c39e58c54592a89406df8c4756d",
+      "8fb7f3b5880025fd916f3279ce65ec9d",
+      "941f45ac646fd5cada05eb127b5ad84a"
+    ]
+  },
+  "michelin-pilot-sport-4-s-275-40zr20-106y-xl": {
+    "oldFils": 185900,
+    "quotes": [
+      "27f33f34f8cf16877876cef385112647",
+      "3d12e922ba8dbdcdfa5554a14e225ea1",
+      "ceb77e977a5ce116db384f9f187c32c8",
+      "e92b7cd951cd6a30dbfc9d4d729e4f89",
+      "be2bb222133450e09a7f01cf43928cd2"
+    ]
+  },
+  "zetum-ku26-235-45r18-2026": {
+    "oldFils": 34000,
+    "quotes": [
+      "8e3406e43174d80dfc4fa0b90b3f7d56"
+    ]
+  },
+  "michelin-pilot-sport-4-s-235-35zr20-92y-xl-n0": {
+    "oldFils": 214900,
+    "quotes": [
+      "b65f6b17b75ebc36db40060846bfd954",
+      "d1eb6e9aaa0a0adcdf97266fc7d8efd4",
+      "4a730c8e95a8a767642e10f174a19a14",
+      "6a0d56f9505e38668f89e7bffa1010db",
+      "4f7efd7d10bf15d2c7c6c4ed99a7e8ea"
+    ]
+  },
+  "michelin-pilot-sport-4-s-245-35zr21-96y-xl-t0-acoustic": {
+    "oldFils": 204900,
+    "quotes": [
+      "e5a10b2eb55e41ef6b2d174a4f1489e9",
+      "085eb386e8aeff09b9d1be766a152330",
+      "38d33ca45f9414a5ea2768a3c77f3315",
+      "271d466ea2ec818e72e748d5511c1490",
+      "d1e906ab45927d829329aeb869599e7a"
+    ]
+  },
+  "davanti-dx640-225-45zr19-96w-xl": {
+    "oldFils": 40900,
+    "quotes": [
+      "d75cfbf717562220bc671a62c5d32dc9",
+      "e75c3f58f49ff08dc7ee2e5bb5688002",
+      "afaa80ad11b1d0855b515129023b978a",
+      "f4cea2719b4fbdaccd7119fdfb4630d5",
+      "1c22f79aec7cbc12c3f161f3533febaf"
+    ]
+  },
+  "pirelli-p-zero-285-35r22-106y-xl-porsche-n0-2025": {
+    "oldFils": 130000,
+    "quotes": [
+      "ad53a94c77f97904b03cd0f1d1125481",
+      "7786dfbb00f5211491047206309106bc",
+      "364a7fe1445dd0942f7f661b02fa43d5",
+      "733933eb8b54150b6c7d3aa72469179f",
+      "2d5edbaa6c27a54c9a1ba172bbeb42db",
+      "58412c4078f64f9427b5e8ae6a39d7c7"
+    ]
+  },
+  "yokohama-bluearth-es32-225-55r16-95v-japan-2026": {
+    "oldFils": 33750,
+    "quotes": [
+      "08f996b825124095fd32a3ad038b0a04",
+      "404cbc424ab8f607530931e32c2cd9ae",
+      "a703c47a376168fcacbb40859604c853",
+      "17e04aabfaa054514bbb08d13854fb35",
+      "d8e589653d931f2dbd6431a487f977df",
+      "f99559d4de3a836043b36c28cc5088c3"
+    ]
+  },
+  "davanti-dx640-215-70r16-100h": {
+    "oldFils": 37900,
+    "quotes": [
+      "a88c0e9950ee85746b0e51cef7cf5f7c",
+      "4e0d35240407069af9cfb5b5cfa38370",
+      "2e7d2473c24471da659e3fb5f0ed273f",
+      "4f01ec7f9746c83b94007e86c634bfb6",
+      "8b6fd53247c2db51e5b9d47a57bf947c"
+    ]
+  },
+  "davanti-dx640-235-50r19-99v": {
+    "oldFils": 44900,
+    "quotes": [
+      "dea7251f3307a23ecb43155359e14127",
+      "c3917d6afebd82872e2c32aa56c0a7ad",
+      "854aca42d4d29a6c5954c12a8571b216",
+      "ef91da57caf1ad4f7e19ad681a9a230a",
+      "2961a28166e7686d3fb245eb6693268e"
+    ]
+  },
+  "davanti-dx640-255-55r19-111v-xl": {
+    "oldFils": 50900,
+    "quotes": [
+      "4a08136271bdb54a67275fafc5fd6f8a",
+      "947d7b4278f8926aa1bfc70bf3224185",
+      "1837032a9fc8bed014b36362b0f8f4ac",
+      "5d493d260a83d8fa18996ebcfdcdf65e",
+      "821255d1fb14076c08a6d01ca9e5dd90"
+    ]
+  },
+  "michelin-pilot-sport-4-s-225-40zr19-93y-xl": {
+    "oldFils": 166900,
+    "quotes": [
+      "04eab2c3a2b05a9866dd79fe573f6ad9",
+      "66622e6421742e47f635788a51d140f2",
+      "14a8a73947ceb53faca0539a51abba04",
+      "2c4599ff40e5a7274b277929a8308274",
+      "e46ce8c1a1d55fd4c2b705242d802180"
+    ]
+  },
+  "davanti-dx640-235-40zr18-95y-xl": {
+    "oldFils": 23900,
+    "quotes": [
+      "08156037e16d2dc37f53f1553a5ac0fd",
+      "8e395af7ae0084f8b5244362c24dc4e3",
+      "c67b62693dc91cfc9b1e2b3f8b306453",
+      "8fb7f3b5880025fd916f3279ce65ec9d",
+      "941f45ac646fd5cada05eb127b5ad84a"
+    ]
+  },
+  "davanti-dx640-285-50r20-112v": {
+    "oldFils": 61900,
+    "quotes": [
+      "301e8c72103ef3dec1ae55a221eaffa3",
+      "ee7bc5eb3c09893620473714ae632a95",
+      "f848e45c5f2ac1cca85335b246570025",
+      "284be5158439ffbfa198f97f191017ce",
+      "0b3dbaed0fb52c33c84f42d05592752c"
+    ]
+  },
+  "davanti-dx640-235-55zr17-103y": {
+    "oldFils": 25900,
+    "quotes": [
+      "58c9d241e6d33976f2018a58ba1ab8c5",
+      "a6d56c07e9c9755bb0d43c6f8f76a658",
+      "e1648686cd193d8e79f9a7587dfb074c",
+      "2a705d5ded12d154dddca3c0378e64fe",
+      "7672733bd7f6557932cb68935952aeeb"
+    ]
+  },
+  "davanti-dx640-275-45zr20-110y": {
+    "oldFils": 31900,
+    "quotes": [
+      "539f73b7c3a74bcd715e632bbbe24a1f",
+      "d6df9f6d36c40c16c3027e73b2f7269d",
+      "0ef549396c0bcb6bf1592f300c171131",
+      "05a71d359bbf9d5408ac497e6c3e02a0",
+      "222d810e8c0fb48eee407b1aaf32efb9"
+    ]
+  },
+  "7seven-1742-17x9-5x127-et0-matte-black": {
+    "oldFils": 42500,
+    "quotes": [
+      "aa4d8e58e39eeaa024a1a438f46bcb26",
+      "8e435ee45df556d2099676d6576b041a"
+    ]
+  },
+  "davanti-dx640-235-50zr18-101w-xl": {
+    "oldFils": 24900,
+    "quotes": [
+      "8cf9fd321ff27e59aa04d2718d2fc22f",
+      "310375d1d644e79b378139d8405a5f76",
+      "fbed7ca0a85ec039cbc7afd8bd6689e2",
+      "6f45026c1a51f65bf54b76e0e4b80381",
+      "2dd48acfc4c252c02ca46f7b74c6d0ad"
+    ]
+  },
+  "davanti-dx640-315-35zr20-110y": {
+    "oldFils": 36900,
+    "quotes": [
+      "b992ddfe7c46690bb1ba9552972c8914",
+      "e0e1f4dfe1e2342ef1bb55eacdd592b1",
+      "2ea07d8cd83381ab9af160326ef333d0",
+      "a6e8017be5d4a2f35ce76d87bc974e67",
+      "bae2b5ba1e3b0982ab04707d8e692a7b"
+    ]
+  },
+  "davanti-dx640-215-60r17-96h": {
+    "oldFils": 24900,
+    "quotes": [
+      "f2ad3b4d84f364e551d4271e954b8d32",
+      "9ad437923f106c961e6318c5c32e1dcc",
+      "cf95daf0e48fb0253330cdbf0986418d",
+      "6f45026c1a51f65bf54b76e0e4b80381",
+      "2dd48acfc4c252c02ca46f7b74c6d0ad"
+    ]
+  },
+  "davanti-dx640-225-35zr19-88y": {
+    "oldFils": 21900,
+    "quotes": [
+      "556874f162f33354f5a1ff0dbba48e26",
+      "f743112d2ab38b1a841bf60fb7c7c67d",
+      "849cb601fba63ed8374ededfbb0f477d",
+      "6aa4a6da7c34220bfdeeae1e9b0aaddb",
+      "d6d9e40e91b0b4eab11f3757b15fd424"
+    ]
+  },
+  "davanti-dx640-275-40zr19-101y": {
+    "oldFils": 28900,
+    "quotes": [
+      "6e02340f2306b102389b2b38803aabca",
+      "03c5395af571d0570c4986e4f76f2655",
+      "e32bf5f0d47b3a369d443e6e51a81bd0",
+      "81f9d6ca81d0b7f49d4770b182368adc",
+      "8076e8b9cb322fb7adc98465569f7555"
+    ]
+  },
+  "davanti-dx640-235-45zr17-97w-xl": {
+    "oldFils": 36900,
+    "quotes": [
+      "dd75f4d4553732fc0d675c7b36868ab3",
+      "0c8e1e03ee95a1ed42a6b5149dbaaa12",
+      "b3ba30beaff22e78ebb05e50ca5c7ce0",
+      "a6e8017be5d4a2f35ce76d87bc974e67",
+      "bae2b5ba1e3b0982ab04707d8e692a7b"
+    ]
+  },
+  "michelin-pilot-sport-4-s-325-30zr21-108y-xl-nd0": {
+    "oldFils": 253900,
+    "quotes": [
+      "db4c5e3109033f6c1b86e5415c3d45e2",
+      "ae67d314a3a14e61a58ec57832118144",
+      "b0d94c63e54746450fa39cfc228af32a",
+      "d7cdc3536685518520b0cc70439c3a72",
+      "5410bb4118cbc12337899c25e991ddfe"
+    ]
+  },
+  "michelin-pilot-sport-4-s-295-35zr19-104y-xl-mo1": {
+    "oldFils": 242900,
+    "quotes": [
+      "b42964b95761f887c0f0f3853ae48439",
+      "aa5628f72517325fd8ca5e9775e23246",
+      "856ee22f898c9455b0d3d1da23d4d0aa",
+      "92149c31e904bd9958998256dbe47bbb",
+      "d56b083ade515bae7254e501c702dacc"
+    ]
+  },
+  "michelin-pilot-sport-4-s-285-35zr20-104y-xl-bmw-star": {
+    "oldFils": 221900,
+    "quotes": [
+      "172677240d7fe7574cbf61c0cbb2b163",
+      "89859dc974b6258cc1f62a0d3be740b0",
+      "622143a4ad86b14c73ed685c5fe630af",
+      "98e0fa6c024e9650edfe226d55722419",
+      "b51dffd3b1ccccfeb1bd97ab02208b93"
+    ]
+  },
+  "michelin-pilot-sport-4-s-285-35zr22-106y-xl": {
+    "oldFils": 232900,
+    "quotes": [
+      "b10997953c9d31b0be8f153f7ce99fd4",
+      "6ca01217aee45348e925300130c034d7",
+      "9054c97ee59c718ee05ce30ba1180903",
+      "9d16cb794a9eeb5963bc8f696fcac5d3",
+      "2f3be480a8eff19db8aff4520dd5c137"
+    ]
+  },
+  "davanti-dx640-205-45zr17-88w-xl": {
+    "oldFils": 19900,
+    "quotes": [
+      "7306aa0b94e76a70045e696a19204ae6",
+      "1c43e99879f114b2962048ee905a53ca",
+      "94ebc1a1b0ae26400de2df05a603644f",
+      "ae5d72c93c0d6713da645a83f7dc9b04",
+      "656ffabce376f183361bb89472102cc0"
+    ]
+  },
+  "zetum-kl51-275-60r20-2026": {
+    "oldFils": 44900,
+    "quotes": [
+      "68ed485487e0e1ab487928b7720f81e3"
+    ]
+  },
+  "zetum-kh25-215-55r17-2026": {
+    "oldFils": 29000,
+    "quotes": [
+      "efb54d88c8b65bd9f4fc8eeb5c8c9bef"
+    ]
+  },
+  "michelin-pilot-sport-4-s-295-35zr21-107y-xl-bmw-star": {
+    "oldFils": 253900,
+    "quotes": [
+      "ebf798250eb37c9ff9c1ca96b50b840f",
+      "3f732d1a4fac988544e0bf1624d3acd5",
+      "03bf58f2ae9336ea6df47280ca646597",
+      "d7cdc3536685518520b0cc70439c3a72",
+      "5410bb4118cbc12337899c25e991ddfe"
+    ]
+  },
+  "davanti-dx640-275-35zr18-99y": {
+    "oldFils": 25900,
+    "quotes": [
+      "bd2ed9e67074a3eba18d50f57ad7c354",
+      "b41a0b6d6379f756b192c68fae9601c2",
+      "3f7a91a430c69b4f3852cc2a26a086cc",
+      "2a705d5ded12d154dddca3c0378e64fe",
+      "7672733bd7f6557932cb68935952aeeb"
+    ]
+  },
+  "zetum-ku39-275-35zr20-2026": {
+    "oldFils": 48000,
+    "quotes": [
+      "8f27717731b08d33c4f266f75bdaebdc"
+    ]
+  },
+  "davanti-dx640-295-35zr21-107y-xl": {
+    "oldFils": 31900,
+    "quotes": [
+      "b900e85585cfe723aab973c242a8c36b",
+      "477c1dbffb62888773c52eb416b8cf4a",
+      "7501150ed43c97cc5e5a13c2a18e12ee",
+      "05a71d359bbf9d5408ac497e6c3e02a0",
+      "222d810e8c0fb48eee407b1aaf32efb9"
+    ]
+  },
+  "davanti-dx640-265-45zr20-104y": {
+    "oldFils": 31900,
+    "quotes": [
+      "1840928dcdc3890044f4331c4409cbbe",
+      "e8d5cef8044b938ce8445d16327d353a",
+      "a6c6a51aeefc8c56b7205128a28a8ad3",
+      "05a71d359bbf9d5408ac497e6c3e02a0",
+      "222d810e8c0fb48eee407b1aaf32efb9"
+    ]
+  },
+  "davanti-dx640-225-55zr17-101w-xl": {
+    "oldFils": 40900,
+    "quotes": [
+      "7b9df8db7a267b667ff912ff687ece1f",
+      "5646367777b3eee6d3a02630ac22619a",
+      "63c9ea5d7ab43f097305a20396f23f7c",
+      "f4cea2719b4fbdaccd7119fdfb4630d5",
+      "1c22f79aec7cbc12c3f161f3533febaf"
+    ]
+  },
+  "davanti-dx640-205-50zr17-93w-xl": {
+    "oldFils": 21900,
+    "quotes": [
+      "ded045614c420a9a2f77a4e7d8667985",
+      "a0a3abaae40aa6c4960ad5c3934ad0e7",
+      "480b3e20c6acf7730b99b9d868db748e",
+      "6aa4a6da7c34220bfdeeae1e9b0aaddb",
+      "d6d9e40e91b0b4eab11f3757b15fd424"
+    ]
+  }
+}

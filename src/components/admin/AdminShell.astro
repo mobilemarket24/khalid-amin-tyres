@@ -4,10 +4,12 @@ interface Props {
 }
 
 const { current = "dashboard" } = Astro.props;
+const showPublish = current !== "prices";
 
 const navItems = [
   { key: "dashboard", label: "Dashboard", href: "/admin/dashboard/" },
   { key: "products", label: "Products", href: "/admin/products/" },
+  { key: "prices", label: "Prices & offers", href: "/admin/prices/" },
   { key: "dubai-oils", label: "Dubai Oils", href: "/admin/dubai-oils/" },
   { key: "services", label: "Services", href: "/admin/services/" },
   { key: "brands", label: "Brands", href: "/admin/brands/" },
@@ -51,14 +53,18 @@ const navItems = [
       }
     </nav>
 
-    <button
-      id="adminPublishBtn"
-      type="button"
-      class="mt-5 w-full rounded-2xl bg-amber-400 px-4 py-3 text-sm font-black text-slate-950 transition hover:bg-amber-300"
-    >
-      🚀 Publish changes
-    </button>
-    <p id="adminPublishStatus" data-publish-status role="status" class="mt-2 hidden text-center text-xs font-bold"></p>
+    {showPublish && (
+      <>
+        <button
+          id="adminPublishBtn"
+          type="button"
+          class="mt-5 w-full rounded-2xl bg-amber-400 px-4 py-3 text-sm font-black text-slate-950 transition hover:bg-amber-300"
+        >
+          🚀 Publish changes
+        </button>
+        <p id="adminPublishStatus" data-publish-status role="status" class="mt-2 hidden text-center text-xs font-bold"></p>
+      </>
+    )}
 
     <button
       id="adminLogoutBtn"
@@ -76,13 +82,15 @@ const navItems = [
       </a>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button
-          id="adminPublishBtnMobile"
-          type="button"
-          class="rounded-xl bg-amber-400 px-3 py-2 text-sm font-black text-slate-950 transition hover:bg-amber-300"
-        >
-          🚀 Publish
-        </button>
+        {showPublish && (
+          <button
+            id="adminPublishBtnMobile"
+            type="button"
+            class="rounded-xl bg-amber-400 px-3 py-2 text-sm font-black text-slate-950 transition hover:bg-amber-300"
+          >
+            🚀 Publish
+          </button>
+        )}
 
         <select
           id="mobileAdminNav" aria-label="Admin pages"
@@ -99,7 +107,7 @@ const navItems = [
         </select>
       </div>
     </div>
-    <p data-publish-status role="status" class="mt-2 hidden text-center text-xs font-bold"></p>
+    {showPublish && <p data-publish-status role="status" class="mt-2 hidden text-center text-xs font-bold"></p>}
   </header>
 
   <div class="lg:pl-72">

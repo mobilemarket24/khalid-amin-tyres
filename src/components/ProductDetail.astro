@@ -19,6 +19,8 @@ import { suvTyre } from "../utils/suvTyres";
 import { approvalFor } from "../utils/porscheTyres";
 import { pilotTyreGuide } from "../utils/tyreSizeGuide";
 import WebsiteOrderRequest from "./WebsiteOrderRequest.astro";
+import BranchOffers from "./BranchOffers.astro";
+import { withQuotedPrices } from "../lib/pricing/quotedPrices.mjs";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BranchesSection from "./BranchesSection.astro";
 import RelatedTyres from "./RelatedTyres.astro";
@@ -30,7 +32,8 @@ import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { englishModelCopy, arabicModelParagraph, arabicProductValue, arabicWarranty } from "../utils/productArabic";
 
 const SITE_URL = "https://khalidamintyres.com";
-const { product, lang = "en" } = Astro.props;
+const { product: sourceProduct, lang = "en" } = Astro.props;
+const product = withQuotedPrices(sourceProduct);
 const ar = lang === "ar";
 const homePath = ar ? "/ar/" : "/";
 const canonical = `${SITE_URL}${homePath}products/${product.slug}/`;
@@ -747,6 +750,11 @@ const breadcrumbSchema = {
           </aside>
         )}
 
+        {hasPrice && (isTyre || isRim) && (
+          <BranchOffers slug={product.slug} title={heading} canonical={canonical} ar={ar}
+            rim={isRim} set={!!bundle || isFourRimSet}
+            regular={isFourRimSet ? priceValue * 4 : priceValue} />
+        )}
         {hasPrice && (
           <div data-catalog-price class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
             <div class="flex items-baseline gap-3">

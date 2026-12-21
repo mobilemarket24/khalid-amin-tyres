@@ -1,0 +1,153 @@
+---
+import { business } from "../data/business";
+interface Props {
+  slug: string;
+  title: string;
+  canonical: string;
+  ar: boolean;
+  rim: boolean;
+  set: boolean;
+  regular: number;
+}
+
+const { slug, title, canonical, ar, rim, set, regular } = Astro.props;
+---
+<div hidden data-branch-offers={slug} data-title={title} data-canonical={canonical}
+  data-sharjah={business.branches.sharjah.whatsappNumber} data-dubai={business.branches.dubai.whatsappNumber}
+  data-rim={String(rim)} data-pack={String(set)} data-regular={regular} lang={ar ? "ar" : "en"}></div>
+
+<script>
+  import { eligibleOffer, offerCopy, offerTime, type BranchOffer } from "../utils/branchOffers";
+
+  // Branch promotions are claimed directly through WhatsApp. Website orders,
+  // finance estimates and invoices continue to use the regular catalogue price.
+  function mount(host: HTMLElement) {
+    const endpoint = import.meta.env.PUBLIC_SUPABASE_URL;
+    const apiKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+    if (!endpoint || !apiKey) return;
+    const data = host.dataset;
+    const set = data.pack === "true", rim = data.rim === "true", ar = host.lang === "ar";
+    const regular = Number(data.regular);
+    const t = (en: string, arabic: string) => ar ? arabic : en;
+    let pending: AbortController | undefined;
+    let timer: number | undefined;
+    let last = "";
+    let server = 0, ref = 0, wall = 0;
+    const now = () => server + Math.max(performance.now() - ref, Date.now() - wall);
+
+    function createCard(o: BranchOffer) {
+      const text = offerCopy(o, ar, rim, set);
+      const card = document.createElement("aside");
+      const add = (tag: string, copy: string) => {
+        const el = document.createElement(tag);
+        el.textContent = copy;
+        card.append(el);
+        return el;
+      };
+      add("strong", t("WhatsApp offer", "عرض واتساب") + " · " + text.quantity);
+      add("div", "").append(Object.assign(document.createElement("bdi"), {textContent: text.deal}),
+        " ", Object.assign(document.createElement("del"), {textContent: text.base}),
+        t(" · VAT included", " · شامل الضريبة"));
+      if (text.perks) add("p", text.perks);
+      add("p", text.dates);
+      const clock = add("time", "");
+      clock.dateTime = new Date(o.end).toISOString();
+      const actions = add("div", "");
+      for (const city of o.branches) {
+        const branch = city === "dubai" ? t("Dubai", "دبي") : t("Sharjah", "الشارقة");
+        const link = document.createElement("a");
+        const message = [
+          t("Hi, please confirm this offer at ", "مرحباً، أرجو تأكيد هذا العرض في فرع ") + branch,
+          data.title, text.quantity + " · " + text.deal, text.perks, text.dates, data.canonical,
+        ].filter(Boolean).join("\n");
+        link.textContent = t("WhatsApp ", "واتساب ") + branch;
+        link.href = "https://wa.me/" + data[city] + "?text=" + encodeURIComponent(message);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.addEventListener("click", event => {
+          if (now() >= o.end) { event.preventDefault(); card.remove(); }
+        });
+        actions.append(link);
+      }
+      add("small", t("Confirm this price with the branch on WhatsApp. Online orders use the regular price below.",
+        "أكّد سعر العرض مع الفرع عبر واتساب. يسري السعر العادي أدناه على الطلبات الإلكترونية."));
+      return card;
+    }
+
+    function render(offers: BranchOffer[]) {
+      window.clearTimeout(timer);
+      const at = now();
+      const active = offers.filter(o => eligibleOffer(o, at, regular, set));
+      const key = JSON.stringify(active);
+      if (last !== key) {
+        host.replaceChildren(...active.map(createCard));
+        host.hidden = !active.length;
+        last = key;
+      }
+      if (!active.length) return;
+      host.querySelectorAll("time").forEach((el, i) => {
+        el.textContent = t("Ends in ", "ينتهي خلال ") + offerTime(active[i].end - at, ar);
+      });
+      timer = window.setTimeout(() => render(active), Math.min(1000, ...active.map(o => o.end - at)));
+    }
+
+    async function sync() {
+      if (pending || document.hidden || !host.isConnected) return;
+      const request = new AbortController();
+      const limit = window.setTimeout(() => request.abort(), 6000);
+      pending = request;
+      const sent = performance.now(), started = Date.now();
+      try {
+        const res = await fetch(new URL("/rest/v1/rpc/kat_active_offers", endpoint), {
+          method: "POST", cache: "no-store", signal: request.signal, credentials: "omit",
+          headers: {
+            "Content-Type": "application/json", apikey: apiKey,
+            ...(apiKey.startsWith("eyJ") ? {Authorization: "Bearer " + apiKey} : {}),
+          },
+          body: JSON.stringify({product_slug: data.branchOffers}),
+        });
+        if (!res.ok) throw Error();
+        const payload = await res.json();
+        if (!Number.isFinite(payload?.now) || !Array.isArray(payload.offers) || payload.offers.length > 2) throw Error();
+        if (request !== pending) return;
+        // Server time anchors the cutoff even when the visitor's clock is wrong.
+        server = payload.now;
+        ref = sent;
+        wall = started;
+        render(payload.offers);
+      } catch {
+        if (request === pending) render([]);
+      } finally {
+        window.clearTimeout(limit);
+        if (request === pending) pending = undefined;
+      }
+    }
+
+    function hide() {
+      pending?.abort();
+      pending = undefined;
+      render([]);
+    }
+    document.addEventListener("visibilitychange", () => document.hidden ? hide() : void sync());
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", event => { if (event.persisted) void sync(); });
+    window.addEventListener("focus", () => void sync());
+    window.setInterval(sync, 60_000);
+    void sync();
+  }
+  const host = document.querySelector<HTMLElement>("[data-branch-offers]");
+  if (host) mount(host);
+</script>
+
+<style is:global>
+  [data-branch-offers] aside {margin-top:1rem;padding:1rem;border-radius:1rem;border:1px solid #fbbf2480;background:#fbbf240d;color:#e2e8f0;font-size:.875rem;line-height:1.65}
+  [data-branch-offers] strong,[data-branch-offers] time {color:#fcd34d;font-weight:750}
+  [data-branch-offers] bdi {font-size:1.55rem;font-weight:850;color:#fff}
+  [data-branch-offers] del {margin-inline-start:.4rem;color:#cbd5e1}
+  [data-branch-offers] time {display:block;font-variant-numeric:tabular-nums}
+  [data-branch-offers] time+div {display:flex;gap:.5rem;flex-wrap:wrap;margin-block:.65rem}
+  [data-branch-offers] a {padding:.65rem .9rem;min-height:44px;border-radius:.65rem;font-weight:800;background:#fbbf24;color:#0f172a;text-align:center;flex:auto}
+  [data-branch-offers] a:hover {background:#fde68a}
+  [data-branch-offers] small {font-size:.8rem;color:#cbd5e1}
+</style>
+
