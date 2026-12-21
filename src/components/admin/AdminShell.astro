@@ -4,7 +4,7 @@ interface Props {
 }
 
 const { current = "dashboard" } = Astro.props;
-const showPublish = current !== "prices";
+const showPublish = current !== "prices" && current !== "sharjah-desk";
 
 const navItems = [
   { key: "dashboard", label: "Dashboard", href: "/admin/dashboard/" },
@@ -16,6 +16,7 @@ const navItems = [
   { key: "branches", label: "Branches", href: "/admin/branches/" },
   ...(import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? [{key:"orders",label:"Orders & invoices",href:"/admin/orders/"}] : []),
   { key: "customers", label: "Customers", href: "/admin/customers/" },
+  { key: "sharjah-desk", label: "Sharjah AI", href: "/admin/sharjah-desk/" },
   { key: "leads", label: "Leads", href: "/admin/leads/" },
   { key: "site-images", label: "Site Images", href: "/admin/site-images/" },
   { key: "site-texts", label: "Site Texts", href: "/admin/site-texts/" },

@@ -1,0 +1,41 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import AdminShell from "../../components/admin/AdminShell.astro";
+import SharjahDesk from "../../components/admin/SharjahDesk.astro";
+import { getSizeDirectory } from "../../lib/sizeDirectory";
+import { publicSharjahRows } from "../../lib/sharjah-ai/catalogue.mjs";
+import "../../lib/sharjah-ai/desk.css";
+
+const { visible } = await getSizeDirectory();
+const catalogue = publicSharjahRows(visible);
+---
+
+<AdminLayout title="Sharjah AI | Khalid Amin Tyres">
+  <AdminShell current="sharjah-desk">
+    <div id="sharjah-desk" data-catalogue={JSON.stringify(catalogue)}>
+      <SharjahDesk />
+    </div>
+  </AdminShell>
+</AdminLayout>
+
+<script>
+  import { supabase } from "../../lib/supabase";
+  import { mountDesk } from "../../lib/sharjah-ai/desk.mjs";
+
+  const root = document.getElementById("sharjah-desk");
+  if (root) {
+    const request = async (task:string, input?:unknown) => {
+      const {data,error} = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (error || !token) throw Error("No session");
+      const response = await fetch("/.netlify/functions/sharjah-desk", {
+        method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(24000),
+        headers: { "Content-Type":"application/json", "Authorization":"Bearer "+token, "x-kat":"sharjah-desk" },
+        body: JSON.stringify({task,input}),
+      });
+      if (!response.ok) throw Error("Unavailable");
+      return response.json();
+    };
+    mountDesk(root, { catalogue:JSON.parse(root.dataset.catalogue || "[]"), request });
+  }
+</script>

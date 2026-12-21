@@ -1,0 +1,50 @@
+<main class="sd">
+  <header class="sd-top">
+    <div class="sd-brand"><i aria-hidden="true"></i>KHALID AMIN <b>TYRES</b></div>
+    <div class="sd-status"><span id="sd-mode" role="status">Local mode</span><button id="sd-check" hidden>Check API</button></div>
+  </header>
+  <div class="sd-intro">
+    <div><div class="sd-over">Industrial Area 4 &nbsp; / &nbsp; Sharjah</div><h1>Sharjah desk</h1></div>
+    <p id="sd-note">Drafts only. No messages, bookings or website changes.</p>
+  </div>
+  <nav class="sd-nav" aria-label="Work area">
+    <button id="sd-sales-tab" aria-pressed="true" aria-controls="sd-sales">Sales assistant</button>
+    <button id="sd-seo-tab" aria-pressed="false" aria-controls="sd-seo">SEO review</button>
+  </nav>
+  <section id="sd-sales" aria-label="Sales assistant">
+    <div class="sd-grid">
+      <div class="sd-card">
+        <div class="sd-head"><h2>Enquiry</h2><select id="sd-language" aria-label="Reply language"><option value="en">English</option><option value="ar">Arabic</option></select></div>
+        <label for="sd-message">Customer message</label>
+        <textarea id="sd-message" dir="auto" rows="4" maxlength="600" autocomplete="off" spellcheck="false" placeholder="Enter a short enquiry without personal details"></textarea>
+        <p>Leave out names, phone numbers, plates and payment details.</p>
+        <div class="sd-examples" aria-label="Sample enquiries">
+          <button data-example="0">4 tyres</button><button data-example="1">Arabic</button>
+          <button data-example="2">Alignment</button><button data-example="3">Opt-out</button>
+        </div>
+        <div class="sd-buttons"><button class="sd-primary" id="sd-sales-run">Prepare reply</button><button id="sd-sales-ai" hidden>Use API</button><button id="sd-clear">Clear</button></div>
+      </div>
+      <div class="sd-card sd-result" aria-live="polite" id="sd-sales-result"></div>
+    </div>
+    <div class="sd-card sd-catalogue" id="sd-products" hidden></div>
+  </section>
+  <section id="sd-seo" aria-label="SEO review" hidden>
+    <div class="sd-card sd-filters">
+      <div class="sd-head"><h2>Search performance</h2><span class="sd-tag" id="sd-source">Sample data</span></div>
+      <div class="sd-fields">
+        <label>Page<select id="sd-target"><option value="">Automatic priority</option></select></label>
+        <label>From<input type="date" id="sd-from" /></label>
+        <label>To<input type="date" id="sd-to" /></label>
+        <button id="sd-seo-run" class="sd-primary">Review page</button><button id="sd-seo-ai" hidden>Use API</button>
+      </div>
+      <details>
+        <summary>Import a UAE Web report</summary>
+        <p>Use a JSON file with data and total_rows. Include one row per approved page with page, country, search_type, clicks, impressions and position. Choose the matching dates above. Max 32 KB.</p>
+        <input aria-label="UAE Web JSON file" type="file" id="sd-file" accept=".json,application/json" />
+        <button id="sd-reset">Restore initial report</button>
+      </details>
+    </div>
+    <div id="sd-seo-result" aria-live="polite"></div>
+  </section>
+  <p class="sd-footer" id="sd-footer">Staff review required before any external use.</p>
+</main>
