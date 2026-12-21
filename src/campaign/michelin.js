@@ -94,7 +94,10 @@ ${active ? `<div class="live purchase" data-price-answer="set-of-four">
 </div>` : ""}
 ${!active ? `<div class="off ended-text">${t("Contact a branch for today’s price and availability.","تواصل مع أحد فروعنا لمعرفة السعر الحالي والتوافر.")}</div>` : ""}
 <div class="availability">${icons("pin")}${active ? `${t("Limited stock in Dubai & Sharjah","كميات محدودة في دبي والشارقة")}` : `${t("Dubai & Sharjah","دبي والشارقة")}`}</div>
-<a class="action flex" href="#branches">${active ? `${t("Book your fitting","احجز موعد التركيب")}` : `${t("Enquire now","استفسر عن السعر")}`}${icons("arr")}</a>
+${active ? `<div class="live ms-actions flex">
+<a class="action flex" data-michelin-buy hidden href="#order">${t("Order online","اطلب أونلاين")}${icons("arr")}</a>
+<a class="action flex ms-contact" href="#branches">${icons("chat")}${t("WhatsApp","واتساب")}</a>
+</div>` : `<a class="action flex" href="#branches">${t("Enquire now","استفسر عن السعر")}${icons("arr")}</a>`}
 </div>
 ${active ? `<div class="clock live"><div class="ends">${icons("watch")}${t("Offer ends in","ينتهي العرض خلال")}</div>
 <div role="timer" dir="ltr" class="units"><div><b id="d">${clock[0]}</b>${t("Days","يوم")}</div><div><b id="h">${clock[1]}</b>${t("Hours","ساعة")}</div><div><b id="m">${clock[2]}</b>${t("Min","دقيقة")}</div><div><b id="s">${clock[3]}</b>${t("Sec","ثانية")}</div></div><time class="end-date" datetime="${new Date(endsAt).toISOString()}">${until} · ${t("Dubai time","بتوقيت دبي")}</time></div>` : ""}
@@ -105,6 +108,7 @@ ${active ? `<div class="benefits live"><div class="wrap inclusions">
 </div></div>` : ""}
 
 </section>
+${active ? `<section class="live wrap" id="order" data-total-fils="279900" aria-labelledby="ms-order-title" hidden></section>` : ""}
 <section class="wrap branches" id="branches">
 <div class="kicker">${t("Khalid Amin Tyres","خالد أمين للإطارات")}</div>
 <h2>${t("Choose your branch","اختر الفرع الأقرب إليك")}</h2>

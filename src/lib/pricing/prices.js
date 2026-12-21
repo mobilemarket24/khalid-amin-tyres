@@ -217,7 +217,7 @@ export function startPrices(host,rows,{css,snapshot,tyre,startsAt,endsAt,sheet,s
   return `<article class="box card"><div class="line wrap">${product(r)}<div class="actions"><span class="unit">${live?'سایت اصلی · فقط خواندنی':drafted?'پیش‌نویس':'ثبت شده'}</span><span class="stock" data-status="${o.uid}">${status(o)}</span></div></div>
    <div class="stats"><div>قیمت مبنا · ${offerQty(o)}<b>${aed(before)}</b></div><div>قیمت آفر با مالیات<b class="green">${aed(o.deal)}</b></div><div>صرفه‌جویی<b>${aed(before-o.deal)} · ${fa(100*(before-o.deal)/before)}٪</b></div></div>
    <p>${benefits(o)}</p><div class="remaining"><span>${ic('time')} <b data-counter="${o.uid}">${remaining(o)}</b></span><p class="muted">به وقت دبی، از ${stamp(o.start)} تا ${stamp(o.end)}</p></div>
-   ${live?tip('این آفر با موجودی محدود و مستقل از فهرست محصولات است. بعد از پایان، سایت قیمت روز را به‌صورت استعلامی نشان می‌دهد.'):tip('مخصوص سفارش واتساپی در شعبه‌های انتخابی. بعد از پایان آفر، فقط قیمت عادی روز باقی می‌ماند.')}
+   ${live?tip('برای ۴ حلقه، درخواست لینک کارت یا تابی با مبلغ ۲٬۷۹۹ درهم شامل مالیات ثبت می‌شود. شعبه پس از تأیید موجودی لینک را می‌فرستد. پس از پایان، قیمت روز استعلام می‌شود.'):tip('مخصوص سفارش واتساپی در شعبه‌های انتخابی. بعد از پایان آفر، فقط قیمت عادی روز باقی می‌ماند.')}
    <div class="actions bottom">${btn('showDeal','نمایش قبل و بعد از پایان','eye','dark',o.uid)}${live?'':btn('offerEdit','ویرایش','pen','soft',o.uid)+btn('pause',o.stopped?'فعال‌سازی دوباره':'توقف آفر','','link',o.uid)}</div></article>`
  }
  function displayDeal(o,after){

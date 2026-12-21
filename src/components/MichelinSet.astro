@@ -1,4 +1,5 @@
 ---
+import MichelinOrder from './MichelinOrder.astro';
 import GoogleAnalytics from './GoogleAnalytics.astro';
 import WhatsAppMini from './WhatsAppMini.astro';
 import SkipLink from './SkipLink.astro';
@@ -50,6 +51,9 @@ const { meta, body } = campaign(ar);
 <div id="kat-michelin-start" hidden></div>
 <Fragment set:html={body} />
 <div id="kat-michelin-end" hidden></div>
+<div id="kat-michelin-order-start" hidden></div>
+{import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" && <MichelinOrder ar={ar} />}
+<div id="kat-michelin-order-end" hidden></div>
 <WhatsAppMini />
 <script is:inline src="/michelin/clock.js" defer></script>
 </body></html>

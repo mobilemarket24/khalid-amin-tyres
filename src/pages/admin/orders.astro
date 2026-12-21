@@ -105,7 +105,17 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
       (order.fitting_request.mode==="mobile" ? " Confirm coverage and any call-out charge separately. Total is for tyres only." : "");
     preview.hidden=false;
    }
-   if(order.requested_payment_method==="tabby"){
+   const michelinSet=order.product_snapshot?.campaign==="michelin-primacy-suv-plus-275-60r20-115h-2025";
+   if(michelinSet){
+    const preference=frag.querySelector<HTMLElement>("[data-payment-preference]")!;
+    const choice=order.product_snapshot.payment_request;
+    const channel=choice==="geidea"?"Card payment link requested":choice==="tabby"?"Tabby link requested":"Pay at branch";
+    const instruction=order.status==="unpaid"?
+      (choice==="branch"?"Confirm stock before fitting.":"Confirm stock, then send a link for the exact total above. Do not add VAT or fees."):"";
+    preference.textContent=["Michelin 2025 set · VAT included",channel,instruction,
+      "Free branch fitting, balancing and valves. 20% off the full oil change with this set."].filter(Boolean).join(" · ");
+    preference.hidden=false;
+   }else if(order.requested_payment_method==="tabby"){
     const preference=frag.querySelector<HTMLElement>("[data-payment-preference]")!;
     preference.textContent=order.status==="unpaid"?"Tabby link requested. Confirm stock before sending a link.":"Tabby link was requested.";
     preference.hidden=false;
@@ -119,6 +129,13 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
     pay.hidden=false;
     const method=pay.querySelector<HTMLSelectElement>('[name="method"]')!;
     const tabbyHint=pay.querySelector<HTMLElement>("[data-tabby-confirm-hint]");
+    if(michelinSet){
+     const amount=pay.querySelector<HTMLInputElement>('[name="amount"]')!;
+     amount.min=amount.max=Number(order.total_aed).toFixed(2);
+     amount.placeholder="Enter the verified amount";
+     if(order.product_snapshot.payment_request==="tabby"&&tabbyEnabled)method.value="tabby";
+     if(tabbyHint)tabbyHint.hidden=method.value!=="tabby";
+    }
     if(tabbyHint)method.addEventListener("change",()=>{tabbyHint.hidden=method.value!=="tabby";});
     pay.addEventListener("submit",e=>{e.preventDefault();const form=new FormData(pay);
      void action(pay,()=>supabase.rpc("website_confirm_payment",{p_id:order.id,p_method:form.get("method"),p_reference:form.get("reference"),p_amount:Number(form.get("amount"))}));});

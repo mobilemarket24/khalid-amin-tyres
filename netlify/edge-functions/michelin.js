@@ -37,8 +37,10 @@ export default async function handle(request, context) {
   if (staticPage.status !== 200 || !staticPage.headers.get('content-type')?.includes('text/html')) return staticPage;
   if (head) return response(null,'text/html',staticPage.headers);
   const html = await staticPage.text();
-  const { meta, body } = campaign(pathname.startsWith('/ar/'), Date.now());
+  const now = Date.now();
+  const { meta, body } = campaign(pathname.startsWith('/ar/'), now);
   const rendered = html
+    .replace(/<div id="kat-michelin-order-start"[^>]*><\/div>([\s\S]*?)<div id="kat-michelin-order-end"[^>]*><\/div>/,(_,form)=>isLive(now) ? form : '')
     .replace(/<meta name="kat-set-meta" content="begin"[^>]*>[\s\S]*?<meta name="kat-set-meta" content="end"[^>]*>/,()=>meta)
     .replace(/<div id="kat-michelin-start"[^>]*><\/div>[\s\S]*?<div id="kat-michelin-end"[^>]*><\/div>/,()=>body);
   return response(rendered, 'text/html', staticPage.headers);

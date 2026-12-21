@@ -1,0 +1,270 @@
+---
+import CustomerAccess from "./CustomerAccess.astro";
+interface Props { ar: boolean }
+const { ar } = Astro.props;
+const t = (en: string, arabic: string) => ar ? arabic : en;
+const tabbyBranches = (import.meta.env.PUBLIC_WEBSITE_TABBY_BRANCHES || "").split(",").map((x:string) => x.trim());
+const branches = [["sharjah",t("Sharjah","الشارقة")],["dubai",t("Dubai","دبي")]];
+---
+<!-- The static fallback has no campaign price or actionable form. Only a live
+     server response supplies a dated order slot and a VAT-inclusive total. -->
+<div data-michelin-checkout hidden>
+ <div class="ms-intro">
+  <div class="kicker">{t("Order online","اطلب أونلاين")}</div>
+  <h2 id="ms-order-title">{t("Your set of 4 tyres","طقمك من 4 إطارات")}</h2>
+  <p class="ms-name"><bdi dir="ltr">Michelin Primacy SUV+<br/>275/60R20 115H · 2025</bdi></p>
+  <p>{t("Free fitting, balancing and valves at your chosen branch. Ask for 20% off your full oil change when we fit the set.","التركيب والترصيص والبلف مجاناً في الفرع الذي تختاره. اطلب خصم 20% على كامل قيمة تغيير الزيت عند تركيب الطقم.")}</p>
+  <p>{t("Stock is limited. The branch will confirm availability before sending a payment link. No payment is taken here.","الكمية محدودة. سيؤكّد الفرع التوفر قبل إرسال رابط الدفع. لا يُخصم أي مبلغ هنا.")}</p>
+ </div>
+ <div class="ms-card" data-website-order data-slug="michelin-primacy-suv-plus-275-60r20-115h-2025" data-lang={ar?"ar":"en"}>
+  <form method="post">
+   <input name="units" type="hidden" value="4"/>
+   <fieldset data-selection disabled>
+    <legend>{t("Choose a branch","اختر الفرع")}</legend>
+    <div class="ms-cities">
+     {branches.map(([id,label],i)=><label><input type="radio" name="branch" value={id}
+        data-tabby={String(tabbyBranches.includes(id))} data-label={label} checked={i===0} required />{label}</label>)}
+    </div>
+    <div class="ms-total"><span>{t("4 tyres · VAT included","4 إطارات · شامل الضريبة")}</span><bdi data-order-total></bdi></div>
+    <fieldset class="ms-pay">
+     <legend>{t("How would you like to pay?","كيف تفضّل الدفع؟")}</legend>
+     <label><input type="radio" name="payment_preference" value="geidea" checked required/>{t("Card via payment link","بالبطاقة عبر رابط دفع")}</label>
+     <label data-ms-tabby hidden><input type="radio" name="payment_preference" value="tabby"/><span>{t("Tabby link","رابط تابي")}<small data-plan-text></small></span></label>
+     <small data-ms-terms hidden>{t("Estimate only. Tabby confirms eligibility, dates and any fees. We add no surcharge.","المبالغ تقديرية. تحدد تابي الأهلية ومواعيد الدفع وأي رسوم. لا نضيف أي رسوم.")}</small>
+     <label><input type="radio" name="payment_preference" value=""/>{t("Pay at the branch","الدفع في الفرع")}</label>
+    </fieldset>
+   </fieldset>
+   <details data-review>
+    <summary>{t("Continue to order","متابعة الطلب")}<span aria-hidden="true">+</span></summary>
+    <div class="ms-fields">
+     <div data-member-before hidden><span data-guest-label>{t("Guest checkout","الطلب كزائر")}</span> · <button type="button" data-customer-action="checkout" aria-haspopup="dialog">{t("Sign in or register","الدخول أو التسجيل")}</button></div>
+     <label>{t("Name","الاسم")}<input name="name" dir="auto" type="text" autocomplete="name" minlength="2" maxlength="80" required /></label>
+     <label>{t("UAE mobile number","رقم الهاتف الإماراتي")}<input name="phone" dir="ltr" type="tel" autocomplete="tel" maxlength="25" placeholder="+971 5X XXX XXXX" required /></label>
+     <label class="ms-consent"><input name="contact" type="checkbox" required/>{t("Contact me on WhatsApp about this order.","أوافق على التواصل عبر واتساب بشأن هذا الطلب.")}</label>
+     <p data-review-summary></p>
+     <button type="submit" disabled></button>
+     <small>{t("No payment now. The branch will confirm stock first.","بدون دفع الآن. سيؤكّد الفرع توفّر الطقم أولاً.")}</small>
+    </div>
+   </details>
+  </form>
+  <div role="status" data-order-status></div>
+  <a data-order-download hidden>{t("Download pro forma PDF","تنزيل الفاتورة الأولية PDF")}</a>
+  <button type="button" data-order-retry hidden>{t("Retry PDF download","إعادة محاولة تنزيل الملف")}</button>
+  <div data-member-after hidden><span data-save-label></span> <button type="button" data-customer-action="save" aria-haspopup="dialog"></button></div>
+ </div>
+ <div class="ms-account"><CustomerAccess /></div>
+</div>
+<script>
+ import { createClient } from "@supabase/supabase-js";
+ import { prepareReceipt, rememberReceipt } from "../utils/customerReceipt";
+ import { aed, paymentText } from "../utils/tabbyEstimate";
+ import { uaePhone } from "../utils/fitting";
+ import { recordSavedLead } from "../utils/salesAnalytics";
+
+ function mount() {
+  const panel=document.querySelector<HTMLElement>('#michelin-content[data-active="true"]');
+  const slot=panel?.querySelector<HTMLElement>('#order[data-total-fils]');
+  const checkout=document.querySelector<HTMLElement>('[data-michelin-checkout]');
+  const entry=panel?.querySelector<HTMLAnchorElement>('[data-michelin-buy]');
+  if(!panel || !slot || !checkout || !entry || !globalThis.crypto?.randomUUID) return;
+  const start=Number(panel.dataset.start), end=Number(panel.dataset.end), sample=Number(panel.dataset.now);
+  const anchor=performance.now(), wall=Date.now();
+  const active=()=>slot.isConnected && start<=sample && sample + Math.max(performance.now()-anchor,Date.now()-wall)<end;
+  const total=Number(slot.dataset.totalFils);
+  if(!active() || !Number.isSafeInteger(total) || total<=0 || total%4!==0)return;
+  const db=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,{
+   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+  });
+  const root=checkout.querySelector<HTMLElement>('[data-website-order]')!;
+  const el=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
+  const ar=root.dataset.lang==='ar';
+  const t=(en:string,arabic:string)=>ar?arabic:en;
+  const amount=aed(total,ar);
+  const form=el<HTMLFormElement>('form'), selection=el<HTMLFieldSetElement>('[data-selection]');
+  const selected=()=>el<HTMLInputElement>('[name=branch]:checked');
+  const preference=()=>el<HTMLInputElement>('[name=payment_preference]:checked').value;
+  const tabby=el<HTMLInputElement>('[value=tabby]');
+  const send=el<HTMLButtonElement>('[type=submit]');
+  const status=el('[data-order-status]');
+  const blocked=new Set<string>();
+  let busy=false, saved=false, closed=false;
+  const ticket=prepareReceipt();
+  const requested=new URLSearchParams(location.search).get('branch');
+  for(const b of form.querySelectorAll<HTMLInputElement>('[name=branch]'))if(b.value===requested)b.checked=true;
+  function update(){
+   const branch=selected();
+   const enabled=branch.dataset.tabby==='true'&&!blocked.has(branch.value);
+   tabby.disabled=!enabled;
+   el('[data-ms-tabby]').hidden=!enabled;
+   if(tabby.checked&&!enabled)el<HTMLInputElement>('[value=geidea]').checked=true;
+   el('[data-ms-terms]').hidden=!tabby.checked;
+   const method=preference();
+   send.textContent=busy?t('Sending…','جارٍ الإرسال…'):method==='tabby'?t('Request Tabby link','اطلب رابط تابي')
+    :method==='geidea'?t('Request payment link','اطلب رابط الدفع'):t('Submit unpaid order','إرسال الطلب دون دفع');
+   el('[data-review-summary]').textContent=[branch.dataset.label,t('4 tyres','4 إطارات'),amount].join(' · ');
+   selection.disabled=busy||closed;
+   send.disabled=busy||closed;
+  }
+  function stop(){
+   if(saved)return;
+   closed=true;
+   form.hidden=true;
+   entry.hidden=true;
+   status.textContent=t('This offer is no longer available. Ask the branch for today’s price.','انتهى العرض. تواصل مع الفرع لمعرفة سعر اليوم.');
+  }
+  el('[data-order-total]').textContent=amount;
+  el('[data-plan-text]').textContent=t('Estimate · ','تقدير · ')+paymentText(Array(4).fill(total/4),ar);
+  selection.addEventListener('change',()=>{status.textContent='';update()});
+  form.addEventListener('submit',async event=>{
+   event.preventDefault();
+   if(busy || saved || closed || !el<HTMLDetailsElement>('[data-review]').open)return;
+   if(!active())return stop();
+   if(!form.reportValidity())return;
+   const customer=el<HTMLInputElement>('[name=name]').value.trim().replace(/\s+/g,' ');
+   const phone=uaePhone(el<HTMLInputElement>('[name=phone]').value);
+   if(customer.length<2 || /[<>]/.test(customer)){
+    status.textContent=t('Check your name.','تحقق من الاسم.'); el('[name=name]').focus();return;
+   }
+   if(!phone){status.textContent=t('Check your UAE mobile number.','تحقق من رقم هاتفك الإماراتي.');el('[name=phone]').focus();return}
+   const branch=selected().value, label=selected().dataset.label!, method=preference();
+   const consent=el<HTMLInputElement>('[name=contact]').checked;
+   busy=true;
+   form.inert=true;
+   update();
+   status.textContent=t('Sending your order…','جارٍ تسجيل طلبك…');
+   try{
+    const {id,proof}=await ticket;
+    if(!active())return stop();
+    const {data:ref,error}=await db.rpc('website_submit_michelin_2025',{
+      p_id:id,p_slug:root.dataset.slug,p_branch:branch,p_units:4,p_expected_total:total/100,
+      p_name:customer,p_phone:phone,p_language:ar?'ar':'en',p_contact:consent,
+      p_preference:method||null,p_fitting:'branch',p_area:null,p_day:null,p_time:null
+    });
+    if(error?.message==='offer_expired'||error?.message==='price_changed')return stop();
+    if(error?.message==='duplicate_order'){
+     closed=true;
+     form.hidden=true;
+     status.textContent=t('An order was already received from this page. Please ask the branch to check it before ordering again.','سبق تسجيل طلب من هذه الصفحة. تواصل مع الفرع للتحقّق منه قبل تقديم طلب جديد.');
+     return;
+    }
+    if(error?.message==='too_many_orders'){
+     status.textContent=t('Several orders were received for this number. Wait 15 minutes or contact the branch to check your orders.','تلقّينا عدة طلبات لهذا الرقم. انتظر 15 دقيقة أو تواصل مع الفرع للتحقّق من طلباتك.');
+     return;
+    }
+    if(error?.message==='retry_order'){
+     status.textContent=t('We are checking your order. Retry with the same details or contact the branch.','طلبك قيد التحقّق. أعد المحاولة بنفس البيانات أو تواصل مع الفرع.');
+     return;
+    }
+    if(error?.message==='item_unavailable'){
+     status.textContent=t('This set is unavailable at your selected branch. Try the other branch or contact us.','الطقم غير متوفر في الفرع المحدد. اختر الفرع الآخر أو تواصل معنا.');
+     return;
+    }
+    if(error?.message==='tabby_unavailable'){
+     blocked.add(branch);
+     status.textContent=t('Tabby is unavailable at this branch. Choose another payment method.','تابي غير متاحة في هذا الفرع. اختر طريقة دفع أخرى.');
+     return;
+    }
+    if(error||typeof ref!=='string'||!/^WEB-[A-F0-9]{32}$/.test(ref))throw Error("order");
+    saved=true;
+    form.hidden=true;
+    form.reset();
+    status.textContent=[t('Unpaid order received','تم استلام الطلب دون دفع'),ref,label,amount,
+      method?t('The branch will confirm stock before sending your payment link.','سيؤكد الفرع التوفر قبل إرسال رابط الدفع.')
+       :t('The branch will confirm stock and fitting.','سيؤكد الفرع التوفر والتركيب.')].join(' · ');
+    recordSavedLead({form:'website_order',branch,reference:ref,fitting:'branch',slug:root.dataset.slug,units:4});
+    if(proof)rememberReceipt({proof,ref,name:customer,phone});
+    status.scrollIntoView({block:'center'});
+    const download=el<HTMLAnchorElement>('[data-order-download]'),retry=el<HTMLButtonElement>('[data-order-retry]');
+    const pdf=async()=>{
+     retry.hidden=true;
+     try{
+      const {websiteOrderPdf}=await import('../utils/websiteOrderPdf');
+      const blob=await websiteOrderPdf({ar,ref,product:'Michelin Primacy SUV+ 275/60R20 115H · 2025',branch:label,
+       customer,units:4,unit:total/400,total:total/100,fitting:{mode:'branch',area:null,day:null,time:null}});
+      const url=URL.createObjectURL(blob);
+      download.href=url;
+      download.download=ref+'-unpaid.pdf';
+      download.hidden=false;
+      window.addEventListener('pagehide',e=>{if(!e.persisted)URL.revokeObjectURL(url)});
+     }catch{retry.hidden=false}
+    };
+    retry.onclick=()=>void pdf();
+    void pdf();
+   }catch{
+    if(!saved)status.textContent=t('We could not confirm your order. Retry or check with the branch.','تعذر تأكيد الطلب. حاول مرة أخرى أو تواصل مع الفرع.');
+   }finally{
+    if(!saved){busy=false;form.inert=false;update()}
+   }
+  });
+  update();
+  slot.append(checkout);
+  checkout.hidden=false;
+  slot.hidden=false;
+  entry.hidden=false;
+  if(location.hash==='#order')slot.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ mount();
+</script>
+<style is:global>
+ #michelin-content .ms-actions{gap:12px;flex-wrap:wrap}
+ #michelin-content .ms-actions .action{padding-inline:21px;gap:12px}
+ #michelin-content .ms-contact{color:white;background:#102c48bf;border:1px solid #98acc5}
+ #michelin-content .ms-contact:hover{background:#183c5e}
+ #michelin-content #order{padding-block:54px;scroll-margin-top:4px;border-bottom:1px solid var(--line)}
+ [data-michelin-checkout]{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);column-gap:clamp(26px,6vw,92px);align-items:start}
+ .ms-intro{padding-block-start:12px}
+ .ms-name{font-weight:800;font-size:clamp(18px,1.7vw,23px);color:var(--ink);margin-block:18px 20px}
+ .ms-card{color:#f6faff;background:var(--ink);border-radius:18px;padding:clamp(20px,2.75vw,38px);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+ .ms-card fieldset,.ms-card legend{padding:0;border:0;margin:0;min-width:0}
+ .ms-card legend{font-weight:800;margin-bottom:10px}
+ .ms-cities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .ms-card input{font:inherit;margin:0}
+ .ms-card input[type=radio],.ms-card input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--yellow)}
+ .ms-card input:focus-visible{outline:2px solid #80bcff;outline-offset:3px}
+ .ms-cities label,.ms-pay label,.ms-consent{display:flex;align-items:center;gap:11px;cursor:pointer}
+ .ms-cities label,.ms-pay label{border:1px solid #698199;background:#f5fbff06;border-radius:10px;padding:12px 14px;min-height:47px;line-height:1.35;font-weight:680}
+ .ms-pay label+label,.ms-pay small+label{margin-top:8px}
+ .ms-cities label:has(:checked),.ms-pay label:has(:checked){border-color:var(--yellow);color:var(--yellow);background:#ffda330a}
+ .ms-total{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding:16px 0 18px;margin-bottom:17px;border-bottom:1px solid #ffffff35}
+ .ms-total span{color:#dce7f5;font-size:14px}
+ .ms-total bdi{font-size:clamp(25px,2.2vw,34px);font-weight:850;line-height:1.3}
+ .ms-card small{display:block;font-weight:500;margin-top:6px;color:#d4dfea;font-size:13px;line-height:1.55}
+ .ms-card details{margin-top:20px}
+ .ms-card summary,.ms-card [type=submit],.ms-card [data-order-download]{border-radius:9px;padding:13px 17px;min-height:50px;cursor:pointer;background:var(--yellow);color:var(--ink);font-weight:800;width:100%;font-size:16px}
+ .ms-card summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+ .ms-card summary::-webkit-details-marker{display:none}
+ .ms-card summary span{font-size:24px;line-height:1}
+ .ms-card details[open] summary span{transform:rotate(45deg)}
+ .ms-card details[open] summary{background:transparent;color:white;border:1px solid #698199}
+ .ms-card [type=submit]:disabled{opacity:.65;cursor:wait}
+ .ms-fields{display:grid;gap:14px;margin-top:17px}
+ .ms-fields input:not([type=checkbox]){background:white;color:var(--ink);font-size:16px;min-height:44px;display:block;width:100%;border:0;border-radius:8px;margin-top:6px;padding:11px}
+ .ms-fields p{color:white;font-weight:800;margin:0}
+ .ms-card [data-order-status]:not(:empty){margin-top:16px}
+ .ms-card [data-order-download]{display:block;text-align:center;margin-top:16px}
+ .ms-card [data-order-retry],.ms-card [data-customer-action]{color:var(--yellow);text-decoration:underline}
+ .ms-card [data-member-after]{margin-top:18px}
+ .ms-card [data-member-before],.ms-card [data-member-after],.ms-consent{font-size:14px}
+ .ms-account [data-kat-account]{display:none}
+ @media(max-width:920px){
+  #michelin-content .ms-actions .action{font-size:15px;gap:8px;padding-inline:14px}
+ }
+ @media(max-width:780px){
+  [data-michelin-checkout]{display:block}
+  #michelin-content #order{padding-block:30px 38px}
+  .ms-intro{padding-top:0;margin-bottom:20px}
+  .ms-name{margin-block:8px 10px;font-size:17px}
+  .ms-cities label{padding-inline:10px;gap:7px}
+ }
+ @media(max-width:720px){
+  #michelin-content .ms-actions{gap:8px}
+  #michelin-content .ms-actions .action{width:auto;flex:1 1 auto;padding-inline:8px;font-size:clamp(13px,3.9vw,16px);gap:6px}
+  #michelin-content .ms-actions .icon{width:17px}
+ }
+ @media(max-width:380px){
+  .ms-card{padding:17px 14px;font-size:14px}
+  .ms-cities label{padding-inline:8px;gap:6px}
+  .ms-total span{font-size:12px}
+  .ms-total bdi{font-size:22px}
+ }
+</style>
