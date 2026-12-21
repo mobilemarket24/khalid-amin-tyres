@@ -87,26 +87,48 @@ export function setupFittingAddress(fit:HTMLElement, ar:boolean, branch:()=>stri
     recenter.disabled=true;
     hint=t("Finding your location…","جارٍ تحديد موقعك…");
     display();
-    const denied=(e?:GeolocationPositionError)=>{
-      if (id!==request || !dialog.open) return;
-      cancelGPS();
-      hint=e?.code===1
-        ? t("Location access is off. Tap the map or type your address.","لم تسمح بالوصول إلى موقعك. اضغط على الخريطة أو اكتب العنوان.")
-        : t("Location unavailable. Tap the map or type your address.","تعذّر تحديد موقعك. اضغط على الخريطة أو اكتب العنوان.");
-      display();
-    };
-    try {
-      navigator.geolocation.getCurrentPosition(({coords})=>{
-        if (id!==request || !dialog.open) return;
-        pick({lat:coords.latitude,lng:coords.longitude});
-        if (candidate) {
-          map?.place(candidate);
-          if (coords.accuracy>80)
-            hint=t("Approximate location. Move the pin to your entrance.","الموقع تقريبي. حرّك الدبوس إلى المدخل.");
-        } else map?.clear();
+    // Keep both attempts tied to this dialog. A tap, drag, close or newer
+    // request invalidates late responses before they can move a selected pin.
+    const active=()=>id===request && dialog.open;
+    function attempt(precise:boolean) {
+      const failed=(error?:GeolocationPositionError)=>{
+        if (!active()) return;
+        if (precise && (error?.code===2 || error?.code===3)) {
+          hint=t("Trying an approximate location. You can tap the map now.",
+            "نحاول تحديد موقعك التقريبي. يمكنك الضغط على الخريطة الآن.");
+          display();
+          attempt(false);
+          return;
+        }
+        cancelGPS();
+        if (error?.code===1) {
+          hint=t("Location access is off. Allow it in your browser or tap the map.",
+            "الوصول إلى الموقع متوقف. اسمح به في المتصفح أو اضغط على الخريطة.");
+        } else if (error?.code===3) {
+          hint=t("Location timed out. Tap the target to retry or tap your entrance on the map.",
+            "انتهت مهلة تحديد الموقع. اضغط على رمز الموقع للمحاولة مجدداً أو حدّد المدخل على الخريطة.");
+        } else {
+          hint=t("No location from this device. Check location settings or tap your entrance on the map.",
+            "لم يحدّد الجهاز موقعك. تحقّق من إعدادات الموقع أو حدّد المدخل على الخريطة.");
+        }
         display();
-      },denied,{maximumAge:0,enableHighAccuracy:true,timeout:10000});
-    } catch { denied(); }
+      };
+      try {
+        navigator.geolocation.getCurrentPosition(({coords})=>{
+          if (!active()) return;
+          pick({lat:coords.latitude,lng:coords.longitude});
+          if (candidate) {
+            map?.place(candidate);
+            if (!precise || coords.accuracy>80)
+              hint=t("Approximate location. Move the pin to your entrance.","الموقع تقريبي. حرّك الدبوس إلى المدخل.");
+          } else map?.clear();
+          display();
+        },failed,precise
+          ? {maximumAge:0,enableHighAccuracy:true,timeout:10000}
+          : {maximumAge:30000,enableHighAccuracy:false,timeout:7000});
+      } catch { failed(); }
+    }
+    attempt(true);
   }
   async function open(useGPS:boolean) {
     if (dialog.open || box.hidden) return;
