@@ -2,6 +2,7 @@ import { suggestedUnits } from "../data/staggeredTyres";
 import { recordSavedLead } from "./salesAnalytics";
 import { translatedOrder } from "./orderLocale";
 import { prepareReceipt, rememberReceipt } from "./customerReceipt";
+import { setupFittingAddress } from "./fittingAddress";
 import { fittingWindow, fittingLabel, uaePhone, type Fitting } from "./fitting";
 import {
   aed,
@@ -54,13 +55,20 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   const area = fit?.querySelector<HTMLInputElement>('[name="area"]');
   const note = fit?.querySelector<HTMLElement>("[data-slot-hint]");
   const mobile = () => fit?.querySelector<HTMLInputElement>('[value="mobile"]')?.checked === true;
+  const address = fit && setupFittingAddress(fit, ar, () => selected().id);
+  const today = fit?.querySelector<HTMLButtonElement>("[data-today]");
+  const tomorrow = fit?.querySelector<HTMLButtonElement>("[data-tomorrow]");
+  const later = fit?.querySelector<HTMLButtonElement>("[data-later]");
   function updateFitting() {
     if (!fit || !day || !time || !area || !note) return;
-    const atHome = mobile();
-    fit.querySelector<HTMLElement>("[data-area]")!.hidden = !atHome;
-    area.disabled = !atHome;
-    area.required = atHome;
-    const slots = fittingWindow(day.value);
+    address?.sync(mobile());
+    const now = Date.now();
+    const slots = fittingWindow(day.value, now);
+    const nextDay = fittingWindow("", now + 86400_000).min;
+    today!.disabled = !fittingWindow(slots.min, now).times.length;
+    today!.setAttribute("aria-pressed",String(day.value === slots.min));
+    tomorrow!.setAttribute("aria-pressed",String(day.value === nextDay));
+    later!.setAttribute("aria-pressed",String(!day.value));
     day.min = slots.min;
     day.max = slots.max;
     const previous = time.value;
@@ -78,12 +86,21 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
           "لا توجد أوقات متبقية في هذا اليوم. اختر يوماً آخر.",
         )
       : t(
-          "Your branch will confirm the appointment. Leave the date blank to arrange it later.",
-          "يؤكد الفرع الموعد معك. اترك التاريخ فارغاً للتنسيق لاحقاً.",
+          "Your appointment is subject to branch confirmation.",
+          "يصبح الموعد مؤكداً بعد تواصل الفرع معك.",
         );
     day.setCustomValidity(unavailable ? note.textContent : "");
   }
-  area?.addEventListener("input", () => area.setCustomValidity(""));
+  for (const [button, offset] of [[today,0],[tomorrow,1],[later,null]] as const) {
+    button?.addEventListener("click", () => {
+      day!.value = offset === null ? "" : fittingWindow("", Date.now()+offset*86400_000).min;
+      updateFitting();
+    });
+  }
+  window.addEventListener("pageshow", updateFitting);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !form.hidden && !busy) updateFitting();
+  });
   day?.addEventListener("change", updateFitting);
   fit?.querySelectorAll('[name="fitting"]').forEach((el) =>
     el.addEventListener("change", () => {
@@ -279,23 +296,17 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   }
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (fit?.querySelector("[data-pin-dialog][open]")) return;
     const quote = current();
     if (busy || !quote || stalePrice || !review.open || !form.reportValidity()) return;
     updateFitting();
-    if (
-      area &&
-      mobile() &&
-      (area.value.trim().length < 2 || !/[a-z0-9ء-ي]/i.test(area.value) || /[<>]/.test(area.value))
-    ) {
-      area.setCustomValidity(t("Enter a valid area.", "أدخل اسم المنطقة."));
-      area.reportValidity();
-      return;
-    }
+    const destination = mobile() ? address?.value() : null;
+    if (mobile() && !destination) return;
     if (!form.reportValidity()) return;
     const fitting: Fitting | null = fit
       ? {
           mode: mobile() ? "mobile" : "branch",
-          area: mobile() ? area!.value.trim() : null,
+          area: destination ?? null,
           day: day?.value || null,
           time: time?.value || null,
         }
@@ -388,6 +399,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       });
       form.hidden = true;
       form.reset();
+      address?.sync(false);
       status.textContent = wantsTabby
         ? t(
             `Order ${data} received. Tabby requested. No payment was taken.`,

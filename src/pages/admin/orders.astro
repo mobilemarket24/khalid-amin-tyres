@@ -31,6 +31,7 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
      <p data-product class="mt-1 font-bold"></p><p data-customer class="mt-2 text-sm text-slate-300"></p>
      <p data-summary class="mt-1 font-semibold text-slate-200"></p>
      <p data-fit-preview hidden class="mt-2 break-words rounded-xl bg-slate-900 p-3 text-sm text-amber-200"></p>
+     <button type="button" data-open-pin hidden class="mt-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950">Open fitting location in Google Maps ↗</button>
      <p data-payment-preference hidden class="mt-2 text-sm font-semibold text-amber-300"></p>
      <p data-accounting class="mt-2 text-sm text-slate-300"></p>
      <a data-whatsapp rel="noopener noreferrer" target="_blank" class="mt-3 inline-block rounded-lg border border-white/20 px-3 py-2 text-sm font-bold">Open customer WhatsApp</a>
@@ -55,7 +56,7 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
  </AdminShell>
 </AdminLayout>
 <script>
- import {fittingLabel} from "../../utils/fitting";
+ import {fittingLabel, fittingMapUrl, readPin} from "../../utils/fitting";
  import {supabase,verifyAdminAccess} from "../../lib/supabase";
  const root=document.querySelector<HTMLElement>("[data-orders]");
  if(root?.dataset.enabled==="true") boot(root);
@@ -103,6 +104,14 @@ const enabled = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true";
     const preview=frag.querySelector<HTMLElement>("[data-fit-preview]")!;
     preview.textContent=fittingLabel(order.fitting_request)+" · UAE time. Confirm appointment with customer."+
       (order.fitting_request.mode==="mobile" ? " Confirm coverage and any call-out charge separately. Total is for tyres only." : "");
+    const mapUrl=fittingMapUrl(order.fitting_request);
+    if(mapUrl){
+     const pin=readPin(order.fitting_request.area)!;
+     if(pin.note) preview.append(document.createElement("br"),"Entrance · ",pin.note);
+     const openPin=frag.querySelector<HTMLButtonElement>("[data-open-pin]")!;
+     openPin.hidden=false;
+     openPin.onclick=()=>window.open(mapUrl,"_blank","noopener,noreferrer");
+    }
     preview.hidden=false;
    }
    const michelinSet=order.product_snapshot?.campaign==="michelin-primacy-suv-plus-275-60r20-115h-2025";

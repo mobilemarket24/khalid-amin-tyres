@@ -128,9 +128,9 @@ import AdminShell from "../../components/admin/AdminShell.astro";
           pageUrl: "/#request",
           pageLabel: "Preview Lead Form",
           size: "1200 × 1800",
-          ratio: "2:3 (Portrait / عمودی بلند)",
+          ratio: "2:3 (Portrait)",
           priority: "Medium",
-          advice: "تصویر عمودیِ بلند استفاده کنید (کادر روی دسکتاپ تقریباً ۲:۳ و خیلی بلند است). سوژه‌ی مهم را در مرکز عمودی نگه دارید چون بالا و پایین بریده می‌شوند. عکس سرویس، تعویض تایر، رینگ یا نمای فروشگاه مناسب است.",
+          advice: "Use a tall portrait photo. Keep the subject centred as the top and bottom may be cropped. Possible subjects include tyre fitting, rims or the shop exterior.",
         },
         dubai_branch_image: {
           category: "branches",
@@ -276,29 +276,29 @@ import AdminShell from "../../components/admin/AdminShell.astro";
         },
       };
 
-      // Clear Persian location label for each image slot — shown as a big banner on each card
-      const placeFa = {
-        home_hero_banner: "صفحه اصلی ← بنر بزرگ بالای سایت",
-        home_ar_hero_banner: "صفحه عربی ← بنر بزرگ بالای سایت",
-        lead_form_banner: "صفحه اصلی ← بخش فرم درخواست / تماس",
-        dubai_branch_image: "بخش شعبه‌ها ← کارت شعبه دبی",
-        sharjah_branch_image: "بخش شعبه‌ها ← کارت شعبه شارجه",
-        services_tyres_image: "بخش خدمات ← کارت لاستیک (TYRES)",
-        services_rims_image: "بخش خدمات ← کارت رینگ (RIMS)",
-        services_batteries_image: "بخش خدمات ← کارت باتری (BATTERY)",
-        services_alignment_image: "بخش خدمات ← کارت تنظیم فرمان (ALIGNMENT)",
-        services_balancing_image: "بخش خدمات ← کارت بالانس چرخ (BALANCING)",
-        services_onsite_image: "بخش خدمات ← کارت پشتیبانی / امداد (SUPPORT)",
-        tyres_dubai_hero: "صفحه فرود «لاستیک دبی» ← بنر بالا",
-        tyres_sharjah_hero: "صفحه فرود «لاستیک شارجه» ← بنر بالا",
-        rims_dubai_hero: "صفحه فرود «رینگ دبی» ← بنر بالا",
-        rims_sharjah_hero: "صفحه فرود «رینگ شارجه» ← بنر بالا",
-        wheel_alignment_dubai_hero: "صفحه فرود «تنظیم فرمان دبی» ← بنر بالا",
-        wheel_balancing_dubai_hero: "صفحه فرود «بالانس چرخ دبی» ← بنر بالا",
+      // Show the page and section for each image slot.
+      const imageLocations = {
+        home_hero_banner: "Homepage · Main banner",
+        home_ar_hero_banner: "Arabic homepage · Main banner",
+        lead_form_banner: "Homepage · Enquiry form",
+        dubai_branch_image: "Branches · Dubai",
+        sharjah_branch_image: "Branches · Sharjah",
+        services_tyres_image: "Services · Tyres",
+        services_rims_image: "Services · Rims",
+        services_batteries_image: "Services · Batteries",
+        services_alignment_image: "Services · Wheel alignment",
+        services_balancing_image: "Services · Wheel balancing",
+        services_onsite_image: "Services · Roadside support",
+        tyres_dubai_hero: "Dubai tyres · Main banner",
+        tyres_sharjah_hero: "Sharjah tyres · Main banner",
+        rims_dubai_hero: "Dubai rims · Main banner",
+        rims_sharjah_hero: "Sharjah rims · Main banner",
+        wheel_alignment_dubai_hero: "Dubai wheel alignment · Main banner",
+        wheel_balancing_dubai_hero: "Dubai wheel balancing · Main banner",
       };
 
-      function getPlaceFa(imageKey) {
-        return placeFa[imageKey] || "قسمت دیگر سایت";
+      function getImageLocation(imageKey) {
+        return imageLocations[imageKey] || "Other site section";
       }
 
       let siteImages = [];
@@ -505,11 +505,11 @@ import AdminShell from "../../components/admin/AdminShell.astro";
                 </div>
 
                 <div class="grid gap-5 p-5">
-                  <div class="flex items-center gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4" dir="rtl">
+                  <div class="flex items-center gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4" dir="ltr">
                     <span class="text-2xl leading-none">📍</span>
                     <div>
-                      <p class="text-[11px] font-black uppercase tracking-[0.18em] text-amber-300">این عکس برای کجاست</p>
-                      <p class="mt-1 text-base font-black text-white">${escapeHtml(getPlaceFa(image.image_key))}</p>
+                      <p class="text-[11px] font-black uppercase tracking-[0.18em] text-amber-300">Image location</p>
+                      <p class="mt-1 text-base font-black text-white">${escapeHtml(getImageLocation(image.image_key))}</p>
                     </div>
                   </div>
 

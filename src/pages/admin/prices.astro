@@ -5,13 +5,13 @@ import AdminShell from "../../components/admin/AdminShell.astro";
 
 <AdminLayout title="Prices & offers | Khalid Amin Tyres Admin">
   <AdminShell current="prices">
-    <div lang="fa" dir="rtl" id="priceNotice" class="px-6 py-12 text-center">
-      <p id="priceStatus" role="status">در حال دریافت قیمت‌های سایت…</p>
+    <div lang="en" dir="ltr" id="priceNotice" class="px-6 py-12 text-center">
+      <p id="priceStatus" role="status">Loading website prices…</p>
       <button id="priceRetry" hidden type="button" class="mt-4 rounded-xl border border-white/30 px-4 py-2">
-        تلاش دوباره
+        Try again
       </button>
     </div>
-    <div id="priceApp" lang="fa" dir="rtl" hidden></div>
+    <div id="priceApp" lang="en" dir="ltr" hidden></div>
   </AdminShell>
 </AdminLayout>
 
@@ -104,7 +104,7 @@ import AdminShell from "../../components/admin/AdminShell.astro";
       notice.hidden = true;
       host.hidden = false;
     } catch {
-      status.textContent = "دریافت کامل قیمت‌ها ممکن نشد. برای دیدن فهرست دوباره تلاش کنید.";
+      status.textContent = "Could not load the complete price list. Please try again.";
       retry.hidden = false;
     }
   }
@@ -113,25 +113,6 @@ import AdminShell from "../../components/admin/AdminShell.astro";
 </script>
 
 <style is:global>
-  @font-face {
-    font-family: "KatLatin";
-    src: url("/michelin/body.woff2") format("woff2");
-    font-weight: 200 800;
-    font-display: swap;
-    unicode-range: U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122;
-  }
-  @font-face {
-    font-family: "KatFa";
-    src: url("/michelin/arRegular.woff2") format("woff2");
-    font-weight: 400 500;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: "KatFa";
-    src: url("/michelin/arBold.woff2") format("woff2");
-    font-weight: 600 900;
-    font-display: swap;
-  }
-  #priceNotice { font-family: "KatFa", sans-serif; }
+  #priceNotice { font-family: Inter, Arial, sans-serif; }
   #priceApp[hidden], #priceNotice[hidden] { display: none !important; }
 </style>

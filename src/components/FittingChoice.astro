@@ -1,6 +1,8 @@
 ---
+import { business } from "../data/business";
 const { ar } = Astro.props;
 const t = (en:string, arabic:string) => ar ? arabic : en;
+const { dubai, sharjah } = business.branches;
 ---
 <fieldset data-fitting class="fit-box">
  <legend>{t("Where should we fit your tyres?", "أين تفضّل تركيب الإطارات؟")}</legend>
@@ -8,11 +10,58 @@ const t = (en:string, arabic:string) => ar ? arabic : en;
   <label class="option"><input type="radio" name="fitting" value="branch" checked/>{t("At the branch","في الفرع")}</label>
   <label class="option"><input type="radio" name="fitting" value="mobile"/>{t("At my location","في موقعي")}</label>
  </div>
- <div data-area hidden>
-  <label>{t("Area or neighbourhood","المنطقة أو الحي")}
-   <input type="text" name="area" dir="auto" disabled minlength="2" maxlength="64" placeholder={t("e.g. Al Majaz or Al Quoz","مثلاً المجاز أو القوز")} />
-  </label>
-  <p>{t("Tyres only in the total below. The branch will confirm coverage and any call-out fee before you agree.","المجموع أدناه للإطارات فقط. سيؤكد الفرع تغطية منطقتك وأي رسوم للزيارة قبل موافقتك.")}</p>
+ <div data-area hidden data-centres={JSON.stringify({dubai:dubai.geo,sharjah:sharjah.geo})}>
+  <div data-address-choices>
+   <div class="fit-pair">
+    <button class="pin-action locate" type="button" data-use-gps aria-haspopup="dialog">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
+     {t("Use my location","استخدم موقعي")}
+    </button>
+    <button class="pin-action" type="button" data-pick-map aria-haspopup="dialog">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15"/></svg>
+     {t("Pin on map","حدّد على الخريطة")}
+    </button>
+   </div>
+   <p>{t("OpenStreetMap loads the area you view. Only the pin you confirm goes with your order.","تعرض خرائط OpenStreetMap المنطقة التي تشاهدها. نرفق بطلبك الموقع الذي تؤكّده فقط.")}</p>
+   <label class="manual">{t("Or type your address","أو اكتب عنوانك")}
+    <input type="text" name="area" dir="auto" disabled minlength="2" maxlength="64" autocomplete="street-address" placeholder={t("Area, street, building or villa","المنطقة والشارع والمبنى أو الفيلا")} />
+   </label>
+  </div>
+  <div data-pin-summary hidden>
+   <div class="saved">
+    <strong><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><path d="m9 10 2 2 4-4"/></svg>{t("Pin selected","تم تحديد الموقع")}</strong>
+    <button type="button" data-edit-pin aria-haspopup="dialog">{t("Edit pin","تعديل")}</button>
+   </div>
+   <label>{t("Building, villa or gate (optional)","المبنى أو الفيلا أو البوابة (اختياري)")}
+    <input data-pin-note type="text" dir="auto" disabled maxlength="38" autocomplete="off" placeholder={t("e.g. Tower B, gate 2","مثلاً برج ب، بوابة ٢")} />
+   </label>
+   <button type="button" data-remove-pin>{t("Remove pin and type address","احذف الموقع واكتب العنوان")}</button>
+  </div>
+  <p>{t("The total covers tyres only. The branch will confirm coverage and any mobile fitting fee.","الإجمالي للإطارات فقط. سيؤكد الفرع تغطية منطقتك وأي رسوم للتركيب المتنقل.")}</p>
+  <dialog data-pin-dialog aria-labelledby="pin-heading" aria-describedby="pin-guide">
+   <div class="pin-head">
+    <strong id="pin-heading">{t("Fitting location","موقع تركيب الإطارات")}</strong>
+    <button type="button" data-cancel-pin aria-label={t("Cancel","إلغاء")}>×</button>
+   </div>
+   <p id="pin-guide">{t("Tap the map or drag the pin to the entrance. Use the arrow keys to move the pin.","اضغط على الخريطة أو اسحب الدبوس إلى المدخل. يمكنك أيضاً تحريكه بمفاتيح الأسهم.")}</p>
+   <div class="map-frame">
+    <div dir="ltr" data-map-canvas role="region" aria-label={t("Location map","خريطة الموقع")}></div>
+    <button type="button" data-recenter aria-label={t("Use my current location","استخدم موقعي الحالي")} title={t("Use my current location","استخدم موقعي الحالي")}>
+     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
+    </button>
+   </div>
+   <p role="status" data-map-status></p>
+   <button type="button" data-confirm-pin disabled>{t("Use this pin","اعتماد هذا الموقع")}</button>
+   <button type="button" data-type-address>{t("Type address instead","كتابة العنوان يدوياً")}</button>
+  </dialog>
+ </div>
+ <div class="schedule">
+  <strong>{t("Request an appointment","طلب موعد للتركيب")}</strong>
+  <div class="days">
+   <button type="button" data-today>{t("Today","اليوم")}</button>
+   <button type="button" data-tomorrow>{t("Tomorrow","غداً")}</button>
+   <button type="button" data-later>{t("Arrange later","التنسيق لاحقاً")}</button>
+  </div>
  </div>
  <div class="fit-pair">
   <label>{t("Date (optional)","التاريخ (اختياري)")}<input type="date" name="day" dir="ltr" /></label>
@@ -22,15 +71,45 @@ const t = (en:string, arabic:string) => ar ? arabic : en;
 </fieldset>
 <style>
  .fit-box{margin:18px 0;border-block:1px solid #ffffff25;padding:14px 0;color:#f6f5f2;min-width:0}
- .fit-box legend{font-size:.94rem;font-weight:750;padding-inline-end:8px}
+ .fit-box legend,.schedule strong{font-size:.94rem;font-weight:750;padding-inline-end:8px}
  .fit-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .fit-box label{display:block;font-size:.875rem;min-width:0}
- .fit-box .option{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:48px;padding:8px 10px;border:1px solid #52535c;border-radius:9px;margin-bottom:12px;font-weight:700}
- .option:has(:checked){color:#ffcf51;border-color:#ffca39;background:#ffc6350e}
- .option input{accent-color:#ffc632}
- .fit-box input:not([type=radio]),.fit-box select{color-scheme:dark;min-height:46px;width:100%;min-width:0;display:block;padding:8px;margin-top:5px;font:inherit;color:#fff;background:#0a0b12;border:1px solid #ffffff35;border-radius:9px}
- .fit-box select:disabled{opacity:.6}
- .fit-box p{font-size:.81rem;line-height:1.5;color:#dadbe3;margin-top:7px}
- [data-area]{margin-bottom:12px}
- @media(max-width:440px){.fit-box input[type=date]{font-size:13px;padding:4px}.fit-box .option{font-size:13px;padding-inline:6px}}
+ .fit-box button{font-size:.875rem;font-weight:700;cursor:pointer;min-height:44px}
+ .fit-box button:disabled{opacity:.52;cursor:default}
+ .fit-box .option,.pin-action{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:48px;padding:8px 10px;border:1px solid #52535c;border-radius:10px;font-weight:700}
+ .option:has(:checked),.days [aria-pressed=true]{color:#ffcf51;border-color:#ffca39;background:#ffc6350e}
+ .option input{accent-color:#ffc632;flex:none;width:16px;height:16px}
+ .fit-box input:not([type=radio]),.fit-box select{color-scheme:dark;min-height:46px;width:100%;min-width:0;display:block;padding:8px;margin-top:5px;font-size:16px;color:#fff;background:#0a0b12;border:1px solid #ffffff35;border-radius:9px}
+ .fit-box select:disabled{opacity:.65}
+ .fit-box p{font-size:.81rem;line-height:1.5;color:#c4ccdb;margin-top:7px}
+ .schedule,[data-area]{margin-top:15px;border-top:1px solid #ffffff24;padding-top:14px}
+ .days{display:flex;gap:6px;margin:9px 0;flex-wrap:wrap}
+ .days button{border:1px solid #ffffff35;border-radius:20px;padding-inline:10px;flex:auto;color:#e2e8f0}
+ .pin-action{justify-content:center;background:#252731}
+ .fit-box svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ .locate,[data-confirm-pin]{background:#ffc632;color:#161612;border-color:transparent}
+ .manual{margin-top:13px}
+ .saved,.pin-head,.saved strong{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .saved strong{color:#86efb6;font-size:.95rem}
+ [data-remove-pin],[data-edit-pin]{color:#ffcf51;text-decoration:underline;text-underline-offset:3px}
+ .fit-box dialog[data-pin-dialog]{margin:auto;padding:14px 18px 6px;width:min(570px,calc(100% - 20px));max-height:96dvh;max-width:none;border-radius:20px;color:#fff;background:#171820;border:1px solid #ffffff2b;font-family:inherit}
+ .fit-box dialog::backdrop{background:#030408c9;backdrop-filter:blur(4px)}
+ :global(html:has([data-pin-dialog][open])){overflow:hidden}
+ .pin-head{font-size:1.125rem;line-height:1.2}
+ [data-cancel-pin]{width:44px;border-radius:100%;color:white;background:#ffffff14;font-size:1.45rem!important}
+ .fit-box dialog[data-pin-dialog] p{color:#d2dae7;font-size:.86rem;margin:7px 0 12px;line-height:1.5}
+ .map-frame{position:relative;isolation:isolate;border-radius:13px;overflow:hidden;background:#303340}
+ [data-map-canvas]{height:clamp(190px,46dvh,414px);width:100%;background:#d9dce2}
+ [data-map-canvas] :global(.leaflet-control-attribution){font:11px/1.65 Arial,sans-serif;max-width:100%;background:#fffffff2;color:#172735}
+ [data-map-canvas] :global(.leaflet-control-zoom a){width:40px;height:40px;line-height:40px}
+ [data-map-canvas] :global(.kat-map-pin){background:transparent;border:none;filter:drop-shadow(0 2px 3px #0006)}
+ [data-map-canvas] :global(.kat-map-pin svg){width:100%;height:100%;overflow:visible}
+ [data-recenter]{position:absolute;z-index:1050;right:12px;top:12px;display:grid;place-items:center;border-radius:10px;width:44px;color:#182339;background:white;box-shadow:0 1px 5px #1114}
+ [data-confirm-pin],[data-type-address]{width:100%;border-radius:11px}
+ [data-type-address]{color:#e2e8f0}
+ @media(max-width:440px){
+  .fit-box input[type=date],.fit-box select{font-size:14px;padding:4px}
+  .fit-box .option,.fit-box button:not([data-cancel-pin]){font-size:13px;padding-inline:6px;gap:5px}
+  .fit-box dialog[data-pin-dialog]{padding:12px 12px 3px}
+ }
 </style>

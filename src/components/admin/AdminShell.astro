@@ -166,7 +166,7 @@ const navItems = [
       }
 
       publishButtons.forEach((b) => (b.disabled = true));
-      setPublishStatus("در حال انتشار…", "pending");
+      setPublishStatus("Publishing…", "pending");
 
       try {
         const res = await fetch("/.netlify/functions/trigger-deploy", {
@@ -175,18 +175,18 @@ const navItems = [
         });
 
         if (res.status === 403) {
-          setPublishStatus("حساب شما مجوز انتشار سایت را ندارد.", "error");
+          setPublishStatus("Your account does not have permission to publish changes.", "error");
           return;
         }
         if (res.status === 401) {
-          setPublishStatus("نشست شما معتبر نیست. از حساب خارج شوید و دوباره وارد شوید.", "error");
+          setPublishStatus("Your session has expired. Sign out and sign in again.", "error");
           return;
         }
         if (!res.ok) throw new Error("Publish failed");
 
-        setPublishStatus("درخواست انتشار ثبت شد.", "success");
+        setPublishStatus("Publish request submitted.", "success");
       } catch (error) {
-        setPublishStatus("خطا در انتشار. کمی بعد دوباره تلاش کن.", "error");
+        setPublishStatus("Could not publish changes. Please try again later.", "error");
       } finally {
         publishButtons.forEach((b) => (b.disabled = false));
       }

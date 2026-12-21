@@ -44,7 +44,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               <option value="archived">Archived</option>
             </select>
             <p class="mt-2 text-xs font-semibold text-amber-300/90">
-              ⚠️ برای نمایش در سایت باید روی Active باشد.
+              Set the status to Active to show this product on the site.
             </p>
           </div>
 
@@ -82,7 +82,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               placeholder="michelin-pilot-sport-4-suv-275-45r21"
             />
             <p class="mt-2 text-xs font-semibold text-slate-500">
-              اگر خالی بگذاری، اتومات از Title ساخته می‌شود.
+              Leave this blank to generate the slug from the product title.
             </p>
           </div>
 
@@ -106,7 +106,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               placeholder="512"
             />
             <p class="mt-2 text-xs font-semibold text-slate-500">
-              قیمت یک عدد به درهم. خالی بگذاری، روی سایت «Ask Us» می‌ماند.
+              Enter the unit price in AED. Leave it blank to display “Ask Us” on the website.
             </p>
           </div>
 
@@ -121,7 +121,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               placeholder="2025"
             />
             <p class="mt-2 text-xs font-semibold text-slate-500">
-              سال تولید تایر، مثلاً 2024 یا 2025.
+              Enter the year the tyre was made, such as 2025 or 2026.
             </p>
           </div>
 
@@ -205,7 +205,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               <option value="true">Yes</option>
             </select>
             <p class="mt-2 text-xs font-semibold text-slate-500">
-              برای نمایش در صفحه‌ی اصلی روی Yes بگذار.
+              Select Yes to feature this product on the homepage.
             </p>
           </div>
 
@@ -213,7 +213,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
             <label class="mb-2 block text-sm font-black text-slate-300">Sort Order</label>
             <input id="sortOrder" type="number" class="field" placeholder="0" />
             <p class="mt-2 text-xs font-semibold text-slate-500">
-              عدد کمتر یعنی نمایش جلوتر.
+              Lower numbers appear first.
             </p>
           </div>
 
@@ -225,7 +225,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               placeholder="275/45R21, SUV tyre, Michelin Dubai, BMW X5 tyre"
             />
             <p class="mt-2 text-xs font-semibold text-slate-500">
-              کلمات را با کاما جدا کن. برای سرچ داخل سایت و SEO استفاده می‌شود.
+              Separate keywords with commas. They help customers find the product on the site and in search engines.
             </p>
           </div>
 
@@ -255,7 +255,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               placeholder="BMW X5, Range Rover, Mercedes GLE, Lexus LX"
             />
             <p class="mt-2 text-xs font-semibold text-slate-500">
-              برای تایر، فقط نام‌های بررسی‌شده را با کاما جدا کن. اگر مطمئن نیستی خالی بگذار. مدل خودرو برای بررسی تطابق نمایش داده می‌شود.
+              For tyres, list only verified vehicle models, separated by commas. Leave this blank if unsure. Customers use these models to check fitment.
             </p>
           </div>
         </div>
@@ -266,7 +266,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           <div>
             <h3 class="text-2xl font-black">Product Image</h3>
             <p class="mt-2 text-sm font-semibold text-slate-400">
-              عکس محصول را اینجا انتخاب کن. JPG, PNG یا WEBP.
+              Choose a product photo in JPG, PNG or WebP format.
             </p>
           </div>
 
@@ -300,21 +300,21 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
             />
 
             <p class="mt-3 text-xs font-semibold leading-6 text-slate-500">
-              حداکثر 10MB. بهتر است عکس محصول تمیز، مربعی یا نزدیک به مربعی باشد.
+              Use a clear, square or nearly square image up to 10 MB.
             </p>
 
             <div id="imageNotice" class="mt-5 hidden rounded-2xl bg-amber-400/15 p-4 text-sm font-bold text-amber-200">
-              عکس انتخاب شد. برای ذخیره محصول، پایین صفحه Save Product را بزن.
+              Photo selected. Click Save Product to finish.
             </div>
 
             <label class="mt-5 mb-2 block text-sm font-black text-slate-300">Image Alt Text (SEO)</label>
             <input
               id="imageAltText"
               class="field"
-              placeholder="مثلاً: Michelin Pilot Sport 4 275/45R21 tyre Dubai"
+              placeholder="Michelin Pilot Sport 4 275/45R21 tyre Dubai"
             />
             <p class="mt-2 text-xs font-semibold leading-6 text-slate-500">
-              توضیح کوتاه تصویر برای گوگل؛ اگر خالی بماند، عنوان محصول استفاده می‌شود.
+              Briefly describe the image for accessibility and search. Leave this blank to use the product title.
             </p>
           </div>
         </div>
@@ -366,8 +366,8 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
 
       <div class="rounded-[2rem] border border-white/10 bg-white/10 p-6">
         <h3 class="text-2xl font-black">SEO & WhatsApp</h3>
-        <p dir="rtl" lang="fa" class="mt-3 text-sm leading-7 text-slate-300">
-          عنوان و توضیح جست‌وجوی تایر موقع انتشار به انگلیسی و عربی از برند، مدل، سایز، قیمت عمومی و وضعیت شعبه‌ها ساخته می‌شود. فیلدهای دستی زیر برای سایر کالاهاست.
+        <p dir="ltr" lang="en" class="mt-3 text-sm leading-7 text-slate-300">
+          When you publish, the site creates English and Arabic search titles and descriptions for tyres using the brand, model, size, public price and branch availability. Use the fields below for other products.
         </p>
 
         <div class="mt-6 grid gap-5 md:grid-cols-2">
@@ -399,14 +399,14 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           </div>
 
           <div class="md:col-span-2">
-            <label class="mb-2 block text-sm font-black text-slate-300">Product FAQ (هر خط یک سوال)</label>
+            <label class="mb-2 block text-sm font-black text-slate-300">Product FAQ (one question per line)</label>
             <textarea
               id="faq"
               class="field min-h-32"
-              placeholder="هر خط: سوال | جواب&#10;مثلاً: آیا فیتینگ رایگان است؟ | بله، نصب و بالانس در هر دو شعبه انجام می‌شود.&#10;گارانتی چند سال است؟ | بر اساس برند، معمولاً ۱ تا ۵ سال."
+              placeholder="Question | Answer&#10;Where can I get my tyres fitted? | At our Dubai or Sharjah branch."
             ></textarea>
             <p class="mt-2 text-xs font-semibold leading-6 text-slate-500">
-              هر خط یک پرسش‌وپاسخ: «سوال | جواب». این‌ها در صفحه محصول و به‌صورت FAQ schema به گوگل نمایش داده می‌شوند.
+              Enter one question and answer per line in the format “Question | Answer”. The site displays these on the product page and includes them in FAQ structured data.
             </p>
           </div>
         </div>

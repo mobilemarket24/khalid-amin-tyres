@@ -24,16 +24,16 @@ export function pricingPayload(version, prices, offers, lookup) {
 export function pricingError(e) {
   const message=String(e?.message||'')
   const known={
-    KAT_STALE:'اطلاعات قبلی تغییر کرده است. صفحه را تازه کن و قیمت‌ها را دوباره بررسی کن.',
-    KAT_INVALID:'قیمت، تعداد یا مشخصات آفر معتبر نیست. مبلغ و واحد فروش را بررسی کن.',
-    KAT_OFFER_PRICE:'قیمت آفر باید از مبلغ عادی همان تعداد کمتر باشد.',
-    KAT_OVERLAP:'زمان دو آفر در یک شعبه برای این محصول تداخل دارد.',
-    KAT_EXPIRED:'زمان آفر تمام شده است. یک بازهٔ معتبر انتخاب کن.',
-    KAT_UNAVAILABLE:'تعداد کافی در یکی از شعبه‌ها ثبت نشده است. شعبه و تعداد را بررسی کن.',
-    KAT_NO_UNDO:'این مرحله قابل بازگردانی نیست. آخرین سابقه را بررسی کن.'
+    KAT_STALE:'The data has changed. Refresh the page and review the prices again.',
+    KAT_INVALID:'Check the price, quantity, sales unit and offer details.',
+    KAT_OFFER_PRICE:'The offer must cost less than the regular price for the same quantity.',
+    KAT_OVERLAP:'Another offer for this product overlaps at the same branch.',
+    KAT_EXPIRED:'The offer has expired. Choose a new date range.',
+    KAT_UNAVAILABLE:'At least one branch has insufficient stock. Check the branches and quantity.',
+    KAT_NO_UNDO:'This change cannot be undone. Check the latest history entry.'
   }
   for(const [key,value] of Object.entries(known))if(message.includes(key))return value
-  if(e?.code==='42501'||message.includes('KAT_FORBIDDEN'))return 'برای این کار باید دوباره با دسترسی مدیر وارد شوی.'
-  return 'نتیجهٔ ثبت مشخص نشد. برای جلوگیری از ثبت دوباره، ابتدا صفحه را تازه کن و سابقه را ببین.'
+  if(e?.code==='42501'||message.includes('KAT_FORBIDDEN'))return 'Sign in again with an administrator account.'
+  return 'We could not confirm the save. Refresh the page and check the history before trying again.'
 }
 

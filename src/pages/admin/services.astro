@@ -33,12 +33,12 @@ import {serviceCopyCaps} from '../../data/managedServices';
       <a data-link-ar target="_blank" rel="noopener">Open Arabic page ↗</a>
      </p>
      <div class="grid gap-4 sm:grid-cols-2">
-      {[{l:'English',code:'en',dir:'ltr',i:0},{l:'العربية',code:'ar',dir:'rtl',i:1}].map(({l,code,dir,i})=>
-        <fieldset class="space-y-3 rounded-xl border border-white/10 p-3" lang={code} dir={dir}>
+      {[{l:'English',code:'en',dir:'ltr',i:0},{l:'Arabic',code:'ar',dir:'rtl',i:1}].map(({l,code,dir,i})=>
+        <fieldset class="space-y-3 rounded-xl border border-white/10 p-3">
          <legend class="px-1 font-black">{l}</legend>
-         <label>{i ? 'عنوان البحث' : 'Search title'} <input class="svc-control w-full" name={'title'+i} maxlength={serviceCopyCaps.title} /></label>
-         <label>{i ? 'وصف نتيجة البحث' : 'Search description'} <textarea class="svc-control w-full" name={'description'+i} maxlength={serviceCopyCaps.description} rows="3"></textarea></label>
-         <label>{i ? 'ملاحظة للعميل في صفحة الخدمة' : 'Customer note on the service page'} <textarea class="svc-control w-full" name={'note'+i} maxlength={serviceCopyCaps.note} rows="4"></textarea></label>
+         <label>Search title <input class="svc-control w-full" lang={code} dir={dir} name={'title'+i} maxlength={serviceCopyCaps.title} /></label>
+         <label>Search description <textarea class="svc-control w-full" lang={code} dir={dir} name={'description'+i} maxlength={serviceCopyCaps.description} rows="3"></textarea></label>
+         <label>Customer note on the service page <textarea class="svc-control w-full" lang={code} dir={dir} name={'note'+i} maxlength={serviceCopyCaps.note} rows="4"></textarea></label>
         </fieldset>
       )}
      </div>

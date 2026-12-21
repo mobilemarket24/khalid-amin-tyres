@@ -23,3 +23,30 @@ test('appointment summary distinguishes location and pending time',()=>{
  assert.match(fittingLabel(f,true),/الموعد المطلوب/);
  assert.match(fittingLabel({mode:'branch'}),/Time to arrange/);
 });
+
+import {pinArea, readPin, fittingMapUrl} from '../src/utils/fitting.ts';
+test('only registered mobile pins produce an external maps destination',()=>{
+ const point={lat:25.1999998,lng:55.3};
+ const area=pinArea(point,'  بوابة ٢  ');
+ assert.equal(area,'GPS:25.200000,55.300000 · بوابة ٢');
+ assert.deepEqual(readPin(area),{lat:25.2,lng:55.3,note:'بوابة ٢'});
+ assert.equal(fittingMapUrl({area,mode:'branch'}),null);
+ assert.equal(fittingMapUrl({area,mode:'mobile'}),'https://www.google.com/maps/search/?api=1&query=25.200000%2C55.300000');
+ assert.equal(pinArea(point,'ب'.repeat(38)).length,64);
+ assert.equal(pinArea(point,'ب'.repeat(39)),null);
+ for (const note of ['<','bad>','abc\0']) assert.equal(pinArea(point,note),null);
+ for (const f of [undefined, 'Al Majaz', 'GPS:25.2,55.3', 'GPS:00.000000,55.300000', 'GPS:25.200000,99.300000', 'https://example.org', area+'\n',area+'<',{}]) {
+   assert.equal(readPin(f),null);
+   assert.equal(fittingMapUrl({area:f,mode:'mobile'}),null);
+ }
+ for (const p of [{lat:0,lng:0},{lat:25,lng:51-1},{lat:NaN,lng:55},{lat:25,lng:Infinity}]) assert.equal(pinArea(p),null);
+});
+test('the receipt shows the selected pin and time without printing exact coordinates or directions',()=>{
+ const fitting={mode:'mobile',area:'GPS:25.200000,55.300000 · Villa 21',day:'2026-12-24',time:'11:30'};
+ for (const ar of [true,false]) {
+   const text=fittingLabel(fitting,ar);
+   assert.match(text,ar?/الخريطة/:/Map pin/);
+   assert.match(text,/2026-12-24 · 11:30/);
+   assert.doesNotMatch(text,/GPS|25\.200|55\.300|Villa/);
+ }
+});
