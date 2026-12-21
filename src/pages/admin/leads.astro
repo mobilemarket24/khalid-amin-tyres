@@ -118,6 +118,7 @@ import AdminShell from "../../components/admin/AdminShell.astro";
   </AdminShell>
 
   <script>
+    import { sharjahReview } from "../../utils/sharjahReview";
     import { supabase } from "../../lib/supabase";
 
     const loading = document.getElementById("loading");
@@ -345,6 +346,7 @@ import AdminShell from "../../components/admin/AdminShell.astro";
 
       leadsTable.innerHTML = filteredLeads
         .map((lead) => {
+          const review = sharjahReview(lead);
           const whatsappNumber = getWhatsappNumber(lead);
           const whatsappLink = whatsappNumber ? `https://wa.me/${whatsappNumber}` : "";
           const carText = [lead.car_year, lead.car_make, lead.car_model].filter(Boolean).join(" ");
@@ -395,6 +397,12 @@ import AdminShell from "../../components/admin/AdminShell.astro";
                       ${escapeHtml(lead.message || "-")}
                     </p>
                   </div>
+                  ${review ? `<details class="max-w-xs rounded-xl border border-amber-300/30 bg-amber-400/5 p-3 text-sm text-slate-200">
+                    <summary class="cursor-pointer font-bold text-amber-200">Sharjah · Review</summary>
+                    <p class="mt-2 leading-6">${escapeHtml(review.action)}</p>
+                    ${review.draft ? `<p class="mt-3 text-xs font-bold text-amber-200">Draft only · Check consent before replying</p>
+                      <p dir="auto" class="mt-2 leading-6" lang="${lead.language === "ar" ? "ar" : "en"}">${escapeHtml(review.draft)}</p>` : ""}
+                  </details>` : ""}
                 </div>
               </td>
 

@@ -44,6 +44,8 @@ const mobile=Boolean(branch);
 <script>
  import { enquiryRef, recordSavedLead } from "../utils/salesAnalytics";
  import { uaePhone } from "../utils/fitting";
+ import { sharjahIntake } from "../utils/sharjahIntake";
+ const intake=sharjahIntake();
  const dialog=document.querySelector<HTMLDialogElement>("[data-quick-dialog]");
  const form=dialog?.querySelector<HTMLFormElement>("[data-fast-quote]");
  if(dialog && form){
@@ -104,14 +106,20 @@ const mobile=Boolean(branch);
       const {createClient}=await import("@supabase/supabase-js");
       const client=createClient(import.meta.env.PUBLIC_SUPABASE_URL,import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
         {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-      const reference=enquiryRef();
-      const {error}=await client.from("leads").insert({
+      const attempt=branch==="sharjah"
+        ? intake.start([number,size,mode.value,locationText,dialog.lang,location.pathname])
+        : null;
+      const reference=attempt?.reference ?? enquiryRef();
+      const result=await client.from("leads").insert({
+        ...(attempt ? {id:attempt.id} : {}),
         phone:number,whatsapp:number,branch_id:branch,lead_type:"tyre",status:"new",priority:"normal",
         language:ar?"ar":"en",source_page:location.pathname,
         message:reference ? message+"\nRef: "+reference : message,
         tyre_size:/^\d{3}\s*[/ -]\s*\d{2}/.test(size)?size:null,
       }).abortSignal(AbortSignal.timeout(12000));
+      const error=attempt ? intake.result(attempt,result.error) : result.error;
       if(error)throw error;
+      intake.clear();
       form.hidden=true;
       status.textContent=t("Request received. The branch will contact you on WhatsApp.","استلمنا طلبك وسيتواصل معك الفرع عبر واتساب.");
       recordSavedLead({branch, fitting:mode.value, form:"tyre_quote", category:"tyre", reference});

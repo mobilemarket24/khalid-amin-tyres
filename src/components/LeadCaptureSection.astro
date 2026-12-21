@@ -278,6 +278,9 @@ const initialType = content.types.find(type => type.value === defaultType) || co
 
   <script>
     import { enquiryRef, recordSavedLead } from "../utils/salesAnalytics";
+    import { sharjahContactNumber, sharjahIntake } from "../utils/sharjahIntake";
+    const intake = sharjahIntake();
+    let savingSharjah = false;
     // A lead may still be sent through WhatsApp if saving fails. Load the
     // authenticated database SDK only after a valid submit, not on page view.
     let leadClient;
@@ -448,7 +451,12 @@ const initialType = content.types.find(type => type.value === defaultType) || co
 
     async function insertLead(data, reference?: string) {
       // ستون‌ها دقیقاً مطابق schema جدول leads هستند.
+      const attempt = data.branch === "sharjah"
+        ? intake.start([data.whatsapp, data.name, data.requestType, data.details, data.note, window.location.pathname])
+        : null;
+      reference = attempt?.reference ?? reference;
       const payload = {
+        ...(attempt ? { id: attempt.id } : {}),
         customer_name: data.name || null,
         phone: data.whatsapp,
         whatsapp: data.whatsapp,
@@ -469,17 +477,21 @@ const initialType = content.types.find(type => type.value === defaultType) || co
       }
 
       const leadSupabase = await getLeadClient();
-      const { error } = await leadSupabase.from("leads").insert(payload);
+      const write = leadSupabase.from("leads").insert(payload);
+      const result = await (attempt ? write.abortSignal(AbortSignal.timeout(12000)) : write);
+      const error = attempt ? intake.result(attempt, result.error) : result.error;
 
       if (error) {
         throw error;
       }
 
-      return true;
+      intake.clear();
+      return reference;
     }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (savingSharjah) return;
 
       continueLink?.classList.add("hidden");
       continueLink?.removeAttribute("href");
@@ -495,6 +507,16 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         note: String(formData.get("note") || "").trim(),
       };
 
+      const isSharjah = data.branch === "sharjah";
+      if (isSharjah) {
+        data.whatsapp = sharjahContactNumber(data.rawWhatsapp);
+        if (!data.whatsapp) {
+          showLeadStatus(pageIsArabic
+            ? "أدخل رقم موبايل إماراتي صحيحاً أو رقماً دولياً مع رمز البلد."
+            : "Enter a valid UAE mobile or an international number with the country code.", "error");
+          return;
+        }
+      }
       if (!data.whatsapp || !data.details) {
         showLeadStatus(pageIsArabic ? "أدخل رقم واتساب وتفاصيل الطلب." : "Please enter WhatsApp number and request details.", "error");
         return;
@@ -506,13 +528,27 @@ const initialType = content.types.find(type => type.value === defaultType) || co
       submitBtn.textContent = uiText.sending;
       submitBtn.disabled = true;
 
+      savingSharjah = isSharjah;
+      const controls = Array.from(form.querySelectorAll<HTMLInputElement | HTMLButtonElement | HTMLSelectElement | HTMLTextAreaElement>(
+        "input:enabled,select:enabled,textarea:enabled,button:enabled"
+      ));
+      if (isSharjah) controls.forEach(el => el.disabled = true);
+      function unlock() {
+        if (isSharjah) controls.forEach(el => el.disabled = false);
+        savingSharjah = false;
+        submitBtn.textContent = uiText.submit;
+        submitBtn.disabled = false;
+      }
+      let saved = false;
       try {
-        const reference = enquiryRef();
-        await insertLead(data, reference);
+        let reference = isSharjah ? undefined : enquiryRef();
+        reference = await insertLead(data, reference);
+        saved = true;
         recordSavedLead({branch: data.branch, form: "contact_enquiry", category: data.requestType, reference});
         showLeadStatus(uiText.success, "success");
 
         setTimeout(() => {
+          if (isSharjah) unlock();
           window.open(whatsappUrl, "_blank");
           form.reset();
           preferredBranch = branchSelect.value;
@@ -521,20 +557,21 @@ const initialType = content.types.find(type => type.value === defaultType) || co
           if (initialButton) setActiveType(initialButton);
         }, 700);
       } catch (error) {
-        console.error(error);
-        showLeadStatus(uiText.error, "error");
-
-        setTimeout(() => {
-          window.open(whatsappUrl, "_blank");
-        }, 900);
+        if (isSharjah) {
+          showLeadStatus(pageIsArabic
+            ? "لم نتمكن من تأكيد استلام الطلب. أعد المحاولة بنفس البيانات أو تابع عبر واتساب."
+            : "We could not confirm receipt. Retry with the same details or continue in WhatsApp.", "error");
+        } else {
+          showLeadStatus(uiText.error, "error");
+          setTimeout(() => window.open(whatsappUrl, "_blank"), 900);
+        }
       } finally {
         // A fresh tap remains available if a browser blocks the delayed popup.
         if (continueLink) {
           continueLink.href = whatsappUrl;
           continueLink.classList.remove("hidden");
         }
-        submitBtn.textContent = uiText.submit;
-        submitBtn.disabled = false;
+        if (!isSharjah || !saved) unlock();
       }
     });
   </script>
