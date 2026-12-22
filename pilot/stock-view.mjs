@@ -1,3 +1,4 @@
+import { branchDraft } from "./branch-sales.mjs";
 import { salesDraft } from "./sales.mjs";
 import { productDraft, selectOffers, siteTTL } from "./sell.mjs";
 
@@ -47,7 +48,7 @@ function product(row, qty, showDraft) {
   const quantityLabel = row.unit === "set" ? qty + (qty === 1 ? " set" : " sets") : String(qty);
   item.append(name,
     field("Regular price", row.priceConflict ? "Price conflict" : price || "Check price", unit, price ? "" : "sv-review"),
-    field("Listed in Sharjah", count(row.siteQty) ? String(row.siteQty) : "Unknown",
+    field(row.city==="dubai"?"Listed in Dubai":"Listed in Sharjah", count(row.siteQty) ? String(row.siteQty) : "Unknown",
       [String(row.siteStatus || "").replaceAll("_", " "), row.siteUpdated && stamp(row.siteUpdated)].filter(Boolean).join(" · ")),
     field("For " + quantityLabel, total || "Check first", reason, total ? "sv-total sv-line" : "sv-review sv-line"));
   const controls = element("div", "sv-drafts");
@@ -61,13 +62,15 @@ function product(row, qty, showDraft) {
   return item;
 }
 
-export function mountStockDesk() {
+export function mountStockDesk(city="sharjah",openSEO=false) {
+  if(!["dubai","sharjah"].includes(city))throw Error("Invalid branch");
+  const place=city==="dubai"?"Dubai":"Sharjah";
   const desk = document.querySelector(".sd");
   if (!desk || desk.querySelector("#sd-stock")) return;
   const nav = desk.querySelector(".sd-nav");
   const salesTab = desk.querySelector("#sd-sales-tab");
   const seoTab = desk.querySelector("#sd-seo-tab");
-  salesTab.textContent = "Sample replies";
+  if(city==="sharjah")salesTab.textContent = "Sample replies";
   const tab = element("button", "", "Live catalogue");
   tab.type = "button";
   tab.id = "sd-stock-tab";
@@ -82,12 +85,12 @@ export function mountStockDesk() {
   panel.innerHTML = `
     <div class="sd-card sv-card">
       <div class="sv-heading">
-        <h2>Sharjah stock &amp; prices</h2>
+        <h2>${place} stock &amp; prices</h2>
         <button type="button" id="sv-refresh">Refresh</button>
       </div>
       <div class="sv-ask">
         <label>Sales enquiry · English or Arabic
-          <input type="text" id="sv-enquiry" dir="auto" maxlength="600" placeholder="I need 4 tyres 275/60R20 in Sharjah" autocomplete="off" spellcheck="false">
+          <input type="text" id="sv-enquiry" dir="auto" maxlength="600" placeholder="I need 4 tyres 275/60R20 in ${place}" autocomplete="off" spellcheck="false">
         </label>
         <button class="sd-primary" type="button" id="sv-interpret">Check enquiry</button>
       </div>
@@ -112,7 +115,7 @@ export function mountStockDesk() {
         <label class="sv-check"><input type="checkbox" id="sv-matched">Enough listed stock</label>
         <div class="sv-sources" id="sv-sources"></div>
       </div>
-      <p class="sv-note">Estimates use the Sharjah website only. Select the requested quantity or choose 1 for a complete kit. Confirm availability, fitment and fees before quoting. Prices expire after 5 minutes. Times are in UAE local time.</p>
+      <p class="sv-note">Estimates use the ${place} website only. Select the requested quantity or choose 1 for a complete kit. Confirm availability, fitment and fees before quoting. Prices expire after 5 minutes. Times are in UAE local time.</p>
     </div>
     <div class="sv-summary">
       <p role="status" id="sv-count"></p>
@@ -146,7 +149,7 @@ export function mountStockDesk() {
     const message = enquiry.value.trim();
     if (!message) { enquiry.focus(); return; }
     const language = /[ء-ي]/.test(message) ? "ar" : "en";
-    const result = await salesDraft({language,message,branch:"sharjah"});
+    const result = await branchDraft({language,message,branch:city},salesDraft);
     enquiry.value = "";
     hold = true;
     search.value = "";
@@ -244,21 +247,21 @@ export function mountStockDesk() {
   }
 
   async function load() {
-    clear("Reading Sharjah catalogue…");
+    clear("Reading "+place+" catalogue…");
     if (!navigator.onLine) return clear("Offline. Reconnect and refresh to check prices.");
     const current = new AbortController();
     controller = current;
     refresh.disabled = true;
     const timer = setTimeout(() => current.abort(), 18_000);
     try {
-      const response = await fetch("/.netlify/functions/sharjah-stock", {
+      const response = await fetch("/.netlify/functions/"+city+"-stock", {
         method: "GET", credentials: "same-origin", cache: "no-store", redirect: "error",
-        headers: { "x-kat": "sharjah-catalogue" }, signal: current.signal
+        headers: { "x-kat": city+"-catalogue" }, signal: current.signal
       });
       if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw Error();
       const data = await response.json();
       if (controller !== current) return;
-      if (!Array.isArray(data?.rows) || !data.rows.every(row => row && Object.hasOwn(kinds, row.kind))) throw Error();
+      if (data?.city!==city || !Array.isArray(data.rows) || !data.rows.length || !data.rows.every(row => row?.city===city && Object.hasOwn(kinds, row.kind))) throw Error();
       if (epoch(data.asOf) > Date.now() && fresh(data.asOf, Date.now(), siteTTL)) data.asOf = new Date().toISOString();
       report = data;
       limit = pageSize;
@@ -296,14 +299,15 @@ export function mountStockDesk() {
   const sampleElements = desk.querySelectorAll(".sd-status, #sd-note, #sd-footer");
   function selectLive(active) {
     tab.setAttribute("aria-pressed", String(active));
-    panel.hidden = badge.hidden = !active;
-    for (const node of sampleElements) node.hidden = active;
+    panel.hidden = !active;
+    badge.hidden = !active && city!=="dubai";
+    for (const node of sampleElements) node.hidden = active || city==="dubai";
     if (!active) {
       enquiry.value = "";
       list.querySelector(".sv-draft")?.remove();
       return;
     }
-    for (const button of [salesTab, seoTab]) {
+    for (const button of [salesTab, seoTab].filter(Boolean)) {
       button.setAttribute("aria-pressed", "false");
       desk.querySelector("#" + button.getAttribute("aria-controls")).hidden = true;
     }
@@ -311,6 +315,7 @@ export function mountStockDesk() {
     else if (!controller) load();
   }
   tab.addEventListener("click", () => selectLive(true));
-  for (const button of [salesTab, seoTab]) button.addEventListener("click", () => selectLive(false));
-  selectLive(true);
+  for (const button of [salesTab, seoTab].filter(Boolean)) button.addEventListener("click", () => selectLive(false));
+  if(openSEO) seoTab.click();
+  else selectLive(true);
 }

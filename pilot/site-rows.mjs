@@ -1,4 +1,4 @@
-// Server-side projection of published Sharjah website listings only.
+// Server-side projection of published website listings for one branch only.
 const positive=v=>Number.isSafeInteger(v)&&v>0;
 const short=(s,size=190)=>String(s??"").trim().slice(0,size);
 const price=n=>{
@@ -17,14 +17,15 @@ const fourRims=new Set([
 ]);
 const kits=new Set(["yokohama-bluearth-gt-ae51-225-40r19-255-35r19-set-2026",
   "pirelli-p-zero-pz4-l-lamborghini-urus-23-inch-set-2025"]);
-export function toCatalogue(products,now=Date.now()) {
+export function toCatalogue(products,now=Date.now(),city="sharjah") {
+  if(!["sharjah","dubai"].includes(city))throw Error("Unknown branch");
   const rows=[];
   const unique=new Set();
   for(const p of products) {
     if(!p||p.status!=="active" || p.price_visible!==true || !["tyre","rim"].includes(p.product_type) ||
       typeof p.id!=="string" || typeof p.slug!=="string" || !/^[a-z0-9-]+$/.test(p.slug) || !p.title)continue;
-    const branch=p.product_branch_availability?.filter?.(s=>s?.branch_id==="sharjah");
-    if(branch?.length!==1 || /^DU/i.test(String(p.sku??"").trim()))continue;
+    const branch=p.product_branch_availability?.filter?.(s=>s?.branch_id===city);
+    if(branch?.length!==1 || (city==="sharjah" && /^DU/i.test(String(p.sku??"").trim())))continue;
     const a=branch[0];
     if (!["in_stock","limited","out_of_stock","order_only"].includes(a.availability_status))continue;
     const tag=p.slug;
@@ -35,7 +36,7 @@ export function toCatalogue(products,now=Date.now()) {
     const kit=p.product_type==="tyre"&&(kits.has(p.slug)||/\+/.test(p.size_display)||/\b(?:set|kit)\b/i.test(p.title));
     const year=Number(p.manufacture_year??p.tire_year);
     rows.push({
-      slug:p.slug,kind:kit?"kit":p.product_type,unit:kit?(kits.has(p.slug)?"set":"check"):"each",sku:short(p.sku,100),
+      city,slug:p.slug,kind:kit?"kit":p.product_type,unit:kit?(kits.has(p.slug)?"set":"check"):"each",sku:short(p.sku,100),
       title:short(p.title),brand:short(p.brands?.name,80),model:short(p.model,100),
       size:short(p.size_display,60),rating:short([p.load_index,p.speed_rating].join(""),20),
       year:Number.isInteger(year)&&year>=1990&&year<2100?year:null,
@@ -46,5 +47,5 @@ export function toCatalogue(products,now=Date.now()) {
       readAt:now
     });
   }
-  return {asOf:new Date(now).toISOString(),rows};
+  return {city,asOf:new Date(now).toISOString(),rows};
 }

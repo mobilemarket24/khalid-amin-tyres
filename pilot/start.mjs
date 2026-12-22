@@ -21,11 +21,35 @@ async function request(task, input) {
   return result.json();
 }
 
+import { mountDubaiSEO } from "./dubai-view.mjs";
+const settings=new URLSearchParams(location.search);
+const city=settings.get("branch")==="dubai"?"dubai":"sharjah";
+const switcher=document.createElement("nav");
+switcher.className="kat-switch";
+switcher.setAttribute("aria-label","Choose branch");
+for(const [value,label] of [["sharjah","Sharjah"],["dubai","Dubai"]]){
+  const link=document.createElement("a");
+  link.href=value==="dubai"?"/?branch=dubai&view=seo":"/";
+  link.textContent=label;
+  if(value===city)link.setAttribute("aria-current","page");
+  switcher.append(link);
+}
+document.querySelector(".sd-intro").append(switcher);
+if(city==="sharjah"){
 mountDesk(document.body,{catalogue,request,catalogueNote:"Synthetic prices for testing only. These are not offers."});
 // The preview has no importer, editable fields, lead storage or contact actions.
 const get = id => document.getElementById("sd-"+id);
 get("file").closest("details").hidden = true;
 get("target").closest("label").hidden = true;
 
+} else {
+  document.title="Dubai desk · Khalid Amin Tyres";
+  document.querySelector(".sd-over").textContent="Al Quoz Industrial Area 1 / Dubai";
+  document.querySelector(".sd h1").textContent="Dubai desk";
+  for(const id of ["sd-sales-tab","sd-sales","sd-note","sd-footer"])document.getElementById(id)?.remove();
+  document.querySelector(".sd-status")?.remove();
+  document.querySelector(".sd").classList.add("is-dubai");
+  mountDubaiSEO();
+}
 import { mountStockDesk } from "./stock-view.mjs";
-mountStockDesk();
+mountStockDesk(city,city==="dubai" && settings.get("view")==="seo");
