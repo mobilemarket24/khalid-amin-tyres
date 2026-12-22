@@ -26,7 +26,7 @@ const body = markup
   .replace('id="sd-file"', 'id="sd-file" disabled')
   .replace('id="sd-clear"', 'id="sd-clear" hidden')
   .replace('Drafts only. No messages, bookings or website changes.', 'Synthetic examples only. No customer data, messages or bookings.')
-  .replace('Leave out names, phone numbers, plates and payment details.', 'Choose a sample below. No customer text is sent.')
+  .replace('Leave out names, phone numbers, plates and payment details.', 'Choose a sample below. Each API sample can run once. Opt-out always stays local.')
   .replace('Customer message','Sample message')
   .replace('Sharjah desk','Sharjah pilot')
   .replace('Staff review required before any external use.', 'Private test · Sample prices and search metrics are fictional.');

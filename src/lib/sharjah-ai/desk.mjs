@@ -158,9 +158,11 @@ export function mountDesk(root, {catalogue=[], snapshot=demo, request=undefined,
       let result = local;
       if (versions[task] !== version) return;
       if (api && local.mode !== "manual") {
+        let duplicate = false;
         try { result = await request(task,input); }
-        catch { result = local; }
-        get("mode").textContent = result.mode === "model" ? "Last API request · assisted" :
+        catch (err) { result = local; duplicate = err?.message === "Sample already used"; }
+        get("mode").textContent = duplicate ? "Sample already used · local draft" :
+          result.mode === "model" ? "Last API request · assisted" :
           result.mode === "manual" ? "Last request · staff review" : "Last API request · local fallback";
       }
       if (versions[task] !== version) return;

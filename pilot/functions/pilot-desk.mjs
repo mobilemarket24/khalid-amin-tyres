@@ -1,6 +1,7 @@
 import { createLimiter, decision } from "../../src/lib/sharjah-ai/gateway.mjs";
 import { salesDraft } from "../../src/lib/sharjah-ai/sales.mjs";
 import { seoDraft } from "../../src/lib/sharjah-ai/seo.mjs";
+import { getStore } from "@netlify/blobs";
 
 // The pilot accepts a selector only. All data comes from the desk's synthetic examples.
 const sales = new Map([
@@ -15,7 +16,20 @@ const seo = {
     country: "United Arab Emirates", search_type: "web", impressions: 80, clicks: 0, position: 15,
   }] },
 };
-const allow = createLimiter();
+// One persistent, create-only marker per approved example across instances and
+// deploys of the private site. Never release it, even on timeout or bad output.
+async function claimSample(sample) {
+  const store = getStore({ name: "sharjah-pilot-once-v1", consistency: "strong" });
+  const saved = await store.set(sample, "used", { onlyIfNew: true });
+  return saved.modified === true;
+}
+
+export function createPilotDesk(claim) {
+  const allow = createLimiter();
+  return (req, context) => handleSample(req, context, allow, claim);
+}
+
+export default createPilotDesk(claimSample);
 const reply = (status, body) => Response.json(body, {
   status, headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
     "Vary": "Origin, Cookie, Authorization" },
@@ -48,7 +62,7 @@ async function readSample(req) {
   return payload.sample;
 }
 
-export default async function pilotDesk(req, context) {
+async function handleSample(req, context, allow, claim) {
   if (req.method !== "POST") return reply(405, { error: "method" });
   const env = process.env;
   const origin = new URL(req.url).origin;
@@ -74,6 +88,11 @@ export default async function pilotDesk(req, context) {
   if (sample !== "seo" && !sales.has(sample)) return reply(400, { error: "invalid" });
   if (!enabled) return reply(503, { error: "disabled" });
   if (!allow()) return reply(429, { error: "busy" });
+  try {
+    if (await claim(sample) !== true) return reply(409, { error: "used" });
+  } catch {
+    return reply(503, { error: "unavailable" });
+  }
 
   let used = false;
   const ask = task => {

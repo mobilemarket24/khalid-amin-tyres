@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import pilot from "../pilot/functions/pilot-desk.mjs";
+import { createPilotDesk } from "../pilot/functions/pilot-desk.mjs";
 
 const env = {
   KAT_PILOT_OWNER_ID: "mock-owner", KAT_PILOT_SITE_ID: "mock-site",
@@ -18,16 +18,28 @@ const complete = decision => Response.json({
   status: "completed", output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(decision) }] }],
 });
 
-// Exercise the actual v2 export in this test process, with a synthetic environment and no real transport.
+// A single synchronous check-and-set models the store's first-write guarantee.
+// Only injected handlers run here. No request touches the site's persistent store.
+function oneUse(attempts = []) {
+  const claimed = new Set();
+  return async sample => {
+    attempts.push(sample);
+    if (claimed.has(sample)) return false;
+    claimed.add(sample);
+    return true;
+  };
+}
+
 async function run(sample, {
-  handler = pilot, context = owner, config = {}, origin = env.KAT_SHARJAH_AI_ORIGIN,
+  handler, context = owner, config = {}, origin = env.KAT_SHARJAH_AI_ORIGIN,
   headers = {}, method = "POST", body, answer = () => complete({ intent: "tyre" }),
 } = {}) {
   const request = new Request(origin + "/.netlify/functions/pilot-desk", {
     method, headers: { origin, "content-type": "application/json; charset=utf-8", "x-kat": "sharjah-pilot", ...headers },
     body: method === "GET" ? undefined : body ?? JSON.stringify({ sample }),
   });
-  const calls = [];
+  const calls = [], claims = [];
+  const serve = handler ?? createPilotDesk(oneUse(claims));
   const previousEnv = process.env, previousFetch = globalThis.fetch;
   let response;
   try {
@@ -36,7 +48,7 @@ async function run(sample, {
       calls.push({ url, ...init });
       return answer(JSON.parse(init.body));
     };
-    response = await handler(request, context);
+    response = await serve(request, context);
   } finally {
     process.env = previousEnv;
     globalThis.fetch = previousFetch;
@@ -53,6 +65,10 @@ async function run(sample, {
     assert.equal(payload.store, false);
     assert.equal(payload.text.format.strict, true);
     assert.equal(payload.tools, undefined);
+  }
+  if (!handler) {
+    // Validation, authorization, disabled and status paths must never spend a slot.
+    assert.deepEqual(claims, response.status === 200 && sample !== "status" ? [sample] : []);
   }
   return { status: response.status, calls, data };
 }
@@ -141,12 +157,14 @@ test("three fixed sales samples use only local signals and return the expected l
   }
 });
 
+function answerSEO(payload) {
+  const { en, ar } = JSON.parse(payload.input).options.prepare;
+  return complete({ focus: "title", angle: "prepare", enTitle: en.title, arTitle: ar.title,
+    enDescription: en.description, arDescription: ar.description });
+}
+
 test("SEO uses the default synthetic report and only a verified bilingual proposal", async () => {
-  const result = await run("seo", { answer: payload => {
-    const { en, ar } = JSON.parse(payload.input).options.prepare;
-    return complete({ focus: "title", angle: "prepare", enTitle: en.title, arTitle: ar.title,
-      enDescription: en.description, arDescription: ar.description });
-  } });
+  const result = await run("seo", { answer: answerSEO });
   assert.equal(result.status, 200);
   assert.equal(result.calls.length, 1);
   const task = JSON.parse(result.calls[0].body);
@@ -163,21 +181,60 @@ test("provider exceptions and unexpected responses stay private and fall back lo
   for (const answer of [() => { throw Error("provider-internal"); },
     () => new Response("provider-internal", { status: 401 }),
     () => complete({ intent: "tyre", draft: "provider-internal" })]) {
-    const result = await run("sales-en", { answer });
+    const claim = oneUse();
+    const result = await run("sales-en", { answer, handler: createPilotDesk(claim) });
     assert.equal(result.status, 200);
     assert.equal(result.data.mode, "local");
     assert.equal(result.calls.length, 1);
+    const retry = await run("sales-en", { handler: createPilotDesk(claim) });
+    assert.equal(retry.status, 409);
+    assert.deepEqual(retry.data, { error: "used" });
+    assert.equal(retry.calls.length, 0);
   }
 });
 
 test("the pilot shares one in-instance budget across sample types; status never spends it", async () => {
-  const { default: handler } = await import("../pilot/functions/pilot-desk.mjs?fresh-limit");
+  const handler = createPilotDesk(async () => true);
   for (let i = 0; i < 12; i++) {
     const result = await run("sales-en", { handler });
+    assert.equal(result.status, 200);
+    assert.equal(result.data.mode, "model");
     assert.equal(result.calls.length, 1);
   }
   const blocked = await run("seo", { handler });
   assert.equal(blocked.status, 429);
   assert.equal(blocked.calls.length, 0);
   assert.deepEqual((await run("status", { handler })).data, { enabled: true });
+});
+
+test("two handlers racing for each fixed sample spend exactly one slot per key", async () => {
+  const attempts = [];
+  const claim = oneUse(attempts);
+  const first = createPilotDesk(claim), second = createPilotDesk(claim);
+  const samples = ["sales-en", "sales-ar", "alignment", "seo"];
+  for (const sample of samples) {
+    // Keep both concurrent requests inside the same mocked transport and environment.
+    const answer = sample === "seo" ? answerSEO : () => complete({ intent: sample === "alignment" ? "service" : "tyre" });
+    const result = await run(sample, { answer, handler: async (request, context) => {
+      const pair = await Promise.all([first(request.clone(), context), second(request, context)]);
+      assert.deepEqual(pair.map(r => r.status).sort(), [200, 409]);
+      assert.deepEqual(await pair.find(r => r.status === 409).json(), { error: "used" });
+      return pair.find(r => r.status === 200);
+    } });
+    assert.equal(result.data.mode, "model");
+    assert.equal(result.calls.length, 1);
+  }
+  assert.deepEqual(attempts, samples.flatMap(sample => [sample, sample]));
+});
+
+test("claim storage failure fails closed without disclosing details or contacting the provider", async () => {
+  const attempts = [];
+  const handler = createPilotDesk(async sample => {
+    attempts.push(sample);
+    throw Error("provider-internal mock-key");
+  });
+  const result = await run("sales-ar", { handler });
+  assert.equal(result.status, 503);
+  assert.deepEqual(result.calls, []);
+  assert.deepEqual(attempts, ["sales-ar"]);
 });

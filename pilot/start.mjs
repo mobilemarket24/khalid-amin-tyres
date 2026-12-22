@@ -16,6 +16,7 @@ async function request(task, input) {
     headers:{"x-kat":"sharjah-pilot","Content-Type":"application/json"},
     body:JSON.stringify({sample})
   });
+  if (result.status === 409) throw Error("Sample already used");
   if (!result.ok || !result.headers.get("content-type")?.includes("application/json")) throw Error("Unavailable");
   return result.json();
 }
