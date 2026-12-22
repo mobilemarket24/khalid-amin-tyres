@@ -26,3 +26,6 @@ mountDesk(document.body,{catalogue,request,catalogueNote:"Synthetic prices for t
 const get = id => document.getElementById("sd-"+id);
 get("file").closest("details").hidden = true;
 get("target").closest("label").hidden = true;
+
+import { mountStockDesk } from "./stock-view.mjs";
+mountStockDesk();

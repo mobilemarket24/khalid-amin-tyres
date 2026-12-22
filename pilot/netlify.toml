@@ -1,5 +1,5 @@
 [build]
-  command = "node --test ../tests/sharjah-sales.test.mjs ../tests/sharjah-search.test.mjs ../tests/sharjah-seo.test.mjs ../tests/sharjah-gateway.test.mjs ../tests/pilot-desk.test.mjs && node build.mjs"
+  command = "node --test ../tests/sharjah-sales.test.mjs ../tests/sharjah-search.test.mjs ../tests/sharjah-seo.test.mjs ../tests/sharjah-gateway.test.mjs ../tests/pilot-desk.test.mjs ../tests/sharjah-stock.test.mjs && node build.mjs"
   publish = "dist"
   functions = "functions"
 

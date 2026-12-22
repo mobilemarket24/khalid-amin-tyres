@@ -1,6 +1,6 @@
 # Isolated Sharjah preview
 
-Use this folder **only** as the base of a separate, private Netlify project. The main storefront build is unchanged. The test desk uses fixed synthetic enquiries, prices and search data. It has no Supabase or WhatsApp connection. It cannot save requests, alter stock, send messages or publish pages.
+Use this folder **only** as the base of a separate, private Netlify project. The main storefront build is unchanged. The owner-only catalogue reads the public Sharjah website using a single GET with a publishable key. Prices are regular website prices. Displayed quantities are site listings and need confirmation. The two sample tabs remain isolated. It cannot save requests, alter stock, send messages or publish pages.
 
 ## Local verification
 
@@ -8,16 +8,20 @@ Run on Node 22.12+ in this directory. The tests use a simulated claim store and 
 
 ```sh
 npm ci --ignore-scripts
-node --test ../tests/sharjah-sales.test.mjs ../tests/sharjah-search.test.mjs ../tests/sharjah-seo.test.mjs ../tests/sharjah-gateway.test.mjs ../tests/pilot-desk.test.mjs
+node --test ../tests/sharjah-sales.test.mjs ../tests/sharjah-search.test.mjs ../tests/sharjah-seo.test.mjs ../tests/sharjah-gateway.test.mjs ../tests/pilot-desk.test.mjs ../tests/sharjah-stock.test.mjs
 node build.mjs
 ```
 
 ## Deployment boundary
 
 1. Confirm the target is the dedicated test project. Require Netlify team login for **all** deployments. Do not use the store's project, custom domain or live variables. Do not add a build hook to the storefront.
-2. Use the reviewed pilot branch and base directory `pilot`. The publish directory is `dist` and the functions directory is `functions`, relative to that base. Verify that the build log uses this folder's netlify.toml, runs the tests and deploys only pilot-desk. Disable branch deploys and pull-request previews for the test project. Restrict builds to trusted code before supplying any secret.
+2. Use the reviewed pilot branch and base directory `pilot`. The publish directory is `dist` and the functions directory is `functions`, relative to that base. Verify that the build log uses this folder's netlify.toml, runs the tests and deploys only pilot-desk and sharjah-stock. Disable branch deploys and pull-request previews for the test project. Restrict builds to trusted code before supplying any secret.
 3. Set project variables for the primary deployment of the isolated project only. KAT_PILOT_SITE_ID must match the site's ID. KAT_PILOT_OWNER_ID must match the Netlify team owner's user ID. KAT_SHARJAH_AI_ORIGIN must equal the private HTTPS origin without a trailing slash. Set KAT_SHARJAH_AI_ENABLED to false. The function uses Netlify's verified context.user and context.site. It rejects missing or mismatching identities even if someone makes the project public.
-4. Verify that unsigned visitors see a login requirement, the owner can open the desk, and **Check API** stays in local mode. Use the four sample buttons and the search review. No model request runs on load. Only the sample name can cross the browser boundary.
+4. Verify that unsigned visitors see a login requirement, the owner can open the desk, and **Check API** stays in local mode. Use the four sample buttons and the search review. No model request runs on load. Only fixed sample names can be posted to the sample function. Product searches, enquiries and drafts stay in the browser.
 5. For an approved live smoke test, use a dedicated restricted project key outside Git. Configure KAT_SHARJAH_OPENAI_KEY securely in the isolated project, scoped to Functions and the primary deploy where supported. Set the enable flag to true and redeploy trusted code. A secret must never be placed in the browser, a build log, the repository or a chat message. Check API verifies configuration only. Use API is a separate click that may consume credits. Only an API-assisted result verifies usable model output. Compare provider usage independently.
 6. The pilot admits one provider attempt per fixed sample, four in total. It writes only a fixed "used" marker under the sample name in a site-wide Netlify Blobs store. The write must succeed with onlyIfNew before inference. Markers survive deployments, timeouts and invalid output. Never clear them to retry. Opt-out and status checks use no provider calls. This safeguard applies only to this application. Use a dedicated, short-lived key with a provider hard limit too.
 7. Disable the flag and redeploy after the run. For immediate revocation, revoke the dedicated key. Keep access control in place. Do not merge test hosting settings into the storefront.
+
+## Website data
+
+Supply KAT_CATALOGUE_PUBLISHABLE only on the private project. The stock function accepts a publishable key only. It uses website row-level permissions and requests only public product fields and the Sharjah branch. Refresh after five minutes. Unclear prices, unknown counts, insufficient listings and mixed-unit products are held for staff review. Never infer quantities or offer a booking. No special offers or fitting costs are included. Verify the site count and language drafts when the storefront changes.

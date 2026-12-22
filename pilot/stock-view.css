@@ -1,0 +1,61 @@
+.sd .sv-badge { color:#c8d4e5; font-size:13px; font-weight:600 }
+.sd .sv-heading,.sd .sv-summary { display:flex; justify-content:space-between; align-items:center; gap:10px }
+.sd .sv-heading { margin-bottom:14px }
+.sd .sv-heading button, .sd .sv-summary button { min-height:38px; flex:none; font-size:13px; padding:8px 12px }
+.sd .sv-heading button { color:var(--accent); background:none; border-color:#695738 }
+.sd .sv-inputs { display:grid; grid-template-columns:minmax(0,1fr) 180px 122px; gap:14px }
+.sd .sv-inputs :is(input,select) { display:block; width:100%; margin-top:6px; height:46px; font-size:16px; font-weight:450 }
+.sd .sv-bottom,.sd .sv-sources { display:flex; align-items:center; flex-wrap:wrap; gap:8px 24px }
+.sd .sv-bottom { margin-top:14px; justify-content:space-between }
+.sd .sv-check { display:flex; align-items:center; gap:8px; cursor:pointer; min-height:36px; color:#edf0f5 }
+.sd .sv-check input { width:18px; height:18px; margin:0; accent-color:var(--accent); cursor:pointer }
+.sd .sv-sources:empty { display:none }
+.sd .sv-sources .sv-field { display:flex; gap:7px; align-items:baseline; flex-wrap:wrap }
+.sd .sv-sources strong { font-size:14px }
+.sd .sv-note { margin-top:12px; font-size:13px }
+.sd .sv-summary { min-height:58px; padding:10px 2px }
+.sd .sv-summary p { color:#d5dce8; font-weight:600 }
+.sd .sv-summary button { background:none }
+.sd .sv-items { list-style:none; margin:0; padding:0; font-variant-numeric:tabular-nums }
+.sd .sv-row { display:grid; grid-template-columns:2fr 1fr 1.18fr 1.4fr; gap:16px; padding:18px; border:1px solid var(--line); border-radius:12px; background:#171a21 }
+.sd .sv-row + .sv-row { margin-top:10px }
+.sd .sv-label,.sd .sv-spec { display:block; font-size:11px; text-transform:uppercase; font-weight:720; line-height:1.5; letter-spacing:.055em; color:var(--muted) }
+.sd .sv-spec { color:var(--accent); font-size:12px; letter-spacing:.03em }
+.sd .sv-row strong,.sd .sv-row h3 { display:block; font-size:16px; line-height:1.35; font-weight:670; margin-top:5px }
+.sd .sv-row small { display:block; font-size:12px; color:var(--muted); margin-top:4px; line-height:1.45 }
+.sd .sv-drafts { display:flex; gap:7px; flex-wrap:wrap; margin-top:12px }
+.sd .sv-drafts button { font-size:13px; padding:7px 12px; min-height:36px }
+.sd .sv-draft { grid-column:1/-1; background:#26251f; padding:12px 16px; border-inline-start:3px solid var(--accent); border-radius:0 8px 8px 0 }
+.sd .sv-draft span { color:var(--accent) }
+.sd .sv-draft p { white-space:pre-line; margin-top:5px; color:#fff; font-size:16px }
+.sd .sv-total strong { color:#8ee1bd }
+.sd .sv-review strong { color:#ffd77f }
+.sd #sv-more { margin-top:16px; width:100%; min-height:46px }
+@media (max-width:960px) {
+  .sd .sv-row { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+  .sd .sv-identity { grid-column:1/-1; padding-bottom:12px; border-bottom:1px solid var(--line) }
+}
+@media (max-width:650px) {
+  .sd .sv-inputs { grid-template-columns:1.3fr 1fr; gap:12px }
+  .sd .sv-inputs label:first-child { grid-column:1/-1 }
+  .sd .sv-row { grid-template-columns:repeat(2,minmax(0,1fr)); padding:15px }
+  .sd .sv-row .sv-line { grid-column:1/-1 }
+  .sd .sv-drafts button { flex:1; min-height:42px }
+  .sd .sv-heading h2 { font-size:18px }
+  .sd .sv-sources { gap:4px 12px }
+  .sd .sv-sources .sv-field { width:100%; justify-content:space-between }
+  .sd .sv-sources strong { font-size:13px }
+  .sd .sv-sources .sv-label { font-size:10px }
+  .sd .sv-row strong,.sd .sv-row h3 { font-size:15px }
+  .sd .sv-summary p { font-size:13px }
+  .sd .sv-summary button { padding-inline:8px; font-size:12px }
+  .sd .sd-nav:has(#sd-stock-tab) { display:grid; grid-template-columns:1fr 1fr .8fr; gap:5px; align-items:stretch }
+  .sd .sd-nav:has(#sd-stock-tab) button { font-size:clamp(12px,3.3vw,15px); line-height:1.3; min-height:45px; padding:8px 0 }
+}
+.sd .sv-ask { display:flex; align-items:end; gap:10px; flex-wrap:wrap }
+.sd .sv-ask label { flex:1 1 265px; min-width:0 }
+.sd .sv-ask input { display:block; width:100%; height:46px; font-size:16px; font-weight:450; margin-top:6px }
+.sd #sv-interpret { min-height:46px }
+.sd #sv-guidance { margin:8px 0 16px; border-bottom:1px solid var(--line); padding-bottom:14px }
+.sd .sv-followup { display:block; color:#fff; font-size:16px; margin-top:4px }
+@media (max-width:530px) { .sd #sv-interpret { width:100% } }
