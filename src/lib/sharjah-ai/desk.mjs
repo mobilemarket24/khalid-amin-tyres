@@ -46,6 +46,7 @@ export function mountDesk(root, {catalogue=[], snapshot=demo, request=undefined,
   const message = get("message"), language = get("language");
   const products = get("products"), sales = get("sales-result"), seo = get("seo-result");
   const target = get("target"), from = get("from"), to = get("to"), file = get("file");
+  const footer = get("footer").textContent;
   const versions = {sales:0,seo:0};
   let report, upload=0, busy=false;
   function clear(task, label) {
@@ -151,14 +152,16 @@ export function mountDesk(root, {catalogue=[], snapshot=demo, request=undefined,
     try {
       if (api) {
         busy = true;
-        get("sales-ai").disabled = get("seo-ai").disabled = true;
+        get("check").disabled = get("sales-ai").disabled = get("seo-ai").disabled = true;
       }
       const local = await (task === "sales" ? salesDraft(input) : seoDraft(input));
       let result = local;
       if (versions[task] !== version) return;
       if (api && local.mode !== "manual") {
         try { result = await request(task,input); }
-        catch { get("mode").textContent = "API unavailable · using local mode"; }
+        catch { result = local; }
+        get("mode").textContent = result.mode === "model" ? "Last API request · assisted" :
+          result.mode === "manual" ? "Last request · staff review" : "Last API request · local fallback";
       }
       if (versions[task] !== version) return;
       if (task === "sales") renderSales(result,input.language,api);
@@ -169,7 +172,7 @@ export function mountDesk(root, {catalogue=[], snapshot=demo, request=undefined,
     } finally {
       if (api) {
         busy = false;
-        get("sales-ai").disabled = get("seo-ai").disabled = false;
+        get("check").disabled = get("sales-ai").disabled = get("seo-ai").disabled = false;
       }
     }
   }
@@ -183,13 +186,16 @@ export function mountDesk(root, {catalogue=[], snapshot=demo, request=undefined,
     get("check").hidden = false;
     get("check").onclick = async () => {
       get("check").disabled = true;
-      let enabled = false;
-      try { enabled = (await request("status")).enabled === true; } catch { /* stays local */ }
-      get("mode").textContent = enabled ? "API configured · billing unverified" : "API unavailable · local mode";
+      get("sales-ai").hidden = get("seo-ai").hidden = true;
+      let status;
+      try { status = (await request("status")).enabled; } catch { /* stays local */ }
+      const enabled = status === true;
+      get("mode").textContent = enabled ? "API configured · model untested" :
+        status === false ? "Server verified · API off" : "Server unavailable · local mode";
       get("sales-ai").hidden = get("seo-ai").hidden = !enabled;
-      get("footer").textContent = enabled ?
-        "Use API may incur charges. The server receives the input. The model receives only sales labels or the selected page metrics and wording options." :
-        "Local drafts are available. Ask an administrator to check the server configuration.";
+      get("footer").textContent = footer + (enabled ?
+        " Use API may incur charges. The model receives only sales labels or selected page metrics and wording options." :
+        " Local drafts are available. No model request was made by this check.");
       get("check").disabled = false;
     };
   } else {
