@@ -159,3 +159,29 @@ test("unrecognised or conflicting criteria cannot transfer to the adviser",()=>{
   }
   for(const raw of ["Example 215/55R17","2 Example 24","4 Example rims 24 N1","7 tyres Example 215/55R17","4 Example N1"])assert.equal(parseEnquiry(raw,"dubai",rows),null);
 });
+
+import {followUp} from "../pilot/adviser-view.mjs";
+const ready={city:"sharjah",qty:4,lang:"en",until:now+300000,options:[
+  {title:"Example A",unitFils:50000,totalFils:200000,year:2026},
+  {title:"Example B",unitFils:40000,totalFils:160000,year:2025}
+]};
+test("follow-up uses one reviewed offer, branch and language without promising an order",()=>{
+  for(const lang of ["en","ar"])for(const city of ["sharjah","dubai"]){
+    const drafts=["interest","availability","fitting"].map(purpose=>followUp({...ready,lang,city},1,purpose,now));
+    assert.equal(new Set(drafts).size,3);
+    for(const draft of drafts){
+      assert.match(draft,/Example B · 2025/);
+      assert.match(draft,city==="sharjah" ? /Sharjah|الشارقة/ : /Dubai|دبي/);
+      assert.equal(/[ء-ي]/.test(draft),lang==="ar");
+      assert.doesNotMatch(draft,/Example A|AED|confirmed|booked|guaranteed|درهم|تم الحجز/);
+    }
+  }
+});
+test("expired, missing, tampered or unselected offers cannot supply a follow-up",()=>{
+  for(const q of [null,{...ready,city:"either"},{...ready,lang:"other"},{...ready,qty:3},
+    {...ready,until:now},{...ready,until:now+300001},{...ready,options:[]}]){
+    assert.equal(followUp(q,0,"interest",now),"");
+  }
+  for(const i of [-1,2,"",null,NaN,1.5])assert.equal(followUp(ready,i,"fitting",now),"");
+  assert.equal(followUp(ready,0,"send",now),"");
+});

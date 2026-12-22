@@ -6,6 +6,31 @@ const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", hour: "
 const digits = value => value.trim().replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) & 15));
 const positive = value => Number.isSafeInteger(value) && value > 0;
 
+// A local reply for one reviewed product. No free text, customer record or send action.
+export function followUp(quote, index, purpose, now=Date.now()) {
+  if (!quote || !Number.isSafeInteger(now) || !Number.isSafeInteger(quote.until) ||
+      now >= quote.until || quote.until-now > siteTTL || !Array.isArray(quote.options) ||
+      !Number.isInteger(index) || index<0 || index>=quote.options.length ||
+      !["dubai","sharjah"].includes(quote.city) || !["en","ar"].includes(quote.lang) ||
+      !["interest","availability","fitting"].includes(purpose)) return "";
+  const row=quote.options[index];
+  if (!row || typeof row.title!=="string" || !row.title.trim() || !positive(quote.qty) ||
+      quote.qty>4 || !positive(row.unitFils) || !positive(row.totalFils) ||
+      row.unitFils*quote.qty!==row.totalFils) return "";
+  const ar=quote.lang==="ar";
+  const place=quote.city==="dubai" ? (ar?"دبي":"Dubai") : (ar?"الشارقة":"Sharjah");
+  const label=row.title+(row.year&&!row.title.includes(String(row.year))?" · "+row.year:"");
+  if (purpose==="fitting") return ar
+    ? "بالنسبة لـ "+label+"، شو نوع السيارة وموديلها وسنة الصنع؟ عشان فريقنا في "+place+" يراجع التوافق ورسوم التركيب قبل ما نحدد موعد."
+    : "For "+label+", what’s the make, model and year of your vehicle? Our "+place+" team can check compatibility and fitting charges before arranging a time.";
+  if (purpose==="availability") return ar
+    ? "تبغي فريقنا في "+place+" يتأكد لك من توفر العدد المطلوب ("+quote.qty+") والسعر الحالي لـ "+label+"؟"
+    : "Would you like our "+place+" team to check the current price and availability of "+label+" (quantity "+quote.qty+")?";
+  return ar
+    ? "مرحباً، معك فريق خالد أمين في "+place+". بخصوص "+label+"، حاب نراجع هالخيار أو نقارن لك بديل ضمن ميزانيتك؟"
+    : "Hi, this is the Khalid Amin team in "+place+". Is "+label+" still of interest, or would you like us to compare another option within your budget?";
+}
+
 async function request(input) {
   const headers = { "x-kat": "sales-adviser" };
   if (input) headers["Content-Type"] = "application/json";
@@ -50,12 +75,28 @@ export function mountAdviser(el, city) {
         <ul id="sa-options"></ul>
         <p id="sa-draft"></p>
         <p class="sa-note">Website estimates expire in 5 minutes. Confirm availability, fitment and fees with the branch.</p>
+        <section id="sa-followup" hidden aria-label="Follow-up draft">
+          <span class="sv-label">Follow-up · Staff review</span>
+          <div class="sa-fields">
+            <label>Quoted product<select id="sa-pick"></select></label>
+            <label>Next step<select id="sa-next">
+              <option value="interest">Check interest</option>
+              <option value="availability">Offer a stock check</option>
+              <option value="fitting">Ask for vehicle details</option>
+            </select></label>
+            <button type="button" id="sa-follow">Draft follow-up · Free</button>
+          </div>
+          <p id="sa-follow-draft" role="status"></p>
+          <p class="sa-note">Draft only. Review customer consent and any opt-out first. No contact details are saved or messages sent.</p>
+        </section>
       </div>
     </details>`;
   const get = id => el.querySelector("#sa-" + id);
   const details = el.querySelector("details");
   const kind = get("kind"), size = get("size"), rating = get("rating");
   const check = get("check"), ai = get("ai"), result = get("result"), status = get("status");
+  const pick=get("pick"), next=get("next"), follow=get("follow"), reply=get("follow-draft");
+  let quote=null, refreshTimer;
   let version = 0, quotaVersion = 0, busy = false, available = false, expiry, expiresAt = 0;
   function controls() {
     check.disabled = busy;
@@ -73,11 +114,23 @@ export function mountAdviser(el, city) {
     const data = await request().catch(() => null);
     if (before === quotaVersion && !busy) quota(data);
   }
+  function refreshOnReturn() {
+    expire();
+    clearTimeout(refreshTimer);
+    if(!document.hidden && details.open && !busy && navigator.onLine) {
+      refreshTimer=setTimeout(()=>{if(details.open && !busy)refreshQuota();},120);
+    }
+  }
   function clear(message = "") {
     version++;
     clearTimeout(expiry);
     expiresAt = 0;
     result.hidden = true;
+    quote=null;
+    get("followup").hidden=true;
+    pick.replaceChildren();
+    next.value="interest";
+    reply.textContent="";
     get("draft").textContent = "";
     get("options").replaceChildren();
     status.textContent = message;
@@ -117,6 +170,13 @@ export function mountAdviser(el, city) {
     const source = data.mode === "ai" ? "AI-assisted draft" : "Catalogue check";
     get("caption").textContent = source + " · " + (city === "dubai" ? "Dubai" : "Sharjah") + " · " + clock.format(stamp) + " UAE";
     expiresAt = Math.min(now, stamp) + siteTTL;
+    if(items.length) {
+      quote={city,qty:input.qty,lang:input.lang,options:data.options,until:expiresAt};
+      if(items.length>1)pick.add(new Option("Select a product",""));
+      data.options.forEach((r,i)=>pick.add(new Option(r.title+" · AED "+money.format(r.totalFils/100),String(i))));
+      follow.disabled=pick.value==="";
+      get("followup").hidden=false;
+    }
     expiry = setTimeout(expire, expiresAt - now + 1);
     result.hidden = false;
   }
@@ -172,8 +232,22 @@ export function mountAdviser(el, city) {
     else clear();
   });
   kind.addEventListener("change", () => { size.value = ""; });
-  details.addEventListener("input", changed);
-  details.addEventListener("change", e => { if (e.target.tagName === "SELECT") changed(); });
+  const criteria=details.querySelector(".sa-fields");
+  criteria.addEventListener("input", changed);
+  criteria.addEventListener("change", e => { if (e.target.tagName === "SELECT") changed(); });
+  for(const element of [pick,next]) element.addEventListener("change",()=>{
+    reply.textContent="";
+    follow.disabled=pick.value==="";
+  });
+  follow.addEventListener("click",()=>{
+    expire();
+    if(!quote || !navigator.onLine || !details.open || result.hidden || pick.value==="")return;
+    reply.dir=quote.lang==="ar"?"rtl":"ltr";
+    reply.lang=quote.lang;
+    reply.textContent=followUp(quote,Number(pick.value),next.value);
+  });
+  // A new message, including a request to stop contact, invalidates any old reply.
+  el.closest("#sd-stock")?.querySelector("#sv-enquiry")?.addEventListener("input",()=>clear());
   details.addEventListener("keydown", e => {
     if (e.target.tagName === "INPUT" && e.key === "Enter" && !e.isComposing) run(false);
   });
@@ -181,7 +255,9 @@ export function mountAdviser(el, city) {
   ai.addEventListener("click", () => run(true));
   window.addEventListener("offline", () => clear("Offline. Reconnect and check again."));
   window.addEventListener("pagehide", () => { details.open = false; clear(); });
-  document.addEventListener("visibilitychange", expire);
+  window.addEventListener("focus", refreshOnReturn);
+  window.addEventListener("online", refreshOnReturn);
+  document.addEventListener("visibilitychange", refreshOnReturn);
   return ({size: tyreSize, qty, lang, kind: product="tyre", code="", rating: load="", year=null, brand="", budget=null}) => {
     kind.value = product;
     size.value = tyreSize;

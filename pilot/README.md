@@ -37,3 +37,7 @@ Dubai checks read only the six allowlisted bilingual destinations, and for mobil
 Open Live catalogue, then Sales adviser. The enquiry box can prefill a single unambiguous specification. Review the filters first. Every estimate reads the selected branch again. Manual checks and missing matches use no model. The reply is assembled from the selected product titles, verified prices and a follow-up question. Unknown counts require branch review. There is no outgoing communication, reservation or customer record.
 
 Model selection is off by default and separate from the historical sample gateway. Only an approved request allowance may be used on the private primary deployment. Both branches share one fixed set of conditional usage markers across deployments. These markers contain no product, customer or response data. A provider failure consumes one attempt. A concurrent request may briefly make the displayed count stale. The server enforces the cap and deadline. Disable the adviser allowance independently of the old sample switch. Keep the sample switch off.
+
+## Staff follow-up
+
+Review the current quote, select one product if several match, and choose the next step. Draft follow-up prepares a local message in the quote language. It does not invoke the provider, contact customers, save a lead, or reserve a time. Check permission to follow up first. Starting a new enquiry, editing product criteria, closing the adviser or reaching the quote timeout clears the draft. The shared request count refreshes on return to an open adviser.
