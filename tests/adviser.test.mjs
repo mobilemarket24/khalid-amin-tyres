@@ -7,8 +7,8 @@ import { toCatalogue } from "../pilot/site-rows.mjs";
 const now=Date.parse("2026-12-22T11:00:00Z");
 const origin="https://example.invalid";
 const env={KAT_SHARJAH_AI_ORIGIN:origin,KAT_PILOT_SITE_ID:"site",KAT_PILOT_OWNER_ID:"owner",
- KAT_CATALOGUE_PUBLISHABLE:"sb_publishable_fixture",KAT_SHARJAH_OPENAI_KEY:"fixture",KAT_ADVISER_LIMIT:"4",CONTEXT:"production"};
-const ctx={site:{id:"site"},user:{id:"owner"}};
+ KAT_CATALOGUE_PUBLISHABLE:"sb_publishable_fixture",KAT_SHARJAH_OPENAI_KEY:"fixture",KAT_ADVISER_LIMIT:"4"};
+const ctx={site:{id:"site"},user:{id:"owner"},deploy:{context:"production",published:true}};
 const input={kind:"tyre",size:"215/55R17",city:"dubai",qty:4,lang:"en",brand:"",rating:"",preference:"compare",budget:null,useAI:false};
 const product={id:"a",slug:"sample-a",status:"active",title:"Example A",product_type:"tyre",brands:{name:"Example"},price_visible:true,
  price:"120.25",price_aed:120.25,size_display:"215/55R17",load_index:"94",speed_rating:"V",manufacture_year:2026,
@@ -82,12 +82,23 @@ test("rim-only sets, pressure to mix products and contradictory prices never get
 test("shared create-only markers enforce concurrency, expiry and default-off",async()=>{
   for(const limit of ["4","20"]){
     const store=memory();
-    const requests=await Promise.all(Array.from({length:36},()=>quota({...env,KAT_ADVISER_LIMIT:limit},store,true,now)));
+    const requests=await Promise.all(Array.from({length:36},()=>quota({...env,KAT_ADVISER_LIMIT:limit},store,true,now,ctx.deploy)));
     assert.equal(requests.filter(x=>x.claimed).length,Number(limit));
   }
-  for(const changes of [{CONTEXT:"deploy-preview"},{KAT_ADVISER_LIMIT:""},{KAT_ADVISER_LIMIT:"21"},{KAT_SHARJAH_OPENAI_KEY:""}])
-    assert.equal((await quota({...env,...changes},memory(),true,now)).claimed,false);
-  assert.equal((await quota(env,memory(),true,Date.parse("2026-12-28T20:00:00Z"))).claimed,false);
+  for(const changes of [{KAT_ADVISER_LIMIT:""},{KAT_ADVISER_LIMIT:"21"},{KAT_SHARJAH_OPENAI_KEY:""}])
+    assert.equal((await quota({...env,...changes},memory(),true,now,ctx.deploy)).claimed,false);
+  assert.equal((await quota(env,memory(),true,Date.parse("2026-12-28T20:00:00Z"),ctx.deploy)).claimed,false);
+});
+test("only the currently published production deploy can spend, regardless of build variables",async()=>{
+  const store=memory();
+  for(const deploy of [undefined,{}, {context:"production",published:false},
+    {context:"branch-deploy",published:true},{context:"deploy-preview",published:true}]){
+    const r=await advise(request({...input,useAI:true}),{...ctx,deploy},{...env,CONTEXT:"production"},db,store,()=>now);
+    const out=await r.json();
+    assert.equal(out.mode,"rules");assert.equal(out.enabled,false);
+  }
+  const status=await advise(request(null,{},"GET"),ctx,{...env,KAT_ADVISER_LIMIT:"20"},db,store,()=>now);
+  assert.deepEqual(await status.json(),{enabled:true,remaining:20});
 });
 test("provider sees public choices only, with model arithmetic excluded",async()=>{
   const store=memory();let sent=0;

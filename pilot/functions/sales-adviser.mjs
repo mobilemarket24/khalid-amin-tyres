@@ -11,10 +11,10 @@ const reply=(status,body)=>Response.json(body,{status,headers:{
 }});
 const open=()=>getStore({name:"branch-adviser-dec26-v1",consistency:"strong"});
 // Both branches share the same one-time markers. Timeouts consume their slot.
-export async function quota(env,store,claim,now) {
+export async function quota(env,store,claim,now,deploy) {
   const setting=env.KAT_ADVISER_LIMIT;
   if(!["4","20"].includes(setting) || now>=expires || !env.KAT_SHARJAH_OPENAI_KEY?.trim() ||
-     env.CONTEXT!=="production")return {...disabled,claimed:false};
+     deploy?.context!=="production" || deploy.published!==true)return {...disabled,claimed:false};
   const slots=Array.from({length:Number(setting)},(_,i)=>"call-"+(i+1));
   const bucket=store(), seen=new Set((await bucket.list()).blobs.map(b=>b.key));
   const free=slots.filter(slot=>!seen.has(slot));
@@ -78,7 +78,7 @@ export async function advise(req,ctx,env,send,store=open,clock=Date.now) {
   if(!ownerRequest(req,ctx,env,"sales-adviser") ||
      (req.method==="POST" && req.headers.get("origin")!==new URL(req.url).origin))
     return reply(403,{error:"access"});
-  const allowance=async claim=>{try{return await quota(env,store,claim,clock());}catch{return {...disabled,claimed:false};}};
+  const allowance=async claim=>{try{return await quota(env,store,claim,clock(),ctx.deploy);}catch{return {...disabled,claimed:false};}};
   if(req.method==="GET"){
     const {enabled,remaining}=await allowance(false);
     return reply(200,{enabled,remaining});
