@@ -34,11 +34,14 @@ const productType = service === "tyres" ? "tyre" : service === "rims" ? "rim" : 
     {service === "rims" ? <RimCollection branch={branch} heading={sharjahRims ? "جنوط ألمنيوم في الشارقة" : copy.heading} /> : service === "wheel-alignment" ? <WorkshopIntro branch={branch} /> : <SeoPageHero
       imageKey={`${subject.imageKey}_${branch}_hero`}
       badge={`فرع ${city} · ${location}`}
-      title={service === "tyres" && branch === "dubai" ? "إطارات في دبي مع تركيب مجاني في القوز" : copy.heading}
+      title={service === "tyres" && branch === "dubai" ? "أسعار الإطارات في دبي بفرع القوز ١" : copy.heading}
       subtitle={service === "tyres" && branch === "dubai"
-        ? "قارن سعر الإطار وسعر الطقم حسب المقاس والماركة. يفتح فرع شارع المنارة في القوز ١ يومياً من ٩ صباحاً حتى ٢ بعد منتصف الليل."
+        ? "اختر مقاسك وقارن الموديلات وسنة الإنتاج وسعر الحبة وطقم الأربعة. إذا اختلف مقاس الأمام والخلف، اطلب سعر كل زوج على حدة."
         : copy.description}
-      message={`مرحباً فرع ${city}، ${subject.request}`}
+      message={service === "tyres" ? (branch === "dubai"
+        ? "مرحباً فرع القوز، المقاس الأمامي __، الخلفي __، العدد __. أريد معرفة الموديل وسنة الإنتاج والسعر مع التركيب."
+        : "مرحباً فرع الشارقة، المقاس __، العدد __. أريد تأكيد التوفر وسنة الإنتاج والسعر مع التركيب والترصيص.")
+        : "مرحباً فرع "+city+"، "+subject.request}
       defaultType={service === "rims" ? "rim" : "tyre"}
       branch={branch}
       showTyreLinks={service === "tyres"}

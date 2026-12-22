@@ -10,7 +10,7 @@ import type { BranchKey } from "../../data/business";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
 import { getBrandsByCategory } from "../../lib/brands";
 import { getProductDetailPaths } from "../../lib/productDetailPaths";
-import { branchItems, tyreRange, cash } from "../../data/localMarket";
+import { branchItems, tyreRange, cash, sharjahTyreExample } from "../../data/localMarket";
 import { arabicBrandNames } from "../../data/brandArabic";
 interface Props { branch:BranchKey; service:LocalService }
 const {branch,service}=Astro.props;
@@ -32,6 +32,8 @@ const brands=directory?(await getBrandsByCategory(category)).flatMap(brand=>{
   return [{slug:brand.slug,name,hint,url:(ar?"/ar/":"/")+service+"/"+brand.slug+"/",count:items.length}];
 }).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)):[];
 const dubaiShop=tyre && branch==="dubai";
+const sharjahShop=tyre && branch==="sharjah";
+const example=sharjahShop ? sharjahTyreExample(rows) : null;
 const sizeGroups = tyre ? (await getSizeDirectory()).visible : [];
 const sizeLinks = branchDiscoverySizes(sizeGroups, branch);
 const prices = dubaiShop ? dubaiPrices(sizeGroups) : [];
@@ -45,20 +47,39 @@ if (dubaiShop) {
 }
 const label=serviceNames[service][ar?1:0];
 const questions={
-  tyres:t("How do I get a fitted tyre price in "+here.name+"?", "كيف أعرف سعر الإطارات مع التركيب في "+here.name+"؟"),
-  rims:t("Will these wheels fit my car?", "هل تناسب هذه الجنوط سيارتي؟"),
+  tyres:dubaiShop ? t("What if my front and rear tyres are different sizes?", "كيف أحسب السعر إذا اختلف مقاس الإطارات الأمامية والخلفية؟")
+    : t("How do I get a fitted tyre price in Sharjah?", "كيف أعرف سعر الإطارات مع التركيب في الشارقة؟"),
+  rims:branch==="dubai" ? t("Can I get a quote for rims and tyres together in Dubai?", "هل أقدر أطلب عرض سعر للجنوط والتواير معاً في دبي؟")
+    : t("What should I check before buying four rims in Sharjah?", "ماذا أراجع قبل شراء طقم جنوط في الشارقة؟"),
   "wheel-alignment":t("How much is wheel alignment in "+here.name+"?", "كم سعر ضبط الزوايا في "+here.name+"؟"),
   "wheel-balancing":t("How do I get a balancing quote in "+here.name+"?", "كيف أعرف تكلفة الترصيص في "+here.name+"؟"),
   "mobile-tyre-fitting":t("What does a mobile fitting visit cost in "+here.name+"?", "كم تكلفة التركيب المتنقل في "+here.name+"؟"),
 };
 const instructions={
-  tyres:t("Send the tyre size and quantity. For different front and rear sizes, send both codes so the branch can price the correct combination.","أرسل المقاس والعدد. إذا اختلف مقاس الأمام والخلف، أرسل المقاسين لتسعير التركيبة المناسبة لسيارتك."),
-  rims:t("Send your vehicle year, trim and wheel size. Ask the team to check the bolt pattern, offset and brake clearance before fitting.","أرسل سنة السيارة وفئتها ومقاس الجنط. اطلب من الفريق مراجعة توزيع المسامير والأوفست ومساحة الفرامل قبل التركيب."),
+  tyres:dubaiShop ? t("A four-tyre price covers one size. Send both sidewall codes and label each axle. Ask the Al Quoz team for two front tyres, two rear tyres and the total fitted price.",
+    "سعر الطقم المعروض لأربعة إطارات بمقاس واحد. أرسل مقاس كل محور واطلب من فريق القوز سعر الإطارين الأماميين والإطارين الخلفيين والإجمالي مع التركيب.")
+    : t("Send the sidewall size, load and speed ratings and quantity. If the front and rear differ, label both sizes. Ask for the price per tyre and the fitted total, including balancing.",
+    "أرسل المقاس ورمزَي الحمولة والسرعة والعدد. إذا اختلف المقاس الأمامي عن الخلفي، حدّد كل واحد. اطلب سعر الحبة والإجمالي مع التركيب والترصيص."),
+  rims:branch==="dubai" ? t("Send the wheel code, finish, vehicle model, year and trim. Include the tyre sizes you plan to keep or request a breakdown for four rims, tyres and fitting. Confirm offset and brake clearance before ordering.",
+    "أرسل رقم الجنط ولونه وموديل السيارة وسنتها وفئتها. اذكر مقاسات التواير الحالية إذا بتحتفظ بها، أو اطلب تفصيل تكلفة الجنوط الأربعة والتواير والتركيب. تأكّد من الأوفست والمساحة حول الفرامل قبل الطلب.")
+    : t("Read the unit next to the price. A set covers four rims. For a single-rim price, confirm that four matching wheels are available. Send the diameter, width, bolt pattern, offset and vehicle details for a fitment check.",
+    "راجع وحدة البيع بجانب السعر. الطقم يشمل أربعة جنوط. إذا كان السعر للجنط الواحد، تأكّد من توفّر أربعة متطابقة. أرسل القطر والعرض وتوزيع المسامير والأوفست وبيانات السيارة لمراجعة التوافق."),
   "wheel-alignment":t("Tell us if the car pulls, the steering wheel sits off-centre, or one edge of the tyre wears faster. Mention any recent suspension work. Ask for the inspection price and what adjustments it covers.","اذكر إذا كانت السيارة تسحب إلى جهة، أو المقود مائلاً، أو التآكل على طرف الإطار. أخبرنا عن أي عمل حديث في نظام التعليق واسأل عن سعر الفحص وما يشمله من ضبط."),
   "wheel-balancing":t("Tell us if you feel vibration through the seat or steering wheel and when it began. Include the rim diameter and mention any recent tyre replacement or puncture repair.","اذكر هل تشعر بالرجّة في المقعد أو المقود ومتى بدأت. أرسل قطر الجنط واذكر إذا بدّلت إطاراً أو أصلحت بنشراً مؤخراً."),
   "mobile-tyre-fitting":t("Send a location pin and tyre size. For covered parking, include the height limit and access details. Ask for the call-out fee and arrival time. The hours shown are for the shop.","أرسل الموقع ومقاس الإطار. للمواقف المغطاة اذكر الارتفاع المسموح وطريقة الدخول. اسأل عن رسوم الزيارة وموعد الوصول. أوقات الدوام تخص الفرع.")
 };
-const request=t("Hi, I need a quote for "+label.toLowerCase()+" in "+here.name+". Can you confirm the price and next available time?","مرحباً، أود الاستفسار عن "+label+" في "+here.name+". كم التكلفة وما أقرب موعد؟");
+const request=sharjahShop
+  ? t("Hi Sharjah team, can you confirm the fitted price including balancing for size __, quantity __, production year __?", "مرحباً فرع الشارقة، أريد السعر مع التركيب والترصيص لمقاس __، العدد __، سنة الإنتاج __.")
+  : dubaiShop
+  ? t("Hi Al Quoz team, front tyres __, rear tyres __. Can you quote each pair and the fitted total?", "مرحباً فرع القوز، المقاس الأمامي __، الخلفي __. كم سعر كل زوج والإجمالي مع التركيب؟")
+  : service==="rims"
+  ? t("Hi "+here.name+" team, wheel code __, car model and trim __, year __, tyre size __. Please check fitment and quote four rims. Please itemise tyres and fitting separately.",
+      "مرحباً فرع "+here.name+"، رقم الجنط __، السيارة والفئة __، السنة __، مقاس التاير __. يرجى تأكيد التوافق وسعر أربعة جنوط وتوضيح تكلفة التواير والتركيب بشكل منفصل.")
+  : t("Hi, I need a quote for "+label.toLowerCase()+" in "+here.name+". Can you confirm the price and next available time?","مرحباً، أود الاستفسار عن "+label+" في "+here.name+". كم التكلفة وما أقرب موعد؟");
+const action=sharjahShop ? t("Get a fitted price on WhatsApp","اطلب السعر مع التركيب على واتساب")
+  : dubaiShop ? t("Ask for both tyre sizes on WhatsApp","اطلب سعر المقاسين على واتساب")
+  : service==="rims" ? t("Check fitment and get a four-rim quote","تأكّد من التوافق واطلب سعر الطقم")
+  : t("Ask ","واتساب ")+here.name+t(" on WhatsApp","");
 const mainTitle=tyre?t("Tyre brands in ","ماركات الإطارات في "):t("Rim brands in ","ماركات الجنوط في ");
 const direction=ar?"←":"→";
 const listUrl=new URL(Astro.url.pathname,Astro.site!).href;
@@ -101,6 +122,14 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
         </Box>
       })}
     </div>}
+    {example && <div class="example" id="sharjah-example">
+      <div>
+        <h2>{t("How much are four Pirelli P7 tyres in Sharjah?", "كم سعر أربعة تواير بيريللي P7 في الشارقة؟")}</h2>
+        <a class="jump" href={(ar?"/ar":"")+"/products/"+example.slug+"/?branch=sharjah"}><bdi dir="ltr">{example.title}</bdi></a>
+      </div>
+      <p><bdi>{cash(example.each,ar)}</bdi> {t("per tyre","للحبة")} · <strong><bdi>{cash(example.four,ar)}</bdi> {t("for four","للأربع")}</strong></p>
+      <p class="prompt">{t("This example covers four matching tyres. Confirm availability and any fitting or balancing charges with the branch.", "هذا المثال لأربعة إطارات من المقاس والموديل نفسيهما. تأكّد من التوفّر وأي رسوم للتركيب والترصيص مع الفرع.")}</p>
+    </div>}
     {sizeLinks.length > 0 && <div class="branch-sizes">
       <h2>{t("Shop tyres by size", "تسوّق الإطارات حسب المقاس")}</h2>
       <ul>
@@ -117,7 +146,15 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
           "يعتمد السعر على السيارة والتعديلات المطلوبة. أرسل الموديل وسنة الصنع لفرع "+here.area+" قبل الحجز. ")}
           {service==="mobile-tyre-fitting" && t("The branch quotes the visit separately based on your location. ","يحدد الفرع رسوم الزيارة بشكل منفصل حسب موقعك. ")}
           {instructions[service]}</p>
-        <a class="chat" data-local-action="whatsapp" href={getWhatsAppUrl(branch,request)} target="_blank" rel="noopener noreferrer">{t("Ask ","واتساب ")}{here.name}{t(" on WhatsApp","")} ↗</a>
+        {dubaiShop && <p class="prompt">
+          {t("Need fitting at your location? ","تحتاج تركيب في موقعك؟ ")}
+          <a class="jump" href={here.path("mobile-tyre-fitting")}>{t("Check mobile tyre fitting in Dubai and visit fees","راجع خدمة تركيب الإطارات المتنقلة في دبي ورسوم الزيارة")}</a>
+        </p>}
+        {service==="rims" && <p class="prompt">
+          <a class="jump" href={here.path("tyres")}>{t("Compare tyre prices in ","قارن أسعار التواير في ")}{here.name}</a>
+          {" · "}<a class="jump" href={here.path("wheel-balancing")}>{t("Check wheel balancing after fitting","ترصيص العجلات بعد التركيب")}</a>
+        </p>}
+        <a class="chat" data-local-action="whatsapp" href={getWhatsAppUrl(branch,request)} target="_blank" rel="noopener noreferrer">{action} ↗</a>
       </div>
       <aside>
         <h3>{here.area} · {here.name}</h3>
@@ -129,7 +166,9 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
       </aside>
     </div>
     <nav aria-label={t("Related services in ","خدمات أخرى في ")+here.name}>
-      {here.links.filter(l=>l.url!==here.path(service)).map(l=><a href={l.url}>{l.label}</a>)}
+      {here.links.filter(l=>l.url!==here.path(service)).map(l=><a href={l.url}>{
+        tyre && l.url===here.path("rims") ? t("Rim sets in ","أطقم الجنوط في ")+here.name : l.label
+      }</a>)}
       <a class="switch" href={other.path(service)}>{label} {t("in ","في ")}{other.name} {direction}</a>
     </nav>
   </div>
@@ -170,6 +209,9 @@ summary{cursor:pointer;width:fit-content}
 .branch-sizes ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0}
 .branch-sizes li a{display:inline-block;text-decoration:none;font-weight:750;border:1px solid #dedfdf;border-radius:9px;background:white;padding:10px 14px}
 .branch-sizes li a:hover,.branch-sizes li a:focus-visible{border-color:#936100;text-decoration:underline}
+.example{margin:0 0 22px;padding:18px;border-inline-start:4px solid #edb121;background:#f6f7f8;overflow-wrap:anywhere}
+.example .jump{display:inline-block}
+.example p+p{margin-top:6px}
 .plan{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(20px,4vw,52px);align-items:center;border-top:1px solid #d8d9da;padding-top:26px}
 .plan:first-child{border-top:0;padding-top:0}
 .chat{display:inline-block;border-radius:10px;background:#ffca33;color:#111;padding:12px 20px;margin-top:19px;font-weight:800}

@@ -5,7 +5,7 @@ import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
 import { getWhatsAppUrl } from "../utils/whatsapp";
-import { wheelStock } from "../utils/wheelStock";
+import { fourRimTotal, wheelStock } from "../utils/wheelStock";
 import { wheel24For, wheel24Collection, rimStyleName } from "../data/wheels24";
 import { listedRims, rimHighlights, rimHighlight } from "../lib/rimCollection";
 
@@ -34,13 +34,14 @@ if (branch === "sharjah") {
 }
 // Keep the catalogue and its size shortcuts on the same price and branch data.
 // Highlighted models are sold as a set. Show four individual rims together
-// only when the Sharjah listing confirms enough to make up the set.
-const sharjahSets = new Map<string, number>();
-if (branch === "sharjah") {
+// only when the selected branch lists enough matching units.
+const branchSets = new Map<string, number>();
+if (branch !== "all") {
   for (const { p, amount, diameter, highlight, tags } of items) {
     if (amount === null || !diameter || !tags.includes(branch) || !wheelStock(p, branch, ar).full) continue;
-    const total = highlight ? amount : amount * 4;
-    sharjahSets.set(diameter, Math.min(sharjahSets.get(diameter) ?? Infinity, total));
+    const total = branch === "dubai" ? fourRimTotal(p,branch) : highlight ? amount : amount * 4;
+    if (total === null) continue;
+    branchSets.set(diameter, Math.min(branchSets.get(diameter) ?? Infinity, total));
   }
 }
 const filters = [
@@ -63,8 +64,18 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
   <div class="wrap">
     <p class="eyebrow">{branch==="dubai" ? tr("DUBAI · AL QUOZ 1","دبي · القوز ١") : catalogFirst ? tr("SHARJAH · INDUSTRIAL AREA 4", "الشارقة · الصناعية 4") : heading}</p>
     <h1>{catalogFirst ? heading : <><span class="sr-only">{heading}: </span>{tr("BUILT TO", "جنوط تغيّر")}<br />{tr("STAND OUT.", "إطلالة سيارتك")}</>}</h1>
-    <p class="intro">{branch==="dubai" ? tr("Compare alloy wheels by size and bolt pattern. Check fitment on Al Manara Street in Al Quoz 1.","قارن الجنوط حسب المقاس وتوزيع المسامير وتحقّق من التوافق في شارع المنارة بالقوز ١.") : catalogFirst ? tr("Compare four-rim prices at Industrial Area 4. Send your car model, year and trim to check fitment.", "قارن أسعار أطقم الجنوط في الصناعية ٤. أرسل موديل السيارة وسنتها وفئتها للتأكد من التوافق.") : tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
+    <p class="intro">{branch==="dubai"
+      ? tr("Compare rim prices by diameter, bolt pattern and finish. Ask our Al Quoz 1 team for a wheel and tyre package or a quote for four rims only.",
+           "قارن أسعار الجنوط حسب القطر وتوزيع المسامير واللون. اطلب من فريق القوز ١ عرض سعر لطقم رنقات مع التواير أو لأربعة جنوط فقط.")
+      : catalogFirst
+      ? tr("Check the price for four rims in Industrial Area 4. Match the bolt pattern and ask us to confirm width, offset and brake clearance for your vehicle.",
+           "راجع سعر أربعة جنوط في الصناعية ٤. قارن توزيع المسامير واطلب التأكّد من العرض والأوفست والمساحة حول الفرامل لسيارتك.")
+      : tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
     <a class="button primary" href="#rim-catalog">{tr("Browse the wheels", "تصفّح الجنوط")} <span aria-hidden="true">↓</span></a>
+    {branch === "dubai" && <a class="fit-link" data-local-action="whatsapp" href={getWhatsAppUrl(branch, tr(
+      "Hi Al Quoz team, my vehicle is __, year and trim __. Please check wheel code __ and quote four rims, tyres and fitting separately.",
+      "مرحباً فرع القوز، السيارة __، السنة والفئة __. يرجى مراجعة توافق الجنط رقم __ وتفصيل سعر الجنوط الأربعة والتواير والتركيب."
+    ))}>{tr("Ask for a wheel and tyre quote", "اطلب سعر الجنوط والتواير")}</a>}
     {branch === "sharjah" && <a class="fit-link" data-local-action="whatsapp" href={getWhatsAppUrl(branch, tr(
       "Hi Sharjah team, please check fitment, availability and the price for four rims. Make, model, year and trim: … Rim size: …",
       "مرحباً فرع الشارقة، أريد التأكد من التوافق والتوفر وسعر أربعة جنوط. نوع السيارة والموديل والسنة والفئة: … مقاس الجنط: …"
@@ -77,9 +88,9 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
     <div><p class="eyebrow">{tr("THE RIM COLLECTION","مجموعة الجنوط")}</p><h2>{tr("Browse rims","تصفّح الجنوط")}</h2></div>
     <div class="status" aria-live="polite"><span data-rim-count>{count}</span> {tr("options","خيارات")}</div>
   </div>
-  {sharjahSets.size > 0 && <nav class="size-quotes" aria-label={tr("Sharjah prices for four rims by diameter", "أسعار أربعة جنوط حسب المقاس في الشارقة")}>
-    {[...sharjahSets].sort(([a],[b]) => Number(a) - Number(b)).map(([size, price]) =>
-      <a href={`${prefix}/rims-sharjah/?diameter=${encodeURIComponent(size)}#rim-catalog`}>
+  {branchSets.size > 0 && <nav class="size-quotes" aria-label={tr("Prices for four rims by diameter", "أسعار أربعة جنوط حسب المقاس")}>
+    {[...branchSets].sort(([a],[b]) => Number(a) - Number(b)).map(([size, price]) =>
+      <a href={`${prefix}/rims-${branch}/?diameter=${encodeURIComponent(size)}#rim-catalog`}>
         <bdi>{size}″</bdi> · {tr("Four from", "أربعة جنوط من")} <bdi>{money(price)}</bdi>
       </a>
     )}
@@ -110,6 +121,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
       const displayedMaker=wheel?.style===maker ? "" : maker;
       const href = `${prefix}/products/${encodeURIComponent(p.slug)}/${combined ? "" : "?branch=" + branch}`;
       const showFour = !highlight && branch === "sharjah" && wheelStock(p, branch, ar).full;
+      const dubaiFour = branch === "dubai" && !highlight && amount !== null ? fourRimTotal(p,branch) : null;
       const statusFor = (key: Branch) => p.product_branch_availability?.find((r: any) => r.branch_id === key)?.availability_status;
       const statusCopy = (b:Branch) => wheel ? wheelStock(p,b,ar).label : statusFor(b) === "in_stock" ? tr("In stock","متوفر") : statusFor(b) === "limited" ? tr("Limited","كمية محدودة") : tr("By order","بالطلب");
       return <article class="card" data-rim-item data-wheel24-rim={wheel?.slug} data-branches={tags.join(" ")} data-maker={maker} data-diameter={diameter} data-pcd={pcd} data-finish={finish} hidden={!combined && !tags.includes(branch)}>
@@ -128,10 +140,11 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
           {amount !== null ? <>
             <p class="price"><bdi>{money(showFour ? amount * 4 : amount)}</bdi></p>
             <p class="underprice">{highlight || showFour ? tr("set of four rims","طقم من أربعة جنوط") : tr("per rim","للجنط")}
+              {dubaiFour !== null && <span class="unit-price"><bdi>{money(dubaiFour)}</bdi> {tr("for four rims","لأربعة جنوط")}</span>}
               {showFour && <span class="unit-price"><bdi>{money(amount)}</bdi> {tr("per rim","للجنط")}</span>}
             </p>
           </> : <p class="underprice quote">{tr("Ask for price","استفسر عن السعر")}</p>}
-          <a class="details" href={href}>{tr("View wheel","عرض الجنط")}</a>
+          <a class="details" href={href}>{catalogFirst ? tr("View wheel details","عرض تفاصيل الجنط") : tr("View wheel","عرض الجنط")}</a>
         </div>
       </article>;
     })}

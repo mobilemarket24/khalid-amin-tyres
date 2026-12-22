@@ -1,6 +1,6 @@
 import { axleSet } from "./staggeredTyres.ts";
 import { business, type BranchKey } from "./business.ts";
-import { tyreStock, type StockSource } from "../utils/tyreStock.ts";
+import { tyreStock, setPrice, type StockSource } from "../utils/tyreStock.ts";
 
 export const markets = ["dubai", "sharjah"] as const;
 export const localServices = ["tyres", "rims", "wheel-alignment", "wheel-balancing", "mobile-tyre-fitting"] as const;
@@ -58,28 +58,28 @@ const localCopy:Record<string,PageMeta> = {
     "تحس برجّة في المقود أو المقعد؟ تواصل مع فريق القوز ١ بدبي لمعرفة سعر ترصيص الإطارات. أرسل مقاس الجنط ووقت ظهور الرجّة لتحديد الفحص."
   ],
   "/tyres-dubai/":[
-    "Tyres in Dubai | Compare Prices & Free Fitting in Al Quoz",
-    "Compare Dubai tyre prices by size and brand, per tyre or set of four. Free fitting and balancing at our Al Quoz 1 tyre shop on Al Manara Street, open until 2 AM.",
-    "أسعار الإطارات في دبي | تركيب وترصيص مجاني في القوز",
-    "قارن أسعار التواير في دبي حسب المقاس والماركة للإطار الواحد أو طقم من أربعة. التركيب والترصيص مجاناً في فرع شارع المنارة بالقوز ١ حتى ٢ بعد منتصف الليل."
+    "Tyre Prices in Dubai | Compare One or Four in Al Quoz",
+    "Compare Dubai tyre prices by size, model and year in Al Quoz 1. See the price per tyre and for four, or request a quote for different front and rear sizes.",
+    "أسعار التواير في دبي | سعر الإطار والطقم في القوز",
+    "قارن أسعار الإطارات حسب المقاس والموديل وسنة الإنتاج في القوز ١ بدبي. اعرف سعر الحبة والطقم أو اطلب تسعير كل زوج إذا اختلف مقاس الأمام والخلف."
   ],
   "/tyres-sharjah/":[
-    "Tyre Shop in Sharjah Industrial Area 4 | Prices & Fitting",
-    "Browse tyre brands and prices at Khalid Amin Tyres in Sharjah Industrial Area 4. Check availability by size and call before visiting. Open daily until 11:30 PM.",
-    "محل إطارات في الشارقة | أسعار وتركيب في الصناعية ٤",
-    "تسوّق إطارات خالد أمين في الشارقة حسب الماركة والمقاس. راجع سعر الإطار والطقم وتواصل مع فرع الصناعية ٤ لتأكيد التوفر. نفتح يومياً حتى ١١:٣٠ مساءً."
+    "Tyre Shop in Sharjah Industrial Area 4 | Compare Prices",
+    "Compare prices for one tyre or four at Khalid Amin Tyres in Sharjah Industrial Area 4. Send your size on WhatsApp to check fitting, balancing and availability.",
+    "محل تواير في الشارقة الصناعية ٤ | سعر الحبة والطقم",
+    "قارن أسعار الإطارات في فرع خالد أمين بالصناعية ٤ في الشارقة. أرسل المقاس على واتساب لتأكيد سعر الحبة وطقم الأربعة وتكلفة التركيب والترصيص."
   ],
   "/rims-dubai/":[
-    "Car Rims & Alloy Wheels in Dubai | Al Quoz 1",
-    "Browse rims in Dubai by diameter, bolt pattern and finish. Compare wheel sets and check offset and brake clearance with our Al Quoz 1 team before fitting.",
-    "جنوط ورنقات سيارات في دبي | فرع القوز الصناعية ١",
-    "تصفّح الجنوط في دبي حسب القطر وتوزيع المسامير واللون. قارن أسعار الأطقم وتحقّق مع فرع القوز ١ من الأوفست ومساحة الفرامل قبل التركيب."
+    "Car Rims & Alloy Wheels in Dubai | Al Quoz Set Prices",
+    "Compare alloy wheels in Dubai by diameter, bolt pattern and finish. Ask our Al Quoz 1 team for four rims, with tyres and fitting quoted separately.",
+    "جنوط ورنقات سيارات في دبي | أسعار الأطقم في القوز",
+    "قارن الرنقات حسب المقاس وتوزيع المسامير واللون في دبي. اطلب من فرع القوز ١ سعر أربعة جنوط مع تفصيل تكلفة التواير والتركيب والتأكد من ملاءمتها لسيارتك."
   ],
   "/rims-sharjah/":[
     "Alloy Wheels in Sharjah | 17 & 24 Inch Rim Prices",
-    "Compare 17-inch and 24-inch alloy wheels in Sharjah Industrial Area 4. Check four-rim prices, bolt patterns and fitment for your vehicle on WhatsApp.",
+    "Compare 17-inch and 24-inch rim sets in Sharjah Industrial Area 4. Check the bolt pattern and price for four wheels, then confirm fitment for your car.",
     "جنوط ألمنيوم في الشارقة | أسعار رنقات 17 و24 إنش",
-    "قارن أسعار أطقم الجنوط 17 و24 إنش وتوزيع المسامير في الصناعية ٤ بالشارقة. أرسل موديل السيارة وسنتها وفئتها عبر واتساب للتأكد من التوافق والتوفر."
+    "قارن أسعار أطقم الجنوط 17 و24 إنش في الصناعية ٤ بالشارقة. أرسل مقاس الجنط وتوزيع المسامير وموديل السيارة للتأكد من التوافق وسعر أربعة جنوط."
   ],
   "/mobile-tyre-fitting-dubai/":[
     "Mobile Tyre Fitting in Dubai | On-site Installation",
@@ -115,6 +115,19 @@ export function tyreRange(rows:Listing[]){
   });
   return values.length ? {min:Math.min(...values),max:Math.max(...values)} : undefined;
 }
+// Only quote this example from the public listing used in the current build.
+export function sharjahTyreExample(rows: Listing[]) {
+  const p = rows.find(r => r.slug === "pirelli-cinturato-p7-225-40r19-93y-xl-2026");
+  if (!p || p.product_type !== "tyre" || !p.title?.trim() || p.price_visible !== true) return null;
+  const stock = p.product_branch_availability?.find(a => a.branch_id === "sharjah");
+  if (stock?.availability_status !== "in_stock" || !Number.isSafeInteger(stock.quantity) || Number(stock.quantity) < 4) return null;
+  const raw = p.price ?? p.price_aed;
+  if (!/^\d+(?:\.\d{1,2})?$/.test(String(raw))) return null;
+  const each = Number(raw);
+  const four = setPrice(tyreStock(p), each, "sharjah");
+  return four === null ? null : {slug:p.slug, title:p.title, each, four};
+}
+
 export function cash(n:number,ar:boolean){
   const v=n.toLocaleString("en-AE",{maximumFractionDigits:2});
   return ar?v+" د.إ":"AED "+v;
