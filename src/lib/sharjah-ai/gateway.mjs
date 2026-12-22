@@ -33,7 +33,7 @@ async function admin(token, env, send) {
   return await role.json() === true ? 200 : 403;
 }
 
-async function decision(task, key, send) {
+export async function decision(task, key, send) {
   if (!["sharjah_sales","sharjah_seo"].includes(task.name) || typeof task.input !== "string" ||
       task.input.length > 5000 || !task.schema || task.schema.additionalProperties !== false) throw Error("Invalid decision");
   const res = await send("https://api.openai.com/v1/responses", {

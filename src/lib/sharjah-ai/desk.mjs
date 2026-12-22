@@ -3,7 +3,7 @@ import { seoDraft } from "./seo.mjs";
 import { optionsFor } from "./catalogue.mjs";
 import { sharjahPaths } from "./search.mjs";
 
-const examples = [
+export const examples = [
   ["en","I need 4 tyres 275/60R20 fitted in Al Majaz."],
   ["ar","أحتاج ٤ إطارات ٢٧٥/٦٠R٢٠"],
   ["en","Wheel alignment for my Patrol"],

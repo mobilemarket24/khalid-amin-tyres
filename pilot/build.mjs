@@ -1,0 +1,40 @@
+// Self-contained preview. Never build the storefront or load a data source here.
+import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+
+const at = fileURLToPath(new URL(".",import.meta.url));
+const out = join(at,"dist");
+const src = join(at,"../src");
+const assets = ["desk.mjs","desk.css","sales.mjs","catalogue.mjs","search.mjs","seo.mjs"];
+const allowed = new Set([...assets,"index.html","start.mjs","_headers"]);
+await mkdir(out,{recursive:true});
+for (const item of await readdir(out,{withFileTypes:true})) {
+  if (!item.isFile() || !allowed.has(item.name)) throw Error("Unexpected publish directory entry");
+}
+for (const file of assets) await copyFile(join(src,"lib/sharjah-ai",file), join(out,file));
+for (const file of ["start.mjs","_headers"]) await copyFile(join(at,file), join(out,file));
+const markup = await readFile(join(src,"components/admin/SharjahDesk.astro"),"utf8");
+if (!markup.startsWith('<main class="sd">') || /<script|<form|<iframe|^---/im.test(markup)) {
+  throw Error("Check the static desk component before building the preview");
+}
+const body = markup
+  .replace('id="sd-message"', 'id="sd-message" readonly')
+  .replace('id="sd-language"', 'id="sd-language" disabled')
+  .replace('id="sd-target"', 'id="sd-target" disabled')
+  .replace('<details>', '<details hidden>')
+  .replace('id="sd-file"', 'id="sd-file" disabled')
+  .replace('id="sd-clear"', 'id="sd-clear" hidden')
+  .replace('Drafts only. No messages, bookings or website changes.', 'Synthetic examples only. No customer data, messages or bookings.')
+  .replace('Leave out names, phone numbers, plates and payment details.', 'Choose a sample below. No customer text is sent.')
+  .replace('Customer message','Sample message')
+  .replace('Sharjah desk','Sharjah pilot')
+  .replace('Staff review required before any external use.', 'Private test · Sample prices and search metrics are fictional.');
+const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sharjah pilot · Khalid Amin Tyres</title>' +
+  '<meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+  '<link rel="stylesheet" href="/desk.css"><script type="module" src="/start.mjs"></script></head><body>' +
+  '<noscript>Enable JavaScript to run the sample desk.</noscript>' + body + '</body></html>';
+await writeFile(join(out,"index.html"),html);
+await writeFile(join(out,"desk.css"), 'body{background:#0e1015;margin:0}.sd #sd-seo-result details{display:none}.sd select:disabled{opacity:1;color:#eef2f7}\n' +
+  await readFile(join(src,"lib/sharjah-ai/desk.css"),"utf8"));
+console.log("Built synthetic Sharjah pilot. No catalogue, database or credentials were loaded.");
