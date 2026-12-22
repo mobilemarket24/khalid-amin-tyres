@@ -1,0 +1,188 @@
+import { siteTTL } from "./sell.mjs";
+
+const endpoint = "/.netlify/functions/sales-adviser";
+const money = new Intl.NumberFormat("en-AE", { maximumFractionDigits: 2 });
+const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", hour: "2-digit", minute: "2-digit" });
+const digits = value => value.trim().replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) & 15));
+const positive = value => Number.isSafeInteger(value) && value > 0;
+
+async function request(input) {
+  const headers = { "x-kat": "sales-adviser" };
+  if (input) headers["Content-Type"] = "application/json";
+  const response = await fetch(endpoint, {
+    method: input ? "POST" : "GET", headers, body: input ? JSON.stringify(input) : undefined,
+    cache: "no-store", redirect: "error", credentials: "same-origin", signal: AbortSignal.timeout(30_000)
+  });
+  if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
+    throw Error("Unavailable");
+  }
+  return response.json();
+}
+
+export function mountAdviser(el, city) {
+  if (!["dubai", "sharjah"].includes(city)) throw Error("Unknown branch");
+  el.classList.add("sa");
+  // Static markup only. Catalogue values and replies are always plain text.
+  el.innerHTML = `
+    <details class="sd-card">
+      <summary><strong>Sales adviser</strong><span>Compare options and draft a reply</span></summary>
+      <div class="sa-fields">
+        <label>Product<select id="sa-kind"><option value="tyre">Tyres</option><option value="rim">Rims</option></select></label>
+        <label><span id="sa-spec">Tyre size</span><input id="sa-size" placeholder="225/40R19" required maxlength="20" autocomplete="off" spellcheck="false"></label>
+        <label>Units<select id="sa-qty"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></label>
+        <label>Total budget (AED)<input id="sa-budget" inputmode="numeric" maxlength="6" placeholder="No limit" autocomplete="off"></label>
+        <label>Brand<input id="sa-brand" maxlength="32" placeholder="Any brand" autocomplete="off" spellcheck="false"></label>
+        <label>Load &amp; speed<input id="sa-rating" maxlength="10" placeholder="e.g. 93Y" autocomplete="off" spellcheck="false"></label>
+        <label>Priority<select id="sa-pref"><option value="compare">Compare</option><option value="value">Lowest price</option><option value="newest">Newest year</option></select></label>
+        <label>Reply language<select id="sa-lang"><option value="en">English</option><option value="ar">Arabic</option></select></label>
+      </div>
+      <div class="sa-actions">
+        <button type="button" class="sd-primary" id="sa-check">Check options · Free</button>
+        <button type="button" id="sa-ai" disabled>Draft with AI · 1 request</button>
+        <span id="sa-quota"></span>
+      </div>
+      <p class="sa-note">Enter product details only. The AI button shares buying criteria and public listings with OpenAI. Nothing is sent to customers.</p>
+      <p id="sa-status" role="status"></p>
+      <div id="sa-result" hidden>
+        <span class="sv-label" id="sa-caption"></span>
+        <ul id="sa-options"></ul>
+        <p id="sa-draft"></p>
+        <p class="sa-note">Website estimates expire in 5 minutes. Confirm availability, fitment and fees with the branch.</p>
+      </div>
+    </details>`;
+  const get = id => el.querySelector("#sa-" + id);
+  const details = el.querySelector("details");
+  const kind = get("kind"), size = get("size"), rating = get("rating");
+  const check = get("check"), ai = get("ai"), result = get("result"), status = get("status");
+  let version = 0, quotaVersion = 0, busy = false, available = false, expiry, expiresAt = 0;
+  function controls() {
+    check.disabled = busy;
+    ai.disabled = busy || !available;
+    el.setAttribute("aria-busy", String(busy));
+  }
+  function quota(data) {
+    available = data?.enabled === true && positive(data.remaining);
+    get("quota").textContent = available ? data.remaining + (data.remaining === 1 ? " AI request" : " AI requests") +
+      " left across both branches" : "AI unavailable · Free check available";
+    controls();
+  }
+  async function refreshQuota() {
+    const before = ++quotaVersion;
+    const data = await request().catch(() => null);
+    if (before === quotaVersion && !busy) quota(data);
+  }
+  function clear(message = "") {
+    version++;
+    clearTimeout(expiry);
+    expiresAt = 0;
+    result.hidden = true;
+    get("draft").textContent = "";
+    get("options").replaceChildren();
+    status.textContent = message;
+  }
+  function changed() {
+    clear();
+    const rim = kind.value === "rim";
+    get("spec").textContent = rim ? "Diameter (inches)" : "Tyre size";
+    size.placeholder = rim ? "24" : "225/40R19";
+    rating.parentElement.hidden = rim;
+    if (rim) rating.value = "";
+  }
+  function expire() {
+    if (expiresAt && Date.now() >= expiresAt) clear("Estimate expired. Check the options again.");
+  }
+  function show(data, input) {
+    const stamp = Date.parse(data.asOf), now = Date.now();
+    if (!Number.isFinite(stamp) || stamp > now + 60_000 || now - stamp >= siteTTL || !navigator.onLine ||
+        !Array.isArray(data.options) || !["ai", "rules"].includes(data.mode) || typeof data.draft !== "string") throw Error();
+    const items = data.options.map(row => {
+      if (typeof row.title !== "string" || !positive(row.unitFils) || !positive(row.totalFils) ||
+          row.totalFils !== row.unitFils * input.qty || (input.budget && row.totalFils > input.budget * 100)) throw Error();
+      const item = document.createElement("li"), name = document.createElement("span"), price = document.createElement("strong");
+      name.textContent = row.title;
+      price.textContent = "AED " + money.format(row.totalFils / 100) + " for " + input.qty;
+      item.append(name, price);
+      return item;
+    });
+    status.textContent = data.notice || (items.length ? "" : "No verified match. Review the size and budget.");
+    if (!items.length && !data.draft) return;
+    get("options").replaceChildren(...items);
+    const draft = get("draft");
+    draft.lang = input.lang;
+    draft.dir = input.lang === "ar" ? "rtl" : "ltr";
+    draft.textContent = data.draft;
+    const source = data.mode === "ai" ? "AI-assisted draft" : "Catalogue check";
+    get("caption").textContent = source + " · " + (city === "dubai" ? "Dubai" : "Sharjah") + " · " + clock.format(stamp) + " UAE";
+    expiresAt = Math.min(now, stamp) + siteTTL;
+    expiry = setTimeout(expire, expiresAt - now + 1);
+    result.hidden = false;
+  }
+  async function run(useAI) {
+    if (busy || !details.open || (useAI && !available)) return;
+    clear();
+    const rawBudget = digits(get("budget").value);
+    const input = { city, kind: kind.value, size: digits(size.value).toUpperCase(),
+      brand: get("brand").value.trim(), rating: digits(rating.value).toUpperCase(), qty: Number(get("qty").value),
+      budget: rawBudget ? Number(rawBudget) : null, lang: get("lang").value, preference: get("pref").value, useAI };
+    if (!size.reportValidity()) return;
+    if (!(input.kind === "rim" ? /^\d{2}$/ : /^(?:(?:HL|LT)\s*)?\d{3}\s*[\/-]\s*\d{2}\s*(?:Z?R|[\/-])\s*\d{2}$/).test(input.size)) {
+      status.textContent = "Enter the size in the format shown, e.g. " + size.placeholder + ".";
+      return size.focus();
+    }
+    if (rawBudget && (!/^\d+$/.test(rawBudget) || !positive(input.budget) || input.budget>100000)) {
+      status.textContent = "Enter a whole amount from AED 1 to 100,000 or leave the budget empty.";
+      return get("budget").focus();
+    }
+    if (input.rating && !/^(?:\d{2,3}(?:\/\d{2,3})?(?:[A-Z]|\(Y\))|\(\d{2,3}Y\))$/.test(input.rating)) {
+      status.textContent = "Enter a load and speed rating such as 93Y.";
+      return rating.focus();
+    }
+    if (input.brand && (!/^[A-Za-z0-9][A-Za-z0-9 .&-]*$/.test(input.brand) || input.brand.replace(/\D/g, "").length > 4)) {
+      status.textContent = "Use the English brand name on the listing.";
+      return get("brand").focus();
+    }
+    if (!navigator.onLine) return clear("Offline. Reconnect and check again.");
+    const current = version;
+    quotaVersion++;
+    busy = true;
+    controls();
+    status.textContent = useAI ? "Checking the catalogue and preparing a draft…" : "Checking website prices…";
+    try {
+      const data = await request(input);
+      quota(data);
+      if (version === current) show(data, input);
+    } catch {
+      if (version === current) clear("Unable to verify this request. Check the details and staff sign-in.");
+      if (useAI) quota(null);
+    } finally {
+      busy = false;
+      controls();
+    }
+  }
+  details.addEventListener("toggle", () => {
+    if (details.open) refreshQuota();
+    else clear();
+  });
+  kind.addEventListener("change", () => { size.value = ""; });
+  details.addEventListener("input", changed);
+  details.addEventListener("change", e => { if (e.target.tagName === "SELECT") changed(); });
+  details.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" && e.key === "Enter" && !e.isComposing) run(false);
+  });
+  check.addEventListener("click", () => run(false));
+  ai.addEventListener("click", () => run(true));
+  window.addEventListener("offline", () => clear("Offline. Reconnect and check again."));
+  window.addEventListener("pagehide", () => { details.open = false; clear(); });
+  document.addEventListener("visibilitychange", expire);
+  return ({size: tyreSize, qty, lang}) => {
+    kind.value = "tyre";
+    size.value = tyreSize;
+    get("qty").value = String(qty);
+    get("lang").value = lang === "ar" ? "ar" : "en";
+    get("brand").value = rating.value = get("budget").value = "";
+    get("pref").value = "compare";
+    changed();
+    details.open = true;
+    size.focus();
+  };
+}

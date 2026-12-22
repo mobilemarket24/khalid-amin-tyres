@@ -1,3 +1,4 @@
+import { mountAdviser } from "./adviser-view.mjs";
 import { branchDraft } from "./branch-sales.mjs";
 import { salesDraft } from "./sales.mjs";
 import { productDraft, selectOffers, siteTTL } from "./sell.mjs";
@@ -124,6 +125,9 @@ export function mountStockDesk(city="sharjah",openSEO=false) {
     <ul class="sv-items" id="sv-items" aria-label="Product results"></ul>
     <button type="button" id="sv-more" hidden>Show more</button>`;
   nav.after(panel);
+  const adviser = element("section");
+  panel.prepend(adviser);
+  const prefill = mountAdviser(adviser,city);
   const get = id => panel.querySelector("#sv-" + id);
   const search = get("search"), kind = get("kind"), quantity = get("qty");
   const enoughOnly = get("matched");
@@ -169,6 +173,10 @@ export function mountStockDesk(city="sharjah",openSEO=false) {
       search.value = result.size;
       kind.value = "tyre";
       quantity.value = String(result.quantity);
+      const open = element("button", "", "Open in adviser");
+      open.type="button";
+      open.addEventListener("click", () => prefill({size:result.size,qty:result.quantity,lang:language}));
+      guidance.append(open);
     } else if(result.quantity > 4) {
       guidance.textContent = "More than four items requested. Verify the full quantity with the branch.";
     }
