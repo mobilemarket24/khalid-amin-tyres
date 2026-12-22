@@ -7,7 +7,7 @@ const at = fileURLToPath(new URL(".",import.meta.url));
 const out = join(at,"dist");
 const src = join(at,"../src");
 const assets = ["desk.mjs","desk.css","sales.mjs","catalogue.mjs","search.mjs","seo.mjs"];
-const pilotAssets = ["start.mjs","_headers","stock-view.mjs","stock-view.css","sell.mjs","branch-sales.mjs","dubai-view.mjs","dubai-topics.mjs","dubai.css","adviser-view.mjs","adviser.css","enquiry.mjs"];
+const pilotAssets = ["start.mjs","_headers","stock-view.mjs","stock-view.css","sell.mjs","branch-sales.mjs","dubai-view.mjs","dubai-topics.mjs","dubai.css","adviser-view.mjs","adviser.css","enquiry.mjs","crm-view.mjs","crm.css"];
 const allowed = new Set([...assets,"index.html",...pilotAssets]);
 // A subsequent Netlify build can restore content that we do not publish.
 // Isolate it outside the web root on CI. Never clean a developer's workspace.
@@ -43,7 +43,7 @@ const body = markup
   .replace('Staff review required before any external use.', 'Private test · Sample prices and search metrics are fictional.');
 const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sharjah pilot · Khalid Amin Tyres</title>' +
   '<meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-  '<link rel="stylesheet" href="/desk.css"><link rel="stylesheet" href="/stock-view.css"><link rel="stylesheet" href="/dubai.css"><link rel="stylesheet" href="/adviser.css"><script type="module" src="/start.mjs"></script></head><body>' +
+  '<link rel="stylesheet" href="/desk.css"><link rel="stylesheet" href="/stock-view.css"><link rel="stylesheet" href="/dubai.css"><link rel="stylesheet" href="/adviser.css"><link rel="stylesheet" href="/crm.css"><script type="module" src="/start.mjs"></script></head><body>' +
   '<noscript>Enable JavaScript to use the private desk.</noscript>' + body + '</body></html>';
 await writeFile(join(out,"index.html"),html);
 await writeFile(join(out,"desk.css"), 'body{background:#0e1015;margin:0}.sd #sd-seo-result details{display:none}.sd select:disabled{opacity:1;color:#eef2f7}\n' +

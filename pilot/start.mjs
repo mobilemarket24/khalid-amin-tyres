@@ -1,55 +1,49 @@
-import {mountDesk, examples} from "./desk.mjs";
-const samples = ["sales-en","sales-ar","alignment"];
-const catalogue = [
-  ["Example A","114T",42000,true], ["Example B","115V",51000,true], ["Example C","115H",64000,false]
-].map(([title,rating,fils,setListed])=>({title,rating,size:"275/60R20",fils,setListed,pairListed:setListed}));
+import { mountSEO } from "./dubai-view.mjs";
+import { mountStockDesk } from "./stock-view.mjs";
+import { mountCRM } from "./crm-view.mjs";
 
-async function request(task, input) {
-  let sample;
-  if (task === "status") sample = "status";
-  if (task === "sales") sample = samples[examples.findIndex(([lang,text]) => lang === input.language && text === input.message)];
-  if (task === "seo" && !input.target) sample = "seo";
-  if (!sample) throw Error("Choose a fixed example");
-  const result = await fetch("/.netlify/functions/pilot-desk", {
-    method:"POST", credentials:"same-origin", redirect:"error", cache:"no-store",
-    signal:AbortSignal.timeout(18000),
-    headers:{"x-kat":"sharjah-pilot","Content-Type":"application/json"},
-    body:JSON.stringify({sample})
-  });
-  if (result.status === 409) throw Error("Sample already used");
-  if (!result.ok || !result.headers.get("content-type")?.includes("application/json")) throw Error("Unavailable");
-  return result.json();
-}
-
-import { mountDubaiSEO } from "./dubai-view.mjs";
 const settings=new URLSearchParams(location.search);
 const city=settings.get("branch")==="dubai"?"dubai":"sharjah";
+const place=city==="dubai"?"Dubai":"Sharjah";
+const view=["seo","crm"].includes(settings.get("view"))?settings.get("view"):"stock";
+const desk=document.querySelector(".sd");
+document.title=place+" desk · Khalid Amin Tyres";
+desk.querySelector(".sd-over").textContent=city==="dubai"?"Al Quoz Industrial Area 1 / Dubai":"Industrial Area 4 / Sharjah";
+desk.querySelector("h1").textContent=place+" desk";
+for(const id of ["sd-sales-tab","sd-sales","sd-note","sd-footer"])document.getElementById(id)?.remove();
+desk.querySelector(".sd-status")?.remove();
 const switcher=document.createElement("nav");
 switcher.className="kat-switch";
 switcher.setAttribute("aria-label","Choose branch");
+const branchLinks=[];
 for(const [value,label] of [["sharjah","Sharjah"],["dubai","Dubai"]]){
   const link=document.createElement("a");
-  link.href=value==="dubai"?"/?branch=dubai&view=seo":"/";
   link.textContent=label;
   if(value===city)link.setAttribute("aria-current","page");
   switcher.append(link);
+  branchLinks.push([link,value]);
 }
-document.querySelector(".sd-intro").append(switcher);
-if(city==="sharjah"){
-mountDesk(document.body,{catalogue,request,catalogueNote:"Synthetic prices for testing only. These are not offers."});
-// The preview has no importer, editable fields, lead storage or contact actions.
-const get = id => document.getElementById("sd-"+id);
-get("file").closest("details").hidden = true;
-get("target").closest("label").hidden = true;
-
-} else {
-  document.title="Dubai desk · Khalid Amin Tyres";
-  document.querySelector(".sd-over").textContent="Al Quoz Industrial Area 1 / Dubai";
-  document.querySelector(".sd h1").textContent="Dubai desk";
-  for(const id of ["sd-sales-tab","sd-sales","sd-note","sd-footer"])document.getElementById(id)?.remove();
-  document.querySelector(".sd-status")?.remove();
-  document.querySelector(".sd").classList.add("is-dubai");
-  mountDubaiSEO();
+desk.querySelector(".sd-intro").append(switcher);
+const crmTab=document.createElement("button");
+crmTab.type="button";crmTab.id="sd-crm-tab";crmTab.textContent="CRM";
+crmTab.setAttribute("aria-controls","sd-crm");
+desk.querySelector(".sd-nav").append(crmTab);
+const panel=document.createElement("section");
+panel.id="sd-crm";panel.setAttribute("aria-label",place+" enquiries");panel.hidden=true;
+desk.querySelector("#sd-seo").after(panel);
+const crm=mountCRM(panel,city);
+mountSEO(city);
+mountStockDesk(city,view,offer=>{crmTab.click();crm.prefill(offer);});
+function coordinate(active){
+  for(const [a,branch] of branchLinks)a.href="/?branch="+branch+"&view="+active;
+  for(const tab of ["stock","seo","crm"]){
+    const shown=tab===active;
+    document.getElementById("sd-"+tab).hidden=!shown;
+    document.getElementById("sd-"+tab+"-tab").setAttribute("aria-pressed",String(shown));
+  }
+  if(active==="crm")crm.activate();
 }
-import { mountStockDesk } from "./stock-view.mjs";
-mountStockDesk(city,city==="dubai" && settings.get("view")==="seo");
+for(const id of ["stock","seo","crm"]) {
+  document.getElementById("sd-"+id+"-tab").addEventListener("click",()=>coordinate(id));
+}
+coordinate(view);

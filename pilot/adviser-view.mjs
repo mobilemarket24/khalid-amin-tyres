@@ -44,7 +44,7 @@ async function request(input) {
   return response.json();
 }
 
-export function mountAdviser(el, city) {
+export function mountAdviser(el, city, openCRM) {
   if (!["dubai", "sharjah"].includes(city)) throw Error("Unknown branch");
   el.classList.add("sa");
   // Static markup only. Catalogue values and replies are always plain text.
@@ -86,6 +86,7 @@ export function mountAdviser(el, city) {
             </select></label>
             <button type="button" id="sa-follow">Draft follow-up · Free</button>
           </div>
+          <button type="button" id="sa-transfer">Review in CRM</button>
           <p id="sa-follow-draft" role="status"></p>
           <p class="sa-note">Draft only. Review customer consent and any opt-out first. No contact details are saved or messages sent.</p>
         </section>
@@ -96,6 +97,8 @@ export function mountAdviser(el, city) {
   const kind = get("kind"), size = get("size"), rating = get("rating");
   const check = get("check"), ai = get("ai"), result = get("result"), status = get("status");
   const pick=get("pick"), next=get("next"), follow=get("follow"), reply=get("follow-draft");
+  const transfer=get("transfer");
+  transfer.hidden=typeof openCRM!=="function";
   let quote=null, refreshTimer;
   let version = 0, quotaVersion = 0, busy = false, available = false, expiry, expiresAt = 0;
   function controls() {
@@ -171,10 +174,10 @@ export function mountAdviser(el, city) {
     get("caption").textContent = source + " · " + (city === "dubai" ? "Dubai" : "Sharjah") + " · " + clock.format(stamp) + " UAE";
     expiresAt = Math.min(now, stamp) + siteTTL;
     if(items.length) {
-      quote={city,qty:input.qty,lang:input.lang,options:data.options,until:expiresAt};
+      quote={city,kind:input.kind,spec:input.size,qty:input.qty,lang:input.lang,options:data.options,until:expiresAt};
       if(items.length>1)pick.add(new Option("Select a product",""));
       data.options.forEach((r,i)=>pick.add(new Option(r.title+" · AED "+money.format(r.totalFils/100),String(i))));
-      follow.disabled=pick.value==="";
+      transfer.disabled=follow.disabled=pick.value==="";
       get("followup").hidden=false;
     }
     expiry = setTimeout(expire, expiresAt - now + 1);
@@ -237,7 +240,14 @@ export function mountAdviser(el, city) {
   criteria.addEventListener("change", e => { if (e.target.tagName === "SELECT") changed(); });
   for(const element of [pick,next]) element.addEventListener("change",()=>{
     reply.textContent="";
-    follow.disabled=pick.value==="";
+    transfer.disabled=follow.disabled=pick.value==="";
+  });
+  transfer.addEventListener("click",()=>{
+    expire();
+    if(!quote || typeof openCRM!=="function" || !navigator.onLine || !details.open || result.hidden || pick.value==="")return;
+    const row=quote.options[Number(pick.value)];
+    if(row)openCRM({title:row.title,slug:row.slug,totalFils:row.totalFils,qty:quote.qty,
+      kind:quote.kind,lang:quote.lang,spec:quote.spec});
   });
   follow.addEventListener("click",()=>{
     expire();

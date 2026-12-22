@@ -1,7 +1,6 @@
 .kat-switch{background:#12151b;padding:4px;display:flex;border:1px solid var(--line);border-radius:12px}
 .kat-switch a{font-weight:650;font-size:14px;color:#d5dce8;border-radius:8px;text-decoration:none;padding:10px 17px}
 .kat-switch [aria-current]{color:#10151d;background:var(--accent)}
-.sd.is-dubai .sd-nav:has(#sd-stock-tab){grid-template-columns:1fr 1fr}
 .dx-head,.dx-filters{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .sd .dx-head{padding-top:4px}
 .sd .dx-file{position:relative;cursor:pointer;color:var(--accent);padding:11px 15px;border:1px solid #7c6537;border-radius:10px}
@@ -22,3 +21,19 @@
 .sd .dx-warn{color:#ffd277}
 .sd #dx-checks>p:last-child{margin-top:14px}
 @media(max-width:750px){.dx-grid{grid-template-columns:1fr}.sd .dx-filters button{width:100%}.sd .kat-switch{width:100%}.kat-switch a{flex:1;text-align:center}.sd .dx-grid .sd-card{min-width:0}}
+.sd .dx-report { margin-top:16px; min-width:0 }
+.sd .dx-report .sd-head { justify-content:space-between }
+.sd #dx-date,.sd #dx-trend,.sd #dx-scope { font-size:13px; color:#c6d1de; line-height:1.6 }
+.sd #dx-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0 10px }
+.sd #dx-metrics div { border-left:2px solid #9f7f40; padding-left:12px }
+.sd #dx-metrics p { grid-column:1/-1 }
+.sd #dx-metrics strong { font-size:24px; font-variant-numeric:tabular-nums; display:block; margin:4px 0 }
+.sd #dx-index { margin:10px 0 0 }
+.sd #dx-scope { margin:0 }
+.sd .dx-grid .sd-card { min-width:0; overflow-wrap:anywhere }
+.sd #sa-transfer { margin-top:12px }
+@media(max-width:600px){
+ .sd #dx-metrics {grid-template-columns:1fr 1fr}
+ .sd #dx-metrics strong {font-size:21px}
+ .sd .sd-nav:has(#sd-stock-tab) {grid-template-columns:1.05fr 1.18fr .6fr}
+}

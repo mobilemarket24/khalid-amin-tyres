@@ -1,4 +1,4 @@
-import { topics, destination, domain, briefFor } from "./dubai-topics.mjs";
+import { branchTopics, destination, domain, briefFor } from "./dubai-topics.mjs";
 
 const node=(tag,text,cls)=>{
   const n=document.createElement(tag);
@@ -13,39 +13,63 @@ function link(path,label){
   return a;
 }
 // Optional owner report stays in memory. Treat all imported content as text.
-export function readReport(text){
+export function readReport(text,city="dubai"){
+  const topics=branchTopics(city);
   if(typeof text!=="string"||text.length>350000)throw Error();
-  const match=text.match(/<script type="application\/json" id="dubai-data">([^<]+)<\/script>/);
+  const match=text.match(new RegExp('<script type="application/json" id="'+city+'-data">([^<]+)</script>'));
   if(!match)throw Error();
   const data=JSON.parse(match[1]);
   if(data.v!==1||!Array.isArray(data.pages)||data.pages.length!==6||!/^\d{4}-\d\d-\d\d$/.test(data.date))
     throw Error();
-  const valid=s=>typeof s==="string"&&s.trim()&&s.length<=1600&&!/sharjah|الشارقة/i.test(s);
+  const other=city==="dubai"?/sharjah|الشارقة/i:/dubai|دبي/i;
+  const valid=s=>typeof s==="string"&&s.trim()&&s.length<=1600&&!other.test(s);
   for(const topic of topics){
     for(const lang of ["en","ar"]){
       const p=data.pages.find(x=>x.key===topic.key)?.[lang];
       if(!p||p.url!==destination(topic,lang)||!["title","description","h1","intro","question","answer","cta"].every(k=>valid(p[k])))throw Error();
       if(!Array.isArray(p.links)||p.links.length!==2||!p.links.every(l=>valid(l.label)&&typeof l.url==="string"&&
-        /^\/(?:ar\/)?[a-z-]+-dubai\/$/.test(l.url)&&l.url.startsWith("/ar/")===(lang==="ar")))throw Error();
+        (topics.some(t=>t!==topic&&destination(t,lang)===l.url)||(city==="dubai"&&l.url===(lang==="ar"?"/ar/":"/")+"car-service-dubai/"))))throw Error();
+    }
+  }
+  if(data.stats) {
+    const r=data.stats;
+    const date=x=>typeof x==="string"&&/^\d{4}-\d\d-\d\d$/.test(x)&&new Date(x).toISOString().slice(0,10)===x;
+    if(r.city!==city||![r.from,r.to,r.checked].every(date)||r.checked<r.to||
+      Date.parse(r.to)-Date.parse(r.from)!==27*86400000||!Array.isArray(r.rows)||r.rows.length!==12)throw Error();
+    for(const topic of topics)for(const lang of ["en","ar"]){
+      const rows=r.rows.filter(row=>row[0]===(destination(topic,lang).slice(1)));
+      if(rows.length!==1)throw Error();
+      const [,total,prior,recent,state,crawled]=rows[0];
+      if(!["indexed","unknown","check"].includes(state) || !(crawled===null||date(crawled)))throw Error();
+      for(const a of [total,prior,recent]){
+        if(a!==null&&(!Array.isArray(a)||a.length!==3||a.some(n=>!Number.isSafeInteger(n)||n<0)))throw Error();
+      }
     }
   }
   return data;
 }
-export function mountDubaiSEO(){
+export function mountSEO(city){
+  const topics=branchTopics(city),place=city==="dubai"?"Dubai":"Sharjah";
   const tab=document.querySelector("#sd-seo-tab"),panel=document.querySelector("#sd-seo");
   tab.textContent="SEO & content";
-  panel.setAttribute("aria-label","Dubai SEO and content");
+  panel.setAttribute("aria-label",place+" SEO and content");
   panel.innerHTML=`
     <div class="dx-head">
-      <div><h2>Dubai SEO &amp; content</h2><p>Six services · English and Arabic · Drafts only</p></div>
+      <div><h2>${place} SEO &amp; content</h2><p>Six topics · English and Arabic · Owner approval required</p></div>
       <label class="dx-file">Open private report<input type="file" id="dx-import" accept=".html,text/html"></label>
     </div>
-    <p id="dx-mode" role="status">Review live pages here. Open a KAT Dubai report for full editorial drafts. The file stays on this device.</p>
+    <p id="dx-mode" role="status">Review live pages here. Open a KAT ${place} report for full editorial drafts. The file stays on this device.</p>
     <div class="sd-card dx-filters">
-      <label>Dubai page<select id="dx-page"></select></label>
+      <label>${place} page<select id="dx-page"></select></label>
       <label>Language<select id="dx-lang"><option value="en">English</option><option value="ar">Arabic</option></select></label>
       <button type="button" id="dx-read" class="sd-primary">Check both live pages</button>
     </div>
+    <section class="sd-card dx-report" aria-label="Search performance">
+      <div class="sd-head"><h2>Google Search Console</h2><span id="dx-date"></span></div>
+      <div id="dx-metrics" role="status"></div>
+      <p id="dx-trend"></p><p id="dx-index"></p>
+      <p id="dx-scope">Web search · All countries and devices · Selected URL only. Daily chat reports read current data separately.</p>
+    </section>
     <div class="dx-grid">
       <section class="sd-card"><div class="sd-head"><h2>Live page</h2><span id="dx-link"></span></div>
         <div id="dx-checks" role="status"></div></section>
@@ -59,7 +83,32 @@ export function mountDubaiSEO(){
   for(const t of topics){
     const option=node("option",t.en);option.value=t.key;page.append(option);
   }
+  page.value=city==="sharjah"?"tyres":"rims";
   const results=new Map();
+  function showStats(t,lang){
+    const m=get("metrics"),d=get("date"),trend=get("trend"),ix=get("index");
+    m.replaceChildren();trend.textContent=ix.textContent=d.textContent="";
+    const stats=report?.stats;
+    const row=stats?.rows.find(x=>x[0]===destination(t,lang).slice(1));
+    if(!row){
+      trend.textContent="Open the private search report to see dated metrics and inspection results on this device.";
+      return;
+    }
+    const [,total,prior,recent,state,crawled]=row;
+    const fmt=n=>n.toLocaleString("en-GB");
+    const ctr=x=>x[0]?(100*x[1]/x[0]).toFixed(2)+"%":"—";
+    d.textContent="Snapshot · "+stats.from+" to "+stats.to;
+    if(total){
+      const x=total;
+      for(const [label,value] of [["Impressions",fmt(x[0])],["Clicks",fmt(x[1])],["CTR",ctr(x)],["Avg. position",x[2]?(x[2]/100).toFixed(2):"—"]]){
+        const part=node("div");part.append(node("span",label,"sv-label"),node("strong",value));m.append(part);
+      }
+    }else m.append(node("p","No performance row for this URL."));
+    const pair=x=>x?fmt(x[0])+" impressions, "+x[1]+" clicks, "+ctr(x)+" CTR, position "+(x[2]/100||"—"):"No row";
+    trend.textContent="First 14 days · "+pair(prior)+"   /   Last 14 days · "+pair(recent);
+    ix.className=state==="indexed"?"dx-ok":"dx-warn";
+    ix.textContent=({indexed:"Indexed",unknown:"URL unknown to Google",check:"Review index status"})[state]+" · Inspected "+stats.checked+(crawled?" · Last crawled "+crawled:"");
+  }
   let report=null, loading=false;
   function block(parent,label,value,lang="en"){
     parent.append(node("span",label,"sv-label"));
@@ -70,12 +119,13 @@ export function mountDubaiSEO(){
     const t=topics.find(x=>x.key===page.value),lang=locale.value;
     const p=report?.pages.find(x=>x.key===t.key)?.[lang]??briefFor(t,lang);
     const result=results.get(t.key);
+    showStats(t,lang);
     get("link").replaceChildren(link(destination(t,lang),"View website ↗"));
     get("status").textContent="";
     audit.replaceChildren();draft.replaceChildren();
     block(audit,"Buyer intent",t.brief);
     if(loading) audit.append(node("p","Checking the published English and Arabic HTML…"));
-    else if(!result)audit.append(node("p",result===null?"Page checks unavailable. Try again later.":"Check the live pair to compare titles, headings, language links and canonical URLs."));
+    else if(!result)audit.append(node("p",result===null?"Page checks unavailable. Try again later.":"Check both pages to compare titles, headings, language links and canonical URLs."));
     else{
       const actual=result[lang];
       const when=new Date(result.at).toLocaleString("en-GB",{timeZone:"Asia/Dubai",dateStyle:"medium",timeStyle:"short"});
@@ -90,9 +140,9 @@ export function mountDubaiSEO(){
       block(audit,"Current title",actual.title||"—",lang);
       block(audit,"Current description",actual.description||"—",lang);
       block(audit,"Current H1",actual.h1||"—",lang);
-      block(audit,"Related Dubai links in HTML",actual.linked.map(id=>topics.find(t=>t.key===id)?.en).join(" · ")||"None detected");
+      block(audit,"Related "+place+" links in HTML",actual.linked.map(id=>topics.find(t=>t.key===id)?.en).join(" · ")||"None detected");
     }
-    get("title").textContent=report?"Editorial draft":"Content brief";
+    get("title").textContent=report?"Draft · Pending approval":"Content brief";
     for(const [key,label] of [["title","Proposed title"],["description","Meta description"],["h1","Heading"],["intro","Introduction"],["question","Buyer question"],["answer","Answer"],["cta","Call to action"]]){
       if(p[key])block(draft,label,p[key],lang);
     }
@@ -114,9 +164,9 @@ export function mountDubaiSEO(){
     report=null;
     try{
       if(file.size>350000)throw Error();
-      report=readReport(await file.text());
+      report=readReport(await file.text(),city);
       get("mode").textContent="Private drafts · "+report.date+" · Loaded locally for this session.";
-    }catch{get("mode").textContent="Choose a valid KAT Dubai SEO HTML report.";}
+    }catch{get("mode").textContent="Choose a valid KAT "+place+" SEO HTML report.";}
     e.target.value="";render();
   });
   read.addEventListener("click",async()=>{
@@ -124,11 +174,11 @@ export function mountDubaiSEO(){
     const key=page.value;
     read.disabled=page.disabled=loading=true;render();
     try{
-      const response=await fetch("/.netlify/functions/dubai-review",{method:"GET",cache:"no-store",credentials:"same-origin",
-        redirect:"error",headers:{"x-kat":"dubai-review","x-topic":key},signal:AbortSignal.timeout(17000)});
+      const response=await fetch("/.netlify/functions/"+city+"-review",{method:"GET",cache:"no-store",credentials:"same-origin",
+        redirect:"error",headers:{"x-kat":city+"-review","x-topic":key},signal:AbortSignal.timeout(17000)});
       if(!response.ok)throw Error();
       const data=await response.json();
-      if(data.key!==key||!data.en?.checks||!data.ar?.checks)throw Error();
+      if(data.city!==city||data.key!==key||!data.en?.checks||!data.ar?.checks)throw Error();
       results.set(key,data);
     }catch{results.set(key,null);}
     finally{read.disabled=page.disabled=loading=false;render();}

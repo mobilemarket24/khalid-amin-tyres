@@ -64,7 +64,7 @@ function product(row, qty, showDraft) {
   return item;
 }
 
-export function mountStockDesk(city="sharjah",openSEO=false) {
+export function mountStockDesk(city="sharjah",view="stock",openCRM) {
   if(!["dubai","sharjah"].includes(city))throw Error("Invalid branch");
   const place=city==="dubai"?"Dubai":"Sharjah";
   const desk = document.querySelector(".sd");
@@ -72,7 +72,7 @@ export function mountStockDesk(city="sharjah",openSEO=false) {
   const nav = desk.querySelector(".sd-nav");
   const salesTab = desk.querySelector("#sd-sales-tab");
   const seoTab = desk.querySelector("#sd-seo-tab");
-  if(city==="sharjah")salesTab.textContent = "Sample replies";
+  if(salesTab && city==="sharjah")salesTab.textContent = "Sample replies";
   const tab = element("button", "", "Live catalogue");
   tab.type = "button";
   tab.id = "sd-stock-tab";
@@ -128,7 +128,7 @@ export function mountStockDesk(city="sharjah",openSEO=false) {
   nav.after(panel);
   const adviser = element("section");
   panel.prepend(adviser);
-  const prefill = mountAdviser(adviser,city);
+  const prefill = mountAdviser(adviser,city,openCRM);
   const get = id => panel.querySelector("#sv-" + id);
   const search = get("search"), kind = get("kind"), quantity = get("qty");
   const enoughOnly = get("matched");
@@ -317,7 +317,7 @@ export function mountStockDesk(city="sharjah",openSEO=false) {
   function selectLive(active) {
     tab.setAttribute("aria-pressed", String(active));
     panel.hidden = !active;
-    badge.hidden = !active && city!=="dubai";
+    badge.hidden = !active;
     for (const node of sampleElements) node.hidden = active || city==="dubai";
     if (!active) {
       enquiry.value = "";
@@ -333,6 +333,8 @@ export function mountStockDesk(city="sharjah",openSEO=false) {
   }
   tab.addEventListener("click", () => selectLive(true));
   for (const button of [salesTab, seoTab].filter(Boolean)) button.addEventListener("click", () => selectLive(false));
-  if(openSEO) seoTab.click();
+  desk.querySelector("#sd-crm-tab")?.addEventListener("click",()=>selectLive(false));
+  if(view==="seo") seoTab.click();
+  else if(view==="crm") selectLive(false);
   else selectLive(true);
 }

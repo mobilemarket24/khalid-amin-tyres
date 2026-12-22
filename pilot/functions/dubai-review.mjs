@@ -1,5 +1,5 @@
 import { parse } from "parse5";
-import { topics, domain, destination } from "../dubai-topics.mjs";
+import { topics, branchTopics, domain, destination } from "../dubai-topics.mjs";
 import { ownerRequest } from "./sharjah-stock.mjs";
 
 const json=(status,data)=>Response.json(data,{status,headers:{
@@ -55,7 +55,7 @@ export function inspect(html,header,topic,lang){
     "No noindex directive":!robots.some(s=>/\b(noindex|none)\b/i.test(s))
   };
   return {lang,title:titles[0],description:descriptions[0],h1:heads[0],checks,
-    linked:topics.filter(t=>t!==topic&&links.has(destination(t,lang))).map(t=>t.key)};
+    linked:(topics.includes(topic)?topics:branchTopics("sharjah")).filter(t=>t!==topic&&links.has(destination(t,lang))).map(t=>t.key)};
 }
 async function sitemap(topic,send){
   try{
@@ -66,10 +66,10 @@ async function sitemap(topic,send){
     return ["en","ar"].map(lang=>xml.includes("<loc>"+domain+destination(topic,lang)+"</loc>"));
   }catch{return null;}
 }
-export async function review(req,ctx,env,send){
+export async function review(req,ctx,env,send,city="dubai"){
   if(req.method!=="GET")return json(405,{error:"read_only"});
-  if(!ownerRequest(req,ctx,env,"dubai-review"))return json(403,{error:"access"});
-  const topic=topics.find(t=>t.key===req.headers.get("x-topic"));
+  if(!["dubai","sharjah"].includes(city)||!ownerRequest(req,ctx,env,city+"-review"))return json(403,{error:"access"});
+  const topic=branchTopics(city).find(t=>t.key===req.headers.get("x-topic"));
   if(!topic)return json(400,{error:"unknown_topic"});
   try{
     const [en,ar,map]=await Promise.all([
@@ -79,7 +79,7 @@ export async function review(req,ctx,env,send){
       }),
       topic.key==="mobile"?sitemap(topic,send):null
     ]);
-    return json(200,{key:topic.key,en,ar,map,at:new Date().toISOString()});
+    return json(200,{city,key:topic.key,en,ar,map,at:new Date().toISOString()});
   }catch{return json(503,{error:"pair_unavailable"});}
 }
 export default (req,ctx)=>review(req,ctx,process.env,fetch);

@@ -1,0 +1,63 @@
+.sd .cr { font-variant-numeric:tabular-nums }
+.sd .cr-header,.sd .cr-actions,.sd .cr-bar { display:flex;align-items:center;flex-wrap:wrap;gap:10px }
+.sd .cr-header { justify-content:space-between;gap:12px 20px }
+.sd .cr-header h2 { font-size:24px }
+.sd .cr :is(#cr-time,.cr-note) { font-size:13px }
+.sd .cr #cr-time { margin-top:4px }
+.sd .cr button { min-height:45px }
+.sd .cr :is(#cr-status,#cr-feedback,#cr-warning):not(:empty) { margin:12px 0;color:#ffda84 }
+.sd .cr #cr-feedback:not(:empty) { color:#ffb1a8 }
+.sd .cr #cr-totals { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 }
+.sd .cr #cr-totals:empty { display:none }
+.sd .cr .cr-tile { background:#1a1d24;padding:16px;border-radius:14px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-color:var(--line) }
+.sd .cr .cr-tile:hover,.sd .cr .cr-tile[aria-pressed=true] { border-color:var(--accent) }
+.sd .cr .cr-tile[aria-pressed=true] { background:#29251d }
+.sd .cr .cr-tile span { color:#d9deea;font-size:13px }
+.sd .cr .cr-tile strong { font-size:30px;letter-spacing:-.04em }
+.sd .cr .cr-tile small,.sd .cr .cr-row small { font-weight:450;color:var(--muted);font-size:13px;display:block }
+.sd .cr .cr-tile[data-filter=due] strong,.sd .cr .cr-gold { color:var(--accent) }
+.sd .cr .cr-tile[data-filter=won] strong,.sd .cr .cr-won { color:#8ee1bd }
+.sd .cr .cr-red,.sd .cr .cr-lost { color:#ffaaa0 }
+.sd .cr .cr-bar { align-items:flex-end;gap:12px;margin:16px 0 }
+.sd .cr .cr-bar label { flex:1 1 180px;max-width:290px }
+.sd .cr #cr-count { margin-left:auto;font-size:13px }
+.sd .cr #cr-fields { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;border:0;gap:12px;margin:16px 0 }
+.sd .cr :is(#cr-fields,.cr-bar) :is(select,input) { display:block;width:100%;height:46px;margin-top:6px;font-size:16px;font-weight:450;min-width:0 }
+.sd .cr :is(input,select):disabled,.sd .cr input[readonly] { opacity:1;color:#bcc5d6;background:#171920 }
+.sd .cr .cr-date { grid-column:span 2 }
+.sd .cr #cr-editor { margin:18px 0;border-color:#76603b }
+.sd .cr .cr-check { display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 10px;cursor:pointer }
+.sd .cr .cr-check input { width:19px;height:19px;accent-color:var(--accent);margin:0 }
+.sd .cr #cr-product { border-left:3px solid var(--accent);background:#27241d;color:#ffe0a4;padding:12px }
+.sd .cr #cr-leads { margin:0;padding:0;list-style:none }
+.sd .cr .cr-row { display:grid;grid-template-columns:1fr 2.4fr 1.15fr 1.5fr auto;align-items:center;gap:14px;padding:18px 16px;background:#171a21;border:1px solid var(--line);border-radius:12px;font-size:14px }
+.sd .cr .cr-row+.cr-row { margin-top:9px }
+.sd .cr .cr-badge { display:block;padding:3px 9px;border-radius:5px;background:#292e3b;font-size:12px;font-weight:600;width:fit-content;margin-top:4px }
+.sd .cr .cr-quoted { color:#b6d3ff }
+.sd .cr .cr-qualified { color:#ffd779 }
+.sd .cr #cr-more { width:100%;margin-top:12px }
+.sd .cr>.cr-note { margin-top:16px }
+.sd .cr #cr-editor .cr-note { margin-top:6px }
+@media (max-width:920px){
+  .sd .cr #cr-fields { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  .sd .cr .cr-row { grid-template-columns:1fr 1fr auto }
+  .sd .cr .cr-row .cr-item { grid-column:span 2 }
+  .sd .cr .cr-tile { padding:12px }
+}
+@media (max-width:700px){
+  .sd .cr #cr-totals { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px }
+  .sd .cr .cr-bar label { max-width:none;flex:1 1 130px }
+  .sd .cr .cr-actions { width:100% }
+  .sd .cr .cr-actions button { flex:1 1 auto }
+  .sd .cr .cr-tile strong { font-size:25px }
+  .sd .cr .cr-tile small { font-size:12px }
+  .sd .cr .cr-row { grid-template-columns:1fr 1fr;gap:9px }
+  .sd .cr .cr-row .cr-id { display:flex;flex-wrap:wrap;align-items:center;gap:8px;grid-column:1/-1 }
+  .sd .cr .cr-row button { grid-column:1/-1 }
+  .sd .cr .cr-badge { margin:0 }
+}
+@media (max-width:470px){
+  .sd .cr #cr-fields { grid-template-columns:minmax(0,1fr) }
+  .sd .cr .cr-date { grid-column:auto }
+  .sd .cr #cr-count { margin:0 }
+}
