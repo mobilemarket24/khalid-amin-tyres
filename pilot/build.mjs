@@ -1,5 +1,5 @@
 // Self-contained preview. Never build the storefront or load a data source here.
-import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
@@ -8,10 +8,20 @@ const out = join(at,"dist");
 const src = join(at,"../src");
 const assets = ["desk.mjs","desk.css","sales.mjs","catalogue.mjs","search.mjs","seo.mjs"];
 const allowed = new Set([...assets,"index.html","start.mjs","_headers"]);
-await mkdir(out,{recursive:true});
-for (const item of await readdir(out,{withFileTypes:true})) {
-  if (!item.isFile() || !allowed.has(item.name)) throw Error("Unexpected publish directory entry");
+// A subsequent Netlify build can restore content that we do not publish.
+// Isolate it outside the web root on CI. Never clean a developer's workspace.
+if (process.env.NETLIFY === "true" && process.env.CI === "true") {
+  const previous = await mkdtemp(join(at, ".previous-publish-"));
+  try { await rename(out, join(previous, "dist")); }
+  catch (err) { if (err.code !== "ENOENT") throw err; }
 }
+await mkdir(out,{recursive:true});
+async function verifyOutput(final = false) {
+  const files = await readdir(out,{withFileTypes:true});
+  if (final && files.length !== allowed.size) throw Error("Unexpected output count");
+  if (files.some(file => !file.isFile() || !allowed.has(file.name))) throw Error("Unexpected publish directory entry");
+}
+await verifyOutput();
 for (const file of assets) await copyFile(join(src,"lib/sharjah-ai",file), join(out,file));
 for (const file of ["start.mjs","_headers"]) await copyFile(join(at,file), join(out,file));
 const markup = await readFile(join(src,"components/admin/SharjahDesk.astro"),"utf8");
@@ -37,4 +47,5 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
 await writeFile(join(out,"index.html"),html);
 await writeFile(join(out,"desk.css"), 'body{background:#0e1015;margin:0}.sd #sd-seo-result details{display:none}.sd select:disabled{opacity:1;color:#eef2f7}\n' +
   await readFile(join(src,"lib/sharjah-ai/desk.css"),"utf8"));
+await verifyOutput(true);
 console.log("Built synthetic Sharjah pilot. No catalogue, database or credentials were loaded.");
