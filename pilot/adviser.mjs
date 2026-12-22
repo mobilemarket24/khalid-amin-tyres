@@ -11,26 +11,32 @@ function dimension(s,kind) {
 }
 const ratingOf=s=>digits(s).replace(/\s+/g,"").replace(/^\((\d{2,3})Y\)$/,"$1(Y)");
 const brandOf=s=>digits(s).replace(/\s+/g," ");
-const fields=["city","kind","size","brand","rating","qty","budget","lang","preference","useAI"];
+const fields=["city","kind","size","brand","rating","qty","budget","lang","preference","useAI","code","year"];
 export function normalise(input) {
   const fail=()=>{throw Error("Invalid sales filters")};
+  if(input && typeof input==="object" && !Array.isArray(input))input={code:"",year:null,...input};
   if(!input || typeof input!=="object" || Array.isArray(input) || Object.keys(input).length!==fields.length ||
     !fields.every(k=>Object.hasOwn(input,k)) || !["dubai","sharjah"].includes(input.city) ||
     !["rim","tyre"].includes(input.kind) || !["en","ar"].includes(input.lang) ||
     !["compare","value","newest"].includes(input.preference) || !Number.isInteger(input.qty) ||
     input.qty<1 || input.qty>4 || typeof input.useAI!=="boolean" ||
     !(input.budget===null || (Number.isSafeInteger(input.budget)&&input.budget>0&&input.budget<=100000)) ||
-    ![input.size,input.brand,input.rating].every(s=>typeof s==="string" && s.length<=60)) fail();
+    !(input.year===null || (Number.isInteger(input.year)&&input.year>=1990&&input.year<=2099)) ||
+    ![input.size,input.brand,input.rating,input.code].every(s=>typeof s==="string" && s.length<=60)) fail();
   const size=dimension(input.size,input.kind),rating=ratingOf(input.rating),brand=brandOf(input.brand);
+  const code=digits(input.code);
+  if((input.kind==="rim"&&(code||input.year!==null))|| (code && !/^(?:N\d|MO[01]?|P7|PZ4|XL|RFT|AO|LR)$/.test(code)))fail();
   if(!size || (rating && (input.kind!=="tyre" || !/^\d{2,3}(?:\/\d{2,3})?(?:[A-Z]|\(Y\))$/.test(rating))) ||
     !/^[A-Z0-9 .&-]{0,45}$/.test(brand) || /(?:\d[ .-]*){5}/.test(brand)) fail();
-  return {...input,brand,rating,size};
+  return {...input,brand,rating,size,code};
 }
 function matches(row,q) {
   if(row.city!==q.city || row.kind!==q.kind || row.unit!=="each")return false;
   const size=dimension(row.size,q.kind);
   if(q.kind==="rim" ? size!==q.size && !size.startsWith(q.size+"X") :
     q.size!==size && q.size!==size.replace("ZR","R"))return false;
+  if(q.year&&q.year!==row.year)return false;
+  if(q.code && !digits(row.title).split(/[^A-Z0-9]+/).includes(q.code))return false;
   return (!q.brand||brandOf(row.brand)===q.brand) && (!q.rating||ratingOf(row.rating)===q.rating);
 }
 export function shortlist(rows,q,now=Date.now()) {

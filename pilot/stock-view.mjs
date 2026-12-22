@@ -1,3 +1,4 @@
+import { parseEnquiry } from "./enquiry.mjs";
 import { mountAdviser } from "./adviser-view.mjs";
 import { branchDraft } from "./branch-sales.mjs";
 import { salesDraft } from "./sales.mjs";
@@ -160,6 +161,14 @@ export function mountStockDesk(city="sharjah",openSEO=false) {
     kind.value = "all";
     enoughOnly.checked = false;
     quantity.value = "4";
+    const parsed = ["specialist","tyre","rim","unknown"].includes(result.intent) && parseEnquiry(message,city,report?.rows);
+    if(parsed) {
+      guidance.textContent="Review the extracted filters in the sales adviser before checking prices.";
+      prefill(parsed);
+      limit=pageSize;
+      render();
+      return;
+    }
     const action = element("span", "", result.action);
     guidance.replaceChildren(action);
     if(result.draft) {

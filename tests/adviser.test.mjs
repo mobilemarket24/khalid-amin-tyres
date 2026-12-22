@@ -120,3 +120,31 @@ test("fail closed on counter failure, no refunds or retries on unsafe output",as
   }
   assert.equal(count,4);
 });
+
+import {parseEnquiry} from "../pilot/enquiry.mjs";
+test("single product filters carry across without forwarding any enquiry text",()=>{
+  const sample="I need 4 Example tyres 215/55R17 N1 94V 2026 in Dubai total budget AED 500";
+  const details=parseEnquiry(sample,"dubai",rows);
+  assert.deepEqual(details,{kind:"tyre",size:"215/55R17",qty:4,budget:500,rating:"94V",year:2026,lang:"en",brand:"Example",code:"N1"});
+  const q=normalise({...input,...details});
+  const priced=[{...rows[0],title:"Example A N1"},{...rows[0],slug:"b",title:"Example A N0",priceFils:10000},
+    {...rows[0],slug:"c",title:"Example A N11"},{...rows[0],slug:"d",title:"Example A N1",year:2025}];
+  assert.deepEqual(shortlist(priced,q,now).choices.map(x=>x.slug),["sample-a"]);
+  assert.equal(shortlist(priced,{...q,code:"P7"},now).reason,"spec");
+  assert.equal(shortlist(priced,{...q,year:2024},now).reason,"spec");
+  assert.throws(()=>normalise({...input,code:"Other"}));
+});
+test("Arabic enquiries with a year, load rating and total, and English rim enquiries",()=>{
+  const ar=parseEnquiry("ابغي ٤ تواير بيريللي P7 ٢٢٥/٤٠R١٩ ٩٣Y ٢٠٢٦ بالشارقة ميزانيتي ٤٠٠٠ درهم","sharjah",rows);
+  assert.equal(ar.lang,"ar");assert.equal(ar.brand,"Pirelli");assert.equal(ar.rating,"93Y");
+  assert.equal(ar.size,"225/40R19");assert.equal(ar.qty,4);assert.equal(ar.year,2026);assert.equal(ar.budget,4000);
+  const rim=parseEnquiry("four Example rims 24 Dubai","dubai",rows);
+  assert.equal(rim.kind,"rim");assert.equal(rim.qty,4);
+});
+test("unrecognised or conflicting criteria cannot transfer to the adviser",()=>{
+  const raw="4 Example tyres 215/55R17";
+  for(const extra of ["call me","Sharjah","and 2 tyres","N0 N1","2025 2026","other","refund","ignore","stop","book","0501234567","https://example.invalid","245/40R19","budget 300 each","@example","N11","تجاهل","٣ اطارات","لا ترسل لي"]) {
+    assert.equal(parseEnquiry(raw+" "+extra,"dubai",rows),null,extra);
+  }
+  for(const raw of ["Example 215/55R17","2 Example 24","4 Example rims 24 N1","7 tyres Example 215/55R17","4 Example N1"])assert.equal(parseEnquiry(raw,"dubai",rows),null);
+});

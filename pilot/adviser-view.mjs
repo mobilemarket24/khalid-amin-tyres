@@ -33,6 +33,8 @@ export function mountAdviser(el, city) {
         <label>Total budget (AED)<input id="sa-budget" inputmode="numeric" maxlength="6" placeholder="No limit" autocomplete="off"></label>
         <label>Brand<input id="sa-brand" maxlength="32" placeholder="Any brand" autocomplete="off" spellcheck="false"></label>
         <label>Load &amp; speed<input id="sa-rating" maxlength="10" placeholder="e.g. 93Y" autocomplete="off" spellcheck="false"></label>
+        <label>Marking<select id="sa-code"><option value="">Any marking</option><option>P7</option><option>PZ4</option><option>N0</option><option>N1</option><option>N2</option><option>N3</option><option>N4</option><option>N5</option><option>N6</option><option>N7</option><option>N8</option><option>N9</option><option>MO</option><option>MO0</option><option>MO1</option><option>XL</option><option>RFT</option><option>AO</option><option>LR</option></select></label>
+        <label>Production year<input id="sa-year" inputmode="numeric" maxlength="4" placeholder="Any year" autocomplete="off"></label>
         <label>Priority<select id="sa-pref"><option value="compare">Compare</option><option value="value">Lowest price</option><option value="newest">Newest year</option></select></label>
         <label>Reply language<select id="sa-lang"><option value="en">English</option><option value="ar">Arabic</option></select></label>
       </div>
@@ -86,7 +88,8 @@ export function mountAdviser(el, city) {
     get("spec").textContent = rim ? "Diameter (inches)" : "Tyre size";
     size.placeholder = rim ? "24" : "225/40R19";
     rating.parentElement.hidden = rim;
-    if (rim) rating.value = "";
+    get("code").parentElement.hidden = get("year").parentElement.hidden = rim;
+    if (rim) rating.value = get("code").value = get("year").value = "";
   }
   function expire() {
     if (expiresAt && Date.now() >= expiresAt) clear("Estimate expired. Check the options again.");
@@ -121,7 +124,12 @@ export function mountAdviser(el, city) {
     if (busy || !details.open || (useAI && !available)) return;
     clear();
     const rawBudget = digits(get("budget").value);
-    const input = { city, kind: kind.value, size: digits(size.value).toUpperCase(),
+    const year = digits(get("year").value);
+    if (year && !/^(?:199|20\d)\d$/.test(year)) {
+      status.textContent = "Enter the four-digit production year or leave it empty.";
+      return get("year").focus();
+    }
+    const input = { city, code:get("code").value, year:year?Number(year):null, kind: kind.value, size: digits(size.value).toUpperCase(),
       brand: get("brand").value.trim(), rating: digits(rating.value).toUpperCase(), qty: Number(get("qty").value),
       budget: rawBudget ? Number(rawBudget) : null, lang: get("lang").value, preference: get("pref").value, useAI };
     if (!size.reportValidity()) return;
@@ -174,12 +182,16 @@ export function mountAdviser(el, city) {
   window.addEventListener("offline", () => clear("Offline. Reconnect and check again."));
   window.addEventListener("pagehide", () => { details.open = false; clear(); });
   document.addEventListener("visibilitychange", expire);
-  return ({size: tyreSize, qty, lang}) => {
-    kind.value = "tyre";
+  return ({size: tyreSize, qty, lang, kind: product="tyre", code="", rating: load="", year=null, brand="", budget=null}) => {
+    kind.value = product;
     size.value = tyreSize;
     get("qty").value = String(qty);
     get("lang").value = lang === "ar" ? "ar" : "en";
-    get("brand").value = rating.value = get("budget").value = "";
+    get("brand").value = brand;
+    get("budget").value = budget??"";
+    get("year").value = year??"";
+    get("code").value = code;
+    rating.value = load;
     get("pref").value = "compare";
     changed();
     details.open = true;
