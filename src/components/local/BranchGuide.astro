@@ -48,7 +48,7 @@ if (dubaiShop) {
 const label=serviceNames[service][ar?1:0];
 const questions={
   tyres:dubaiShop ? t("What if my front and rear tyres are different sizes?", "كيف أحسب السعر إذا اختلف مقاس الإطارات الأمامية والخلفية؟")
-    : t("How do I get a fitted tyre price in Sharjah?", "كيف أعرف سعر الإطارات مع التركيب في الشارقة؟"),
+    : t("What should my tyre fitting quote include?", "شو يشمل سعر تبديل التواير؟"),
   rims:branch==="dubai" ? t("Can I get a quote for rims and tyres together in Dubai?", "هل أقدر أطلب عرض سعر للجنوط والتواير معاً في دبي؟")
     : t("What should I check before buying four rims in Sharjah?", "ماذا أراجع قبل شراء طقم جنوط في الشارقة؟"),
   "wheel-alignment":t("How much is wheel alignment in "+here.name+"?", "كم سعر ضبط الزوايا في "+here.name+"؟"),
@@ -69,14 +69,14 @@ const instructions={
   "mobile-tyre-fitting":t("Send a location pin and tyre size. For covered parking, include the height limit and access details. Ask for the call-out fee and arrival time. The hours shown are for the shop.","أرسل الموقع ومقاس الإطار. للمواقف المغطاة اذكر الارتفاع المسموح وطريقة الدخول. اسأل عن رسوم الزيارة وموعد الوصول. أوقات الدوام تخص الفرع.")
 };
 const request=sharjahShop
-  ? t("Hi Sharjah team, can you confirm the fitted price including balancing for size __, quantity __, production year __?", "مرحباً فرع الشارقة، أريد السعر مع التركيب والترصيص لمقاس __، العدد __، سنة الإنتاج __.")
+  ? t("Hi Sharjah team, tyre size __, load/speed __, quantity __. Please confirm the model, production year and availability, and itemise the tyre price, fitting, balancing, any alignment inspection or adjustment charges, and the final total including applicable VAT.", "مرحباً فرع الشارقة، مقاس التاير __، رمزَا الحمولة والسرعة __، العدد __. يرجى تأكيد الموديل وسنة الإنتاج والتوفّر وتفصيل سعر التواير والتركيب والترصيص وأي رسوم لفحص أو ضبط الزوايا والإجمالي شامل الضريبة المطبّقة.")
   : dubaiShop
   ? t("Hi Al Quoz team, front tyres __, rear tyres __. Can you quote each pair and the fitted total?", "مرحباً فرع القوز، المقاس الأمامي __، الخلفي __. كم سعر كل زوج والإجمالي مع التركيب؟")
   : service==="rims"
   ? t("Hi "+here.name+" team, wheel code __, car model and trim __, year __, tyre size __. Please check fitment and quote four rims. Please itemise tyres and fitting separately.",
       "مرحباً فرع "+here.name+"، رقم الجنط __، السيارة والفئة __، السنة __، مقاس التاير __. يرجى تأكيد التوافق وسعر أربعة جنوط وتوضيح تكلفة التواير والتركيب بشكل منفصل.")
   : t("Hi, I need a quote for "+label.toLowerCase()+" in "+here.name+". Can you confirm the price and next available time?","مرحباً، أود الاستفسار عن "+label+" في "+here.name+". كم التكلفة وما أقرب موعد؟");
-const action=sharjahShop ? t("Get a fitted price on WhatsApp","اطلب السعر مع التركيب على واتساب")
+const action=sharjahShop ? t("Get My Itemised Tyre Quote — Sharjah Branch","اطلب سعر التواير بالتفصيل من فرع الشارقة")
   : dubaiShop ? t("Ask for both tyre sizes on WhatsApp","اطلب سعر المقاسين على واتساب")
   : service==="rims" ? t("Check fitment and get a four-rim quote","تأكّد من التوافق واطلب سعر الطقم")
   : t("Ask ","واتساب ")+here.name+t(" on WhatsApp","");
@@ -137,15 +137,28 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
       </ul>
       <a class="jump" href={sizePath(ar)}>{t("Browse all tyre sizes", "تصفّح جميع مقاسات الإطارات")} {direction}</a>
     </div>}
-    <div class="plan" id={dubaiShop ? "dubai-visit" : undefined}>
+    <div class="plan" id={dubaiShop ? "dubai-visit" : sharjahShop ? "sharjah-tyre-quote" : undefined}>
       <div>
         <p class="over">{t("Plan your visit","قبل الزيارة")} · {here.name}</p>
         <h2>{questions[service]}</h2>
-        <p class="prompt">{service==="wheel-alignment" && t(
+        {sharjahShop ? <>
+          <p class="prompt">{t("Before visiting our Sharjah Industrial Area 4 branch, send a clear photo of your tyre sidewall and tell us how many tyres you need. Include the load and speed ratings. If your front and rear tyre sizes differ, label each axle.",
+            "قبل لا تزور فرعنا في الصناعية 4 بالشارقة، طرّش لنا صورة واضحة لجانب التاير وحدّد كم حبة تحتاج. اذكر رمزَي الحمولة والسرعة، وإذا اختلف مقاس الأمام والخلف حدّد كل واحد.")}</p>
+          <p class="prompt mt-3">{t("Ask for an itemised quote covering:", "اطلب عرض سعر مفصّل يوضّح لك:")}</p>
+          <ul class="prompt list-disc space-y-2 ps-5 mt-2">
+            <li>{t("Tyre brand, model and production year.", "ماركة التاير والموديل وسنة الإنتاج.")}</li>
+            <li>{t("Price per tyre and total for your chosen quantity.", "سعر الحبة وإجمالي العدد المطلوب.")}</li>
+            <li>{t("Fitting and ", "تكلفة التركيب و")}<a class="font-bold underline underline-offset-4" href={here.path("wheel-balancing")}>{t("wheel balancing in Sharjah", "ترصيص التواير في الشارقة")}</a>.</li>
+            <li>{t("Any additional charges for ", "أي رسوم إضافية على ")}<a class="font-bold underline underline-offset-4" href={here.path("wheel-alignment")}>{t("wheel alignment", "الميزان الأرضي وضبط الزوايا")}</a>.</li>
+            <li>{t("Final total including applicable VAT.", "المبلغ النهائي شامل الضريبة المطبّقة.")}</li>
+          </ul>
+          <p class="prompt mt-3">{t("An alignment check and an alignment adjustment are different services. Ask which is included before confirming your purchase.",
+            "فحص الزوايا غير عن تعديلها، فتأكّد شو المشمول في السعر قبل ما تعتمد الطلب.")}</p>
+        </> : <p class="prompt">{service==="wheel-alignment" && t(
           "The quote depends on your car and which adjustments it needs. Send the model and year to "+here.area+" for a price before booking. ",
           "يعتمد السعر على السيارة والتعديلات المطلوبة. أرسل الموديل وسنة الصنع لفرع "+here.area+" قبل الحجز. ")}
           {service==="mobile-tyre-fitting" && t("The branch quotes the visit separately based on your location. ","يحدد الفرع رسوم الزيارة بشكل منفصل حسب موقعك. ")}
-          {instructions[service]}</p>
+          {instructions[service]}</p>}
         {dubaiShop && <p class="prompt">
           {t("Need fitting at your location? ","تحتاج تركيب في موقعك؟ ")}
           <a class="jump" href={here.path("mobile-tyre-fitting")}>{t("Check mobile tyre fitting in Dubai and visit fees","راجع خدمة تركيب الإطارات المتنقلة في دبي ورسوم الزيارة")}</a>
