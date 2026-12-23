@@ -22,11 +22,48 @@ export function selectOffers(rows, {query="",kind="all",qty=4},now=Date.now()) {
 }
 
 export const siteTTL=5*60*1000;
+// Keep a dubious listing visible for staff review. Never turn it into a
+// per-piece quote merely because price and stock happen to be populated.
+export function listingConflict(row) {
+  if(row.yearConflict)return "Production years disagree. Verify the website listing.";
+  if(row.unit!=="each")return "";
+  const title=fold(row.title).toUpperCase();
+  if(!title)return "Verify the product title.";
+  if(!row.fourOnly && (/\b(?:SET|PAIR|BUNDLE|PACK|KIT|[2-9]\s*(?:PCS?|PIECES?|TYRES?|TIRES?|RIMS?|WHEELS?))\b|طقم|حبتين|زوج/.test(title) ||
+      /(?:^|-)(?:set|pair|bundle|kit|[2-9]pcs)(?:-|$)/i.test(row.slug||"")))
+    return "Confirm the pack size and price basis.";
+  if(row.kind==="rim"){
+    const size=fold(row.size).replace(/(?:in(?:ch)?|")$/,"").trim().replace(/\.0$/,"");
+    const dimensions=title.match(/\b[12]\dX\d{1,2}(?:\.\d)?\b/g)||[];
+    if(dimensions.some(d=>d.toLowerCase().replace(/\.0$/,"")!==size && !d.toLowerCase().startsWith(size+"x")))
+      return "Verify the wheel dimensions.";
+    return "";
+  }
+  if(row.kind!=="tyre")return "";
+  // Preserve HL/LT/P prefixes, which are part of the size. fold() can
+  // insert a space after a prefix. Check all size claims in the title.
+  const sizes=title.match(/\b(?:(?:HL|LT|P)\s*)?\d{3}\/\d{2}R\d{2}\b/g)||[];
+  const key=x=>fold(x).replace(/\s+/g,"");
+  if(sizes.some(s=>key(s)!==key(row.size)))return "Verify the tyre size.";
+  const marks=new Set(title.split(/[^A-Z0-9]+/));
+  if([...marks].filter(m=>/^(?:N\d|MO[01]?|AO|LR)$/.test(m)).length>1 ||
+     (marks.has("P7") && marks.has("PZ4")))return "Verify the model and OE markings.";
+  const rating=s=>s.replace(/^\((\d{2,3})Y\)$/,"$1(Y)");
+  const claims=title.match(/(?<![A-Z0-9])(?:\(\d{2,3}Y\)|\d{2,3}(?:\/\d{2,3})?(?:[QRSTHUVWY]|\(Y\)))(?![A-Z0-9])/g)||[];
+  const ratings=new Set(claims.map(rating));
+  if(ratings.size>1 || (row.rating && ratings.size && !ratings.has(rating(fold(row.rating).toUpperCase()))))
+    return "Verify the load and speed rating.";
+  if(row.year && (title.match(/\b20[12]\d\b/g)||[]).some(y=>Number(y)!==row.year))
+    return "Verify the production year.";
+  return "";
+}
 export function offer(row,qty,now=Date.now()) {
   const hold=reason=>({...row,totalFils:null,canQuote:false,reason});
   if(!Number.isSafeInteger(row.readAt)||!Number.isSafeInteger(now)||now-row.readAt>=siteTTL||row.readAt-now>60000)
     return hold("Refresh the branch website listings.");
   if(!Number.isInteger(qty)||qty<1||qty>4) return hold("Confirm the quantity.");
+  const conflict=listingConflict(row);
+  if(conflict)return hold(conflict);
   if(row.priceConflict) return hold("Price fields disagree. Ask a manager.");
   if(!Number.isSafeInteger(row.priceFils*4)||!Number.isInteger(row.priceFils)||row.priceFils<=0)
     return hold("Verify the regular price.");
@@ -42,6 +79,9 @@ export function productDraft(row,qty,lang,now=Date.now()) {
   const ar=lang==="ar", r=offer(row,qty,now);
   if(!["dubai","sharjah"].includes(row.city))throw Error("Missing branch");
   const place = row.city==="dubai" ? (ar?"دبي":"Dubai") : (ar?"الشارقة":"Sharjah");
+  if(listingConflict(row))return ar?
+    "خلّنا نراجع مواصفات المنتج ووحدة البيع مع فرع "+place+" قبل تأكيد السعر.":
+    "Let us verify the product details and selling unit with our "+place+" branch before quoting.";
   const title=[r.title,r.year&&!r.title.includes(String(r.year))?r.year:""].filter(Boolean).join(" · ");
   const money=n=>(n/100).toLocaleString("en-AE",{maximumFractionDigits:2});
   if(!r.canQuote) return ar?

@@ -34,12 +34,15 @@ export function toCatalogue(products,now=Date.now(),city="sharjah") {
     const amount=price(p.price??p.price_aed);
     const priceConflict=p.price!=null&&p.price_aed!=null&&price(p.price)!==price(p.price_aed);
     const kit=p.product_type==="tyre"&&(kits.has(p.slug)||/\+/.test(p.size_display)||/\b(?:set|kit)\b/i.test(p.title));
-    const year=Number(p.manufacture_year??p.tire_year);
+    const years=[p.manufacture_year,p.tire_year].filter(v=>v!=null&&String(v).trim()!=="");
+    const year=Number(years[0]);
+    const yearConflict=p.product_type==="tyre" && years.some(v=>Number(v)!==year);
+
     rows.push({
       city,slug:p.slug,kind:kit?"kit":p.product_type,unit:kit?(kits.has(p.slug)?"set":"check"):"each",sku:short(p.sku,100),
       title:short(p.title),brand:short(p.brands?.name,80),model:short(p.model,100),
       size:short(p.size_display,60),rating:short([p.load_index,p.speed_rating].join(""),20),
-      year:Number.isInteger(year)&&year>=1990&&year<2100?year:null,
+      yearConflict,year:!yearConflict&&Number.isInteger(year)&&year>=1990&&year<2100?year:null,
       fourOnly:p.product_type==="rim"&&fourRims.has(p.slug),
       siteQty:Number.isSafeInteger(a.quantity)&&a.quantity>=0?a.quantity:null,
       siteStatus:a.availability_status,siteUpdated:a.updated_at||null,

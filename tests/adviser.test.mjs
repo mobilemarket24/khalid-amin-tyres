@@ -185,3 +185,81 @@ test("expired, missing, tampered or unselected offers cannot supply a follow-up"
   for(const i of [-1,2,"",null,NaN,1.5])assert.equal(followUp(ready,i,"fitting",now),"");
   assert.equal(followUp(ready,0,"send",now),"");
 });
+
+test("each requested model and marking must match the same listed tyre",()=>{
+  const parsed=parseEnquiry("٤ تواير ٢١٥/٥٥/١٧ PZ4 XL N1 ٩٤V دبي","dubai",rows);
+  assert.equal(parsed?.code,"PZ4 XL N1");
+  const q=normalise({...input,...parsed});
+  const listings=["PZ4 XL N1","PZ4 N1","PZ4 XL N0","PZ4 XL N11","P7 XL N1","PZ4 N1 RFT"]
+    .map((marks,i)=>({...rows[0],title:"Example 215/55R17 94V "+marks,slug:"choice-"+i}));
+  assert.deepEqual(shortlist(listings,q,now).choices.map(x=>x.slug),["choice-0"]);
+  for(const code of ["XL XL","N0 N1","MO MO1","P7 PZ4","N11","P7 or PZ4","XL unknown"]){
+    assert.equal(parseEnquiry("4 Example tyres 215/55R17 "+code,"dubai",rows),null);
+    assert.throws(()=>normalise({...input,code}));
+  }
+  const load=parseEnquiry("4 Example tyres 215-55-17 (94Y) XL","dubai",rows);
+  assert.equal(load?.rating,"94(Y)");
+  const selected=normalise({...input,...load});
+  const title="Example 215/55R17 (94Y) XL";
+  assert.equal(shortlist([{...rows[0],title,rating:"94Y"}],selected,now).choices.length,0);
+  assert.equal(shortlist([{...rows[0],title,rating:"94(Y)"}],selected,now).choices.length,1);
+});
+
+test("conflicting catalogue claims hold the quote without consuming a request",async()=>{
+  const store=memory();
+  for(const title of ["Example N1 225/55R17 94V","Example N1 HL215/55R17 94V",
+    "Example N1 215/55R17 94W","Example N1 94V 2025","Example N1 215/55R17 N0",
+    "Example N1 4pcs","Example N1 215/55R17 + 235/50R17","Example N1 ٤ إطارات طقم"]){
+    const send=async(url,opts)=>{
+      assert.equal(opts.method,"GET");
+      return Response.json([{...product,title}],{headers:{"content-range":"0-0/1"}});
+    };
+    const out=await (await endpoint({...input,code:"N1",useAI:true},send,store)).json();
+    assert.equal(out.remaining,4,title);
+    assert.equal(out.options.length,0,title);
+    assert.doesNotMatch(out.draft,/AED|481|120\.25/,title);
+  }
+});
+
+test("wheel width, package restrictions and quote basis survive both languages",()=>{
+  const rim={...rows[0],kind:"rim",title:"Example 17×8.5",size:"17x8.5",fourOnly:true,rating:""};
+  const details=parseEnquiry("4 Example wheels 17×8.5 Dubai","dubai",rows);
+  assert.equal(details?.size,"17×8.5");
+  for(const lang of ["en","ar"]){
+    const q=normalise({...input,...details,lang});
+    const result=shortlist([rim],q,now);
+    assert.equal(result.choices.length,1);
+    assert.match(formatDraft(q,result),lang==="en"?/Set of 4 only/:/طقم ٤ فقط/);
+    assert.equal(shortlist([rim],{...q,qty:1},now).choices.length,0);
+    assert.equal(shortlist([rim],{...q,size:"17X8"},now).choices.length,0);
+    assert.equal(shortlist([{...rim,title:"Example 17x8"}],q,now).choices.length,0);
+    assert.equal(shortlist([{...rim,title:"Example 17×8.5 set of 4",fourOnly:false}],q,now).choices.length,0);
+  }
+});
+
+test("a ZR alternative discloses the original listed size instead of claiming an exact R",()=>{
+  const selection=shortlist([{...rows[0],size:"215/55ZR17"}],input,now);
+  assert.match(formatDraft(input,selection),/215\/55ZR17/);
+  assert.match(formatDraft(input,selection),/confirm the full required specification/);
+});
+
+test("value and newest use exact top options even if the proposed shortlist skips the runner-up",()=>{
+  for(const preference of ["value","newest"]){
+    const q={...input,preference};
+    const listings=[1,2,3,4].map(i=>({...rows[0],priceFils:15000+i,year:2026-i,slug:"item-"+i,title:"Example"}));
+    const picks=shortlist(listings,q,now);
+    assert.equal(picks.choices.length,4);
+    assert.deepEqual(choose(q,picks,{order:[0,1,2],question:"rating"}).rows.map(r=>r.slug),["item-1","item-2","item-3"]);
+    assert.throws(()=>choose(q,picks,{order:[0,2,3],question:"rating"}));
+  }
+});
+test("a diameter-only wheel comparison discloses different widths in both languages",()=>{
+  const choices=["17X8.5","17X9"].map((size,i)=>({...rows[0],kind:"rim",rating:"",size,
+    title:"Example wheel "+size,priceFils:11000+i,slug:"rim-"+i}));
+  for(const lang of ["en","ar"]){
+    const q={...input,size:"17",kind:"rim",lang};
+    const draft=formatDraft(q,shortlist(choices,q,now));
+    assert.match(draft,lang==="ar"?/عرض الجنوط/:/widths differ/);
+    assert.doesNotMatch(draft,/differ by up to|الفرق بين/);
+  }
+});

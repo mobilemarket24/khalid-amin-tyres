@@ -25,7 +25,9 @@ const content=node=>node.nodeName==="#text"?node.value:(node.childNodes||[]).map
 export function inspect(html,header,topic,lang){
   const target=domain+destination(topic,lang);
   const titles=[],heads=[],descriptions=[],canon=[],alts=[],links=new Set(),robots=[header];
-  let locale="",dir="";
+  let locale="",dir="",areaHint=false;
+  // Check placeholder copy only. A city hint cannot establish where a request goes.
+  const otherArea=topics.includes(topic)?/\bAl[ -]?Majaz\b|المجاز/iu:/\bAl[ -]?Quoz\b|القوز/iu;
   function visit(node){
     const name=node.tagName;
     if(["script","style","template","svg","noscript"].includes(name))return;
@@ -38,23 +40,33 @@ export function inspect(html,header,topic,lang){
       if(t==="description")descriptions.push(tidy(a.content));
       if(["robots","googlebot"].includes(t))robots.push(tidy(a.content));
     }
-    if(name==="link"&&a.rel==="canonical")canon.push(a.href);
-    if(name==="link"&&a.rel==="alternate"&&a.hreflang)alts.push([a.hreflang.split("-")[0].toLowerCase(),a.href]);
+    if(name==="link"){
+      const rel=(a.rel||"").toLowerCase().split(/\s+/);
+      if(rel.includes("canonical"))canon.push(a.href);
+      const code=a.hreflang?.trim().toLowerCase();
+      if(rel.includes("alternate")&&/^(en|ar)(-ae)?$/.test(code))alts.push([code,a.href]);
+    }
+    if(topic.key==="mobile"&&["input","textarea"].includes(name)&&otherArea.test(a.placeholder||""))areaHint=true;
     if(name==="a"&&a.href){try{const u=new URL(a.href,target);if(u.origin===domain)links.add(u.pathname);}catch{}}
     for(const child of node.childNodes||[])visit(child);
   }
   visit(parse(html));
   if(!titles.length&&!heads.length)throw Error("No page data");
+  const alternateCodes=alts.map(([code])=>code).sort();
   const checks={
     "Single title":titles.length===1&&!!titles[0],
     "Single description":descriptions.length===1&&!!descriptions[0],
     "Single H1":heads.length===1&&!!heads[0],
     "Self canonical":canon.length===1&&canon[0]===target,
-    "Language and direction":locale.toLowerCase().split("-")[0]===lang&&(lang!=="ar"||dir==="rtl"),
-    "EN and AR alternates":["en","ar"].every(l=>alts.some(([code,href])=>code===l&&href===domain+destination(topic,l))),
+    "Language and direction":locale.toLowerCase().split("-")[0]===lang&&
+      (lang==="ar"?dir.toLowerCase()==="rtl":!dir||dir.toLowerCase()==="ltr"),
+    "EN and AR alternates":new Set(alternateCodes).size===alts.length&&
+      ["en","ar"].every(l=>alternateCodes.some(code=>code.split("-")[0]===l))&&
+      alts.every(([code,href])=>href===domain+destination(topic,code.split("-")[0])),
     "No noindex directive":!robots.some(s=>/\b(noindex|none)\b/i.test(s))
   };
-  return {lang,title:titles[0],description:descriptions[0],h1:heads[0],checks,
+  if(areaHint)checks["Area example may belong to the other branch. Verify the selected city in the open form."]=false;
+  return {lang,title:titles[0],description:descriptions[0],h1:heads[0],checks,alternateCodes,
     linked:(topics.includes(topic)?topics:branchTopics("sharjah")).filter(t=>t!==topic&&links.has(destination(t,lang))).map(t=>t.key)};
 }
 async function sitemap(topic,send){
@@ -79,6 +91,12 @@ export async function review(req,ctx,env,send,city="dubai"){
       }),
       topic.key==="mobile"?sitemap(topic,send):null
     ]);
+    const reciprocal=en.checks["EN and AR alternates"]&&ar.checks["EN and AR alternates"]&&
+      en.alternateCodes.join(",")===ar.alternateCodes.join(",");
+    for(const page of [en,ar]){
+      page.checks["Reciprocal HTML language links"]=reciprocal;
+      delete page.alternateCodes;
+    }
     return json(200,{city,key:topic.key,en,ar,map,at:new Date().toISOString()});
   }catch{return json(503,{error:"pair_unavailable"});}
 }

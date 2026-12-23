@@ -74,3 +74,20 @@ test("expired prices, partial sets and conflicting fields produce no quotation",
   assert.equal(offer({...row,kind:"kit",unit:"check"},1,now).canQuote,false);
   for(const time of [now+siteTTL,now-61000])assert.doesNotMatch(productDraft(row,1,"en",time),/AED/);
 });
+
+import {parseEnquiry} from "../pilot/enquiry.mjs";
+test("complete plain requests are accepted but unsupported qualifications cannot be stripped",()=>{
+  assert.equal(parseEnquiry("I need 4 tyres 275/60R20 in Sharjah","sharjah",[row]).qty,4);
+  assert.equal(parseEnquiry("ابغي ٢ تواير ٢٧٥/٦٠/٢٠ بالشارقة","sharjah",[row]).size,"275/60R20");
+  for(const extra of ["only if foam","N1 N0","or 275/65R20","GMC","Dubai","run flat","XL XL"]){
+    assert.equal(parseEnquiry("4 tyres 275/60R20 "+extra,"sharjah",[row]),null);
+  }
+});
+test("conflicting source years cannot become customer claims, even with a matching title",()=>{
+  for(const city of ["sharjah","dubai"]){
+    const record=tire_year=>toCatalogue([{...raw,tire_year}],now,city).rows[0];
+    assert.equal(offer(record("2026"),4,now).canQuote,true);
+    assert.equal(offer(record("2025"),4,now).canQuote,false);
+    for(const lang of ["en","ar"])assert.doesNotMatch(productDraft(record(2025),4,lang,now),/202[56]|AED|درهم/);
+  }
+});

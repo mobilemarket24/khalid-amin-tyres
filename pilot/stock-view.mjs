@@ -2,7 +2,7 @@ import { parseEnquiry } from "./enquiry.mjs";
 import { mountAdviser } from "./adviser-view.mjs";
 import { branchDraft } from "./branch-sales.mjs";
 import { salesDraft } from "./sales.mjs";
-import { productDraft, selectOffers, siteTTL } from "./sell.mjs";
+import { productDraft, selectOffers, siteTTL, listingConflict } from "./sell.mjs";
 
 
 const pageSize = 12;
@@ -44,7 +44,7 @@ function product(row, qty, showDraft) {
   if (row.sku) name.append(element("small", "", "SKU " + row.sku));
 
   const unit = row.fourOnly ? "Four rims only" : row.unit === "set" ? "Per set" : row.unit === "check" ? "Check unit" : "Each";
-  const price = row.priceConflict ? "" : amount(row.fourOnly ? row.priceFils*4 : row.priceFils);
+  const price = row.priceConflict || row.unit==="check" || listingConflict(row) ? "" : amount(row.fourOnly ? row.priceFils*4 : row.priceFils);
   const total = row.canQuote === true && price && amount(row.totalFils);
   const reason = row.reason || (total ? "Confirm with staff." : "Staff review required.");
   const quantityLabel = row.unit === "set" ? qty + (qty === 1 ? " set" : " sets") : String(qty);
@@ -155,6 +155,7 @@ export function mountStockDesk(city="sharjah",view="stock",openCRM) {
     if (!message) { enquiry.focus(); return; }
     const language = /[ء-ي]/.test(message) ? "ar" : "en";
     const result = await branchDraft({language,message,branch:city},salesDraft);
+    if (enquiry.value.trim() !== message || panel.hidden) return;
     enquiry.value = "";
     hold = true;
     search.value = "";
@@ -177,15 +178,15 @@ export function mountStockDesk(city="sharjah",view="stock",openCRM) {
       draft.lang = language;
       guidance.append(draft);
     }
+    // Never turn a partially understood request into a price for the size alone.
     if (result.intent === "tyre" && result.size && result.quantity >= 1 && result.quantity <= 4) {
-      hold = false;
-      search.value = result.size;
-      kind.value = "tyre";
-      quantity.value = String(result.quantity);
-      const open = element("button", "", "Open in adviser");
-      open.type="button";
-      open.addEventListener("click", () => prefill({size:result.size,qty:result.quantity,lang:language}));
-      guidance.append(open);
+      guidance.replaceChildren(element("span","","Check the complete request with staff. Filters could not be verified. No price selected."));
+      const clarify=element("span","sv-followup",language==="ar"
+        ?"ممكن تأكّد المقاس الكامل ورموز الإطار المطلوبة والعدد لكل مقاس؟"
+        :"Could you confirm the full size, required tyre markings and quantity for each size?");
+      clarify.lang=language;
+      clarify.dir="auto";
+      guidance.append(clarify);
     } else if(result.quantity > 4) {
       guidance.textContent = "More than four items requested. Verify the full quantity with the branch.";
     }

@@ -179,3 +179,14 @@ test("fail closed on unreadable data, missing ETag or blocked storage",async()=>
   const res=await serveCRM(request(),ctx,env,()=>{throw Error("never returned")});
   assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:"unavailable"});
 });
+
+import {pipelineReview} from "../pilot/crm-view.mjs";
+test("follow-up plan excludes opt-outs, dated and closed cases and separates won from quoted",()=>{
+  const q={...sh,stage:"quoted",followUp:"",quoteAed:110.16};
+  const rows=[q,{...q,quoteAed:0.15},{...q,optOut:true},{...q,followUp:sh.followUp},
+    {...q,stage:"qualified",quoteAed:null},{...q,stage:"new"},{...q,stage:"won",wonAed:102},
+    {...q,stage:"lost",loss:"price"}];
+  assert.deepEqual(pipelineReview(rows),{won:1,decided:2,winRate:50,unplanned:3,quoted:2,reviewAed:110.31});
+  assert.deepEqual(pipelineReview([q]),{won:0,decided:0,winRate:null,unplanned:1,quoted:1,reviewAed:110.16});
+  assert.equal(pipelineReview([]).winRate,null);
+});

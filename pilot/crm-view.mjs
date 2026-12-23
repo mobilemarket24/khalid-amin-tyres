@@ -46,6 +46,18 @@ function leadRow(r,edit) {
   return line;
 }
 
+// Only the selected branch worksheet is used. Open quotations are not revenue.
+const needsPlan=r=>!r.optOut&&!r.followUp&&["qualified","quoted"].includes(r.stage);
+export function pipelineReview(rows) {
+  const decided=rows.filter(r=>closed(r.stage));
+  const won=decided.filter(r=>r.stage==="won").length;
+  const unplanned=rows.filter(needsPlan);
+  const quoted=unplanned.filter(r=>r.stage==="quoted");
+  const reviewFils=quoted.reduce((n,r)=>n+Math.round(r.quoteAed*100),0);
+  return {won,decided:decided.length,winRate:decided.length?100*won/decided.length:null,
+    unplanned:unplanned.length,quoted:quoted.length,reviewAed:reviewFils/100};
+}
+
 export function mountCRM(el,city) {
   if(!["dubai","sharjah"].includes(city))throw Error("Unknown branch");
   const place=city==="dubai"?"Dubai":"Sharjah", prefix=city==="dubai"?"DU-":"SH-";
@@ -62,6 +74,7 @@ export function mountCRM(el,city) {
     </div>
     <p id="cr-status" role="status"></p>
     <section id="cr-totals" aria-label="All saved leads"></section>
+    <p id="cr-review" class="cr-note"></p>
     <section class="sd-card" id="cr-editor" aria-labelledby="cr-title" hidden>
       <h2 id="cr-title"></h2>
       <p class="cr-note">Use an internal reference. Leave out names, phone numbers and other personal details.</p>
@@ -90,7 +103,7 @@ export function mountCRM(el,city) {
       <label>Show<select id="cr-filter">
         <option value="all">All leads</option><option value="open">Open leads</option>
         <option value="due">Follow-ups due</option><option value="high">High priority</option>
-        <option value="won">Won</option><option value="lost">Lost</option>
+        <option value="unplanned">Needs a follow-up date</option><option value="won">Won</option><option value="lost">Lost</option>
         <option value="blocked" id="cr-blocked">Do not contact</option>
       </select></label>
       <label>Find by reference<input id="cr-search" type="search" maxlength="9" autocomplete="off" spellcheck="false"></label>
@@ -122,6 +135,12 @@ export function mountCRM(el,city) {
       return {...r,open,due,priority:due?"high":r.priority,deadline};
     });
     const s=snapshot.summary;
+    const pipeline=pipelineReview(rows);
+    const outcome=pipeline.winRate===null?"No closed leads yet":
+      "Wins among closed leads: "+pipeline.won+" of "+pipeline.decided+" ("+pipeline.winRate.toFixed(1)+"%)";
+    $("review").textContent=outcome+" · Qualified or quoted without a follow-up date: "+pipeline.unplanned+
+      (pipeline.quoted?" · "+pipeline.quoted+" unscheduled quotes totalling "+aed(pipeline.reviewAed):"")+
+      (pipeline.unplanned?". Check contact permission before assigning a date.":".");
     const values={open:s.open,due:rows.filter(r=>r.due).length,won:s.won,lost:s.lost};
     $("blocked").textContent="Do not contact ("+s.optedOut+")";
     const lossCounts=Object.keys(losses).map(k=>[k,rows.filter(r=>r.loss===k).length]).sort((a,b)=>b[1]-a[1]);
@@ -140,7 +159,7 @@ export function mountCRM(el,city) {
     const match=search.value.trim().toUpperCase();
     const group=filter.value;
     const visible=rows.filter(r=>r.ref.includes(match)&&(group==="all"||group==="blocked"&&r.optOut||
-      group==="open"&&r.open||group==="high"&&r.priority==="high"||group==="due"&&r.due||group===r.stage));
+      group==="unplanned"&&needsPlan(r)||group==="open"&&r.open||group==="high"&&r.priority==="high"||group==="due"&&r.due||group===r.stage));
     visible.sort((a,b)=>Number(b.due)-Number(a.due)||Number(b.priority==="high")-Number(a.priority==="high")||
       Number(b.open)-Number(a.open)||a.deadline-b.deadline||String(b.updatedAt).localeCompare(String(a.updatedAt)));
     const shown=visible.slice(0,limit);
@@ -283,7 +302,7 @@ export function mountCRM(el,city) {
     } catch {
       if(token!==epoch)return;
       snapshot=null;
-      for(const id of ["totals","leads"])$(id).replaceChildren();
+      for(const id of ["totals","leads","review"])$(id).replaceChildren();
       $("count").textContent="";
       $("empty").hidden=$("more").hidden=true;
       $("time").textContent="Dubai time · Data unavailable";
@@ -306,6 +325,7 @@ export function mountCRM(el,city) {
     active=waiting=writing=false;
     snapshot=null;
     closeEditor();
+    $("review").replaceChildren();
     $("totals").replaceChildren();
     $("leads").replaceChildren();
     controls();

@@ -1,3 +1,4 @@
+import { markingCodes } from "./enquiry.mjs";
 import { siteTTL } from "./sell.mjs";
 
 const endpoint = "/.netlify/functions/sales-adviser";
@@ -58,7 +59,7 @@ export function mountAdviser(el, city, openCRM) {
         <label>Total budget (AED)<input id="sa-budget" inputmode="numeric" maxlength="6" placeholder="No limit" autocomplete="off"></label>
         <label>Brand<input id="sa-brand" maxlength="32" placeholder="Any brand" autocomplete="off" spellcheck="false"></label>
         <label>Load &amp; speed<input id="sa-rating" maxlength="10" placeholder="e.g. 93Y" autocomplete="off" spellcheck="false"></label>
-        <label>Marking<select id="sa-code"><option value="">Any marking</option><option>P7</option><option>PZ4</option><option>N0</option><option>N1</option><option>N2</option><option>N3</option><option>N4</option><option>N5</option><option>N6</option><option>N7</option><option>N8</option><option>N9</option><option>MO</option><option>MO0</option><option>MO1</option><option>XL</option><option>RFT</option><option>AO</option><option>LR</option></select></label>
+        <label>Required marks<input id="sa-code" list="sa-marks" placeholder="e.g. PZ4 XL N1" maxlength="24" autocomplete="off" spellcheck="false"><datalist id="sa-marks"><option>P7</option><option>PZ4</option><option>N0</option><option>N1</option><option>N2</option><option>N3</option><option>N4</option><option>N5</option><option>N6</option><option>N7</option><option>N8</option><option>N9</option><option>MO</option><option>MO0</option><option>MO1</option><option>XL</option><option>RFT</option><option>AO</option><option>LR</option></datalist></label>
         <label>Production year<input id="sa-year" inputmode="numeric" maxlength="4" placeholder="Any year" autocomplete="off"></label>
         <label>Priority<select id="sa-pref"><option value="compare">Compare</option><option value="value">Lowest price</option><option value="newest">Newest year</option></select></label>
         <label>Reply language<select id="sa-lang"><option value="en">English</option><option value="ar">Arabic</option></select></label>
@@ -68,7 +69,7 @@ export function mountAdviser(el, city, openCRM) {
         <button type="button" id="sa-ai" disabled>Draft with AI · 1 request</button>
         <span id="sa-quota"></span>
       </div>
-      <p class="sa-note">Enter product details only. The AI button shares buying criteria and public listings with OpenAI. Nothing is sent to customers.</p>
+      <p class="sa-note">Enter product details only. Separate required marks with spaces. All must match. The AI button shares buying criteria and public listings with OpenAI. Nothing is sent to customers.</p>
       <p id="sa-status" role="status"></p>
       <div id="sa-result" hidden>
         <span class="sv-label" id="sa-caption"></span>
@@ -141,8 +142,8 @@ export function mountAdviser(el, city, openCRM) {
   function changed() {
     clear();
     const rim = kind.value === "rim";
-    get("spec").textContent = rim ? "Diameter (inches)" : "Tyre size";
-    size.placeholder = rim ? "24" : "225/40R19";
+    get("spec").textContent = rim ? "Diameter or size (in)" : "Tyre size";
+    size.placeholder = rim ? "24 or 24x10" : "225/40R19";
     rating.parentElement.hidden = rim;
     get("code").parentElement.hidden = get("year").parentElement.hidden = rim;
     if (rim) rating.value = get("code").value = get("year").value = "";
@@ -192,11 +193,16 @@ export function mountAdviser(el, city, openCRM) {
       status.textContent = "Enter the four-digit production year or leave it empty.";
       return get("year").focus();
     }
-    const input = { city, code:get("code").value, year:year?Number(year):null, kind: kind.value, size: digits(size.value).toUpperCase(),
+    const codes=markingCodes(get("code").value);
+    if(!codes) {
+      status.textContent = "Use one model (P7 or PZ4), one OE code (N0–N9, MO, MO0, MO1, AO or LR), XL or RFT, separated by spaces.";
+      return get("code").focus();
+    }
+    const input = { city, code:codes.join(" "), year:year?Number(year):null, kind: kind.value, size: digits(size.value).toUpperCase(),
       brand: get("brand").value.trim(), rating: digits(rating.value).toUpperCase(), qty: Number(get("qty").value),
       budget: rawBudget ? Number(rawBudget) : null, lang: get("lang").value, preference: get("pref").value, useAI };
     if (!size.reportValidity()) return;
-    if (!(input.kind === "rim" ? /^\d{2}$/ : /^(?:(?:HL|LT)\s*)?\d{3}\s*[\/-]\s*\d{2}\s*(?:Z?R|[\/-])\s*\d{2}$/).test(input.size)) {
+    if (!(input.kind === "rim" ? /^\d{2}(?:[X×]\d{1,2}(?:\.\d)?)?$/ : /^(?:(?:HL|LT|P)\s*)?\d{3}\s*[\/-]\s*\d{2}\s*(?:Z?R|[\/-])\s*\d{2}$/).test(input.size)) {
       status.textContent = "Enter the size in the format shown, e.g. " + size.placeholder + ".";
       return size.focus();
     }
@@ -212,6 +218,10 @@ export function mountAdviser(el, city, openCRM) {
       status.textContent = "Use the English brand name on the listing.";
       return get("brand").focus();
     }
+    // Keep the CRM handoff consistent with the option actually checked.
+    input.size=input.size.replace(/\s+/g,"").replace("×","X")
+      .replace(/^((?:HL|LT|P)?\d{3})-(\d{2})/,"$1/$2")
+      .replace(/(\/\d{2})[\/-](\d{2})$/,"$1R$2");
     if (!navigator.onLine) return clear("Offline. Reconnect and check again.");
     const current = version;
     quotaVersion++;
