@@ -482,6 +482,7 @@ const carMakes = [
   </div>
 
   <script>
+    import { catalogueHref } from "../utils/catalogueState.mjs";
     import { normalizeTyreSize, sizeSearchUrl } from "../utils/tyreResultsRoute";
 
     const branchNumbers = {
@@ -645,7 +646,7 @@ const carMakes = [
       sendTyre?.addEventListener("click", () => {
         const href = sizeSearchUrl(isArabic, tyreSize(), sizePages, root.getAttribute("data-hero-brand"));
         const market=root.getAttribute("data-market-search");
-        if (href) window.location.assign(href+(market && href.includes("/tyres/size/")?"?branch="+market:""));
+        if (href) window.location.assign(market && href.includes("/tyres/size/") ? catalogueHref(href, {branch:market}) : href);
       });
 
       sendRim?.addEventListener("click", () => {

@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../utils/catalogueState.mjs";
 import { rimGuides } from "../data/rimGuides";
 import { arabicBrandNames } from "../data/brandArabic";
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
@@ -90,7 +91,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
   </div>
   {branchSets.size > 0 && <nav class="size-quotes" aria-label={tr("Prices for four rims by diameter", "أسعار أربعة جنوط حسب المقاس")}>
     {[...branchSets].sort(([a],[b]) => Number(a) - Number(b)).map(([size, price]) =>
-      <a href={`${prefix}/rims-${branch}/?diameter=${encodeURIComponent(size)}#rim-catalog`}>
+      <a href={catalogueHref(`${prefix}/rims-${branch}/#rim-catalog`, {diameter:size})}>
         <bdi>{size}″</bdi> · {tr("Four from", "أربعة جنوط من")} <bdi>{money(price)}</bdi>
       </a>
     )}
@@ -119,7 +120,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
       const wheel=wheel24For(p.slug);
       const name=wheel ? tr(wheel.style+"-style "+wheel.model+" · "+wheel.finish,"طابع "+wheel.styleAr+" "+wheel.model+" · "+wheel.finishAr) : highlight?.name || p.title;
       const displayedMaker=wheel?.style===maker ? "" : maker;
-      const href = `${prefix}/products/${encodeURIComponent(p.slug)}/${combined ? "" : "?branch=" + branch}`;
+      const href = catalogueHref(`${prefix}/products/${encodeURIComponent(p.slug)}/`, {branch:combined ? null : branch});
       const showFour = !highlight && branch === "sharjah" && wheelStock(p, branch, ar).full;
       const dubaiFour = branch === "dubai" && !highlight && amount !== null ? fourRimTotal(p,branch) : null;
       const statusFor = (key: Branch) => p.product_branch_availability?.find((r: any) => r.branch_id === key)?.availability_status;
@@ -169,6 +170,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
 </div>
 
 <script>
+  import { catalogueHref, readCatalogueUrl } from "../utils/catalogueState.mjs";
   document.querySelectorAll<HTMLElement>("[data-rim-catalog]").forEach(catalog => {
     const branch = catalog.querySelector<HTMLSelectElement>("[data-branch]");
     const filters = [...catalog.querySelectorAll<HTMLSelectElement>("[data-filter]")];
@@ -178,7 +180,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
     const defaultBranch = catalog.dataset.defaultBranch || "all";
     const combined = defaultBranch === "all";
     const readQuery = () => {
-      const params = new URLSearchParams(location.search);
+      const params = readCatalogueUrl(location.href).searchParams;
       const storedBranch = params.get("branch");
       if (branch) branch.value = combined && (storedBranch === "dubai" || storedBranch === "sharjah") ? storedBranch : defaultBranch;
       for (const filter of filters) {
@@ -198,8 +200,8 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
       for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]")) {
         const url = new URL(link.href);
         url.search = selection.toString();
-        url.hash = selection.size || location.hash === "#rim-catalog" ? "rim-catalog" : "";
-        link.href = url.href;
+        url.hash = selection.size || readCatalogueUrl(location.href).hash === "#rim-catalog" ? "rim-catalog" : "";
+        link.href = catalogueHref(url);
       }
       let matches = 0;
       cards.forEach(card => {
@@ -207,10 +209,7 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
           || filters.some(filter => filter.value && card.dataset[filter.dataset.filter!] !== filter.value);
         if (!card.hidden) matches++;
         for (const link of card.querySelectorAll<HTMLAnchorElement>('a[href*="/products/"]')) {
-          const target = new URL(link.href);
-          if (active === "all") target.searchParams.delete("branch");
-          else target.searchParams.set("branch", active);
-          link.href = target.pathname + target.search + target.hash;
+          link.href = catalogueHref(link.href, { branch:active === "all" ? null : active });
         }
         card.querySelectorAll<HTMLElement>("[data-stock]").forEach(badge => { badge.hidden = badge.dataset.stock !== active; });
         const allStock = card.querySelector<HTMLElement>("[data-combined-stock]");
@@ -220,38 +219,49 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
       if (count) count.textContent = String(matches);
       if (noResults) noResults.hidden = matches > 0;
     };
-    const syncCombined = () => {
-      if (!combined) return;
-      const next = new URL(location.href);
+    const syncSelection = () => {
+      const next = readCatalogueUrl(location.href);
       for (const f of filters) next.searchParams.delete(f.dataset.filter!);
       for (const [key, value] of filterQuery()) next.searchParams.set(key, value);
       next.searchParams.delete("branch");
-      if (branch?.value && branch.value !== "all") next.searchParams.set("branch", branch.value);
-      if (next.href !== location.href) history.replaceState(history.state, "", next);
+      if (combined && branch?.value && branch.value !== "all") next.searchParams.set("branch", branch.value);
+      next.hash = "rim-catalog";
+      const href = catalogueHref(next);
+      if (href !== location.href) history.replaceState(history.state, "", href);
     };
     branch?.addEventListener("change", () => {
       if (combined) {
         refresh();
-        syncCombined();
+        syncSelection();
         return;
       }
       const picked = branch.value;
       const target = picked === "dubai" || picked === "sharjah" ? "rims-" + picked : "rims";
       const prefix = document.documentElement.lang === "ar" ? "/ar" : "";
       const query = filterQuery();
-      location.assign(`${prefix}/${target}/${query.size ? "?" + query : ""}#rim-catalog`);
+      location.assign(catalogueHref(`${prefix}/${target}/#rim-catalog`, Object.fromEntries(query)));
     });
-    filters.forEach(filter => filter.addEventListener("change", () => { refresh(); syncCombined(); }));
+    filters.forEach(filter => filter.addEventListener("change", () => { refresh(); syncSelection(); }));
     catalog.querySelector("[data-reset]")?.addEventListener("click", () => {
       filters.forEach(filter => { filter.value = ""; });
       if (combined && branch) branch.value = "all";
-      if (combined) syncCombined();
-      else if (location.search) history.replaceState(history.state, "", location.pathname + location.hash);
+      syncSelection();
       refresh();
     });
-    window.addEventListener("pageshow", () => { readQuery(); refresh(); });
-    readQuery();
-    refresh();
+    const restore = (scroll = false) => {
+      readQuery();
+      refresh();
+      if (scroll && location.hash.startsWith("#rim-catalog;")) catalog.scrollIntoView({ block: "start" });
+    };
+    window.addEventListener("pageshow", () => restore());
+    window.addEventListener("hashchange", () => restore(true));
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="#rim-catalog;"]').forEach(link => {
+      link.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (link.href === location.href) restore(true);
+      });
+    });
+    restore(true);
   });
 </script>
 

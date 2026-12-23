@@ -48,6 +48,7 @@ small{color:#d0d4dd;font-size:.86rem}
 @media(max-width:680px){.controls{font-size:.86rem}.bar{gap:8px 12px}.markets{flex-wrap:nowrap;width:100%}.markets button{flex:1;padding:9px 4px;white-space:nowrap}.markets button:first-child{flex:1.45}select{min-width:0;max-width:145px;padding:6px 5px;min-height:40px}.quick{gap:6px 13px}.quick strong{width:100%}}
 </style>
 <script>
+  import { catalogueHref } from "../../utils/catalogueState.mjs";
   const panel=document.querySelector<HTMLElement>("[data-brand-select]");
   if(panel){
     const cards=document.querySelectorAll<HTMLElement>("[data-brand-products] [data-local-card]");
@@ -76,17 +77,13 @@ small{color:#d0d4dd;font-size:.86rem}
         const set=card.querySelector<HTMLElement>("[data-total]");
         if(set)set.textContent=set.dataset[city]||"";
         for(const a of card.querySelectorAll<HTMLAnchorElement>('a[href*="/products/"],a[data-compare-size]')){
-          const url=new URL(a.href);
-          if(all)url.searchParams.delete("branch");else url.searchParams.set("branch",city);
-          a.href=url.pathname+url.search+url.hash;
+          a.href=catalogueHref(a.href, {branch:all ? null : city});
         }
       }
       panel.querySelector<HTMLElement>("[data-shown]")!.textContent=String(count);
       panel.querySelector<HTMLElement>(".none")!.hidden=count!==0;
       for(const a of document.querySelectorAll<HTMLAnchorElement>("[data-brand-guide]")){
-        const url=new URL(a.href);
-        if(all)url.searchParams.delete("branch");else url.searchParams.set("branch",city);
-        a.href=url.pathname+url.search;
+        a.href=catalogueHref(a.href, {branch:all ? null : city});
       }
       for(const a of document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]")){
         a.hash=all?"":city;

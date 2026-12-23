@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../utils/catalogueState.mjs";
 import { getProductDetailPaths } from "../lib/productDetailPaths";
 import {getOptimizedImageUrl} from "../utils/images";
 const ar=Astro.url.pathname.startsWith("/ar/");
@@ -17,7 +18,7 @@ const offers=[
  if(!stocked || !image || !Number.isFinite(price) || price<=0)return [];
  return [{slug,title:p.title,brand:p.brands?.name,model:p.model,size:p.size_display,price:Math.round(price*100)/100,image}];
 });
-const orderLink=import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true" ? "?units=4#order" : "";
+const orders=import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true";
 const money=(n:number)=>n.toLocaleString("en-US",{maximumFractionDigits:2});
 ---
 {offers.length>0 && <section class="offers" id="offers">
@@ -26,7 +27,7 @@ const money=(n:number)=>n.toLocaleString("en-US",{maximumFractionDigits:2});
   <h2>{t("Four tyres. Fitting included.","أربعة إطارات مع التركيب مجاناً")}</h2>
   <p class="sub">{t("Free fitting, balancing and standard valves with your set at our Dubai or Sharjah branch. Mobile visits are quoted separately.","يشمل الطقم التركيب والترصيص والبلف العادي مجاناً في فرع دبي أو الشارقة. للزيارة المتنقلة تسعيرة منفصلة.")}</p>
   <div class="sets">
-   {offers.map(p=><a href={(ar?"/ar":"")+"/products/"+p.slug+"/"+orderLink}>
+   {offers.map(p=><a href={catalogueHref((ar?"/ar":"")+"/products/"+p.slug+"/"+(orders?"#order":""), {units:orders?4:null})}>
     <img src={getOptimizedImageUrl(p.image,320,82)} width="280" height="280" loading="lazy" decoding="async" alt={p.title} />
     <div>
       <h3 dir="ltr">{[p.brand,p.model].filter(Boolean).join(" ") || p.title}</h3>

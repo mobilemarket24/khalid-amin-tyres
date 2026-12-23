@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../utils/catalogueState.mjs";
 import { axleSet, setStockLabel, axleMark, urusSingles } from "../data/staggeredTyres";
 import { wheel24For, rimStyleName } from "../data/wheels24";
 import { wheelStock } from "../utils/wheelStock";
@@ -354,14 +355,15 @@ function renderCard(product: any) {
     size: product.size_display || byProduct?.get(product.slug), title:product.title,
     model:product.model, cars:product.suitable_cars,
   },isArabic) : undefined;
-  const scope = branch==="all"?"":"?branch="+branch;
-  const productUrl = localizePath(`/products/${encodeURIComponent(product.slug)}/`, isArabic)+scope;
+  const scope = {branch: branch==="all" ? null : branch};
+  const productPath = localizePath(`/products/${encodeURIComponent(product.slug)}/`, isArabic);
+  const productUrl = catalogueHref(productPath, scope);
   const tag=markets.map(key=>{
     const state=product.product_type==="tyre" ? tyreStock(product)[key] : branchItems([product],key).length?"listed":null;
     return state?`data-${key}="${state}"`:"";
   }).join(" ");
   const markers=compactCatalog ? `data-local-card="${escapeHtml(product.slug)}" data-dimension="${escapeHtml(kit?.axles.map(a=>a.size).join("|") || byProduct?.get(product.slug) || product.size_display)}" ${tag}` : "";
-  const comparePath=comparison ? compareUrl(isArabic, comparison.size, comparison.count, product.slug) + (branch==="all"?"":"&branch="+branch):"";
+  const comparePath=comparison ? catalogueHref(compareUrl(isArabic, comparison.size, comparison.count, product.slug), scope) : "";
   const arabicTypes: Record<string, string> = {
     tyre: "إطار", rim: "جنط", battery: "بطارية", accessory: "إكسسوار", service: "خدمة",
   };
@@ -433,7 +435,7 @@ function renderCard(product: any) {
           }
         </div>
 
-        ${check ? `<a data-check-model href="${escapeHtml(productUrl)}#vehicle-check" class="mt-2 text-sm font-semibold text-slate-700 underline underline-offset-4">
+        ${check ? `<a data-check-model href="${escapeHtml(catalogueHref(productPath+"#vehicle-check", scope))}" class="mt-2 text-sm font-semibold text-slate-700 underline underline-offset-4">
           ${isArabic ? "تحقّق من مقاس" : "Check size for"} <bdi>${escapeHtml(check.name)}</bdi></a>` : ""}
         ${renderSpecBadges(product)}
 

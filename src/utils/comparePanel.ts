@@ -1,3 +1,4 @@
+import { catalogueHref, readCatalogueUrl } from "./catalogueState.mjs";
 import type { BranchKey } from "../data/business";
 import { checkSet, setLocation, stockLabel } from "./tyreStock";
 import type { TyreMatch } from "../lib/tyreSizes";
@@ -26,7 +27,7 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
   const all = get<HTMLButtonElement>("[data-compare-all]");
   const differences = get<HTMLInputElement>("[data-differences]");
   const checkboxes = document.querySelectorAll<HTMLInputElement>("[data-compare-item]");
-  const query = new URLSearchParams(location.search);
+  const query = readCatalogueUrl(location.href).searchParams;
   const auto = query.get("compare");
   let visible = choices;
   let scope: BranchKey | "all" = "all";
@@ -48,18 +49,19 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
   // Preserve the exact picks on language change, bookmarking and back from
   // checkout. Never trust URL data for names, prices or inventory.
   function updateUrl() {
-    const url = new URL(location.href);
+    const url = readCatalogueUrl(location.href);
     function setState(target: URL) {
       target.searchParams.delete("pick");
       target.searchParams.delete("compare");
       if (picked.length) target.searchParams.set(dialog.open ? "compare" : "pick", picked.map(p => p.slug).join(","));
     }
     setState(url);
-    if (url.href !== location.href) history.replaceState(history.state, "", url);
+    const next = catalogueHref(url);
+    if (next !== location.href) history.replaceState(history.state, "", next);
     for (const link of links) {
-      const other = new URL(link.href);
+      const other = readCatalogueUrl(link.href);
       setState(other);
-      link.href = other.href;
+      link.href = catalogueHref(other);
     }
   }
 
@@ -100,10 +102,10 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
     picked.forEach((p, i) => {
       const th = add(header, "th");
       th.scope = "col";
-      const href = localizePath("/products/" + encodeURIComponent(p.slug) + "/", ar)
-        + (scope === "all" ? "" : "?branch=" + scope);
+      const href = localizePath("/products/" + encodeURIComponent(p.slug) + "/", ar);
+      const branch = scope === "all" ? null : scope;
       const title = add(th, "a");
-      title.href = href;
+      title.href = catalogueHref(href, {branch});
       title.className = "tc-product";
       const picture = add(title, "div");
       if (/^https:\/\/[^\s]+$|^\/(?![\/\\])/i.test(p.image)) {
@@ -131,7 +133,7 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
       };
       const canOrder = root.dataset.orders === "on" && prices[i].unit !== null;
       const action = add(th, "a", canOrder ? t("Order tyre", "اطلب الإطار") : t("View tyre", "عرض الإطار"));
-      action.href = href + (canOrder ? "#order" : "");
+      action.href = catalogueHref(href + (canOrder ? "#order" : ""), {branch});
       action.className = "tc-gold";
       action.setAttribute("aria-label", action.textContent + " · " + p.title);
     });

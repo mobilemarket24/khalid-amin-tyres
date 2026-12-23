@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../utils/catalogueState.mjs";
 import { business } from "../data/business";
 import { priceAnswer, englishFaq } from "../utils/storefront";
 import { tyreSearchCopy } from "../utils/tyreSearchCopy";
@@ -907,7 +908,7 @@ const breadcrumbSchema = {
           "يشمل السعر التركيب والترصيص في القوز 1 بدبي والصناعية 4 بالشارقة. اختر الفرع لطلب موعد التركيب.")}</p>
         {urusSet && <div class="mt-4 flex flex-wrap gap-3">{branchBlocks.filter(b=>orderStock?.[b.id]==="set").map(b=>
           <a class="rounded-xl border border-amber-300/60 px-4 py-3 text-sm font-bold text-amber-300 hover:bg-white/10"
-            href={import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true" && hasPrice ? urusPath(urus.slug)+"?branch="+b.id+"&units=1#order" : whatsAppUrl(b.id)}>
+            href={import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true" && hasPrice ? catalogueHref(urusPath(urus.slug)+"#order", {branch:b.id, units:1}) : whatsAppUrl(b.id)}>
             {copy("Choose ","اختر فرع ")}{branchMeta[b.id].label} {ar?"←":"→"}
           </a>)}</div>}
       </div>
@@ -1065,13 +1066,14 @@ const breadcrumbSchema = {
   {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema).replace(/</g, "\\u003c")} />}
 
   <script>
+    import { catalogueHref, readCatalogueUrl } from "../utils/catalogueState.mjs";
     const back = document.querySelector<HTMLAnchorElement>("[data-rim-back]");
     if (back && document.referrer) {
       const previous = new URL(document.referrer);
       const langPrefix = document.documentElement.lang === "ar" ? "/ar" : "";
       if (previous.origin === location.origin && ["rims", "rims-dubai", "rims-sharjah"].some(path => previous.pathname === `${langPrefix}/${path}/`)) {
         previous.hash = "rim-catalog";
-        back.href = previous.href;
+        back.href = catalogueHref(previous);
       }
     }
     // Keep a stable, city-neutral breadcrumb for direct visits and search engines.
@@ -1087,12 +1089,14 @@ const breadcrumbSchema = {
         back.href = category.href + "#rim-catalog";
       }
       for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-size-return], [data-compare-size], [data-wheel24-finish]")) {
-        const to = new URL(link.href);
-        to.searchParams.set("branch", city);
-        link.href = to.href;
+        link.href = catalogueHref(link.href, {branch:city});
       }
     }
-    linkBranch(new URLSearchParams(location.search).get("branch"));
+    const incoming = readCatalogueUrl(location.href);
+    linkBranch(incoming.searchParams.get("branch"));
+    if (incoming.hash === "#vehicle-check" && location.hash !== incoming.hash) {
+      document.getElementById("vehicle-check")?.scrollIntoView({ block:"start" });
+    }
     document.querySelector("[data-website-order]")?.addEventListener("change", (event) => {
       if (event.target instanceof HTMLInputElement && event.target.name === "branch") linkBranch(event.target.value);
     });
@@ -1130,17 +1134,18 @@ const breadcrumbSchema = {
         galleryImage(car ? sources.car : sources.wheel);
         main.setAttribute("alt", car?sources.carAlt:sources.wheelAlt);
         for(const button of controls) button.setAttribute("aria-pressed",String(button.dataset.wheel24View===target));
-        const next=new URL(location.href);
+        const next=readCatalogueUrl(location.href);
         next.hash=car?"#on-car":next.hash==="#on-car"?"":next.hash;
-        if(next.href!==location.href) history.replaceState(history.state,"",next);
+        const href = catalogueHref(next);
+        if(href!==location.href) history.replaceState(history.state,"",href);
         for(const link of links) {
-          const url=new URL(link.href);
+          const url=readCatalogueUrl(link.href);
           url.hash=car?"#on-car":url.hash==="#on-car"?"":url.hash;
-          link.href=url.href;
+          link.href=catalogueHref(url);
         }
       };
       for(const button of controls) button.addEventListener("click",()=>update(button.dataset.wheel24View||"wheel"));
-      update(location.hash==="#on-car"?"car":"wheel");
+      update(incoming.hash==="#on-car"?"car":"wheel");
     }
     document.querySelectorAll(".thumb").forEach((btn) => {
       btn.addEventListener("click", () => {

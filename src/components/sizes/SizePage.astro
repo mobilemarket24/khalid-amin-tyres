@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../../utils/catalogueState.mjs";
 import { vehicleExamples } from "../../utils/tyreVehicles";
 import { places, amountLabel } from "../../utils/tyreSearchCopy";
 import { cheapestFour } from "../../utils/storefront";
@@ -394,7 +395,7 @@ const faq=[
                 <dt>{o.label}</dt>
                 <dd data-set-price={o.qty===4 || undefined} data-pair-price={o.qty===2 || undefined}>
                   {o.price && <span data-value>
-                    {orders ? <a href={product+"?units="+o.qty+(o.city?"&branch="+o.city:"")+"#order"}
+                    {orders ? <a href={catalogueHref(product+"#order", {units:o.qty, branch:o.city})}
                       aria-label={t("Review order","مراجعة الطلب")+" · "+withYear(p)+" × "+o.qty+" · "+cash(o.price)}
                       data-action="order" data-base={product}><bdi>{cash(o.price)}</bdi></a> : <bdi>{cash(o.price)}</bdi>}
                     {o.qty>1 && o.city && <small data-set-city>{o.city==="dubai"?t("Dubai only","دبي فقط"):t("Sharjah only","الشارقة فقط")}</small>}
@@ -461,7 +462,7 @@ const faq=[
         {offers.length ? offers.map(({item,total,qty},i)=><p class="branch-total">
           <span>{item.kit ? t("Front and rear set","طقم أمامي وخلفي") : qty===2 ? t("Two tyres","إطاران") : showAll || eco ? t("Four identical tyres","أربعة إطارات متطابقة") : t("Lowest listed set of four","أقل سعر مدرج لأربعة إطارات")}</span>
           <a data-set-quote={i===0 && qty!==2?city:undefined} data-pair-quote={qty===2?city:undefined}
-            data-action="product" data-city={city} href={detail(item.slug)+"?branch="+city+"&units="+qty+(orders?"#order":"")}>
+            data-action="product" data-city={city} href={catalogueHref(detail(item.slug)+(orders?"#order":""), {branch:city, units:qty})}>
             <bdi>{cash(total)}</bdi> · <bdi>{brand(item)} {item.model}</bdi>{(axleGuide || suvGuide) && item.year && " · "+item.year} {ar?"←":"→"}
           </a>
           <bdi dir="ltr">{item.kit?setContents(item.kit,ar):[item.marking,item.rating,codeSuffix(item),!axleGuide && !suvGuide && item.year].filter(Boolean).join(" · ")}</bdi>
@@ -480,6 +481,7 @@ const faq=[
   .branch-total>bdi{font-size:.9rem;text-align:match-parent}
 </style>
 <script>
+  import { catalogueHref, readCatalogueUrl } from "../../utils/catalogueState.mjs";
   import { setupComparison } from "../../utils/comparePanel";
   for (const image of document.querySelectorAll<HTMLImageElement>(".sizes .photo img")) {
     const fallback=()=>{image.hidden=true};
@@ -489,7 +491,7 @@ const faq=[
   const filters=document.querySelector<HTMLElement>(".sizes .filters");
   if (filters) {
     const city=filters.querySelector<HTMLSelectElement>("[data-branch]")!;
-    const fromBranch=new URLSearchParams(location.search).get("branch");
+    const fromBranch=readCatalogueUrl(location.href).searchParams.get("branch");
     if(fromBranch==="dubai"||fromBranch==="sharjah") city.value=fromBranch;
     const sets=filters.querySelector<HTMLInputElement>("[data-sets]")!;
     const cards=document.querySelectorAll<HTMLElement>(".sizes [data-item]");
@@ -500,9 +502,7 @@ const faq=[
     const refresh=()=>{
       const visible = new Set<string>();
       for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-language-switch]")){
-        const to=new URL(a.href);
-        if(city.value==="any")to.searchParams.delete("branch");else to.searchParams.set("branch",city.value);
-        a.href=to.href;
+        a.href = catalogueHref(a.href, {branch: city.value === "any" ? null : city.value});
       }
       for (const card of cards) {
         const branches=city.value==="any"?["dubai","sharjah"]:[city.value];
@@ -516,14 +516,14 @@ const faq=[
           const link=offer.querySelector<HTMLAnchorElement>("[data-base]");
           const target=city.value==="any"?offer.dataset.place:city.value;
           if(link) {
-            link.href=link.dataset.base+"?units="+qty+(target?"&branch="+target:"")+"#order";
+            link.href = catalogueHref(link.dataset.base+"#order", {units:qty, branch:target});
             link.dataset.city=target || "any";
           }
           const caption=offer.querySelector<HTMLElement>("[data-set-city]");
           if(caption) caption.hidden=city.value!=="any";
         }
         for(const product of card.querySelectorAll<HTMLAnchorElement>("[data-view]")) {
-          product.href=product.dataset.view!+(city.value==="any"?"":"?branch="+city.value);
+          product.href = catalogueHref(product.dataset.view!, {branch:city.value === "any" ? null : city.value});
         }
         if(!card.hidden) visible.add(card.dataset.item!);
       }
@@ -533,9 +533,8 @@ const faq=[
     };
     filters.hidden=false;
     city.addEventListener("change",()=>{
-      const url=new URL(location.href);
-      if(city.value==="any")url.searchParams.delete("branch");else url.searchParams.set("branch",city.value);
-      history.replaceState(history.state,"",url);
+      const next = catalogueHref(location.href, {branch: city.value === "any" ? null : city.value});
+      history.replaceState(history.state,"",next);
     });
     filters.addEventListener("change",refresh);
     window.addEventListener("pageshow",refresh);

@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../../utils/catalogueState.mjs";
 import { cash } from "../../data/localMarket";
 import { arabicBrandNames } from "../../data/brandArabic";
 import { sizePath } from "../../utils/sizePages";
@@ -62,16 +63,16 @@ const schema = {
             {entries.map((r,i) => <tr class:list={{group:!brand && i%2===0}}>
               <th scope="row">
                 {!brand && <a class="make" href={prefix+"/tyres/"+r.item.brandSlug+"/#dubai"}>{t("All ","كل إطارات ")}<bdi>{r.name}</bdi>{t(" tyres","")}</a>}
-                <a class="model" href={r.path+"?branch=dubai"} data-dubai-item={r.item.slug}>
+                <a class="model" href={catalogueHref(r.path, {branch:"dubai"})} data-dubai-item={r.item.slug}>
                   <bdi dir="ltr">{r.label}</bdi>
                 </a>
-                {(r.alternatives>0 || !brand) && <a class="compare" href={sizePath(ar,r.size)+"?branch=dubai"}>
+                {(r.alternatives>0 || !brand) && <a class="compare" href={catalogueHref(sizePath(ar,r.size), {branch:"dubai"})}>
                   {t("Compare ","قارن ")}<bdi dir="ltr">{r.size}</bdi>{ar?" ←":" →"}
                 </a>}
               </th>
               <td><bdi>{cash(r.each,ar)}</bdi></td>
               <td>{r.four !== null
-                ? <a href={r.path+"?branch=dubai&units=4"+orderAnchor} aria-label={t("View set of four","عرض طقم من أربعة")+" "+r.item.title+" · "+cash(r.four,ar)}><bdi>{cash(r.four,ar)}</bdi></a>
+                ? <a href={catalogueHref(r.path+orderAnchor, {branch:"dubai", units:4})} aria-label={t("View set of four","عرض طقم من أربعة")+" "+r.item.title+" · "+cash(r.four,ar)}><bdi>{cash(r.four,ar)}</bdi></a>
                 : <a data-local-action="whatsapp" href={r.ask} target="_blank" rel="noopener noreferrer">{t("Check quantity","أكّد الكمية")}</a>}
               </td>
             </tr>)}
@@ -81,7 +82,7 @@ const schema = {
       <nav aria-label={t("Dubai fitting and prices","الأسعار والتركيب في دبي")}>
         {brand && <a href={prefix+"/tyres-dubai/#branch-brands"}>{t("All tyre brands in Dubai","كل ماركات الإطارات في دبي")}</a>}
         <a href={prefix+"/mobile-tyre-fitting-dubai/"}>{t("Ask about mobile fitting in Dubai","استفسر عن التركيب المتنقل في دبي")}</a>
-        <a href={sizePath(ar)+"?branch=dubai"}>{t("Browse all tyre sizes","كل مقاسات الإطارات")}</a>
+        <a href={sizePath(ar)}>{t("Browse all tyre sizes","كل مقاسات الإطارات")}</a>
       </nav>
     </div>
   </section>

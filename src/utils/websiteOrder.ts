@@ -1,3 +1,4 @@
+import { readCatalogueUrl } from "./catalogueState.mjs";
 import { suggestedUnits } from "../data/staggeredTyres";
 import { bindPaidOrder } from "./chatgptAds";
 import { recordSavedLead } from "./salesAnalytics";
@@ -204,7 +205,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     const branch = selected();
     const available = orderQuantities(branch.stock, fourOnly);
     const previous = selectedUnits();
-    const requested = initial ? new URLSearchParams(location.search).get("units") : null;
+    const requested = initial ? readCatalogueUrl(location.href).searchParams.get("units") : null;
     const next = initial ? defaultQuantity(available, requested || suggestedUnits(root.dataset.slug)) : previous || defaultQuantity(available);
     for (const control of controls) {
       const n = Number(control.value);
@@ -442,15 +443,33 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       }
     }
   });
-  const city = new URLSearchParams(location.search).get("branch");
-  for (const input of form.querySelectorAll<HTMLInputElement>('[name="branch"]')) {
-    if (input.value === city) input.checked = true;
+  // A set can link to its own order panel for a specific branch. A
+  // fragment navigation does not reload the page or run setup again.
+  function applyOrderLink(initial: boolean) {
+    if (busy || form.hidden) return;
+    const entry = readCatalogueUrl(location.href);
+    if (!initial && entry.hash !== "#order") return;
+    const city = entry.searchParams.get("branch");
+    for (const input of form.querySelectorAll<HTMLInputElement>('[name="branch"]')) {
+      if (input.value !== city || input.checked) continue;
+      input.checked = true;
+      if (!initial) input.dispatchEvent(new Event("change", { bubbles:true }));
+    }
+    if (initial || entry.searchParams.has("units")) updateBranch(true);
+    if (entry.hash === "#order" && !review.hidden) {
+      review.open = true;
+      syncLanguage();
+      root.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   }
-  updateBranch(true);
   fields.hidden = false;
-  if (location.hash === "#order" && !review.hidden) {
-    review.open = true;
-    syncLanguage();
-    root.scrollIntoView({ block: "start", behavior: "instant" });
+  applyOrderLink(true);
+  window.addEventListener("hashchange", () => applyOrderLink(false));
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href*="#order;"]')) {
+    if (link.pathname !== location.pathname || link.origin !== location.origin) continue;
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (link.href === location.href) applyOrderLink(false);
+    });
   }
 }

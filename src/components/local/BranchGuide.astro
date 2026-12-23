@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../../utils/catalogueState.mjs";
 import DubaiTyrePrices from "./DubaiTyrePrices.astro";
 import DubaiBrandSet from "./DubaiBrandSet.astro";
 import { dubaiBrandSets, dubaiExamples, dubaiPrices } from "../../utils/dubaiTyres";
@@ -125,7 +126,7 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
     {example && <div class="example" id="sharjah-example">
       <div>
         <h2>{t("How much are four Pirelli P7 tyres in Sharjah?", "كم سعر أربعة تواير بيريللي P7 في الشارقة؟")}</h2>
-        <a class="jump" href={(ar?"/ar":"")+"/products/"+example.slug+"/?branch=sharjah"}><bdi dir="ltr">{example.title}</bdi></a>
+        <a class="jump" href={catalogueHref((ar?"/ar":"")+"/products/"+example.slug+"/", {branch:"sharjah"})}><bdi dir="ltr">{example.title}</bdi></a>
       </div>
       <p><bdi>{cash(example.each,ar)}</bdi> {t("per tyre","للحبة")} · <strong><bdi>{cash(example.four,ar)}</bdi> {t("for four","للأربع")}</strong></p>
       <p class="prompt">{t("This example covers four matching tyres. Confirm availability and any fitting or balancing charges with the branch.", "هذا المثال لأربعة إطارات من المقاس والموديل نفسيهما. تأكّد من التوفّر وأي رسوم للتركيب والترصيص مع الفرع.")}</p>
@@ -187,11 +188,10 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
   </div>
 </section>
 <script>
+  import { catalogueHref } from "../../utils/catalogueState.mjs";
   // Preserve clean static links for discovery, then carry the branch into the existing size filters.
   for (const a of document.querySelectorAll<HTMLAnchorElement>("a[data-store-size]")) {
-    const dest=new URL(a.href);
-    dest.searchParams.set("branch",a.dataset.storeSize!);
-    a.href=dest.href;
+    a.href = catalogueHref(a.href, {branch:a.dataset.storeSize!});
   }
 </script>
 {dubaiShop && (examples.length ? <DubaiTyrePrices rows={examples}/> :

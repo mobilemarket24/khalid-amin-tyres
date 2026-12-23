@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../../utils/catalogueState.mjs";
 import type { DubaiPrice } from "../../utils/dubaiTyres";
 import { sizePath } from "../../utils/sizePages";
 import { cash } from "../../data/localMarket";
@@ -10,13 +11,13 @@ const {offer: {item, size, four}, dark = false} = Astro.props;
 const ar = Astro.url.pathname.startsWith("/ar/");
 const prefix = ar ? "/ar" : "";
 const anchor = import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? "#order" : "";
-const order = prefix+"/products/"+encodeURIComponent(item.slug)+"/?branch=dubai&units=4"+anchor;
+const order = catalogueHref(prefix+"/products/"+encodeURIComponent(item.slug)+"/"+anchor, {branch:"dubai", units:4});
 const amount = cash(four,ar);
 const label = ar ? "عرض طقم من أربعة في القوز" : "View four tyres in Al Quoz";
 ---
 <div class:list={["set-offer", {dark}]}>
   <span><bdi dir="ltr">{item.model}{item.year && !item.model?.includes(String(item.year)) ? " · "+item.year : ""}</bdi></span>
-  <a href={sizePath(ar,size)+"?branch=dubai"} aria-label={(ar?"قارن مقاس ":"Compare size ")+size+(ar?" في دبي":" in Dubai")}>
+  <a href={catalogueHref(sizePath(ar,size), {branch:"dubai"})} aria-label={(ar?"قارن مقاس ":"Compare size ")+size+(ar?" في دبي":" in Dubai")}>
     <bdi dir="ltr">{size}</bdi>
   </a>
   <a class="set-total" href={order} aria-label={label+" · "+item.title+" · "+amount}>

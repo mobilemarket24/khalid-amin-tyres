@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../utils/catalogueState.mjs";
 import { rimGuide } from "../data/rimGuides";
 import RimFitment from "./local/RimFitment.astro";
 import { axleSet } from "../data/staggeredTyres";
@@ -151,7 +152,7 @@ const intro=fitment && !visible.length ? t(
             <p>{b.address}</p><p>{b.hours}</p>
             {b.count>0 && !isTyre && <p>{t("Send your model, year and trim to check bolt pattern and brake clearance.","أرسل الموديل وسنة الصنع والفئة للتحقق من دائرة المسامير وخلوص الفرامل.")}</p>}
             {b.range && <p class="amount">{t("Per tyre","للإطار")} · {cash(b.range.min,ar)}{b.range.max!==b.range.min && " – "+cash(b.range.max,ar)}</p>}
-            {isTyre && (b.full ? <a class="quote" href={prefix+"/products/"+b.full.slug+"/?branch="+b.city+"&units=4"+(import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true"?"#order":"")}>
+            {isTyre && (b.full ? <a class="quote" href={catalogueHref(prefix+"/products/"+b.full.slug+"/"+(import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true"?"#order":""), {branch:b.city, units:4})}>
               <span>{t("Lowest confirmed set of 4","أقل سعر لطقم متوفر من ٤ إطارات")}</span>
               <strong><bdi>{b.full.model}</bdi> · <bdi dir="ltr">{b.full.size}</bdi></strong>
               <span>{cash(b.full.total,ar)} {ar?"←":"→"}</span>

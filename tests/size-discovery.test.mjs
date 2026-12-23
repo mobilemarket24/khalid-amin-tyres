@@ -48,6 +48,13 @@ test('Build audit detects missing discovery paths and respects intentional noind
   const writeMap = urls => writeFile(file,urls.map(path => `<url><loc>${origin+path}</loc></url>`).join(''));
   await writeMap(locs);
   assert.deepEqual(await checkSizeDiscovery(out,{requireCatalogue:true}),{checked:2,products:2,errors:[]});
+  await page('/ar/products/sample-tyre/', '<a href="/ar/products/new-sku/?units=4#order">Order</a><a href="/ar/rims/?maker=GMC">Rims</a>');
+  await writeMap([...locs, '/tyres/size/225-40r19/?compare=all']);
+  const invalid = await checkSizeDiscovery(out);
+  assert(invalid.errors.some(e=>e.includes('temporary catalogue query: /ar/products/new-sku/')));
+  assert(invalid.errors.some(e=>e.includes('temporary catalogue query: /ar/rims/')));
+  assert(invalid.errors.some(e=>e.includes('Temporary catalogue query in sitemap')));
+  await page('/ar/products/sample-tyre/', '<head><link rel="canonical" href="https://khalidamintyres.com/ar/products/sample-tyre/"></head>');
   await writeMap(locs.filter(p => p !== '/ar/tyres/size/225-40r19/').concat('/tyres/size/235-40r19/'));
   await page('/tyres/size/', '<a href="/tyres/size/215-55r17/">other</a>');
   await page('/tyres/size/225-40r19/', '<head><link rel="canonical" href="https://khalidamintyres.com/"></head>');

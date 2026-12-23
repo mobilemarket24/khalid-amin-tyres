@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../../utils/catalogueState.mjs";
 import type { rimNavigation } from "../../lib/rimCollection";
 import { wheel24Collection, rimStyleGroup } from "../../data/wheels24";
 import { getOptimizedImageUrl } from "../../utils/images";
@@ -9,7 +10,7 @@ const tr=(en:string,arabic:string)=>ar?arabic:en;
 const root=ar?"/ar":"";
 const arrow=ar?"←":"→";
 const id=mobile?"mobileRimsSubmenu":"desktopRimsSubmenu";
-const catalog=(query="")=>root+"/rims/"+query+"#rim-catalog";
+const catalog=(choices:Record<string,string>={})=>catalogueHref(root+"/rims/#rim-catalog",choices);
 const countLabel=(n:number)=>ar
   ? n===1?"خيار واحد":n===2?"خياران":n.toLocaleString("ar-EG")+(n>=3&&n<=10?" خيارات":" خيارًا")
   : n+(n===1?" option":" options");
@@ -32,7 +33,7 @@ const thumbnail=(url:string)=>getOptimizedImageUrl(url.replace(/^https:\/\/khali
             {menu.sizes.map(size=>
               <a class="tile" data-rim-menu-link={size.value+"-inch"}
                  aria-label={tr(size.value+"-inch rims, ","جنوط "+size.value+" إنش، ")+countLabel(size.count)}
-                 href={size.collection?wheel24Collection(ar):catalog("?diameter="+encodeURIComponent(size.value))}>
+                 href={size.collection?wheel24Collection(ar):catalog({diameter:size.value})}>
                 {size.photo && <img src={thumbnail(size.photo)} loading="lazy" decoding="async" alt="" width="80" height="80"/>}
                 <bdi dir="ltr">{size.value}″</bdi><small>{countLabel(size.count)}</small>
               </a>
@@ -55,7 +56,7 @@ const thumbnail=(url:string)=>getOptimizedImageUrl(url.replace(/^https:\/\/khali
           <div class="brand-list" id={id+"Brands"}>
             {menu.brands.map(b=>
               <a data-rim-brand={b.name} data-alias={rimStyleGroup(b.name)?.styleAr} data-featured={String(b.featured)} class="brand"
-                href={catalog("?maker="+encodeURIComponent(b.name))}>
+                href={catalog({maker:b.name})}>
                 <span><bdi>{b.name}</bdi>{rimStyleGroup(b.name) && <small class="style-tag">{tr("Style","تصميم")}</small>}</span><small>{b.count}</small>
               </a>
             )}
