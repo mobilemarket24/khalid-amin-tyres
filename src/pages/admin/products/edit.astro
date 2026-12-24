@@ -378,7 +378,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
   </style>
 
   <script>
-    import { axleSet, isUrusSet, isAxleSingle } from "../../../data/staggeredTyres";
+    import { axleSet, isUrusSet, matchedKit, isAxleSingle } from "../../../data/staggeredTyres";
     import { supabase } from "../../../lib/supabase";
 
     const loading = document.getElementById("loading");
@@ -530,8 +530,8 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           document.getElementById(id).previousElementSibling.textContent = "Complete sets (2 front + 2 rear)";
         }
         document.getElementById("slug").readOnly = true;
-        if (isUrusSet(product.slug)) {
-          price.nextElementSibling.textContent = "Urus set availability depends on front and rear tyres from the same production year at this branch. To update it, edit the stock for each tyre size.";
+        if (isUrusSet(product.slug) || matchedKit(product.slug)) {
+          price.nextElementSibling.textContent = "Set availability depends on front and rear tyres from the same production year at this branch. To update it, edit the stock for each tyre size.";
           for (const city of ["dubai","sharjah"]) {
             for (const field of ["Qty","Availability","Note"]) document.getElementById(city+field).disabled = true;
           }
@@ -631,7 +631,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
     }
 
     async function saveBranchAvailability(productIdValue) {
-      if (isUrusSet(loadedProduct?.slug)) return;
+      if (isUrusSet(loadedProduct?.slug) || matchedKit(loadedProduct?.slug)) return;
       const rows = [
         {
           product_id: productIdValue,

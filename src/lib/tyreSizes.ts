@@ -1,4 +1,4 @@
-import { axleSet, setTotal, type AxleSet } from "../data/staggeredTyres.ts";
+import { axleMark, axleSet, setTotal, type AxleSet } from "../data/staggeredTyres.ts";
 import { tyreStock, type TyreStock } from "../utils/tyreStock.ts";
 import { compareGroups, pairAvailability } from "../utils/tyreComparison.ts";
 import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference.ts";
@@ -82,7 +82,7 @@ export function buildTyreSizeIndex(products: readonly Product[]): TyreSizeIndex 
         slug: p.slug,
         title: p.title,
         model: p.model || undefined,
-        xl: !!set || /\bXL\b/i.test([p.title, p.size_display].join(" ")) || undefined,
+        xl: /\bXL\b/i.test(axle ? axleMark(axle) : [p.title, p.size_display].join(" ")) || undefined,
         ...(set ? {kit: {...set,total:setTotal(p)}} : {}),
         price: set || p.price_visible === false ? null : (p.price ?? p.price_aed) ?? null,
         priceVisible: !set && p.price_visible !== false,
@@ -97,7 +97,8 @@ export function buildTyreSizeIndex(products: readonly Product[]): TyreSizeIndex 
         load: axle?.load ?? p.load_index ?? undefined,
         speed: axle?.speed || p.speed_rating || undefined,
         runFlat: p.run_flat === true || undefined,
-        warranty: p.warranty_text || (p.warranty_months ? `${p.warranty_months} months warranty` : undefined),
+        // Axles can carry different warranties. Only advertise an explicit kit warranty.
+        warranty: p.warranty_text || (!set && p.warranty_months ? `${p.warranty_months} months warranty` : undefined),
         year: /^(19|20)\d{2}$/.test(String(p.manufacture_year)) ? Number(p.manufacture_year) : undefined,
         stock,
         ...(!set && (stock.sharjah === "limited" || stock.dubai === "limited")

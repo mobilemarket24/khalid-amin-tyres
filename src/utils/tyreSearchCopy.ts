@@ -1,5 +1,5 @@
 import { arabicBrandNames } from "../data/brandArabic.ts";
-import { axleSet, axleMark, axleInfo, isUrusSet } from "../data/staggeredTyres.ts";
+import { axleSet, axleMark, axleInfo, isUrusSet, matchedKit, setContents } from "../data/staggeredTyres.ts";
 import { tyreMarks } from "./sizeSpecs.ts";
 import { tyreStock, type StockSource, type TyreStock } from "./tyreStock.ts";
 import { vehicleCheck, type VehicleInput } from "./tyreVehicles.ts";
@@ -61,9 +61,10 @@ export function tyreSearchCopy(p:Product, ar:boolean, verified?:VehicleInput["re
   const size = p.size_display?.trim() || dimension;
   const year = String(p.manufacture_year || p.tire_year || "");
   const validYear = /^(?:19|20)\d{2}$/.test(year) ? year : "";
-  const name = kit ? (isUrusSet(kit.slug) ? t("Pirelli P ZERO PZ4 L Urus","بيريللي P ZERO PZ4 L أوروس")
+  const matched = matchedKit(kit?.slug);
+  const name = matched ? t(matched.name,matched.nameAr) : kit ? (isUrusSet(kit.slug) ? t("Pirelli P ZERO PZ4 L Urus","بيريللي P ZERO PZ4 L أوروس")
     : t("Yokohama BluEarth-GT AE51","يوكوهاما BluEarth-GT AE51")) : tyreName(p,ar,size);
-  const base = kit ? parts(name, kit.axles.map(a=>a.size).join(" + ")) : name;
+  const base = kit && !matched ? parts(name, kit.axles.map(a=>a.size).join(" + ")) : name;
   const identity = base + (validYear && !base.includes(validYear) ? " · "+validYear : "");
   const value = Number(p.price ?? p.price_aed);
   const price = p.price_visible !== false && Number.isFinite(value) && value > 0 ? amountLabel(value,ar) : "";
@@ -76,6 +77,15 @@ export function tyreSearchCopy(p:Product, ar:boolean, verified?:VehicleInput["re
     : t("Request a price","اطلب السعر")+(city ? t(" in "," في ")+city : "")+".";
   const checkStock = price && !exact ? (city
     ? t("Confirm stock in ","تأكّد من التوفر في ")+city+"." : t("Ask about availability.","استفسر عن التوفر.")) : "";
+  if (matched) {
+    const rim = matched.axles[0].size.split("R")[1];
+    const suffix = t(rim+"″ Tyre Set of 4", "طقم 4 إطارات "+rim+" إنش");
+    const title = parts(identity, "|", !ar && identity.length + suffix.length + 3 > 68 ? rim+"″ Set of 4" : suffix);
+    const variant = matched.family === "gls" ? " ContiSilent FR" : "";
+    const rear = matched.family === "porsche" ? " C1" : "";
+    const description = parts(identity+variant+".", setContents(matched, ar)+rear+".", offer, checkStock);
+    return {title, description, vehicle, offer, checkStock, identity, name};
+  }
   const oe = tyreMarks(p.title || "").find(tag => /^(?:MO1|MOE|MO|(?:Porsche )?N[A-Z]?\d|AO|LR|T[01]|BMW \*)$/i.test(tag));
   const check = verified === "urus" ? t("Lamborghini Urus 23″, excluding Urus SE.","لامبورغيني أوروس 23 إنش باستثناء أوروس SE.")
     : vehicle ? t("Check your "+vehicle.name+" trim and axle before ordering.",

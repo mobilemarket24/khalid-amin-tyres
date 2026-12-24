@@ -108,7 +108,51 @@ test("Only identified singles default to a pair; other tyres of the same size ar
   ]) {
     assert.equal(suggestedUnits(sku),"2");
     assert.equal(axleInfo(axleInfo(sku).mate).mate,sku);
-    assert.equal(axleInfo(sku).kitSlug,undefined);
+    assert.equal(axleInfo(sku).kitSlug,axleInfo(axleInfo(sku).mate).kitSlug);
   }
   assert.equal(isAxleSingle("continental-sportcontact-7-285-40zr23-111y-xl-fr-2026"),false);
+});
+
+import { matchedKits } from "../src/data/matchedKits.ts";
+import { axleSet, matchedKit } from "../src/data/staggeredTyres.ts";
+import { tyreSearchCopy } from "../src/utils/tyreSearchCopy.ts";
+test("BMW, Mercedes and Porsche sets keep their own production year, OE mark, price and stock on both axles", () => {
+  const expected = [
+    ["bmw",2025,1475,1500,5950,["275/35R22 104Y","315/30R22 107Y"]],
+    ["bmw",2026,2675,2990,11330,["HL275/35R23 108Y XL","HL315/30R23 111Y XL"]],
+    ["gls",2026,3250,3300,13100,["285/40R23 107Y","325/35R23 111Y"]],
+    ["porsche",2025,1300,1300,5200,["285/35R22 106Y XL","315/30R22 107Y"]],
+  ];
+  assert.equal(new Set(matchedKits.flatMap(k=>k.singles)).size,8);
+  for (const [family,year,front,rear,total,marks] of expected) {
+    const kit=matchedKits.find(k=>k.family===family && k.year===year);
+    const {slug,axles,singles}=kit;
+    assert.equal(matchedKit(slug),kit);
+    assert.equal(suggestedUnits(slug),"1");
+    assert.deepEqual(axleSet(slug).axles.map(axleMark),marks);
+    const product={...row,slug,price:2*(front+rear),title:kit.name,manufacture_year:year,
+      size_display:axles.map(a=>a.size).join(" + "),
+      product_branch_availability:row.product_branch_availability.map(a=>({...a,quantity:year===2025?null:2}))};
+    const {matches}=buildTyreSizeIndex([product]);
+    for(const [i,axle] of axles.entries()){
+      assert.equal(matchedKit(singles[i]),undefined);
+      assert.deepEqual(axleInfo(singles[i]),{family,year,side:i?"rear":"front",mate:singles[1-i],kitSlug:slug});
+      const group=sizeGroup(axle.size,matches[axle.size],new Map([[slug,product]]));
+      const [entry]=group.items;
+      assert.equal(Boolean(entry.xl),marks[i].endsWith(" XL"));
+      assert.equal(entry.each,null);
+      assert.equal(entry.kit.total,total);
+      for(const branch of ["sharjah","dubai"]){
+        const [quote]=branchSizeQuotes(group.items,branch,"axle");
+        assert.deepEqual([quote.qty,quote.total,!!quote.check],[1,total,year===2025]);
+      }
+    }
+    for(const ar of [true,false]){
+      const copy=tyreSearchCopy(product,ar);
+      assert.ok(copy.title.includes(String(year)) && copy.title.includes(kit.mark));
+      for(const a of axles) assert.ok(copy.description.includes(a.size));
+      assert.ok(copy.description.includes(total.toLocaleString("en-US")));
+      assert.equal(!!copy.checkStock,year===2025);
+    }
+  }
 });

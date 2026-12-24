@@ -2,7 +2,7 @@
 import Frame from "./Frame.astro";
 import { getSizeDirectory } from "../../lib/sizeDirectory";
 import { isAxleSingle } from "../../data/staggeredTyres";
-import { sizePath } from "../../utils/sizePages";
+import { kitLabel, sizePath } from "../../utils/sizePages";
 import { sizeSearchUrl } from "../../utils/tyreResultsRoute";
 const ar=Astro.url.pathname.startsWith("/ar/");
 const t=(en:string,arabic:string)=>ar?arabic:en;
@@ -49,16 +49,21 @@ const description=t("Find your tyre size, compare brands and prices, and check s
         {visible.filter(g=>g.rim===r).map(g=>{
           const set=g.items.find(p=>p.set!==null);
           const pair=g.items.find(p=>isAxleSingle(p.slug) && p.pair!==null);
-          const kits=g.items.filter(p=>p.kit?.total && (p.stock.dubai==="set" || p.stock.sharjah==="set"))
-            .sort((a,b)=>(a.year ?? Infinity)-(b.year ?? Infinity));
+          const kits=g.items.flatMap(p=>{
+            if(!p.kit?.total) return [];
+            const confirmed=p.stock.dubai==="set" || p.stock.sharjah==="set";
+            const label=kitLabel(p.slug,ar);
+            return confirmed || label ? [{label,confirmed,year:p.year,total:p.kit.total}] : [];
+          }).sort((a,b)=>(a.year ?? Infinity)-(b.year ?? Infinity));
           return <a data-action="open" data-size={g.size} href={sizePath(ar,g.size)}>
             <div><bdi dir="ltr">{g.size}</bdi>
               <small>{g.brandCount===1?<bdi class="one-brand">{g.items[0].brandName}</bdi>:t(g.brandCount+" brands","عدد الماركات "+g.brandCount)}
                 {" · "}{g.low ? (g.low!==g.high?t("From ","من "):"")+money(g.low)+t(" each"," للإطار") : kits.length ? t("Full set","طقم كامل") : t("Ask for price","استفسر عن السعر")}</small>
-              {set?.set && <small class="list-stock confirmed">{t("4 from ","أربعة من ")+money(set.set)}</small>}
+              {set?.set && <small class="list-stock confirmed">{(kits.length?t("4 identical from ","أربعة متطابقة من "):t("4 from ","أربعة من "))+money(set.set)}</small>}
               {pair?.pair && <small class="list-stock confirmed">{t("Pair from ","إطاران من ")+money(pair.pair)}</small>}
-              {kits.map(p=><small class="list-stock confirmed">
-                {t("2 front + 2 rear","٢ أمامي + ٢ خلفي")}{p.year && " · "+p.year} · {money(p.kit!.total!)}
+              {kits.map(({label,confirmed,year,total})=><small class:list={["list-stock",{confirmed}]}>
+                {label && <><bdi class="one-brand">{label}</bdi> · </>}{t("2 front + 2 rear","٢ أمامي + ٢ خلفي")}{year && " · "+year} · {money(total)}
+                {!confirmed && t(" · Check availability"," · تحقّق من التوفر")}
               </small>)}
               {!set && !pair && !kits.length && <small class="list-stock">{t("Check quantity","تأكّد من الكمية")}</small>}
             </div>

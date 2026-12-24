@@ -1,4 +1,4 @@
-import { isAxleSingle } from "../data/staggeredTyres.ts";
+import { isAxleSingle, matchedKit } from "../data/staggeredTyres.ts";
 import { hasApprovedPair } from "./porscheTyres.ts";
 import type { TyreMatch } from "../lib/tyreSizes";
 import { setPrice, tyreStock, type StockSource } from "./tyreStock.ts";
@@ -46,12 +46,12 @@ export function sizeGroup(size: string, matches: TyreMatch[], bySlug: Map<string
     if (!stock.sharjah && !stock.dubai) return [];
     seen.add(p.slug);
     const fils = Math.round(Number(p.price) * 100);
-    const each = p.priceVisible && Number.isSafeInteger(fils) && fils > 0 ? fils / 100 : null;
+    const each = !p.kit && p.priceVisible && Number.isSafeInteger(fils) && fils > 0 ? fils / 100 : null;
     // A stock of four axle tyres does not constitute a front/rear kit.
     const set = each !== null && !isAxleSingle(p.slug) ? setPrice(stock, each) : null;
     const rating = p.load && p.speed === "(Y)" ? `(${p.load}Y)` : [p.load,p.speed].filter(Boolean).join("");
-    const pairAt = (city: "dubai" | "sharjah") => stock[city] === "set" ||
-      (stock[city] === "limited" && (data.product_branch_availability?.find(row => row.branch_id === city)?.quantity ?? 0) >= 2);
+    const pairAt = (city: "dubai" | "sharjah") => !p.kit && (stock[city] === "set" ||
+      (stock[city] === "limited" && (data.product_branch_availability?.find(row => row.branch_id === city)?.quantity ?? 0) >= 2));
     const pairStock = {dubai: pairAt("dubai"), sharjah: pairAt("sharjah")};
     const pair = each !== null && (pairStock.dubai || pairStock.sharjah) ? fils * 2 / 100 : null;
     return [{...p, price:each, stock, each, pair, pairStock, set, rating, marking: p.kit ? size : data.size_display || size}];
@@ -70,14 +70,25 @@ export function sizeGroup(size: string, matches: TyreMatch[], bySlug: Map<string
 }
 export type SizeGroup = ReturnType<typeof sizeGroup>;
 
+// The two 315/30R22 rear options share a year and rating, but use different fronts.
+export function kitLabel(slug: string, ar: boolean) {
+  const kit = matchedKit(slug);
+  if (!kit) return "";
+  const vehicle=kit.family==="bmw" ? "BMW" : kit.family==="porsche"
+    ? ar ? "بورشه" : "Porsche" : ar ? "مرسيدس GLS" : "Mercedes GLS";
+  return vehicle+" "+kit.mark;
+}
+
 // A staggered kit is a single catalogue unit. Keep it separate from pairs
 // even if four individual tyres happen to cost the same as the kit.
 export function branchSizeQuotes(items: SizeGroup["items"], city: "dubai" | "sharjah", mode: "axle" | "all") {
-  const quotes: {item: SizeGroup["items"][number]; qty: 1 | 2 | 4; total: number}[] = [];
+  const quotes: {item: SizeGroup["items"][number]; qty: 1 | 2 | 4; total: number; check?: boolean}[] = [];
   for (const item of items) {
     if (item.kit) {
       if (item.stock[city]==="set" && item.kit.total) {
         quotes.unshift({item,qty:1,total:item.kit.total});
+      } else if (item.stock[city]==="check" && item.kit.total && matchedKit(item.slug)) {
+        quotes.push({item,qty:1,total:item.kit.total,check:true});
       }
     } else if (mode==="axle" || isAxleSingle(item.slug)) {
       if (item.pairStock[city] && item.pair) quotes.push({item,qty:2,total:item.pair});

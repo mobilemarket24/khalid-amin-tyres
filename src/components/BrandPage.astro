@@ -2,7 +2,7 @@
 import { catalogueHref } from "../utils/catalogueState.mjs";
 import { rimGuide } from "../data/rimGuides";
 import RimFitment from "./local/RimFitment.astro";
-import { axleSet } from "../data/staggeredTyres";
+import { axleSet, matchedKit } from "../data/staggeredTyres";
 import {wheel24For,rimStyleName,wheel24Collection} from "../data/wheels24";
 import DubaiBrandSet from "./local/DubaiBrandSet.astro";
 import DubaiTyrePrices from "./local/DubaiTyrePrices.astro";
@@ -98,7 +98,11 @@ const graph=[
   ...(fitment?[{"@type":"ListItem",position:2,name:t("Rims","الجنوط"),item:abs(prefix+"/rims/")}]:[]),
   {"@type":"ListItem",position:fitment?3:2,name:heading,item:catalogueUrl}]},
  ...(stockRows.length?[{"@type":"ItemList","@id":catalogueUrl+"#catalogue",numberOfItems:stockRows.length,
-  itemListElement:stockRows.map((p,i)=>({"@type":"ListItem",position:i+1,name:p.title,url:abs(prefix+"/products/"+encodeURIComponent(p.slug)+"/")}))}]:[])
+  itemListElement:stockRows.map((p,i)=>{
+    const kit=matchedKit(p.slug);
+    const name=kit ? t(kit.name+" · Full set",kit.nameAr+" · طقم كامل")+" · "+kit.year : p.title;
+    return {"@type":"ListItem",position:i+1,name,url:abs(prefix+"/products/"+encodeURIComponent(p.slug)+"/")};
+  })}]:[])
 ];
 const listingTitle=list.length ? t("Browse "+name+(isTyre?" tyres":" rims"),(isTyre?"خيارات إطارات ":"خيارات جنوط ")+titleName) : t("Ask about "+name,"استفسر عن "+titleName);
 const range=tyreRange(visible);

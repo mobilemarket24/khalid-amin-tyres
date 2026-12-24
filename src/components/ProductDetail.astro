@@ -5,7 +5,7 @@ import { priceAnswer, englishFaq } from "../utils/storefront";
 import { tyreSearchCopy } from "../utils/tyreSearchCopy";
 import { merchantCategory, merchantOffer } from "../utils/merchantProduct";
 import {
-  axleInfo, axleSet, setStockLabel, setTotal, axleMark, isUrusSet,
+  axleInfo, axleSet, setStockLabel, setTotal, axleMark, isUrusSet, matchedKit, setContents,
   urus as urus2025, urusSingles as urusSingles2025, urus2026, urusSingles2026,
 } from "../data/staggeredTyres";
 import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
@@ -45,6 +45,8 @@ const isRim = product.product_type === "rim";
 const isTyre = product.product_type === "tyre";
 const bundle = isTyre ? axleSet(product.slug) : undefined;
 const axle = isTyre ? axleInfo(product.slug) : undefined;
+const matched = matchedKit(bundle?.slug ?? axle?.kitSlug);
+const matchedSet = bundle && matched;
 const urusSet = isUrusSet(bundle?.slug);
 const is2026 = (bundle?.slug ?? axle?.kitSlug) === urus2026.slug;
 const urus = is2026 ? urus2026 : urus2025;
@@ -55,7 +57,7 @@ const sizeGuideKey = isTyre && !bundle ? (await getSizeDirectory()).byProduct.ge
 const comparison = isTyre ? (await getComparisonGroups()).get(product.slug) : undefined;
 const suv = isTyre ? suvTyre(product.slug) : undefined;
 const spec = suv ?? (isTyre ? approvalFor(product.slug) : undefined);
-const fittingIncluded = isUrus || !!bundle || !!spec || !isRim && new Set([
+const fittingIncluded = isUrus || (!!bundle && !matched) || !!spec || !isRim && new Set([
   "yokohama-bluearth-es32-195-65r15-95v-japan-2026",
   "yokohama-bluearth-es32-205-55r16-91h-japan-2026",
   "yokohama-advan-db-v553-225-55r18-98v-japan-2026",
@@ -128,13 +130,20 @@ const money = (amount: number) => ar
   : `AED ${amount.toLocaleString("en-AE")}`;
 const priceLabel = hasPrice ? money(priceValue) : "";
 const year = product.manufacture_year || product.tire_year || "";
-const sameYear = isUrus || axle ? (await getProductDetailPaths()).map(p => p.props.product)
+const sameYear = isUrus || matched || axle ? (await getProductDetailPaths()).map(p => p.props.product)
   .filter(p => Number(p.manufacture_year || p.tire_year) === Number(year)) : [];
+// An equal dimension does not establish the approval or the production year.
+const matchedPages = matched && matched.year === Number(year)
+  ? sameYear.filter(p => p.slug === matched.slug || matched.singles.some(slug => slug === p.slug)) : [];
+const kitProduct = matched && matchedPages.find(p => p.slug === matched.slug);
+const kitTotal = kitProduct && setTotal(kitProduct);
+const matchedName = matched ? copy(matched.name, matched.nameAr) : "";
+const pairPrice = (each: number) => money(Math.round(each * 100) * 2 / 100);
 const urusPages = isUrus ? sameYear.filter(p => p.slug === urus.slug || urusSingles.some(slug => slug === p.slug)) : [];
 const otherAxle = axle && sameYear.find(p => p.slug === axle.mate);
 const urusKit = urusPages.find(p => p.slug === urus.slug);
 const urusTotal = urusKit && setTotal(urusKit);
-const urusPath = (slug:string) => homePath+"products/"+slug+"/";
+const productPath = (slug:string) => homePath+"products/"+slug+"/";
 const position = axleIndex===0 ? copy("Front","الأمامي") : copy("Rear","الخلفي");
 const urusName = urusSet ? copy("Lamborghini Urus 23″ · Pirelli P ZERO PZ4 L", "طقم لامبورغيني أوروس 23 إنش · بيريللي P ZERO PZ4 L")
   : copy("Pirelli P ZERO PZ4 L · Urus ", "بيريللي P ZERO PZ4 L · أوروس ") + position;
@@ -155,9 +164,11 @@ const zetumLabel = zetum && product.model === "KU39" && speedRating === "Y" && /
 const otherZetumSizes = zetum ? (await getSizeDirectory()).visible
   .flatMap(group => group.items.filter(item => item.brandSlug === "zetum" && item.model === product.model &&
      item.year === Number(year) && item.slug !== product.slug && item.each !== null)) : [];
-const warranty = ar ? arabicWarranty(product.warranty_text, product.warranty_months) :
-  product.warranty_text ||
-  (product.warranty_months ? `${product.warranty_months} months warranty` : "");
+function warrantyFor(item: typeof product) {
+  return ar ? arabicWarranty(item.warranty_text, item.warranty_months) :
+    item.warranty_text || (item.warranty_months ? item.warranty_months + " months warranty" : "");
+}
+const warranty = matchedSet ? "" : warrantyFor(product);
 
 const specLabels: Record<string, string> = {
   Front: "الأمام", Rear: "الخلف", Size: "المقاس", Brand: "العلامة التجارية", Model: "الموديل", Diameter: "القطر", Width: "العرض",
@@ -292,7 +303,12 @@ function availabilityClass(status: string) {
 
 function whatsAppUrl(branchId: keyof typeof branchMeta) {
   const meta = branchMeta[branchId];
-  const lines = ar ? [
+  const lines = matchedSet ? [
+    copy("Please confirm fitment and availability for this set of four.", "يرجى تأكيد التوافق وتوفر طقم الإطارات الأربعة."),
+    matchedName, setContents(matchedSet, ar),
+    copy("Production year", "سنة الإنتاج")+" · "+year,
+    priceLabel, meta.label, canonical,
+  ] : ar ? [
     `مرحبا، أود الاستفسار عن سعر وتوفر ${noun} ${fullName}.`,
     product.size_display ? `المقاس: ${product.size_display}` : "",
     year ? `سنة الإنتاج: ${year}` : "",
@@ -316,12 +332,14 @@ const branchBlocks = [
 ];
 
 const statuses = branchBlocks.map((branch) => branch.status);
-const schemaAvailability = statuses.includes("in_stock") ? "InStock"
+const unconfirmed = matched && orderStock && !Object.values(orderStock).some(q => q === "set" || q === "limited")
+  && !statuses.every(s => s === "out_of_stock");
+const schemaAvailability = unconfirmed ? undefined : statuses.includes("in_stock") ? "InStock"
   : statuses.includes("limited") ? "LimitedAvailability"
   : statuses.every((status) => status === "out_of_stock") ? "OutOfStock" : undefined;
 
 // --- SEO ---
-const kitName = urusSet ? urusName+" · "+year : bundle ? copy("Yokohama BluEarth-GT AE51 · 2026 set of 4", "طقم يوكوهاما BluEarth-GT AE51 · ٤ إطارات 2026") : "";
+const kitName = matchedSet ? matchedName+" · "+copy("Set of 4","طقم 4 إطارات")+" · "+year : urusSet ? urusName+" · "+year : bundle ? copy("Yokohama BluEarth-GT AE51 · 2026 set of 4", "طقم يوكوهاما BluEarth-GT AE51 · ٤ إطارات 2026") : "";
 const heading = premium || zetum ? (ar ? noun+" " : "")+fullName+" · "+year : isUrus ? (urusSet ? kitName : urusName+" · "+axleMark(urus.axles[axleIndex])+" · "+year) : kitName || (wheel24 ? wheelName : ar && isSilver1063Set ? "جنوط فضية مقاس 17 | رمز المخزون 1063" : ar ? `${noun} ${fullName}` : fullName);
 const summaryAr = [
   product.size_display ? `المقاس ${product.size_display}.` : "",
@@ -340,13 +358,22 @@ const descriptiveSpecs = [
 ].filter(Boolean).join(" ");
 const titaniaFitmentAr = "يمكن فحص التوافق مع بعض فئات جيب رانجلر JK وJL وجيب جلاديتور JT التي تستخدم نمط مسامير 5×127. هذا ليس تأكيداً للتركيب. الإزاحة −38 مم والعرض 9.5 بوصة يتطلبان التحقق من خلوص الفرامل والرفرف، وتصنيف الحمولة ومقاس الإطار بحسب سنة السيارة وفئتها وتعديلاتِها.";
 const sizeGuide = pilotTyreGuide(product.slug, product.size_display, loadIndex, speedRating, ar);
-const details = isUrus && ar ? (urusSet
+// The old 22-inch descriptions contain a snapshot of price and stock.
+// Keep their technical and ordering information, using the live offer above.
+const descriptionText = axle && matched?.year === 2025 && !ar
+  ? product.description?.replace(/Price and branch availability[\s\S]*?(?=Fitment and ordering)/i, "")
+  : product.description;
+const details = matchedSet ? copy(matchedSet.description, matchedSet.descriptionAr) : isUrus && ar ? (urusSet
   ? "يجمع هذا الطقم الصيفي من إنتاج "+year+" بين إطارين أماميين 285/35ZR23 (107Y) XL وإطارين خلفيين 325/30ZR23 (109Y) XL. يزيد العرض الاسمي للإطار الخلفي 40 مم عن الأمامي."
   : "هذا الإطار مخصّص للمحور "+position+" من لامبورغيني أوروس في تجهيز 23 إنش. مقاس المحور الآخر هو "+axleMark(urus.axles[1-axleIndex])+". اختر طقم المحورين إذا كنت تريد تغيير الإطارات الأربعة.") +
   " تدل علامة L على إصدار لامبورغيني من بيريللي. قبل الحجز أرسل صورة ملصق المقاسات إلى الفرع للتأكد من فئة السيارة ومواصفات المحورين." : bundle && ar ? "يضمّ الطقم إطارين أماميين 225/40R19 93W XL وإطارين خلفيين 255/35R19 96W XL من إنتاج 2026. يشمل السعر التركيب والترصيص في فرع دبي أو الشارقة. أرسل صورة ملصق السيارة إلى الفرع للتأكد من المقاسين وعرض الجنوط ومؤشرات الحمولة والسرعة." : wheel24 ? copy(wheel24.copy, wheel24.copyAr) : spec && ar ? spec.detailsAr : sizeGuide?.overview ?? (ar && isSilver1063Set ? "جنوط فضية مقاس 17×8.5 بوصة وتوزيع مسامير 6×139.7. الإزاحة 0 مم وفتحة المركز 110.1 مم. رمز التشطيب MS ورمز المخزون 1063. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT بتشطيب رمادي معدني داكن، مقاس 17×8.5 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme بتشطيب رمادي داكن وحافة سوداء، مقاس 17×9 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تأكّد من التوافق مع الفرع قبل الطلب." : ar && isMethod1056Set ? "جنوط مقاس 17×8.5، توزيع مسامير 5×127، إزاحة 0 مم وفتحة مركز 71.6 مم. رمز التشطيب MS، ورمز المتجر 1056. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isFF2131Set ? "جنوط مقاس 17×9 بوصة، توزيع مسامير 5×127، إزاحة −12 مم وفتحة مركز 71.6 مم. رمز التشطيب MR/MXL/S. تحقّق من الخلوص وتصنيف الحمولة ومقاس الإطار مع الفرع قبل الطلب." : ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
   ? arabicModelParagraph(product.description) || descriptiveSpecs || fitmentAdvice
-  : englishModelCopy(product.description));
-const summary = eco && axle && !ar
+  : englishModelCopy(descriptionText));
+const summary = matchedSet ? copy(matchedSet.fit, matchedSet.fitAr)
+  : axle && matched && unconfirmed ? copy(
+    "Before booking, ask the branch to confirm the quantity for this axle and the "+matched.mark+" marking.",
+    "قبل الحجز، اطلب من الفرع تأكيد الكمية المتوفرة لهذا المحور ومطابقة علامة "+matched.mark+".")
+  : eco && axle && !ar
   ? "2026 Mercedes-Benz MO summer tyre with ContiSilent foam. Check the size and load rating on your vehicle placard for each axle."
   : zetum && ar ? `إطار زيتوم ${product.model} من إنتاج ${year}. ` +
   (loadIndex ? `تصنيف الحمولة والسرعة ${loadIndex}${speedRating}. ` : `رمز السرعة ${speedRating}. `) +
@@ -419,10 +446,16 @@ const productSchema = {
   ) : [`${SITE_URL}/og-image.jpg`],
   sku: product.sku || undefined,
   ...(bundle ? { model: product.model, size: product.size_display,
-    additionalProperty: bundle.axles.map((a,i)=>({"@type":"PropertyValue", name:i?copy("Rear pair","الخلف"):copy("Front pair","الأمام"), value:"2 × "+axleMark(a)})),
+    additionalProperty: [
+      ...bundle.axles.map((a,i)=>({"@type":"PropertyValue", name:i?copy("Rear pair","الخلف"):copy("Front pair","الأمام"), value:"2 × "+axleMark(a)})),
+      ...(matchedSet ? [
+        {"@type":"PropertyValue",name:copy("Original equipment mark","علامة الاعتماد"),value:matchedSet.mark},
+        {"@type":"PropertyValue",name:copy("Production year","سنة الإنتاج"),value:String(year)},
+      ] : []),
+    ],
   } : {}),
   ...(isUrus ? {
-    isRelatedTo: urusPages.filter(p=>p.slug!==product.slug).map(p=>({"@id":SITE_URL+urusPath(p.slug)+"#product"})),
+    isRelatedTo: urusPages.filter(p=>p.slug!==product.slug).map(p=>({"@id":SITE_URL+productPath(p.slug)+"#product"})),
     additionalProperty: [
       ...urus.axles.flatMap((a,i)=>urusSet || axleIndex===i ? [[i?copy("Rear","الخلف"):copy("Front","الأمام"),(urusSet?"2 × ":"")+axleMark(a)]] : []),
       [copy("Original equipment mark","علامة الاعتماد"),"L · Lamborghini"],
@@ -433,7 +466,7 @@ const productSchema = {
   mpn: premium?.mpn || labelSpec?.part || undefined,
   ...(labelled ? {
     gtin13: labelled.gtin13,
-    ...(relatedTyre && !isUrus ? {isRelatedTo: {"@id":SITE_URL+homePath+"products/"+relatedTyre.slug+"/#product"}} : {}),
+    ...(relatedTyre && !isUrus && !matched ? {isRelatedTo: {"@id":SITE_URL+homePath+"products/"+relatedTyre.slug+"/#product"}} : {}),
     additionalProperty: [
       ...referenceSpecs.slice(0, -2),
       [copy("Production year", "سنة الإنتاج"), String(year)],
@@ -468,6 +501,10 @@ const productSchema = {
       [copy("Speed rating","رمز السرعة"),speedRating],
     ].map(([name,value])=>({"@type":"PropertyValue",name,value})),
     ...(otherZetumSizes.length ? {isRelatedTo:otherZetumSizes.map(t=>({"@id":SITE_URL+homePath+"products/"+t.slug+"/#product"}))} : {}),
+  } : {}),
+  ...(matched ? {
+    isRelatedTo: matchedPages.filter(p => p.slug !== product.slug)
+      .map(p => ({"@id": SITE_URL + productPath(p.slug) + "#product"})),
   } : {}),
   category: merchantCategory(product.product_type),
   brand: brandName && !groupedByStyle ? { "@type": "Brand", name: brandName } : undefined,
@@ -504,7 +541,7 @@ const wheelFaq = wheel24 && [
   {question:copy("How do I check whether this wheel fits?","كيف أتحقق من ملاءمة هذا الجنط؟"),
    answer:copy("Send the selected branch your vehicle model, year and trim. Check the exact bolt pattern, brake and fender clearance, and the required load rating before purchase.","أرسل موديل السيارة وسنتها وفئتها للفرع. تحقّق من نمط المسامير الدقيق، وخلوص المكابح والرفارف، وتصنيف الحمولة قبل الشراء.")},
 ];
-const relatedFaq = note && ar ? note.faqAr : eco && ar ? [
+const relatedFaq = matchedSet ? (ar ? matchedSet.faqAr : matchedSet.faq) : note && ar ? note.faqAr : eco && ar ? [
   eco.load==="107" ? {
     question:"هل تتطابق مواصفات هذا الإطار مع سبورت كونتاكت 7 بمقاس 285/40ZR23؟",
     answer:"يحمل إيكو كونتاكت 6 Q تصنيف 107Y بحمولة قياسية واعتماد مرسيدس MO. أمّا سبورت كونتاكت 7 المعروض بهذا المقاس فيحمل تصنيف (111Y) XL. راجع متطلّبات الحمولة والسرعة لسيارتك قبل مقارنة السعر."
@@ -722,13 +759,15 @@ const breadcrumbSchema = {
         </div>}
 
         <h1 class:list={["text-3xl font-black leading-tight sm:text-4xl", !isTyre && "mt-4"]}>
-          {premium || zetum ? <>{ar && noun+" "}<bdi dir="ltr">{fullName}</bdi>
+          {matchedSet ? <><bdi>{matchedName}</bdi>
+            <span class="mt-2 block text-base font-bold text-amber-300">{copy("Set of 4 · Production year","طقم 4 إطارات · سنة الإنتاج")} <bdi>{year}</bdi></span></> :
+          premium || zetum ? <>{ar && noun+" "}<bdi dir="ltr">{fullName}</bdi>
             <span class="mt-2 block text-base font-bold text-amber-300">{copy("Production year","سنة الإنتاج")} <bdi>{year}</bdi></span></> : isUrus ? <><bdi>{urusName}</bdi>
             <span class="mt-2 block text-base font-bold text-amber-300"><bdi dir="ltr">{urusSet ? copy("Set of 4","طقم ٤ إطارات") : axleMark(urus.axles[axleIndex])} · {year}</bdi></span></> : kitName ? <><bdi>{ar?"يوكوهاما":"Yokohama"} {product.model}</bdi><span class="mt-2 block text-base font-bold text-amber-300">{copy("Set of 4 · 2026","طقم ٤ إطارات · إنتاج 2026")}</span></> : wheel24 ? <bdi>{wheelName}</bdi> : <>{ar && `${noun} `}<bdi>{fullName}</bdi></>}
         </h1>
 
         {bundle && <div data-axle-set class="mt-4 grid gap-2">
-          {bundle.axles.map((axle,i)=><a class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-bold hover:border-amber-400" data-size-return href={sizePath(ar,axle.size)}>
+          {bundle.axles.map((axle,i)=><a class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-bold hover:border-amber-400" data-size-return href={sizePath(ar,axle.size.replace(/^HL/, ""))}>
             <span class="text-sm">{i?copy("Rear","الخلف"):copy("Front","الأمام")}</span>
             <bdi class="text-amber-300" dir="ltr">2 × {axleMark(axle)}</bdi>
           </a>)}
@@ -793,9 +832,16 @@ const breadcrumbSchema = {
               <span data-set-branch={b.id} class="rounded-lg border border-white/15 px-2 py-1 text-xs font-bold">{branchMeta[b.id].label} · {orderStock?.[b.id]==="set" ? setStockLabel(ar) : stockLabel(orderStock?.[b.id] ?? null,ar,b.status)}</span>)}</div>}
             {axle && <p class="mt-2 text-sm font-bold text-slate-200" data-pair-price>
               {axle.side==="front" ? copy("Two front tyres","إطاران أماميان") : copy("Two rear tyres","إطاران خلفيان")}
-              {" · "}<bdi>{money(Math.round(priceValue * 100)*2/100)}</bdi>
+              {" · "}<bdi>{pairPrice(priceValue)}</bdi>
             </p>}
-            {axleIndex>=0 && urusKit && <a data-size-return data-urus-kit href={urusPath(urus.slug)}
+            {axle && kitProduct && <a data-size-return data-matched-kit href={productPath(kitProduct.slug)}
+              class="mt-4 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-black text-slate-950 hover:bg-amber-200">
+              <span><bdi>{matchedName} · {year}</bdi>
+                <span class="block">{copy("2 front + 2 rear","إطاران أماميان وإطاران خلفيان")}</span>
+              </span>
+              <bdi>{kitTotal ? money(kitTotal) : copy("View set","عرض الطقم")} {ar?"←":"→"}</bdi>
+            </a>}
+            {axleIndex>=0 && urusKit && <a data-size-return data-urus-kit href={productPath(urus.slug)}
               class="mt-4 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-black text-slate-950 hover:bg-amber-200">
               <span>{copy("Urus set","طقم أوروس")} <bdi>{year}</bdi> · {copy("2 front + 2 rear","٢ أمامي + ٢ خلفي")}</span>
               <bdi>{urusTotal ? money(urusTotal) : copy("View set","عرض الطقم")} {ar?"←":"→"}</bdi>
@@ -903,6 +949,52 @@ const breadcrumbSchema = {
       </div>
     </section>
 
+    {matchedSet && <section aria-labelledby="kit-breakdown" class="mx-auto max-w-7xl px-5 pb-10 sm:px-8 lg:px-12">
+      <div class="rounded-[2rem] border border-amber-300/25 bg-gradient-to-br from-amber-300/10 to-transparent p-5 sm:p-8">
+        <p class="text-xs font-black uppercase tracking-wide text-amber-300"><bdi>{matchedName}</bdi> · {year}</p>
+        <h2 id="kit-breakdown" class="mt-2 text-2xl font-black">{copy("Front and rear tyre prices","أسعار الإطارات الأمامية والخلفية")}</h2>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          {matchedSet.axles.map((a,i) => {
+            const tyre = matchedPages.find(p => p.slug === matchedSet.singles[i]);
+            const each = tyre && setTotal(tyre);
+            const terms = tyre && (product.warranty_text || product.warranty_months) ? warrantyFor(tyre) : "";
+            return <div class="min-w-0 rounded-2xl border border-white/10 bg-black/30 p-5">
+              <h3 class="font-bold text-amber-300">{i ? copy("Rear pair","الإطاران الخلفيان") : copy("Front pair","الإطاران الأماميان")}</h3>
+              <bdi class="my-2 block text-lg font-black sm:text-xl" dir="ltr">2 × {axleMark(a)}</bdi>
+              <p class="text-sm text-slate-200"><bdi dir="ltr">{[tyre?.model?.replace(/\s*\(\*\)$/, ""), matchedSet.mark].filter(Boolean).join(" · ")}</bdi></p>
+              {each && <dl class="mt-4 grid gap-2 border-t border-white/15 pt-3 text-sm">
+                <div class="flex flex-wrap justify-between gap-2 text-slate-300">
+                  <dt>{copy("Per tyre","سعر الإطار")}</dt><dd><bdi>{money(each)}</bdi></dd>
+                </div>
+                <div class="flex flex-wrap justify-between gap-2 font-black">
+                  <dt>{copy("Pair total","سعر الإطارين")}</dt><dd><bdi>{pairPrice(each)}</bdi></dd>
+                </div>
+              </dl>}
+              {terms && <p class="mt-3 text-sm text-slate-300">{terms}</p>}
+              {tyre && <a class="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-amber-300 underline underline-offset-4 hover:text-white"
+                data-size-return data-kit-axle={i ? "rear" : "front"} href={productPath(tyre.slug)}>
+                {i ? copy("View rear tyre","عرض الإطار الخلفي") : copy("View front tyre","عرض الإطار الأمامي")} {ar?"←":"→"}
+              </a>}
+            </div>;
+          })}
+        </div>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-2 text-lg font-black">
+          <span>{copy("Set of 4 · 2 front + 2 rear","طقم 4 إطارات · إطاران أماميان وإطاران خلفيان")}</span>
+          <bdi class="text-amber-300">{priceLabel || copy("Request a quote","اطلب عرض سعر")}</bdi>
+        </div>
+        {unconfirmed && <p class="mt-3 text-sm leading-6 text-slate-200">{copy(
+          "Ask your branch to confirm both pairs, warranty terms and fitting charges before visiting.",
+          "قبل زيارة الفرع، اطلب تأكيد توفّر الإطارين من كل مقاس وشروط الضمان ورسوم التركيب.")}</p>}
+        <div class="mt-4 flex flex-wrap gap-3">{branchBlocks.map(b => {
+          const order = orderStock?.[b.id] === "set" && import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" && hasPrice;
+          return <a class="rounded-xl border border-amber-300/60 px-4 py-3 text-sm font-bold text-amber-300 hover:bg-white/10"
+            href={order ? catalogueHref(productPath(matchedSet.slug)+"#order", {branch:b.id, units:1}) : whatsAppUrl(b.id)}>
+            {order ? copy("Choose","اختر فرع") : copy("Check stock in","تحقّق من التوفر في")} {branchMeta[b.id].label} {ar?"←":"→"}
+          </a>;
+        })}</div>
+      </div>
+    </section>}
+
     {isUrus && <section aria-labelledby="urus-fitment" class="mx-auto max-w-7xl px-5 pb-10 sm:px-8 lg:px-12">
       <div class="rounded-[2rem] border border-amber-300/25 bg-gradient-to-br from-amber-300/10 to-transparent p-5 sm:p-8">
         <p class="text-xs font-black uppercase tracking-wide text-amber-300">Lamborghini Urus · 23″ · P ZERO PZ4 L · {year}</p>
@@ -916,7 +1008,7 @@ const breadcrumbSchema = {
               <bdi class="my-2 block text-lg font-black sm:text-xl" dir="ltr">{axleMark(a)} L</bdi>
               {each && <p class="text-sm text-slate-200">{copy("Pair","سعر الإطارين")} · <bdi>{money(each*2)}</bdi></p>}
               <div class="mt-3 flex flex-wrap gap-x-5 text-sm font-bold underline underline-offset-4">
-                {tyre && axleIndex!==i && <a class="py-3" data-size-return href={urusPath(tyre.slug)}>{copy("View tyre","عرض الإطار")}</a>}
+                {tyre && axleIndex!==i && <a class="py-3" data-size-return href={productPath(tyre.slug)}>{copy("View tyre","عرض الإطار")}</a>}
                 <a class="py-3" href={"https://www.pirelli.com/tires/en-gcc/car/catalog/product/new-p-zero/"+(i?"325_30-r23":"285_35-r23")}>{copy("Pirelli specifications","مواصفات بيريللي")} ↗</a>
               </div>
             </div>;
@@ -926,7 +1018,7 @@ const breadcrumbSchema = {
           "يشمل السعر التركيب والترصيص في القوز 1 بدبي والصناعية 4 بالشارقة. اختر الفرع لطلب موعد التركيب.")}</p>
         {urusSet && <div class="mt-4 flex flex-wrap gap-3">{branchBlocks.filter(b=>orderStock?.[b.id]==="set").map(b=>
           <a class="rounded-xl border border-amber-300/60 px-4 py-3 text-sm font-bold text-amber-300 hover:bg-white/10"
-            href={import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true" && hasPrice ? catalogueHref(urusPath(urus.slug)+"#order", {branch:b.id, units:1}) : whatsAppUrl(b.id)}>
+            href={import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true" && hasPrice ? catalogueHref(productPath(urus.slug)+"#order", {branch:b.id, units:1}) : whatsAppUrl(b.id)}>
             {copy("Choose ","اختر فرع ")}{branchMeta[b.id].label} {ar?"←":"→"}
           </a>)}</div>}
       </div>
@@ -1047,7 +1139,8 @@ const breadcrumbSchema = {
     {isTyre && <RelatedTyres exclude={[
       ...otherZetumSizes.map(p => p.slug),
       ...(relatedTyre ? [relatedTyre.slug] : []),
-      ...(isUrus ? [...urusSingles2025, ...urusSingles2026] : []),
+      ...(isUrus || matched ? [...urusSingles2025, ...urusSingles2026] : []),
+      ...(matched ? sameYear.filter(p => axleInfo(p.slug)).map(p => p.slug) : []),
     ]} />}
 
     {faqItems.length > 0 && (
