@@ -106,7 +106,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
               placeholder="512"
             />
             <p class="mt-2 text-xs font-semibold text-slate-500">
-              Enter the unit price in AED. Leave it blank to display “Ask Us” on the website.
+              Enter the price per item in AED. Leave it blank for “Ask Us”. Use Publish changes to update both languages.
             </p>
           </div>
 
@@ -442,6 +442,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
 
   <script>
     import { supabase } from "../../../lib/supabase";
+    import { productPriceFields } from "../../../lib/pricing/productPrice";
 
     const form = document.getElementById("productForm");
     const brandSelect = document.getElementById("brandId");
@@ -706,7 +707,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           short_description: inputValue("shortDescription") || null,
           description: inputValue("description") || null,
           size_display: inputValue("sizeDisplay") || null,
-          price: numberOrNull(inputValue("price")),
+          ...productPriceFields(inputValue("price")),
           manufacture_year: numberOrNull(inputValue("manufactureYear")),
           origin: inputValue("origin") || null,
           vehicle_type: inputValue("vehicleType") || null,

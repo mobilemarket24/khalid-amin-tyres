@@ -90,7 +90,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
             <label class="mb-2 block text-sm font-black text-slate-300">Price (AED)</label>
             <input id="price" type="number" min="0" step="0.01" class="field" placeholder="512" />
             <p class="mt-2 text-xs font-semibold text-slate-500">
-              Enter the unit price in AED. Leave it blank to display “Ask Us” on the website.
+              Enter the price per item in AED. Leave it blank for “Ask Us”. Use Publish changes to update both languages.
             </p>
           </div>
 
@@ -380,6 +380,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
   <script>
     import { axleSet, isUrusSet, matchedKit, isAxleSingle } from "../../../data/staggeredTyres";
     import { supabase } from "../../../lib/supabase";
+    import { storedPrice, productPriceFields } from "../../../lib/pricing/productPrice";
 
     const loading = document.getElementById("loading");
     const errorBox = document.getElementById("errorBox");
@@ -396,6 +397,12 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
     const productId = params.get("id");
 
     let loadedProduct = null;
+    let initialFields = new Map<string, string>();
+
+    function changedFields() {
+      return new Set([...initialFields].filter(([id, value]) => element(id).value !== value)
+        .map(([id]) => id));
+    }
 
     function element(id) {
       return document.getElementById(id);
@@ -545,7 +552,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
       setValue("title", product.title || "");
       setValue("slug", product.slug || "");
       setValue("sizeDisplay", product.size_display || "");
-      setValue("price", product.price ?? "");
+      setValue("price", storedPrice(product));
       setValue("manufactureYear", product.manufacture_year ?? "");
       setValue("origin", product.origin || "");
       setValue("vehicleType", product.vehicle_type || "");
@@ -622,6 +629,10 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
         }
 
         fillForm(data);
+        initialFields = new Map(Array.from(
+          form.querySelectorAll<HTMLInputElement>("input[id], select[id], textarea[id]"),
+          field => [field.id, field.value] as const
+        ));
 
         loading.classList.add("hidden");
         form.classList.remove("hidden");
@@ -630,7 +641,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
       }
     }
 
-    async function saveBranchAvailability(productIdValue) {
+    async function saveBranchAvailability(productIdValue, changed) {
       if (isUrusSet(loadedProduct?.slug) || matchedKit(loadedProduct?.slug)) return;
       const rows = [
         {
@@ -647,7 +658,8 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           quantity: numberOrNull(inputValue("dubaiQty")),
           note: inputValue("dubaiNote") || null,
         },
-      ];
+      ].filter(row => ["Availability", "Qty", "Note"].some(key => changed.has(row.branch_id + key)));
+      if (!rows.length) return;
 
       const { error } = await supabase
         .from("product_branch_availability")
@@ -746,6 +758,15 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           throw new Error("Title and slug are required.");
         }
 
+        const changed = changedFields();
+        const priceFields = productPriceFields(inputValue("price"), loadedProduct);
+        const priceOnly = changed.size === 1 && changed.has("price");
+        if (priceOnly && !("price" in priceFields)) {
+          showMessage("The price is unchanged.", "success");
+          saveButton.textContent = "Save Changes";
+          saveButton.disabled = false;
+          return;
+        }
         const productPayload = {
           product_type: inputValue("productType"),
           status: inputValue("status"),
@@ -757,7 +778,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           short_description: inputValue("shortDescription") || null,
           description: inputValue("description") || null,
           size_display: inputValue("sizeDisplay") || null,
-          price: numberOrNull(inputValue("price")),
+          ...priceFields,
           manufacture_year: numberOrNull(inputValue("manufactureYear")),
           origin: inputValue("origin") || null,
           vehicle_type: inputValue("vehicleType") || null,
@@ -781,16 +802,25 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           productPayload.faq = faqItems;
         }
 
-        const { error: productError } = await supabase
-          .from("products")
-          .update(productPayload)
+        // An editor opened before another price change must not overwrite it.
+        // Price-only edits also leave SEO copy, stock, images and URLs untouched.
+        const update = supabase.from("products")
+          .update(priceOnly ? priceFields : productPayload)
           .eq("id", productId);
+        const guarded = loadedProduct.updated_at == null
+          ? update.is("updated_at", null)
+          : update.eq("updated_at", loadedProduct.updated_at);
+        const { data: saved, error: productError } = await guarded
+          .select("id, updated_at").maybeSingle();
 
         if (productError) {
           throw new Error(productError.message);
         }
 
-        await saveBranchAvailability(productId);
+        if (!saved) throw new Error("This product changed. Reload it and check the current price before saving.");
+        loadedProduct.updated_at = saved.updated_at;
+
+        await saveBranchAvailability(productId, changed);
 
         const newImageUrl = await uploadReplacementImage(productId, title);
 
@@ -800,7 +830,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
 
         // If only the alt text changed, update it on the current image.
         const altText = inputValue("imageAltText");
-        if (!newImageUrl && altText) {
+        if (!newImageUrl && altText && changed.has("imageAltText")) {
           await supabase
             .from("product_images")
             .update({ alt_text: altText })
