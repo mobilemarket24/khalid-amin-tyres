@@ -1,3 +1,4 @@
+import { isAxleSingle } from "../data/staggeredTyres.ts";
 import { hasApprovedPair } from "./porscheTyres.ts";
 import type { TyreMatch } from "../lib/tyreSizes";
 import { setPrice, tyreStock, type StockSource } from "./tyreStock.ts";
@@ -46,7 +47,8 @@ export function sizeGroup(size: string, matches: TyreMatch[], bySlug: Map<string
     seen.add(p.slug);
     const fils = Math.round(Number(p.price) * 100);
     const each = p.priceVisible && Number.isSafeInteger(fils) && fils > 0 ? fils / 100 : null;
-    const set = each !== null ? setPrice(stock, each) : null;
+    // A stock of four axle tyres does not constitute a front/rear kit.
+    const set = each !== null && !isAxleSingle(p.slug) ? setPrice(stock, each) : null;
     const rating = p.load && p.speed === "(Y)" ? `(${p.load}Y)` : [p.load,p.speed].filter(Boolean).join("");
     const pairAt = (city: "dubai" | "sharjah") => stock[city] === "set" ||
       (stock[city] === "limited" && (data.product_branch_availability?.find(row => row.branch_id === city)?.quantity ?? 0) >= 2);
@@ -74,10 +76,10 @@ export function branchSizeQuotes(items: SizeGroup["items"], city: "dubai" | "sha
   const quotes: {item: SizeGroup["items"][number]; qty: 1 | 2 | 4; total: number}[] = [];
   for (const item of items) {
     if (item.kit) {
-      if (mode==="axle" && item.stock[city]==="set" && item.kit.total) {
+      if (item.stock[city]==="set" && item.kit.total) {
         quotes.unshift({item,qty:1,total:item.kit.total});
       }
-    } else if (mode==="axle") {
+    } else if (mode==="axle" || isAxleSingle(item.slug)) {
       if (item.pairStock[city] && item.pair) quotes.push({item,qty:2,total:item.pair});
     } else if (item.stock[city]==="set" && item.set) {
       quotes.push({item,qty:4,total:item.set});

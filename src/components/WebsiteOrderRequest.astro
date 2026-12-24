@@ -1,5 +1,5 @@
 ---
-import { suggestedUnits } from "../data/staggeredTyres";
+import { axleInfo, suggestedUnits } from "../data/staggeredTyres";
 import FittingChoice from "./FittingChoice.astro";
 import { aed, defaultQuantity, orderQuantities, orderQuote, paymentText } from "../utils/tabbyEstimate";
 interface Props {
@@ -16,9 +16,10 @@ const { isTyre, ar, slug, price, branches, fourOnly, productTitle } = Astro.prop
 const t = (a:string,b:string) => ar ? b : a;
 const enabled = (import.meta.env.PUBLIC_WEBSITE_TABBY_BRANCHES ?? "").split(",").map((s:string)=>s.trim());
 const options = branches.map(b => ({...b,tabby: ["sharjah","dubai"].includes(b.id) && enabled.includes(b.id)}));
-const first = options.find(b=>b.stock !== null && b.stock>=4) ??
+const axle = isTyre ? axleInfo(slug) : undefined;
+const first = options.find(b=>b.stock !== null && b.stock>=(axle ? 2 : Astro.props.setOfFour ? 1 : 4)) ??
               options.find(b=>orderQuantities(b.stock,fourOnly).length) ?? options[0];
-const sizes = orderQuantities(first.stock,fourOnly);
+const sizes = orderQuantities(first.stock,fourOnly).filter(n => !axle || n <= 2);
 const initial = defaultQuantity(sizes, suggestedUnits(slug));
 const quote = orderQuote(Math.round(price * 100),initial,first,fourOnly);
 const check = t("Confirm stock first","أكّد التوفر أولاً");
@@ -44,9 +45,11 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
     </label>)}
    </div>
    <div class="kat-quantity">
-    <strong id="kat-qty-label">{Astro.props.setOfFour ? t("Sets (4 tyres each)", "عدد الأطقم (٤ إطارات لكل طقم)") : t(fourOnly?"Number of rims":"Quantity",fourOnly?"عدد الجنوط":"الكمية")}</strong>
+    <strong id="kat-qty-label">{Astro.props.setOfFour ? t("Sets (4 tyres each)", "عدد الأطقم (٤ إطارات لكل طقم)") : axle
+      ? (axle.side === "front" ? t("Front tyres","الإطارات الأمامية") : t("Rear tyres","الإطارات الخلفية"))
+      : t(fourOnly?"Number of rims":"Quantity",fourOnly?"عدد الجنوط":"الكمية")}</strong>
     <div class="kat-options" role="group" aria-labelledby="kat-qty-label">
-     {orderQuantities(null,fourOnly).map(n=><label hidden={!sizes.includes(n)}>
+     {orderQuantities(axle ? 2 : null,fourOnly).map(n=><label hidden={!sizes.includes(n)}>
       <input name="units" type="radio" value={n} checked={n===initial} disabled={!sizes.includes(n)} required />
       <span>{n}</span>
      </label>)}

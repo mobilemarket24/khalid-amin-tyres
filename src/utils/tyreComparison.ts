@@ -1,6 +1,7 @@
 import { catalogueHref } from "./catalogueState.mjs";
 import type { BranchKey } from "../data/business";
-import { cities, setPrice } from "./tyreStock.ts";
+import { checkSet, cities, setLocation, setPrice, type StockSource, type TyreStock } from "./tyreStock.ts";
+import { isAxleSingle } from "../data/staggeredTyres.ts";
 import type { TyreMatch } from "../lib/tyreSizes";
 import { normalizeTyreSize } from "./tyreResultsRoute.ts";
 import { sizePath } from "./sizePages.ts";
@@ -52,9 +53,43 @@ export function compareGroups(matches: Record<string, TyreMatch[]>) {
   return groups;
 }
 
+// The public index needs to know when two or three tyres are available,
+// without exposing the exact branch quantity or pooling different branches.
+export function pairAvailability(p: StockSource) {
+  const hasPair = (city: BranchKey) => p.product_branch_availability?.some(row =>
+    row.branch_id === city && ["in_stock", "limited"].includes(row.availability_status)
+    && Number.isSafeInteger(row.quantity) && Number(row.quantity) >= 2) ?? false;
+  return {sharjah:hasPair("sharjah"), dubai:hasPair("dubai")};
+}
+
+type PairSource = Pick<TyreMatch, "stock" | "pairStock">;
+export function totalStock(p: PairSource, pairs: boolean): TyreStock {
+  if (!pairs || !p.pairStock) return p.stock;
+  return {sharjah:p.pairStock.sharjah ? "set" : null, dubai:p.pairStock.dubai ? "set" : null};
+}
+
+function pairPrice(stock: TyreStock, fils: number, scope: BranchKey | "all") {
+  return Number.isSafeInteger(fils * 2) && fils > 0 && cities.some(city =>
+    (scope === "all" || city === scope) && stock[city] === "set") ? fils * 2 / 100 : null;
+}
+
+export function pairSummary(p: PairSource, unit: number, ar: boolean, format: (n: number) => string, scope: BranchKey | "all" = "all") {
+  const stock = totalStock(p, true);
+  const pair = pairPrice(stock, Math.round(unit * 100), scope);
+  if (pair === null) return checkSet(ar);
+  return [format(pair), scope === "all" && setLocation(stock, ar)].filter(Boolean).join(" · ");
+}
+
+// Keep every comparison column on the same quantity, including mixed selections.
+export function comparePairs(items: readonly TyreMatch[]) {
+  return items.some(p => isAxleSingle(p.slug));
+}
+
 // Calculate totals in fils, as in the website order flow. A missing or private
 // price is never zero, never the cheapest, and never included in a difference.
 export function comparisonPrices(items: readonly TyreMatch[], scope: BranchKey | "all" = "all") {
+  const pairs = comparePairs(items);
+  const stocks = items.map(item => totalStock(item, pairs));
   const units = items.map(item => {
     const price = Math.round(Number(item.price) * 100);
     return item.priceVisible && Number.isSafeInteger(price) && price > 0 ? price : null;
@@ -62,14 +97,13 @@ export function comparisonPrices(items: readonly TyreMatch[], scope: BranchKey |
   const known = units.filter((n): n is number => n !== null);
   const low = Math.min(...known);
   const hasSpread = known.some(n => n !== low);
-  // Never quote a saving for four when the shopper cannot compare full
-  // sets at a single branch. Unit-price comparisons remain useful.
+  // Compare totals only when the chosen quantity is available at a shared branch.
   const sharedBranch = cities.some(city => (scope === "all" || city === scope)
-    && items.every((item, i) => units[i] === null || item.stock[city] === "set"));
+    && stocks.every((stock, i) => units[i] === null || stock[city] === "set"));
   return units.map((unit, i) => ({
     unit: unit === null ? null : unit / 100,
-    total: unit === null ? null : setPrice(items[i].stock, unit / 100, scope),
-    difference: !sharedBranch || unit === null || known.length < 2 ? null : (unit - low) * 4 / 100,
+    total: unit === null ? null : pairs ? pairPrice(stocks[i], unit, scope) : setPrice(stocks[i], unit / 100, scope),
+    difference: !sharedBranch || unit === null || known.length < 2 ? null : (unit - low) * (pairs ? 2 : 4) / 100,
     lowest: hasSpread && unit === low,
   }));
 }

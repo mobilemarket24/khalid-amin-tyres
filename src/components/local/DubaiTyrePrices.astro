@@ -1,6 +1,7 @@
 ---
 import { catalogueHref } from "../../utils/catalogueState.mjs";
 import { cash } from "../../data/localMarket";
+import { isAxleSingle } from "../../data/staggeredTyres";
 import { arabicBrandNames } from "../../data/brandArabic";
 import { sizePath } from "../../utils/sizePages";
 import type { DubaiPrice } from "../../utils/dubaiTyres";
@@ -27,8 +28,11 @@ const entries = rows.map(({item, size, each, four, alternatives}) => {
   const label = item.title + year;
   const ask = t("Hi, can you check the quantity and fitting time in Al Quoz for ",
     "مرحباً، كم إطاراً يتوفر في فرع القوز ومتى يمكن تركيب ")+item.title+t("?","؟");
-  return {item, size, name, each, four, alternatives, path, label, ask:getWhatsAppUrl("dubai",ask)};
+  const axle = isAxleSingle(item.slug);
+  const total = axle ? (item.pairStock.dubai ? item.pair : null) : four;
+  return {item, size, name, each, total, axle, alternatives, path, label, ask:getWhatsAppUrl("dubai",ask)};
 });
+const hasAxles = entries.some(r => r.axle);
 const schema = {
   "@context":"https://schema.org",
   "@graph":[
@@ -49,7 +53,8 @@ const schema = {
       {tip && <p class="note">{tip}</p>}
       {!brand && <p>{t("Compare two models at each size. Open the size for more options, or choose a model to check the full specification and production year.",
         "قارن بين موديلين لكل مقاس. افتح المقاس لعرض الخيارات الأخرى أو اختر الموديل لمراجعة المواصفات وسنة الإنتاج.")}</p>}
-      <p>{t("Fitting and balancing are free in Al Quoz. The prices below are examples for one tyre and four identical tyres. If the front and rear sizes differ, request a quote for both pairs.",
+      <p>{hasAxles ? t("Fitting and balancing are free in Al Quoz. Check the quantity shown with each price. If the front and rear sizes differ, check both pairs.",
+        "التركيب والترصيص مجاناً في فرع القوز. تحقّق من العدد الموضّح مع كل سعر. إذا اختلف مقاس الأمام والخلف، راجع مقاسي الزوجين.") : t("Fitting and balancing are free in Al Quoz. The prices below are examples for one tyre and four identical tyres. If the front and rear sizes differ, request a quote for both pairs.",
         "التركيب والترصيص مجاناً في فرع القوز. الأسعار أدناه أمثلة للإطار الواحد ولطقم من أربعة إطارات متطابقة. إذا اختلف مقاس الأمام والخلف، اطلب سعر كل زوج على حدة.")}</p>
       <div class="list">
         <table>
@@ -57,7 +62,7 @@ const schema = {
           <thead><tr>
             <th scope="col">{t("Model and size","الموديل والمقاس")}</th>
             <th scope="col">{t("One tyre","إطار واحد")}</th>
-            <th scope="col">{t("Set of 4","طقم ٤")}</th>
+            <th scope="col">{hasAxles ? t("2 or 4 tyres","إطاران أو أربعة") : t("Set of 4","طقم ٤")}</th>
           </tr></thead>
           <tbody>
             {entries.map((r,i) => <tr class:list={{group:!brand && i%2===0}}>
@@ -71,8 +76,9 @@ const schema = {
                 </a>}
               </th>
               <td><bdi>{cash(r.each,ar)}</bdi></td>
-              <td>{r.four !== null
-                ? <a href={catalogueHref(r.path+orderAnchor, {branch:"dubai", units:4})} aria-label={t("View set of four","عرض طقم من أربعة")+" "+r.item.title+" · "+cash(r.four,ar)}><bdi>{cash(r.four,ar)}</bdi></a>
+              <td>{hasAxles && <small class="block">{r.axle ? t("Two tyres","إطاران") : t("Set of 4","طقم ٤")}</small>}
+                {r.total !== null
+                ? <a href={catalogueHref(r.path+orderAnchor, {branch:"dubai", units:r.axle ? 2 : 4})} aria-label={(r.axle ? t("View two tyres","عرض إطارين") : t("View set of four","عرض طقم من أربعة"))+" "+r.item.title+" · "+cash(r.total,ar)}><bdi>{cash(r.total,ar)}</bdi></a>
                 : <a data-local-action="whatsapp" href={r.ask} target="_blank" rel="noopener noreferrer">{t("Check quantity","أكّد الكمية")}</a>}
               </td>
             </tr>)}

@@ -378,7 +378,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
   </style>
 
   <script>
-    import { axleSet, urus, urusSingles } from "../../../data/staggeredTyres";
+    import { axleSet, isUrusSet, isAxleSingle } from "../../../data/staggeredTyres";
     import { supabase } from "../../../lib/supabase";
 
     const loading = document.getElementById("loading");
@@ -521,7 +521,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
 
     function fillForm(product) {
       loadedProduct = product;
-      if (urusSingles.includes(product.slug)) document.getElementById("slug").readOnly = true;
+      if (isAxleSingle(product.slug)) document.getElementById("slug").readOnly = true;
       if (axleSet(product.slug)) {
         const price = document.getElementById("price");
         price.previousElementSibling.textContent = "Price per complete set (AED)";
@@ -530,8 +530,8 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           document.getElementById(id).previousElementSibling.textContent = "Complete sets (2 front + 2 rear)";
         }
         document.getElementById("slug").readOnly = true;
-        if (product.slug === urus.slug) {
-          price.nextElementSibling.textContent = "Urus set availability depends on front and rear tyre stock at the same branch. To update it, edit the stock for each tyre size.";
+        if (isUrusSet(product.slug)) {
+          price.nextElementSibling.textContent = "Urus set availability depends on front and rear tyres from the same production year at this branch. To update it, edit the stock for each tyre size.";
           for (const city of ["dubai","sharjah"]) {
             for (const field of ["Qty","Availability","Note"]) document.getElementById(city+field).disabled = true;
           }
@@ -631,7 +631,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
     }
 
     async function saveBranchAvailability(productIdValue) {
-      if (loadedProduct?.slug === urus.slug) return;
+      if (isUrusSet(loadedProduct?.slug)) return;
       const rows = [
         {
           product_id: productIdValue,

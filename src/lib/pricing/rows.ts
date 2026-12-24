@@ -1,4 +1,4 @@
-import { axleSet, setTotal } from "../../data/staggeredTyres";
+import { axleSet, setTotal, isAxleSingle } from "../../data/staggeredTyres";
 import { branchStock, type StockSource } from "../../utils/tyreStock";
 import { rimHighlight } from "../rimCollection";
 
@@ -77,7 +77,7 @@ export function priceRows(raw: Product[]) {
     return [{
       id, slug, name, short, brand, type, size: p.size_display?.trim() || "",
       rating: kit ? kit.axles.map(a => rating(a.load, a.speed)).join(" + ") : rating(p.load_index || "", p.speed_rating || ""),
-      year, unit, rim4, price, alt, rawPrice: p.price ?? null, rawAlt: p.price_aed ?? null, sharjah: quantity(p, "sharjah"), dubai: quantity(p, "dubai"),
+      year, unit, rim4, axle: isAxleSingle(slug), price, alt, rawPrice: p.price ?? null, rawAlt: p.price_aed ?? null, sharjah: quantity(p, "sharjah"), dubai: quantity(p, "dubai"),
     } as const];
   });
 }

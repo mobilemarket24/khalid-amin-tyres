@@ -269,8 +269,8 @@ test("EcoContact 6 Q MO sizes keep standard load, separate prices and branch sto
   assert.deepEqual([narrow.low,narrow.high,narrow.brandCount],[2100,3250,1]);
   assert.deepEqual([...narrow.items,...broad.items].map(p=>[p.marking,p.rating,!!p.xl,p.each,p.pair,p.set]),[
     ["285/40ZR23","(111Y)",true,2100,4200,8400],
-    ["285/40R23","107Y",false,3250,6500,13000],
-    ["325/35R23","111Y",false,3300,6600,13200],
+    ["285/40R23","107Y",false,3250,6500,null],
+    ["325/35R23","111Y",false,3300,6600,null],
   ]);
   assert.deepEqual(serviceRating("107","Y"),{kg:975,kph:300});
   assert.deepEqual(serviceRating("111","Y"),{kg:1090,kph:300});

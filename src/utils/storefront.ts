@@ -39,15 +39,15 @@ export function priceAnswer({kind,name,ar,unit,stock,axles}:Offer) {
   const check=t('Ask the branch to confirm the quantity and total before ordering.','اطلب من الفرع تأكيد الكمية والسعر الإجمالي قبل الطلب.');
   if(!Number.isFinite(unit)||unit<=0) return {question,answer:check};
   const price=money(unit);
-  const four=kind==="kit" ? null : setPrice(stock,unit);
+  const four=kind==="kit" || kind==="axle" ? null : setPrice(stock,unit);
   const location=stock.dubai==='set' && stock.sharjah==='set' ? t('Dubai and Sharjah','دبي والشارقة')
     : stock.dubai==='set' ? t('Dubai only','دبي فقط') : t('Sharjah only','الشارقة فقط');
   if(kind==='kit') return {question,answer:[
     t(price+' covers one set of four tyres, two front and two rear.',price+' لطقم من أربعة إطارات، اثنان للأمام واثنان للخلف.'),
     axles && axles+'.', (stock.dubai==='set' || stock.sharjah==='set') ? t('Listed at '+location+'.','الطقم متوفر في '+location+'.') : check
   ].filter(Boolean).join(' ')};
-  if(kind==='axle') return {question,answer:t(price+' is for one tyre on this axle. The front and rear sizes differ. See the complete set for both axles.',
-    price+' لإطار واحد على هذا المحور. يختلف المقاس بين الأمام والخلف. راجع الطقم الكامل لسعر المحورين.')};
+  if(kind==='axle') return {question,answer:t(price+' is for one tyre on this axle. For a pair, select two. Check the other axle’s size separately.',
+    price+' لإطار واحد على هذا المحور. اختر إطارين لتبديل الزوج وتحقّق من مقاس المحور الآخر بشكل منفصل.')};
   if(kind==='rim-set') {
     const total = money(Math.round(unit * 400) / 100);
     return {question, answer: t(total+' covers four rims without tyres.', total+' لأربعة جنوط من دون إطارات.')+

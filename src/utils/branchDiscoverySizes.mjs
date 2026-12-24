@@ -14,7 +14,7 @@ export function branchDiscoverySizes(groups, branch) {
     const count = group.items.filter(p =>
       !p.kit && p.stock[branch] === "set" &&
       Number.isFinite(p.each) && p.each > 0 &&
-      Number.isFinite(p.set) && p.set > 0
+      ((Number.isFinite(p.set) && p.set > 0) || (p.pairStock?.[branch] && Number.isFinite(p.pair) && p.pair > 0))
     ).length;
     if (count) counts.set(group.size, count);
   }

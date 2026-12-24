@@ -69,3 +69,46 @@ test("Urus search links both sizes to one kit without replacing axle offers",()=
   assert.equal(orderQuote(1320000,2,branch,false).total,2640000);
   assert.equal(orderQuote(1320000,4,branch,false),null);
 });
+
+import { axleInfo, isAxleSingle, isUrusSet, urus2026, urusSingles2026 } from "../src/data/staggeredTyres.ts";
+import { branchSizeQuotes } from "../src/utils/sizePages.ts";
+test("Urus axle cards never quote four identical tyres or cross production years",()=>{
+  const catalogue = [];
+  for(const [year,kit,singles,front,rear] of [[2025,urus,urusSingles,3100,3500],[2026,urus2026,urusSingles2026,3300,3800]]){
+    const common = {...row,manufacture_year:year,product_branch_availability:row.product_branch_availability.map(a=>({...a,quantity:4}))};
+    catalogue.push({...common,slug:kit.slug,price:2*(front+rear),title:"Urus set "+year,size_display:"285/35R23 + 325/30R23",
+      product_branch_availability:row.product_branch_availability.map(a=>({...a,quantity:2}))});
+    assert.ok(isUrusSet(kit.slug) && !isAxleSingle(kit.slug));
+    for(const [i,axle] of kit.axles.entries()){
+      const info=axleInfo(singles[i]);
+      assert.deepEqual([info.side,info.year,info.kitSlug,info.mate],[i?"rear":"front",year,kit.slug,singles[1-i]]);
+      catalogue.push({...common,slug:singles[i],title:axleMark(axle),size_display:axle.size,load_index:axle.load,speed_rating:axle.speed,price:i?rear:front});
+    }
+  }
+  const {matches}=buildTyreSizeIndex(catalogue);
+  for(const [i,{size}] of urus.axles.entries()){
+    const group=sizeGroup(size,matches[size],new Map(catalogue.map(p=>[p.slug,p])));
+    assert.equal(group.items.length,4);
+    assert.ok(group.items.every(p=>p.set===null));
+    for(const city of ["sharjah","dubai"]){
+      const quotes=branchSizeQuotes(group.items,city,"axle");
+      assert.deepEqual(quotes.map(q=>[q.item.slug,q.qty,q.total]).sort(),[
+        [urusSingles[i],2,i?7000:6200],[urusSingles2026[i],2,i?7600:6600],
+        [urus.slug,1,13200],[urus2026.slug,1,14200]
+      ].sort());
+    }
+  }
+});
+test("Only identified singles default to a pair; other tyres of the same size are unaffected",()=>{
+  for (const sku of [
+    "pirelli-p-zero-pz4-275-35r22-104y-bmw-star-2025",
+    "pirelli-p-zero-pz4-hl315-30r23-111y-xl-bmw-star-2026",
+    "continental-ecocontact-6-q-285-40r23-107y-mo-contisilent-fr-2026",
+    "pirelli-p-zero-285-35r22-106y-xl-porsche-n0-2025",
+  ]) {
+    assert.equal(suggestedUnits(sku),"2");
+    assert.equal(axleInfo(axleInfo(sku).mate).mate,sku);
+    assert.equal(axleInfo(sku).kitSlug,undefined);
+  }
+  assert.equal(isAxleSingle("continental-sportcontact-7-285-40zr23-111y-xl-fr-2026"),false);
+});

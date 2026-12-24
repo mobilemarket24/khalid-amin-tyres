@@ -17,6 +17,7 @@ const { slug, title, canonical, ar, rim, set, regular } = Astro.props;
   data-rim={String(rim)} data-pack={String(set)} data-regular={regular} lang={ar ? "ar" : "en"}></div>
 
 <script>
+  import { isAxleSingle } from "../data/staggeredTyres";
   import { eligibleOffer, offerCopy, offerTime, type BranchOffer } from "../utils/branchOffers";
 
   // Branch promotions are claimed directly through WhatsApp. Website orders,
@@ -77,7 +78,7 @@ const { slug, title, canonical, ar, rim, set, regular } = Astro.props;
     function render(offers: BranchOffer[]) {
       window.clearTimeout(timer);
       const at = now();
-      const active = offers.filter(o => eligibleOffer(o, at, regular, set));
+      const active = offers.filter(o => eligibleOffer(o, at, regular, set) && !(o.factor === 4 && isAxleSingle(data.branchOffers)));
       const key = JSON.stringify(active);
       if (last !== key) {
         host.replaceChildren(...active.map(createCard));

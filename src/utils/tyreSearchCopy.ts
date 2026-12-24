@@ -1,5 +1,5 @@
 import { arabicBrandNames } from "../data/brandArabic.ts";
-import { axleSet, axleMark, urus, urusSingles } from "../data/staggeredTyres.ts";
+import { axleSet, axleMark, axleInfo, isUrusSet } from "../data/staggeredTyres.ts";
 import { tyreMarks } from "./sizeSpecs.ts";
 import { tyreStock, type StockSource, type TyreStock } from "./tyreStock.ts";
 import { vehicleCheck, type VehicleInput } from "./tyreVehicles.ts";
@@ -61,7 +61,7 @@ export function tyreSearchCopy(p:Product, ar:boolean, verified?:VehicleInput["re
   const size = p.size_display?.trim() || dimension;
   const year = String(p.manufacture_year || p.tire_year || "");
   const validYear = /^(?:19|20)\d{2}$/.test(year) ? year : "";
-  const name = kit ? (kit.slug === urus.slug ? t("Pirelli P ZERO PZ4 L Urus","بيريللي P ZERO PZ4 L أوروس")
+  const name = kit ? (isUrusSet(kit.slug) ? t("Pirelli P ZERO PZ4 L Urus","بيريللي P ZERO PZ4 L أوروس")
     : t("Yokohama BluEarth-GT AE51","يوكوهاما BluEarth-GT AE51")) : tyreName(p,ar,size);
   const base = kit ? parts(name, kit.axles.map(a=>a.size).join(" + ")) : name;
   const identity = base + (validYear && !base.includes(validYear) ? " · "+validYear : "");
@@ -83,9 +83,9 @@ export function tyreSearchCopy(p:Product, ar:boolean, verified?:VehicleInput["re
     : kit ? t("Check both axle sizes.","راجع مقاسي المحورين.")
     : oe ? t("Check the "+oe+" marking and axle size.","طابق علامة "+oe+" ومقاس المحور مع مواصفات سيارتك.")
     : t("Check ratings and fitting options.","راجع مؤشرات الحمولة والسرعة وخيارات التركيب.");
-  const axle = urusSingles.indexOf(p.slug);
+  const axle = axleInfo(p.slug);
   const full = kit ? name+" · "+kit.axles.map(a=>"2 × "+axleMark(a)).join(" + ") :
-    axle >= 0 ? parts(name, axle === 0 ? t("front","أمامي") : t("rear","خلفي")) : name;
+    axle ? parts(name, axle.side === "front" ? t("front","أمامي") : t("rear","خلفي")) : name;
   const item = parts(full, validYear && !full.includes(validYear) &&
     t("("+validYear+" production)","(إنتاج "+validYear+")"));
   const description = parts(item+".",offer,checkStock,check);

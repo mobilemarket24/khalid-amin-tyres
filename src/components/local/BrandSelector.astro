@@ -69,7 +69,7 @@ small{color:#d0d4dd;font-size:.86rem}
       for(const row of panel.querySelectorAll<HTMLElement>("[data-market]"))row.hidden=row.dataset.market!==city;
       for(const card of cards){
         const branches=all?["dubai","sharjah"]:[city];
-        const available=branches.some(k=>four?.checked?card.dataset[k]==="set":!!card.dataset[k]);
+        const available=branches.some(k=>four?.checked ? !card.hasAttribute("data-axle-single") && card.dataset[k]==="set" : !!card.dataset[k]);
         card.hidden=(!all||four?.checked) && !available || !!dim && !card.dataset.dimension?.split("|").includes(dim);
         if(card.hidden)continue;
         count++;

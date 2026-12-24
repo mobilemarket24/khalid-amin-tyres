@@ -4,7 +4,7 @@ import { checkSet, setLocation, stockLabel } from "./tyreStock";
 import type { TyreMatch } from "../lib/tyreSizes";
 import { arabicProductValue, arabicWarranty } from "./productArabic";
 import { localizePath } from "./localizedRoutes";
-import { MAX_COMPARE, comparisonPrices, initialSelection } from "./tyreComparison";
+import { MAX_COMPARE, comparePairs, comparisonPrices, initialSelection, totalStock } from "./tyreComparison";
 import { getWhatsAppUrl } from "./whatsapp";
 
 type Value = string | number | undefined | null;
@@ -97,6 +97,7 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
   function draw() {
     table.replaceChildren();
     const prices = comparisonPrices(picked, scope);
+    const pairs = comparePairs(picked);
     const header = table.createTHead().insertRow();
     add(header, "th", t("Tyre", "الإطار")).scope = "col";
     picked.forEach((p, i) => {
@@ -146,7 +147,7 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
       const same = new Set(texts.map((value, i) => {
         if (key !== "total") return value;
         if (prices[i].total === null) return prices[i].unit === null ? value : checkSet(ar);
-        return scope === "all" ? value + setLocation(picked[i].stock, ar) : value;
+        return scope === "all" ? value + setLocation(totalStock(picked[i], pairs), ar) : value;
       })).size === 1;
       tr.dataset.same = String(same);
       add(tr, "th", label).scope = "row";
@@ -162,7 +163,7 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
             printed.textContent = checkSet(ar);
           }
           if (key === "total" && scope === "all" && prices[i].total !== null) {
-            const city = setLocation(picked[i].stock, ar);
+            const city = setLocation(totalStock(picked[i], pairs), ar);
             if (city) add(cell, "small", " · " + city);
           }
           if (key === "unit" && prices[i].lowest) add(cell, "small", t("Lowest listed", "أقل سعر معروض"));
@@ -174,9 +175,9 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
     const translate = (v: string) => ar ? arabicProductValue(v) : v;
     const money = (v: string) => price(Number(v));
     row("unit", t("Per tyre", "سعر الإطار"), prices.map(p => p.unit), money);
-    row("total", t("Set of 4", "طقم 4 إطارات"), prices.map(p => p.total), money);
+    row("total", pairs ? t("Two tyres", "إطاران") : t("Set of 4", "طقم 4 إطارات"), prices.map(p => p.total), money);
     if (prices.some(p => p.difference !== null && p.lowest)) {
-      row("delta", t("Extra for 4 vs lowest", "فرق الطقم عن الأقل"), prices.map(p => p.difference), v => v === "0" ? "0" : "+" + money(v));
+      row("delta", pairs ? t("Extra for 2 vs lowest", "فرق سعر الإطارين عن الأقل") : t("Extra for 4 vs lowest", "فرق الطقم عن الأقل"), prices.map(p => p.difference), v => v === "0" ? "0" : "+" + money(v));
     }
     row("year", t("Year made", "سنة الصنع"), picked.map(p => p.year));
     row("load", t("Load index", "مؤشر الحمولة"), picked.map(p => p.load));

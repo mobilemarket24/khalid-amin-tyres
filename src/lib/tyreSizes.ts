@@ -1,6 +1,6 @@
 import { axleSet, setTotal, type AxleSet } from "../data/staggeredTyres.ts";
 import { tyreStock, type TyreStock } from "../utils/tyreStock.ts";
-import { compareGroups } from "../utils/tyreComparison.ts";
+import { compareGroups, pairAvailability } from "../utils/tyreComparison.ts";
 import { TYRE_SIZE_REFERENCE } from "../data/tyreSizeReference.ts";
 import { normalizeTyreSize } from "../utils/tyreResultsRoute.ts";
 import { getProductDetailPaths } from "./productDetailPaths.ts";
@@ -28,6 +28,7 @@ export interface TyreMatch {
   runFlat?: boolean;
   warranty?: string;
   stock: TyreStock;
+  pairStock?: ReturnType<typeof pairAvailability>;
   availability: Record<string, string>; // branch_id -> status
 }
 
@@ -76,6 +77,7 @@ export function buildTyreSizeIndex(products: readonly Product[]): TyreSizeIndex 
         availability[row.branch_id] = row.availability_status;
       }
 
+      const stock = tyreStock(p);
       (matches[key] ??= []).push({
         slug: p.slug,
         title: p.title,
@@ -97,7 +99,9 @@ export function buildTyreSizeIndex(products: readonly Product[]): TyreSizeIndex 
         runFlat: p.run_flat === true || undefined,
         warranty: p.warranty_text || (p.warranty_months ? `${p.warranty_months} months warranty` : undefined),
         year: /^(19|20)\d{2}$/.test(String(p.manufacture_year)) ? Number(p.manufacture_year) : undefined,
-        stock: tyreStock(p),
+        stock,
+        ...(!set && (stock.sharjah === "limited" || stock.dubai === "limited")
+          ? {pairStock: pairAvailability(p)} : {}),
         availability,
       });
     };

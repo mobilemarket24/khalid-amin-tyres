@@ -1,5 +1,5 @@
 import { readCatalogueUrl } from "./catalogueState.mjs";
-import { suggestedUnits } from "../data/staggeredTyres";
+import { axleInfo, suggestedUnits } from "../data/staggeredTyres";
 import { bindPaidOrder } from "./chatgptAds";
 import { recordSavedLead } from "./salesAnalytics";
 import { translatedOrder } from "./orderLocale";
@@ -113,7 +113,12 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   updateFitting();
   let busy = false;
   const cents = Math.round(Number(root.dataset.unit) * 100);
-  const current = () => orderQuote(cents, selectedUnits(), selected(), fourOnly);
+  const axle = axleInfo(root.dataset.slug);
+  const current = () => {
+    const qty = selectedUnits();
+    if (axle && qty !== 1 && qty !== 2) return null;
+    return orderQuote(cents, qty, selected(), fourOnly);
+  };
   const check = t("Confirm stock first", "أكّد التوفر أولاً");
   const learn = t("View estimated payments", "عرض الدفعات التقديرية");
   const request = t("Request a stock check", "طلب التحقق من التوفر");
@@ -138,7 +143,10 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     const supports = valid && branch.tabby && !blocked.has(branch.id);
     const known = valid && !plan.check;
     const line = payments && supports ? paymentText(payments, ar) : "";
-    const summary = [branch.label, t("Qty ", "الكمية ") + qty].join(" · ");
+    const quantityLabel = axle
+      ? (axle.side === "front" ? t("Front tyres", "الإطارات الأمامية") : t("Rear tyres", "الإطارات الخلفية"))
+      : root.dataset.orderUnit === "set" ? t("Sets (2 front + 2 rear)", "أطقم (٢ أمامي + ٢ خلفي)") : t("Qty", "الكمية");
+    const summary = [branch.label, quantityLabel + " " + qty].join(" · ");
     const label = mobile() ? t("Tyres only", "الإطارات فقط") : t("Order total", "إجمالي الطلب");
     const amount = known ? aed(plan.total, ar) : t("Check first", "تحقّق أولاً");
     selection.disabled = busy;
@@ -193,6 +201,11 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
           "Price changed. Refresh the page to check the new price.",
           "تغير السعر. حدّث الصفحة لمعرفة السعر الجديد.",
         );
+      if (axle && !plan && !selectedUnits() && controls.some(input => !input.disabled))
+        return t(
+          "Select an available quantity for this axle. The other axle uses a different size.",
+          "اختر الكمية المتاحة لهذا المحور. يختلف مقاس المحور الآخر.",
+        );
       if (!plan)
         return t(
           "Check this quantity with the branch or choose another quantity.",
@@ -203,10 +216,13 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   }
   function updateBranch(initial = false) {
     const branch = selected();
-    const available = orderQuantities(branch.stock, fourOnly);
+    const available = orderQuantities(branch.stock, fourOnly).filter(n => !axle || n <= 2);
     const previous = selectedUnits();
     const requested = initial ? readCatalogueUrl(location.href).searchParams.get("units") : null;
-    const next = initial ? defaultQuantity(available, requested || suggestedUnits(root.dataset.slug)) : previous || defaultQuantity(available);
+    // A saved four-of-one-size link must never become a different order silently.
+    const next = axle && requested !== null && !available.some(n => String(n) === requested)
+      ? 0 : initial ? defaultQuantity(available, requested || suggestedUnits(root.dataset.slug))
+      : axle ? previous : previous || defaultQuantity(available);
     for (const control of controls) {
       const n = Number(control.value);
       control.disabled = !available.includes(n);

@@ -264,12 +264,13 @@ export function startPrices(host,rows,{css,snapshot,tyre,startsAt,endsAt,sheet,s
  }
  function setFactor(f=1){
   const r=by($('#product').value)
-  $('#factor').innerHTML=r?opt(1,label(r),f)+(r.unit==='each'?opt(4,'Set of 4',f):''):opt(1,'—',1)
+  $('#factor').innerHTML=r?opt(1,label(r),f)+(r.unit==='each'&&!r.axle?opt(4,'Set of 4',f):''):opt(1,'—',1)
  }
  function offerError(o,items){
   if(o.stopped)return ''
   if(!o.branches.length)return 'Select at least one branch.'
   const row=getRow(o)
+  if(row.axle&&o.factor===4)return 'Use the complete front and rear set for a four-tyre offer.'
   if(o.branches.some(b=>row[b]==='out'||(row[b]!=null&&row[b]<(row.rim4?4:o.factor))))return 'A selected branch has insufficient stock.'
   if(!Number.isFinite(o.start)||!Number.isFinite(o.end)||o.start>=o.end)return 'Enter a valid start and end time in Dubai time.'
   if(!Number.isFinite(o.oil)||o.oil>100||o.oil<0)return 'The oil change discount must be between 0% and 100%.'
