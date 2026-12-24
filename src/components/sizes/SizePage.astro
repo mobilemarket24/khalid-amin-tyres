@@ -95,6 +95,11 @@ const eco=comparable.find(p=>p.marking===size && !p.xl && /\bMO\b/i.test(p.title
   /\bContiSilent\b/i.test(p.title) && /\bFR\b/i.test(p.title) && ecoContact6Q(p.slug,p.marking,p.load,p.speed));
 const onlyEco=comparable.length===1 ? eco : undefined;
 const compareContinental=!!(sport && eco && size==="285/40R23");
+// The Land Rover tyre has a plain Y rating. The ZR SportContact carries (Y).
+const scorpionLR=comparable.find(p=>p.slug==="pirelli-285-40r23-111y-scorpion-zero-lr-ncs-2026"
+  && p.year===2026 && p.marking==="285/40R23" && p.rating==="111Y" && p.xl
+  && /\bLR\b/i.test(p.title+" "+p.model) && /\bPNCS\b/i.test(p.title+" "+p.model));
+const compareLR=compareContinental && scorpionLR;
 const ecoMark=eco && [size,eco.rating,"MO ContiSilent FR"].join(" ");
 const codeSuffix=(p:Listing)=>{
   const mark=premium(p)?.mark || suvTyre(p.slug)?.code || (urusSingles.includes(p.slug) ? "(L)" : "");
@@ -112,7 +117,9 @@ const singleTitle=onlyEco?t(size+" Tyres in Dubai & Sharjah | "+onlyEco.rating+"
   "أسعار إطارات 275/45R22 في دبي والشارقة | HL 115W XL"):single?t(size+" "+brand(items[0])+" Tyres | Dubai & Sharjah", "إطارات "+brand(items[0])+" "+size+" في دبي والشارقة"):"";
 const title=sharedRear?t(size+" Rear Tyres | BMW ★ & Porsche N0 in Dubai & Sharjah",
   "إطارات خلفية "+size+" لسيارات BMW ★ وبورشه N0 في دبي والشارقة"):bmw?t(bmw.marking+" Tyres in Dubai & Sharjah | "+bmw.rating+" XL BMW (*)",
-  "إطارات "+bmw.marking+" في دبي والشارقة | "+bmw.rating+" XL BMW (*)"):compareContinental?t("285/40R23 Tyres in Dubai & Sharjah | 107Y MO vs (111Y) XL",
+  "إطارات "+bmw.marking+" في دبي والشارقة | "+bmw.rating+" XL BMW (*)"):compareLR?t(
+  "285/40R23 Tyres in Dubai & Sharjah | Pirelli LR & Continental",
+  "إطارات 285/40R23 في دبي والشارقة | بيريللي LR وكونتيننتال"):compareContinental?t("285/40R23 Tyres in Dubai & Sharjah | 107Y MO vs (111Y) XL",
   "إطارات 285/40R23 في دبي والشارقة | 107Y MO و(111Y) XL"):urusGuide?t(size+" Tyres | Urus "+axleName+" Prices in Dubai & Sharjah",
   "إطارات "+size+" للمحور "+axleName+" لأوروس في دبي والشارقة"):singleTitle || (suvGuide?t("295/40R22 SUV Tyres | MO1 & 112Y Prices in Dubai & Sharjah","أسعار إطارات 295/40R22 في دبي والشارقة | MO1 و112Y"):approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah"+(low?" from "+cash(low):""),"أسعار إطارات "+size+" في دبي والشارقة"+(low?" من "+cash(low):"")));
 const featured=items[0];
@@ -128,6 +135,11 @@ const originalDescription=bmw ? [
 ].filter(Boolean).join(" ") : continentalFr && yearlyScorpion ? t(
   "Compare 295/40R22 tyres in Dubai and Sharjah. Check Pirelli Scorpion Zero 112W XL MO1 prices for 2025 and 2026 alongside Continental 112Y XL FR.",
   "قارن أسعار إطارات 295/40R22 في دبي والشارقة. راجع بيريللي سكوربيون زيرو 112W XL MO1 من إنتاج 2025 و2026 وكونتيننتال 112Y XL FR."
+) : compareLR ? t(
+  "Compare 285/40R23 tyres in Dubai and Sharjah. Pirelli Scorpion Zero 111Y XL LR PNCS"+
+    (compareLR.each?" at "+cash(compareLR.each)+" per tyre":"")+". Check Continental 107Y MO and (111Y) XL options.",
+  "قارن إطارات 285/40R23 في دبي والشارقة. بيريللي سكوربيون زيرو 111Y XL LR PNCS"+
+    (compareLR.each?" بسعر "+cash(compareLR.each)+" للإطار":"")+". راجع خيارات كونتيننتال 107Y MO و(111Y) XL."
 ) : compareContinental ? [
   t("Compare Continental 285/40R23 tyres in Dubai and Sharjah.", "قارن إطارات كونتيننتال 285/40R23 في دبي والشارقة."),
   "EcoContact 6 Q 107Y MO"+(eco?.each?" "+cash(eco.each):""),
@@ -192,6 +204,9 @@ const compareTip=sharedRear?t(
 ):bmw?t(
   "Check the HL prefix before "+size+" and the "+bmw.rating+" XL rating after it. Match the BMW star on your current P ZERO PZ4 and check both axle sizes on the door placard. If only one axle uses this size, select two tyres.",
   "راجع علامة HL قبل مقاس "+size+" وتصنيف "+bmw.rating+" XL بعده. طابق نجمة BMW على إطار بي زيرو PZ4 الحالي وراجع مقاس كل محور على ملصق الباب. إذا كان هذا المقاس لمحور واحد فقط، اختر إطارين."
+):compareLR?t(
+  "Check the full sidewall markings against your handbook. Pirelli Scorpion Zero All Season carries 111Y XL LR. Continental SportContact 7 carries (111Y) XL, including the brackets. EcoContact 6 Q has a lower load index of 107 and the Mercedes-Benz MO marking.",
+  "طابق الرموز الكاملة على جانب الإطار مع دليل السيارة. يحمل بيريللي سكوربيون زيرو أول سيزن تصنيف 111Y XL LR، ويحمل كونتيننتال سبورت كونتاكت 7 تصنيف (111Y) XL مع القوسين. أما إيكو كونتاكت 6 Q فمؤشر حمولته أقل وهو 107، ويحمل اعتماد مرسيدس بنز MO."
 ):compareContinental?t(
   "Look for the full code in your handbook. The EcoContact 6 Q has a 107Y standard load rating and the Mercedes-Benz MO marking. The SportContact 7 carries (111Y) XL. If your car requires 111 XL, the 107Y version falls below its load requirement.",
   "راجع الرمز الكامل في دليل السيارة. يحمل إيكو كونتاكت 6 Q تصنيف 107Y بحمولة عادية وعلامة MO لمرسيدس بنز. يحمل سبورت كونتاكت 7 تصنيف (111Y) XL. إذا اشترطت سيارتك مؤشر 111 مع XL، فإن حمولة إصدار 107Y أقل من المطلوب."
@@ -230,7 +245,7 @@ const innerRadius=Math.round(78*(rim*25.4)/(rim*25.4+2*width*ratio/100));
 const intro=urusGuide?t("Lamborghini Urus · "+axleName+" tyres","لامبورغيني أوروس · المحور "+axleName):t("Tyres in Dubai & Sharjah","إطارات في دبي والشارقة");
 const ask=(city:BranchKey,p?:typeof items[number])=>getWhatsAppUrl(city,[
   t("Hello "+cityName(city)+", please check tyre size "+(p?.marking||size)+".","مرحباً فرع "+cityName(city)+"، أريد التأكد من مقاس الإطارات "+(p?.marking||size)+"."),
-  p && (kitName(p) || p.title), !p && compareContinental ? [sport?.title,eco?.title].join("\n") : "",
+  p && (kitName(p) || p.title), !p && compareContinental ? [sport?.title,eco?.title,scorpionLR?.title].filter(Boolean).join("\n") : "",
   p?.kit ? setContents(p.kit,ar) : "", p?.year?t("Production year ","سنة الإنتاج ")+p.year:"",
   t("Can you confirm fitment, quantity and the final price including installation?","هل يمكن تأكيد الملاءمة والكمية والسعر النهائي مع التركيب؟"),
   new URL(p?detail(p.slug):sizePath(ar,size),Astro.site!).href
@@ -273,6 +288,11 @@ const faq=[
    [t("Why are there two Scorpion Zero Asimmetrico MO1 offers?", "لماذا يوجد عرضان لإطار سكوربيون زيرو أسيمتريكو MO1؟"),
     t("Both are 112W XL MO1. The production years are 2025 and 2026. Compare the warranty on each card, select the year you want and ask the branch to confirm the date codes before fitting.",
       "كلا العرضين بتصنيف 112W XL MO1. أحدهما من إنتاج 2025 والآخر من إنتاج 2026. قارن الضمان على كل بطاقة واختر سنة الإنتاج واطلب من الفرع تأكيد رمز التاريخ قبل التركيب.")],
+ ] : []),
+ ...(scorpionLR ? [
+   [t("Which 285/40R23 tyre has the Land Rover LR marking?", "أي إطار بمقاس 285/40R23 يحمل علامة لاند روفر LR؟"),
+    t("The 2026 Pirelli Scorpion Zero All Season 111Y XL carries the LR approval. PNCS identifies Pirelli’s sound-absorbing system inside the tyre. Check both axle sizes and the exact approval on your vehicle before ordering.",
+      "يحمل إطار بيريللي سكوربيون زيرو أول سيزن 111Y XL من إنتاج 2026 اعتماد LR. ويشير PNCS إلى نظام بيريللي لامتصاص الصوت داخل الإطار. راجع مقاسي الأمام والخلف ورمز الاعتماد المطلوب لسيارتك قبل الطلب.")],
  ] : []),
  ...(compareContinental ? [
    [t("Can I choose a 285/40R23 tyre by price alone?", "هل يكفي السعر لاختيار إطار 285/40R23؟"),
@@ -330,6 +350,8 @@ const faq=[
   t("Check the required size for each axle, load index, speed rating and any special markings in your handbook or on the vehicle label. Send a photo of the label and sidewall to your branch if you’re unsure.",
     "راجع مقاس كل محور ومؤشر الحمولة ورمز السرعة والعلامات الخاصة في دليل السيارة أو على ملصقها. أرسل صورة الملصق وجانب الإطار للفرع إذا احتجت مساعدة.")],
  [t("What’s included in the price?","ماذا يشمل السعر؟"),
+  scorpionLR && bundles.length ? t("Four Pirelli tyres are all the same 285/40R23 size. A front and rear set includes two tyres of each size shown on its card. Fitting and balancing are included at the branch. Ask about any mobile fitting fee.",
+    "عند طلب أربعة إطارات بيريللي تحصل على أربعة بالمقاس نفسه 285/40R23. أما الطقم الأمامي والخلفي فيشمل إطارين من كل مقاس موضّح في بطاقته. يشمل السعر التركيب والترصيص في الفرع. استفسر عن تكلفة الخدمة المتنقلة.") :
   bundles.length ? t("A full set includes two front tyres and two rear tyres in the sizes shown. Fitting and balancing are included at the branch. Ask about any mobile fitting fee.",
     "يشمل الطقم الكامل إطارين أماميين وإطارين خلفيين بالمقاسين الموضحين مع التركيب والترصيص في الفرع. استفسر عن تكلفة الخدمة المتنقلة.") :
   axleGuide ? t("Choose one tyre or two for the same axle. The price includes fitting and balancing at the branch. Check the other axle size before ordering.",
@@ -377,6 +399,9 @@ const faq=[
     {sharedRear ? <p class="hint">
       {t("For a 2025 set, match your front size first. BMW ★ takes 275/35R22 and Porsche N0 takes 285/35R22. Ask the branch to confirm both pairs.",
          "لاختيار طقم 2025، راجع المقاس الأمامي أولاً. مقاس طقم BMW ★ الأمامي هو 275/35R22 ومقاس طقم بورشه N0 الأمامي هو 285/35R22. تأكّد من توفر الإطارات الأربعة مع الفرع.")}
+    </p> : scorpionLR && bundles.length>0 ? <p class="hint">
+      {t("The Pirelli price for four covers four identical tyres. The front and rear set uses two different sizes.",
+         "يشمل سعر الأربعة من بيريللي أربعة إطارات متطابقة. أما الطقم الأمامي والخلفي فيضم مقاسين مختلفين.")}
     </p> : axleGuide && bundles.length>0 && <p class="hint">
       {t("Choose one tyre or a pair for this axle, or select a full front and rear set by production year.",
          "اختر إطاراً واحداً أو إطارين لهذا المحور، أو اختر طقماً أمامياً وخلفياً كاملاً حسب سنة الإنتاج.")}</p>}
@@ -388,7 +413,10 @@ const faq=[
     {approvedPair && <p class="hint"><strong dir="ltr">305/30ZR20 (103Y) XL</strong>{" · "}
       {t("Check the Porsche N code and both axle sizes before ordering. Keep the same make and approval code on the vehicle.",
         "راجع رمز بورش ومقاس كل محور قبل الطلب. التزم بنفس العلامة التجارية ورمز الاعتماد على السيارة.")}</p>}
-    {compareContinental && <p class="hint"><strong dir="ltr">107Y MO · (111Y) XL</strong>{" · "}
+    {compareLR ? <p class="hint"><strong dir="ltr">111Y XL LR PNCS · 107Y MO · (111Y) XL</strong>{" · "}
+      {t("Match the approval, load and speed markings for each axle.",
+        "طابق رمز الاعتماد ومؤشري الحمولة والسرعة لكل محور.")}</p>
+    : compareContinental && <p class="hint"><strong dir="ltr">107Y MO · (111Y) XL</strong>{" · "}
       {t("These tyres have different load ratings. Match the full code for your axle before choosing a price.",
         "تختلف حمولة الإطارين. طابق الرمز الكامل المطلوب لكل محور قبل اختيار السعر.")}</p>}
     {comparable.length>1 && <>
@@ -430,7 +458,7 @@ const faq=[
                   <text x="110" y="104" fill="#101115" font-size="13" font-weight="700" text-anchor="middle" direction="ltr">{size}</text>
                 </svg>
               </div>
-              {image && <img src={image} alt={ref && ar ? "إطار "+ref.nameAr+" "+ref.marking+" · "+p.year : p===eco && ar ? "إطار كونتيننتال إيكو كونتاكت 6 Q بمقاس "+ecoMark : p===sport && ar ? "إطار كونتيننتال "+sportModel+" بمقاس "+sportMark : withYear(p)} width="480" height="320" loading={i<3?"eager":"lazy"} decoding="async" />}
+              {image && <img src={image} alt={p===scorpionLR && ar ? "إطار بيريللي سكوربيون زيرو أول سيزن 285/40R23 111Y XL LR PNCS" : ref && ar ? "إطار "+ref.nameAr+" "+ref.marking+" · "+p.year : p===eco && ar ? "إطار كونتيننتال إيكو كونتاكت 6 Q بمقاس "+ecoMark : p===sport && ar ? "إطار كونتيننتال "+sportModel+" بمقاس "+sportMark : withYear(p)} width="480" height="320" loading={i<3?"eager":"lazy"} decoding="async" />}
             </div>
           </a>
           <div class="info">
@@ -492,6 +520,9 @@ const faq=[
         <h2>{t("Choosing ","اختيار إطار ")}<bdi>{size}</bdi></h2>
         {ratings && <p>{t("Listed load and speed ratings","مؤشرات الحمولة والسرعة المدرجة")}<bdi dir="ltr" class="rating">{ratings}</bdi></p>}
         {compareTip && <p>{compareTip}</p>}
+        {scorpionLR && <p><a class="city-link" href={root+"/tyres/pirelli/oe-markings/"}>
+          {t("How to read Pirelli approval codes","دليل رموز اعتماد بيريللي")}
+        </a></p>}
         {opposite && <p>
           {t("If the other axle specifies ","إذا حدّد ملصق المحور الآخر مقاس ")}
           <a class="city-link" href={sizePath(ar,opposite.size.replace(/^HL/,"").replace("ZR","R"))}>

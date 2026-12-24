@@ -1,3 +1,4 @@
+import { isScorpionLR } from "./scorpionZeroLR.ts";
 import { arabicBrandNames } from "../data/brandArabic.ts";
 import { axleSet, axleMark, axleInfo, isUrusSet, matchedKit, setContents } from "../data/staggeredTyres.ts";
 import { tyreMarks } from "./sizeSpecs.ts";
@@ -77,6 +78,14 @@ export function tyreSearchCopy(p:Product, ar:boolean, verified?:VehicleInput["re
     : t("Request a price","اطلب السعر")+(city ? t(" in "," في ")+city : "")+".";
   const checkStock = price && !exact ? (city
     ? t("Confirm stock in ","تأكّد من التوفر في ")+city+"." : t("Ask about availability.","استفسر عن التوفر.")) : "";
+  if (isScorpionLR(p)) {
+    const short = t("Pirelli Scorpion Zero AS", "بيريللي سكوربيون زيرو");
+    const title = parts(short, size, "111Y XL LR PNCS", validYear, "|", price || t("UAE","الإمارات"));
+    const description = parts(t("Pirelli Scorpion Zero All Season", "بيريللي سكوربيون زيرو لجميع الفصول"),
+      size, "111Y XL LR PNCS", "·", validYear+".", offer, checkStock,
+      t("Check the Land Rover marking before ordering.", "طابق علامة لاند روفر قبل الطلب."));
+    return { title, description, vehicle, offer, checkStock, identity, name };
+  }
   if (matched) {
     const rim = matched.axles[0].size.split("R")[1];
     const suffix = t(rim+"″ Tyre Set of 4", "طقم 4 إطارات "+rim+" إنش");

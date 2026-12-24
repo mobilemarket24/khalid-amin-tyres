@@ -54,3 +54,28 @@ test("keep the variant, approval and service description intact",()=>{
   assert.match(copy.title,/235\/35ZR20 \(92Y\) XL N0/);
   assert.equal(copy.vehicle,undefined);
 });
+
+import { scorpionLRSlug, isScorpionLR } from "../src/utils/scorpionZeroLR.ts";
+import { oeStock } from "../src/data/pirelliOE.ts";
+test("The Land Rover Scorpion has a plain Y, PNCS, and a live per-tyre offer in both languages", () => {
+  const p = {...fresh,slug:scorpionLRSlug, title:"Pirelli Scorpion Zero All Season 285/40R23 111Y XL LR PNCS · 2026",
+    size_display:"285/40R23", model:"Scorpion Zero All Season LR PNCS", brands:{name:"Pirelli",slug:"pirelli"},
+    load_index:"111",speed_rating:"Y",price:2150,price_visible:true,
+    product_branch_availability:[stock("sharjah",6),stock("dubai",6)]};
+  assert.equal(isScorpionLR(p),true);
+  assert.equal(isScorpionLR({...p,speed_rating:"(Y)"}),false);
+  assert.equal(isScorpionLR({...p,title:p.title.replace("PNCS","NCS")}),false);
+  assert.equal(isScorpionLR({...p,manufacture_year:2025}),false);
+  assert.equal(oeStock.filter(r=>r[0]==="landrover" && r[1]==="LR" && r[4]===p.slug).length,1);
+  for (const ar of [false,true]) {
+    const {title,description}=tyreSearchCopy(p,ar);
+    for(const field of [title,description]) {
+      assert.match(field,/285\/40R23 111Y XL LR PNCS/);
+      assert.match(field,/2,150/);
+      assert.doesNotMatch(field,/\bNCS\b/);
+    }
+    assert.match(description,ar?/دبي والشارقة/:/Dubai and Sharjah/);
+    assert.match(tyreSearchCopy({...p,price:2240},ar).description,/2,240/);
+    assert.doesNotMatch(tyreSearchCopy({...p,price_visible:false},ar).description,/2,150/);
+  }
+});

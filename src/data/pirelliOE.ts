@@ -1,3 +1,5 @@
+import { scorpionLRSlug } from "../utils/scorpionZeroLR.ts";
+
 // Labels verified against the individual catalogue variants. Stock and price come from the active product snapshot.
 export const oeStock = [
   ["bmw","★","P ZERO PZ4","HL275/35R23 108Y XL","pirelli-p-zero-pz4-hl275-35r23-108y-xl-bmw-star-2026"],
@@ -10,6 +12,7 @@ export const oeStock = [
   ["mercedes","MO","P ZERO Rosso","265/45R20 104Y","pirelli-p-zero-rosso-mo-265-45r20-104y-2026"],
   ["mercedes","MO1","Scorpion Zero Asimmetrico","295/40R22 112W XL","pirelli-scorpion-zero-asimmetrico-mo1-295-40r22-112w-xl-2026"],
   ["audi","AO","Scorpion Verde","255/55R19 111V","pirelli-scorpion-verde-ao-255-55r19-111v-2026"],
+  ["landrover","LR","Scorpion Zero All Season PNCS","285/40R23 111Y XL",scorpionLRSlug],
   ["tesla","T0","Scorpion Zero AS PNCS ELECT","285/35R22 106Y","pirelli-scorpion-zero-as-t0-pncs-elect-285-35r22-106y-2026"]
 ] as const;
 export const examples = [
