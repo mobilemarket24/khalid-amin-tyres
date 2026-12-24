@@ -37,7 +37,7 @@ export const matchedKits = [
       },
       {
         question: "How can I check the warranty on this BMW set?",
-        answer: "Ask the branch for the warranty on each axle when confirming stock. The front and rear listings show different terms."
+        answer: "The front and rear tyre cards show the warranty for each size. Your branch can confirm what the warranty covers."
       }
     ],
     faqAr: [
@@ -47,7 +47,7 @@ export const matchedKits = [
       },
       {
         question: "كيف أتأكد من ضمان طقم بي إم دبليو؟",
-        answer: "اطلب من الفرع تأكيد ضمان كل محور عند التحقق من التوفر، فمدة الضمان المعروضة للأمام تختلف عن الخلف."
+        answer: "تظهر مدة الضمان لكل مقاس في قسم أسعار الإطارات الأمامية والخلفية. تواصل مع الفرع لمعرفة ما يشمله الضمان."
       }
     ]
   },

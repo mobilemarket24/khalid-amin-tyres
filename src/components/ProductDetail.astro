@@ -977,7 +977,8 @@ const breadcrumbSchema = {
           {matchedSet.axles.map((a,i) => {
             const tyre = matchedPages.find(p => p.slug === matchedSet.singles[i]);
             const each = tyre && setTotal(tyre);
-            const terms = tyre && (product.warranty_text || product.warranty_months) ? warrantyFor(tyre) : "";
+            // Each axle has its own tyre warranty even when the kit has no separate warranty.
+            const terms = tyre ? warrantyFor(tyre) : "";
             return <div class="min-w-0 rounded-2xl border border-white/10 bg-black/30 p-5">
               <h3 class="font-bold text-amber-300">{i ? copy("Rear pair","الإطاران الخلفيان") : copy("Front pair","الإطاران الأماميان")}</h3>
               <bdi class="my-2 block text-lg font-black sm:text-xl" dir="ltr">2 × {axleMark(a)}</bdi>
