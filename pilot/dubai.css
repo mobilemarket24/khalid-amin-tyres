@@ -37,3 +37,7 @@
  .sd #dx-metrics strong {font-size:21px}
  .sd .sd-nav:has(#sd-stock-tab) {grid-template-columns:1.05fr 1.18fr .6fr}
 }
+
+.sd .kat-voice {display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--accent);color:#11151a;font-size:14px;font-weight:700;text-decoration:none}
+.kat-voice::before {content:"";width:3px;height:16px;background:currentColor;box-shadow:-5px 0 0 -0.5px currentColor,5px 0 0 -0.5px currentColor;border-radius:3px;margin:0 5px}
+@media(max-width:420px){.sd .sd-top .sd-brand{font-size:11px;gap:5px}.sd .kat-voice {font-size:13px;padding:0 10px}}

@@ -12,6 +12,11 @@ desk.querySelector(".sd-over").textContent=city==="dubai"?"Al Quoz Industrial Ar
 desk.querySelector("h1").textContent=place+" desk";
 for(const id of ["sd-sales-tab","sd-sales","sd-note","sd-footer"])document.getElementById(id)?.remove();
 desk.querySelector(".sd-status")?.remove();
+const voice=document.createElement("a");
+voice.className="kat-voice";
+voice.href="/voice?branch="+city;
+voice.textContent="Voice test";
+desk.querySelector(".sd-top").append(voice);
 const switcher=document.createElement("nav");
 switcher.className="kat-switch";
 switcher.setAttribute("aria-label","Choose branch");

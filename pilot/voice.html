@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Voice test · Khalid Amin Tyres</title>
+<link rel="stylesheet" href="/voice.css">
+<script defer src="/voice-transport.js"></script>
+<script defer src="/voice.js"></script>
+</head>
+<body>
+<header><strong class="logo"><i aria-hidden="true"></i>KHALID AMIN <b>TYRES</b></strong><a id="back" href="/">← Branch desk</a></header>
+<main>
+ <div class="intro">
+  <div><small>PRIVATE PILOT &nbsp; / &nbsp; GPT-LIVE</small><h1>Voice test</h1></div>
+  <div class="limit"><b id="budget">Checking…</b><br>Shared by both branches</div>
+ </div>
+ <div class="grid">
+ <section aria-label="Test settings">
+  <div class="branches" role="group" aria-label="Branch">
+   <button id="sharjah" aria-pressed="true">Sharjah<span>Industrial Area 4</span></button>
+   <button id="dubai" aria-pressed="false">Dubai<span>Al Quoz 1</span></button>
+  </div>
+  <div class="fields">
+   <label>Greeting language<select id="lang"><option value="ar">Emirati Arabic</option><option value="en">English</option><option value="fa">Persian</option><option value="ur">Urdu</option></select></label>
+   <label>Tyre size<select id="size" disabled><option value="">Popular sizes</option></select></label>
+  </div>
+  <div class="console" id="console">
+   <div class="status"><span id="state" role="status">Loading listings…</span><time id="time">01:30</time></div>
+   <div class="wave" aria-hidden="true">
+    <div class="signal"></div>
+    <div class="mic"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="11" y="3" width="10" height="17" rx="5"/><path d="M6 15a10 10 0 0 0 20 0M16 25v4M12 29h8"/></svg></div>
+    <div class="signal"></div>
+   </div>
+   <div class="controls">
+    <button id="start" disabled>Start voice test</button><button id="mute" hidden>Mute</button><button id="end" hidden>End test</button>
+   </div>
+   <button id="sound" hidden>Tap to enable sound</button>
+   <button id="listen" disabled>Test greeting only · 12 sec</button>
+   <div id="error" role="alert" hidden></div><button id="retry" hidden>Refresh settings</button>
+   <p id="hint">Each start uses one try. Allow microphone access in Safari for two-way audio.</p>
+  </div>
+  <p class="privacy">Browser only. No phone lines, bookings or payments. Audio goes to OpenAI. Keep customer details out of the test.</p>
+ </section>
+ <section class="right" aria-label="Voice test results">
+  <div id="example" hidden><small>TRY ASKING</small><p id="ask" dir="auto"></p></div>
+  <div class="transcript">
+   <div class="row"><h2>Live transcript</h2><button id="clear" hidden>Clear</button></div>
+   <div id="lines" role="log" aria-label="Conversation"></div>
+   <p id="empty">Your words and the assistant’s replies will appear here. This page clears them when you reload.</p>
+  </div>
+  <details id="reference" hidden>
+   <summary>Check website prices <span id="count"></span></summary>
+   <p id="stamp"></p><p>Regular prices only. Offers excluded. Confirm physical stock with the branch before selling.</p>
+   <ul id="items"></ul>
+  </details>
+ </section>
+ </div>
+ <audio id="audio" autoplay playsinline></audio>
+ <noscript>Enable JavaScript to run the voice test.</noscript>
+</main>
+</body>
+</html>

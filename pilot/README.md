@@ -8,7 +8,7 @@ Run on Node 22.12+ in this directory. The tests use a simulated claim store and 
 
 ```sh
 npm ci --ignore-scripts
-node --test ../tests/sharjah-sales.test.mjs ../tests/sharjah-search.test.mjs ../tests/sharjah-seo.test.mjs ../tests/sharjah-gateway.test.mjs ../tests/pilot-desk.test.mjs ../tests/sharjah-stock.test.mjs ../tests/branch-sales.test.mjs ../tests/dubai-desk.test.mjs ../tests/adviser.test.mjs ../tests/branch-crm.test.mjs ../tests/branch-search.test.mjs
+node --test ../tests/sharjah-sales.test.mjs ../tests/sharjah-search.test.mjs ../tests/sharjah-seo.test.mjs ../tests/sharjah-gateway.test.mjs ../tests/pilot-desk.test.mjs ../tests/sharjah-stock.test.mjs ../tests/branch-sales.test.mjs ../tests/dubai-desk.test.mjs ../tests/adviser.test.mjs ../tests/branch-crm.test.mjs ../tests/branch-search.test.mjs ../tests/voice-pilot.test.mjs
 node build.mjs
 ```
 
@@ -43,3 +43,9 @@ Review the current quote, select one product if several match, and choose the ne
 The main workspaces show live catalogues, page checks and the staff CRM for both branches. The former synthetic workspace is no longer mounted. Use /?branch=sharjah&view=seo or /?branch=dubai&view=seo for a fixed list of six live page pairs per branch. The old Dubai report and the new combined report are supported. The file picker reads JSON locally as text. No report data is sent to the server. The search snapshot displays dated page metrics only for the selected branch and language. Scheduled analysis in chat is separate. Editorial copies require explicit approval per URL and revision. There is no publish action.
 
 Open the CRM tab, or choose one item after a fresh website quote and select Review in CRM. Save manually with a branch reference. Use an internal reference only. Do not put names, contact or payment details into the desk. A linked quote is rechecked on creation. Follow-up flags are visible in the dashboard in UAE time. They do not send reminders to customers. The owner records outcomes manually. No order, payment or reservation is created. Both branches use separate private stores.
+
+## Browser voice test
+
+Use Voice test on the branch desk. The page reads one branch on each preview and start. Select a size to focus the assistant on that size. The default sample covers a limited selection. Verify all quoted prices in the price list before using them. No speaker test or microphone session starts on page load. Both actions consume the same allowance, including failed attempts after a slot has been reserved. The browser stops the greeting after 12 seconds and a normal session after 90 seconds or on leaving the page.
+
+Use only a restricted, expiring Live key with the approved hard spending limit. Keep KAT_LIVE_TEST_KEY in the private project's primary deployment as a secret, outside Git. Leave the other API permissions disabled. The provider receives audio and the displayed branch snapshot. The app keeps transcript text in page memory only and persists anonymous attempt markers. The application has no telephony integration.

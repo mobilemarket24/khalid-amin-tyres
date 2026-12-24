@@ -1,8 +1,18 @@
 /*
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self' blob: mediastream:; form-action 'none'; frame-ancestors 'none'; object-src 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), geolocation=()
+/
+  Permissions-Policy: microphone=()
+/index.html
+  Permissions-Policy: microphone=()
+/voice
+  Permissions-Policy: microphone=(self)
+/voice/
+  Permissions-Policy: microphone=(self)
+/voice.html
+  Permissions-Policy: microphone=(self)
