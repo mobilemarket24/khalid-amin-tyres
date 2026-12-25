@@ -23,9 +23,9 @@ export async function liveSample({ apiKey, instructions, greeting, signal, pcm, 
       (speaker ? 'For this speaker check, immediately say only the supplied greeting once, then stay silent.'
         : 'Do not greet or introduce yourself. Listen to the entire question, then give one brief spoken answer under eight seconds. Then stay silent.')
   };
-  if (speaker) session.input = [{ type: 'message', role: 'developer', content: [
-    { type: 'input_text', text: 'Say exactly this greeting now, once:\n' + greeting.trim() }
-  ] }];
+  if (speaker) {
+    session.instructions = 'You are the voice assistant for Khalid Amin Tyres. Wait for the instruction to read a greeting, speak only that line in its original language, then stay silent. Never delegate.';
+  }
 
   let ws;
   try {
@@ -41,7 +41,7 @@ export async function liveSample({ apiKey, instructions, greeting, signal, pcm, 
     let head = -1, tail = 0, length = 0, offset = 0;
     let text = '', heard = '', started = false, closing = false, done = false;
     let tick, quiet, pendingError;
-    let deadline = setTimeout(() => finish(timeout()), 5000);
+    let deadline = setTimeout(() => finish(timeout()), 8000);
     const abort = () => close(failure('cancelled', 408));
     const lost = () => finish(failure('live_network'));
 
@@ -120,12 +120,23 @@ export async function liveSample({ apiKey, instructions, greeting, signal, pcm, 
       let event;
       try { event = JSON.parse(raw.toString()); } catch { return close(failure('live_answer')); }
       const type = event?.type;
-      if (type === 'error' || type === 'session.error') return close(failure('live_rejected'));
+      if (type === 'error' || type === 'session.error') {
+        const code = event.error?.code ?? event.error?.type;
+        // Expose only a short, machine-readable error tag to the owner.
+        // Never send event bodies, raw messages, SDP or tokens to the page.
+        const tag = typeof code === 'string' && /^[a-z][a-z_]{2,55}$/.test(code) ? code : 'rejected';
+        const stage = !started?'start':closing?'end':head>=0?'output':'stream';
+        const error = failure('live_rejected');
+        error.tag=stage+'_'+tag;
+        return close(error);
+      }
       if (type === 'session.closed') return finish(closing ? null : failure('live_answer'), true);
       if (type === 'session.started' && !started) {
         started = true;
         clearTimeout(deadline);
         deadline = setTimeout(() => close(), 10000 + Math.ceil(input.length / frameBytes) * frameMs);
+        if(speaker)send({type:'session.instructions.append',delegation_id:null,
+          content:'Read the following exactly, without an introduction or explanation: <say>'+greeting.trim()+'</say>'});
         return feed();
       }
       if (!started) return;

@@ -42,6 +42,7 @@
   }
   function issue(e) {
     $('error').textContent=copy[e.name] || copy[e.code] || 'Unable to connect. Check your sign-in and network, then refresh this page.';
+    if(e.tag)$('error').textContent+=' ('+e.tag+')';
     $('error').hidden=false;
   }
   function counter(count) {
@@ -262,7 +263,7 @@
         credentials:'same-origin',headers,body:JSON.stringify(data),signal:job.ac.signal});
       const value=await r.json();
       if(short!==job)return;
-      if(!r.ok)throw {code:value.code};
+      if(!r.ok)throw {code:value.code,tag:value.tag};
       const url=wav(value.audio);
       replayURL=url;player.src=url;
       $('replay').textContent='Play reply';$('replay').hidden=false;

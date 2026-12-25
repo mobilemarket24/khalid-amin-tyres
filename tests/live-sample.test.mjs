@@ -33,18 +33,19 @@ test('speaker check sends only silence after startup, then waits for final capti
   assert.equal(session.store, false);
   assert.equal(session.delegation, undefined);
   assert.deepEqual(session.audio.format, { type: 'audio/pcm', rate: 24000 });
-  assert.equal(session.input[0].role, 'developer');
-  assert.match(session.input[0].content[0].text, /Hello Dubai!/);
+  assert.equal(session.input, undefined);
   assert.ok(!JSON.stringify(sent).includes(config.apiKey));
   tick(100);
   assert.equal(sent.length, 1);
   event('session.started');
   event('session.started');
   tick(49);
-  assert.equal(sent.length, 2);
-  tick(1);
   assert.equal(sent.length, 3);
-  for (const item of sent.slice(1)) {
+  assert.equal(sent[1].type,'session.instructions.append');
+  assert.match(sent[1].content,/<say>Hello Dubai!<\/say>/);
+  tick(1);
+  assert.equal(sent.length, 4);
+  for (const item of sent.slice(2)) {
     assert.equal(item.type, 'session.input_audio.append');
     assert.deepEqual(Buffer.from(item.audio, 'base64'), Buffer.alloc(2400));
   }
@@ -122,12 +123,12 @@ test('abort stops audio immediately and closes only once, even if the server nev
   tick(1000);
   await assert.rejects(result, { code: 'cancelled' });
   assert.ok(ws.terminated);
-  assert.deepEqual(sent.map(e => e.type), ['session.start', 'session.input_audio.append', 'session.close']);
+  assert.deepEqual(sent.map(e => e.type), ['session.start', 'session.instructions.append', 'session.input_audio.append', 'session.close']);
 });
 
 test('missing startup acknowledgment times out without sending audio', async t => {
   const { result, ws, sent, tick } = setup(t);
-  tick(5000);
+  tick(8000);
   await assert.rejects(result, { code: 'live_timeout' });
   assert.ok(ws.terminated);
   assert.equal(sent.length, 1);
