@@ -37,7 +37,9 @@
     <button id="start" disabled>Start voice test</button><button id="mute" hidden>Mute</button><button id="end" hidden>End test</button>
    </div>
    <button id="sound" hidden>Tap to enable sound</button>
-   <div class="checks"><button id="micTest">Check mic · Free</button><button id="listen" disabled>Greeting · 12 sec</button></div>
+   <div class="checks"><button id="micTest">Check mic · Free</button><button id="listen" disabled>Test greeting</button></div>
+   <button id="replay" hidden>Play greeting · Free</button>
+   <div id="permission" hidden><p>Voice tests paused on this device to protect your remaining tries. Re-enable only after the key permissions are fixed.</p><button id="unlock">Permissions fixed · Enable tests</button></div>
    <progress id="level" hidden aria-label="Microphone level" max="100" value="0"></progress>
    <div id="error" role="alert" hidden></div><button id="retry" hidden>Refresh settings</button>
    <p id="hint">Voice and greeting tests use one try each. The mic check stays on this device.</p>

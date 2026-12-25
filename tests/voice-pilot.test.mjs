@@ -210,3 +210,40 @@ test('provider errors do not leak credentials, retry the offer, or allow duplica
   assert.equal(used.size, 5);
   assert.equal(validAudioOffer(sdp + 'm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n'), false);
 });
+
+test('greeting uses a fixed branch line, with the same owner rules and shared allowance', async () => {
+  const { deps, used, stats } = harness();
+  const data = { ...preview, action: 'greeting', branch:'dubai', language:'ar' };
+  const calls = [];
+  deps.sample = async opts => {
+    calls.push(opts);
+    return { audio:'fixture', text:'Dubai', extra:opts.apiKey };
+  };
+  assert.equal((await handleVoice(request(data), {}, deps)).status,403);
+  assert.equal((await handleVoice(request(data), {...ctx,deploy:{...ctx.deploy,published:false}}, deps)).status,403);
+  for (const extra of [{action:'question'},{pcm:'bad'},{instructions:'bad'},{sdp},{greeting:'bad'},{size:'bad'},{language:'bad'},{branch:'bad'}])
+    assert.equal((await handleVoice(request({...data,...extra}), ctx, deps)).status,400);
+  assert.equal(used.size,0);
+  const response=await handleVoice(request(data),ctx,deps);
+  assert.deepEqual(await response.json(),{audio:'fixture',text:'Dubai'});
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  assert.equal(calls.length,1);
+  assert.deepEqual(Object.keys(calls[0]).sort(),['apiKey','greeting','signal']);
+  assert.match(calls[0].greeting,/دبي/);
+  assert.deepEqual(stats,{fed:0,created:0});
+  assert.equal(used.size,1);
+  const others=await Promise.all(Array.from({length:12},(_,i)=>handleVoice(request(i%2?start:data),ctx,deps)));
+  assert.equal(others.filter(r=>r.status===200).length,limit-1);
+  assert.equal(used.size,limit);
+  assert.equal(stats.created+calls.length,limit);
+  assert.equal((await handleVoice(request(data),ctx,deps)).status,429);
+});
+
+test('a denied greeting exposes only missing_scope and consumes one shared slot',async()=>{
+  const {deps,used}=harness();
+  deps.sample=async()=>{ throw Object.assign(new Error('internal'),{code:'missing_scope'}); };
+  const res=await handleVoice(request({...preview,action:'greeting'}),ctx,deps);
+  assert.equal(res.status,503);
+  assert.deepEqual(await res.json(),{code:'missing_scope'});
+  assert.equal(used.size,1);
+});

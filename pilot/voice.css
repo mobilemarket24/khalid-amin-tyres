@@ -86,3 +86,5 @@ li p{margin-top:4px}
 #micTest{color:var(--gold)}
 #level{width:90%;accent-color:var(--gold);height:15px;margin:10px auto}
 @media(max-width:360px){.checks button,#listen{font-size:12px}}
+
+#permission{color:#ffbea9;font-size:14px;padding:6px 0}#unlock,#replay{color:var(--gold)}

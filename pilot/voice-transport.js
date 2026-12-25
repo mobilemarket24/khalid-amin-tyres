@@ -165,7 +165,8 @@
         this._emit('onEvent', event);
         if (event.type === 'session.closed') this._finish(c, null, true);
         if (event.type === 'error' || event.type === 'session.error') {
-          fail(problem(event.error?.message || 'Live voice service error.', event.error?.code || 'live_error'));
+          const code=[event.error?.code,event.error?.type].includes('missing_scope')?'missing_scope':event.error?.code;
+          fail(problem('Live voice service error.', code || 'live_error'));
         }
       };
       const offer = await peer.createOffer();

@@ -30,7 +30,19 @@
     NotFoundError:'No microphone was found. Check your headset or test the greeting only.',
     NotReadableError:'The microphone is busy. Close any other call and try again.'
   };
-  let preview, busy=false, active=false, listening=false, remaining=0, duration=90, ready=false;
+  // No token, identity, conversation or product data is stored here.
+  const flag='kat.voice.permission.v2';
+  let blocked=false;
+  try{blocked=localStorage.getItem(flag)==='paused';}catch{}
+  function pausePaid(value){
+    blocked=value;
+    try{if(value)localStorage.setItem(flag,'paused');else localStorage.removeItem(flag);}catch{}
+    buttons();
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key===flag){blocked=e.newValue==='paused';buttons();}
+  });
+  let preview, busy=false, active=false, remaining=0, duration=90, ready=false;
   let deadline=0, ticker, cutoff, snapshot=[], connected=false, timed=false;
   for (const strip of document.querySelectorAll('.signal')) {
     for (let i=0;i<13;i++) strip.append(document.createElement('i'));
@@ -40,6 +52,7 @@
     $('state').textContent=label;
   }
   function issue(e) {
+    if(['missing_scope','live_access'].includes(e.code))pausePaid(true);
     $('error').textContent=copy[e.name] || copy[e.code] || 'Unable to connect. Check your sign-in and network, then refresh this page.';
     $('error').hidden=false;
   }
@@ -48,14 +61,16 @@
     $('budget').textContent=count+' '+(count===1?'try':'tries')+' left';
   }
   function buttons() {
+    $('permission').hidden=!blocked || active;
+    $('unlock').disabled=busy || active;
     for(const id of ['start','listen']) {
-      $(id).disabled=!ready || busy || active || remaining<1;
+      $(id).disabled=blocked || !ready || busy || active || remaining<1;
       $(id).hidden=active;
     }
     $('micTest').hidden=active&&!probe;
     $('micTest').disabled=busy;
     $('end').hidden=!active||!!probe;
-    $('mute').hidden=!active || !connected || listening;
+    $('mute').hidden=!active || !connected;
     $('lang').disabled=active;
     $('size').disabled=active || busy || !$('size').options[1];
     for(const city of branches) {
@@ -132,7 +147,8 @@
       if(!data.configured)throw {code:'missing_api_key'};
       if(!remaining)throw {code:'exhausted'};
       ready=true;
-      if(!keep)status('ready','Ready to test');
+      if(blocked)status('error','Voice tests paused');
+      else if(!keep)status('ready','Ready to test');
     }catch(e) {
       if(ac!==preview)return;
       if(!keep || $('error').hidden)issue(e);
@@ -145,6 +161,7 @@
     }
   }
   function clearText() {
+    discardGreeting();
     lines.replaceChildren();
     $('clear').hidden=true;
     $('empty').hidden=false;
@@ -171,10 +188,10 @@
     if(mode==='disconnected')status(mode,'Reconnecting…');
     if(mode==='connected'){
       connected=true;
-      status(mode,listening?'Greeting only':client.muted?'Microphone muted':'Live · '+(branch==='dubai'?'Dubai':'Sharjah'));
+      status(mode,client.muted?'Microphone muted':'Live · '+(branch==='dubai'?'Dubai':'Sharjah'));
       $('end').textContent='End test';
       if(!deadline){
-        const length=listening?12:duration;
+        const length=duration;
         deadline=Date.now()+length*1000;
         ticker=setInterval(stopOnTime,250);
         cutoff=setTimeout(stopOnTime,length*1000+20);
@@ -196,7 +213,7 @@
   const client=new window.KatVoiceClient({
     audio:$('audio'),endpoint,headers,onState:state,onTranscript:caption,onError:issue,
     onAudioBlocked:()=>{$('sound').hidden=false;},
-    onSnapshot:data=>{counter(Math.max(0,remaining-1));showStock(data);status('connecting','Live accepted · Connecting…');}
+    onSnapshot:data=>{counter(Math.max(0,remaining-1));showStock(data);status('connecting','Opening audio channel…');}
   });
   // Local level check. No recorder, playback, network requests or saved samples.
   let probe;
@@ -221,6 +238,7 @@
   async function checkMic() {
     if(probe)return finishProbe('Mic check ended');
     if(active||busy)return;
+    player.pause();
     const job=probe={};
     active=true;
     buttons();
@@ -274,17 +292,87 @@
   window.addEventListener('pagehide',()=>finishProbe('Mic check ended'));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)finishProbe('Mic check ended');});
 
-  function start(only) {
-    if(active||busy||!ready||!remaining)return;
+  // A test of the selected branch greeting, with no microphone or client prompt.
+  const player=new Audio();
+  player.setAttribute('playsinline','');
+  let clip, greetingJob;
+  function discardGreeting(){
+    if(!clip)return;
+    const old=clip;
+    clip=null;player.pause();player.removeAttribute('src');
+    URL.revokeObjectURL(old);
+    $('replay').hidden=true;
+  }
+  function wavUrl(b64) {
+    // Wrap the provider's 24 kHz mono PCM as a WAV so Safari can play it.
+    if(typeof b64!=='string'||b64.length>768000)throw {code:'live_answer'};
+    const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    if(!pcm.length||pcm.length%2)throw {code:'live_answer'};
+    const header=new ArrayBuffer(44),v=new DataView(header);
+    const word=(offset,s)=>[...s].forEach((c,i)=>v.setUint8(offset+i,c.charCodeAt(0)));
+    word(0,'RIFF');v.setUint32(4,36+pcm.length,true);word(8,'WAVE');word(12,'fmt ');
+    v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+    word(36,'data');v.setUint32(40,pcm.length,true);
+    return URL.createObjectURL(new Blob([header,pcm],{type:'audio/wav'}));
+  }
+  function playGreeting(){
+    if(!clip)return;
+    if(!player.paused){player.pause();return;}
+    const url=clip;
+    player.play().catch(()=>{if(url===clip)$('replay').textContent='Tap to play greeting · Free';});
+  }
+  player.onplaying=()=>{if(clip)$('replay').textContent='Pause greeting';};
+  player.onpause=()=>{if(clip)$('replay').textContent='Play greeting · Free';};
+  player.onended=()=>{if(clip)$('replay').textContent='Replay greeting · Free';};
+  $('replay').onclick=playGreeting;
+  function cancelGreeting(){greetingJob?.abort();player.pause();}
+  window.addEventListener('pagehide',cancelGreeting);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGreeting();});
+  async function getGreeting(){
+    if(active||busy||!ready||!remaining||blocked)return;
+    clearText();active=true;
+    const job=greetingJob=new AbortController();
+    const timeout=setTimeout(()=>job.abort(),35000);
+    $('end').textContent='Cancel';$('error').hidden=true;
+    $('hint').textContent='Your microphone stays off. Replaying this greeting is free.';
+    $('time').hidden=true;
+    status('connecting','Getting greeting…');
+    buttons();
+    try{
+      const res=await fetch(endpoint,{method:'POST',headers,credentials:'same-origin',mode:'same-origin',
+        referrerPolicy:'same-origin',cache:'no-store',redirect:'error',body:JSON.stringify(fields('greeting')),signal:job.signal});
+      const data=await res.json();
+      if(job.signal.aborted)return;
+      if(!res.ok)throw {code:data.code};
+      clip=wavUrl(data.audio);
+      player.src=clip;
+      $('replay').textContent='Play greeting · Free';$('replay').hidden=false;
+      if(data.text)caption({id:'greeting-line',role:'assistant',text:data.text});
+      counter(Math.max(0,remaining-1));
+      status('ready','Greeting ready');
+      playGreeting();
+    }catch(e){
+      status('error',job.signal.aborted?'Greeting stopped':'Test stopped');
+      if(!job.signal.aborted)issue(e);
+    }finally{
+      clearTimeout(timeout);greetingJob=null;active=false;
+      $('time').hidden=false;$('hint').textContent=help;
+      clock(duration);void refresh(true);
+    }
+  }
+
+  function start() {
+    if(active||busy||!ready||!remaining||blocked)return;
     clearText();
-    listening=only;active=true;timed=false;
+    active=true;timed=false;
     $('end').textContent='Cancel';
     $('mute').textContent='Mute';
     $('error').hidden=true;
-    $('hint').textContent=only?'Speaker test. Your microphone stays off.':'Stay on this page. Switching apps ends the test.';
-    clock(only?12:duration);
+    $('hint').textContent='Stay on this page. Switching apps ends the test.';
+    clock(duration);
     buttons();
-    client.start({...fields('start'),listenOnly:only}).catch(()=>{});
+    client.start(fields('start')).catch(()=>{});
   }
   function change(city) {
     if(active)return;
@@ -296,13 +384,14 @@
     clearText();void refresh();
   }
   for(const city of branches)$(city).onclick=()=>change(city);
-  $('lang').onchange=()=>{if(!busy&&ready)sample();};
+  $('lang').onchange=()=>{clearText();if(!busy&&ready)sample();};
   $('size').onchange=()=>{clearText();void refresh();};
   $('retry').onclick=()=>change(branch);
   $('clear').onclick=clearText;
-  $('start').onclick=()=>start(false);
-  $('listen').onclick=()=>start(true);
-  $('end').onclick=()=>client.stop();
+  $('unlock').onclick=()=>{if(!active&&!busy){pausePaid(false);void refresh();}};
+  $('start').onclick=start;
+  $('listen').onclick=getGreeting;
+  $('end').onclick=()=>greetingJob?cancelGreeting():client.stop();
   $('mute').onclick=()=>{
     const muted=client.mute(!client.muted);
     $('mute').textContent=muted?'Unmute':'Mute';
