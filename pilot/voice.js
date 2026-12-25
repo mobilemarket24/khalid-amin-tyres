@@ -7,7 +7,7 @@
   const headers = {'X-Kat': 'branch-voice', 'Content-Type':'application/json'};
   const fields = action => ({action, branch, language:$('lang').value, size:$('size').value});
   const reference = $('reference'), lines = $('lines');
-  const help = 'Each start uses one try. Allow microphone access in Safari for two-way audio.';
+  const help = 'Each test uses one try. Allow the microphone in Safari for two-way audio.';
   const copy = {
     access:'Sign in as the pilot owner and open this page in Safari.',
     live_access:'OpenAI did not grant Live access. Check the key and its expiry before retrying.',
@@ -18,18 +18,20 @@
     counter:'Unable to verify the test allowance. Try again later.',
     live_limit:'Live reached a spending or rate limit. Check usage before retrying.',
     live_rejected:'Live rejected the audio setup. Check the session configuration.',
-    live_answer:'The Live service returned an incomplete audio connection.',
     live_timeout:'Timed out waiting for Live. Check your network.',
     live_network:'Unable to reach OpenAI Live.',
     invalid_sdp:'Unsupported microphone setup. Open this page directly in Safari.',
     startup_timeout:'Could not establish the audio connection. Check Wi-Fi or mobile data.',
-    disconnected:'The connection dropped. This test ended.',
+    disconnected:'The live connection dropped. Try Ask once or switch networks.',
+    live_answer:'Live did not return a usable reply. Try a shorter question.',
+    no_speech:'No speech received. Check your microphone and try again.',
+    invalid_pcm:'The recording was too short. Try recording a full question.',
     unsupported:'Open this private page directly in Safari to use voice.',
     NotAllowedError:'Microphone access is off. In Safari, open Website Settings, allow Microphone and try again.',
     NotFoundError:'No microphone was found. Check your headset or test the greeting only.',
     NotReadableError:'The microphone is busy. Close any other call and try again.'
   };
-  let preview, busy=false, active=false, listening=false, remaining=0, duration=90, ready=false;
+  let preview, busy=false, active=false, remaining=0, duration=90, ready=false;
   let deadline=0, ticker, cutoff, snapshot=[], connected=false, timed=false;
   for (const strip of document.querySelectorAll('.signal')) {
     for (let i=0;i<13;i++) strip.append(document.createElement('i'));
@@ -47,12 +49,12 @@
     $('budget').textContent=count+' '+(count===1?'try':'tries')+' left';
   }
   function buttons() {
-    for(const id of ['start','listen']) {
+    for(const id of ['start','listen','once']) {
       $(id).disabled=!ready || busy || active || remaining<1;
       $(id).hidden=active;
     }
     $('end').hidden=!active;
-    $('mute').hidden=!active || !connected || listening;
+    $('mute').hidden=!active || !connected;
     $('lang').disabled=active;
     $('size').disabled=active || busy || !$('size').options[1];
     for(const city of branches) {
@@ -142,6 +144,7 @@
     }
   }
   function clearText() {
+    discard();
     lines.replaceChildren();
     $('clear').hidden=true;
     $('empty').hidden=false;
@@ -168,10 +171,10 @@
     if(mode==='disconnected')status(mode,'Reconnecting…');
     if(mode==='connected'){
       connected=true;
-      status(mode,listening?'Greeting only':client.muted?'Microphone muted':'Live · '+(branch==='dubai'?'Dubai':'Sharjah'));
+      status(mode,client.muted?'Microphone muted':'Live · '+(branch==='dubai'?'Dubai':'Sharjah'));
       $('end').textContent='End test';
       if(!deadline){
-        const length=listening?12:duration;
+        const length=duration;
         deadline=Date.now()+length*1000;
         ticker=setInterval(stopOnTime,250);
         cutoff=setTimeout(stopOnTime,length*1000+20);
@@ -194,17 +197,129 @@
     onAudioBlocked:()=>{$('sound').hidden=false;},
     onSnapshot:data=>{counter(Math.max(0,remaining-1));showStock(data);status('connecting','Live accepted · Connecting…');}
   });
-  function start(only) {
+  // A short, server-mediated Live session provides a second way to check audio.
+  // Use transient blob URLs for local replay. No audio is saved on the device.
+  let short=null, replayURL=null;
+  const player=new Audio();
+  player.setAttribute('playsinline','');
+  function discard() {
+    player.pause();
+    player.removeAttribute('src');
+    if(replayURL)URL.revokeObjectURL(replayURL);
+    replayURL=null;
+    $('replay').hidden=true;
+  }
+  function wav(data) {
+    const pcm=Uint8Array.from(atob(data),s=>s.charCodeAt(0));
+    if(!pcm.length||pcm.length%2)throw {code:'no_speech'};
+    const header=new ArrayBuffer(44),v=new DataView(header);
+    function word(offset,s){[...s].forEach((c,i)=>v.setUint8(offset+i,c.charCodeAt(0)));}
+    word(0,'RIFF');v.setUint32(4,36+pcm.length,true);word(8,'WAVE');word(12,'fmt ');
+    v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+    word(36,'data');v.setUint32(40,pcm.length,true);
+    return URL.createObjectURL(new Blob([header,pcm],{type:'audio/wav'}));
+  }
+  function playReply() {
+    if(!replayURL)return;
+    if(!player.paused){player.pause();return;}
+    const url=replayURL;
+    player.play().catch(()=>{if(url===replayURL)$('replay').textContent='Tap to play reply';});
+  }
+  player.onplaying=()=>{$('replay').textContent='Pause reply';};
+  player.onpause=()=>{$('replay').textContent='Play reply';};
+  player.onended=()=>{$('replay').textContent='Play reply again';};
+  $('replay').onclick=playReply;
+  function finishShort(job,e) {
+    if(short!==job)return;
+    short=null;
+    clearInterval(job.clock);clearTimeout(job.timeout);
+    job.capture?.cancel();job.ac.abort();
+    $('send').hidden=true;
+    active=false;
+    clock(duration);
+    $('hint').textContent=help;
+    if(e){
+      if(e.name==='AbortError')status('ended','Cancelled');
+      else{status('error','Test stopped');issue(e);}
+    } else status('ready',job.ask?'Reply ready':'Greeting ready');
+    if(job.sent)void refresh(true);
+    else buttons();
+  }
+  async function submitShort(job,pcm) {
+    if(short!==job || job.sent)return;
+    if(document.hidden){finishShort(job,{name:'AbortError'});return;}
+    clearInterval(job.clock);
+    $('send').hidden=true;clock(0);
+    job.sent=true;
+    $('hint').textContent=job.ask?'Microphone off. Waiting for a short reply.':'Your microphone stays off. Wait for the greeting.';
+    status('connecting',job.ask?'Getting reply…':'Getting greeting…');
+    job.timeout=setTimeout(()=>finishShort(job,{code:'live_timeout'}),43000);
+    try{
+      const data=fields(job.ask?'question':'greeting');
+      if(job.ask)data.pcm=pcm;
+      const r=await fetch(endpoint,{method:'POST',mode:'same-origin',referrerPolicy:'same-origin',redirect:'error',cache:'no-store',
+        credentials:'same-origin',headers,body:JSON.stringify(data),signal:job.ac.signal});
+      const value=await r.json();
+      if(short!==job)return;
+      if(!r.ok)throw {code:value.code};
+      const url=wav(value.audio);
+      replayURL=url;player.src=url;
+      $('replay').textContent='Play reply';$('replay').hidden=false;
+      if(value.heard)caption({role:'user',id:'short-heard',text:value.heard});
+      if(value.text)caption({role:'assistant',id:'short-reply',text:value.text});
+      showStock(value);
+      counter(Math.max(0,remaining-1));
+      finishShort(job);
+      playReply();
+    }catch(e){finishShort(job,e);}
+  }
+  function startShort(ask) {
     if(active||busy||!ready||!remaining)return;
     clearText();
-    listening=only;active=true;timed=false;
+    const job=short={ask,ac:new AbortController()};
+    active=true;
+    $('end').textContent='Cancel';
+    $('error').hidden=true;
+    buttons();
+    if(!ask){void submitShort(job);return;}
+    status('requesting','Allow microphone');
+    $('hint').textContent='Speak after the microphone opens. Your question sends automatically at 8 seconds.';
+    try{
+      job.capture=new window.KatCapture({
+        onReady(){
+          if(short!==job)return;
+          status('connected','Recording question');
+          $('send').hidden=false;
+          const until=Date.now()+8000;
+          clock(8);
+          job.clock=setInterval(()=>clock(Math.max(0,Math.ceil((until-Date.now())/1000))),200);
+        },
+        onDone:pcm=>void submitShort(job,pcm),
+        onError:e=>finishShort(job,e)
+      });
+      job.capture.start();
+    }catch(e){finishShort(job,e);}
+  }
+  $('send').onclick=()=>short?.capture?.finish();
+  function stopShort() {
+    if(short)finishShort(short,{name:'AbortError'});
+    player.pause();
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopShort();});
+  window.addEventListener('pagehide',()=>{stopShort();discard();});
+
+  function start() {
+    if(active||busy||!ready||!remaining)return;
+    clearText();
+    active=true;timed=false;
     $('end').textContent='Cancel';
     $('mute').textContent='Mute';
     $('error').hidden=true;
-    $('hint').textContent=only?'Speaker test. Your microphone stays off.':'Stay on this page. Switching apps ends the test.';
-    clock(only?12:duration);
+    $('hint').textContent='Stay on this page. Switching apps ends the test.';
+    clock(duration);
     buttons();
-    client.start({...fields('start'),listenOnly:only}).catch(()=>{});
+    client.start(fields('start')).catch(()=>{});
   }
   function change(city) {
     if(active)return;
@@ -216,13 +331,14 @@
     clearText();void refresh();
   }
   for(const city of branches)$(city).onclick=()=>change(city);
-  $('lang').onchange=()=>{if(!busy&&ready)sample();};
+  $('lang').onchange=()=>{clearText();if(!busy&&ready)sample();};
   $('size').onchange=()=>{clearText();void refresh();};
   $('retry').onclick=()=>change(branch);
   $('clear').onclick=clearText;
-  $('start').onclick=()=>start(false);
-  $('listen').onclick=()=>start(true);
-  $('end').onclick=()=>client.stop();
+  $('start').onclick=start;
+  $('listen').onclick=()=>startShort(false);
+  $('once').onclick=()=>startShort(true);
+  $('end').onclick=()=>short?stopShort():client.stop();
   $('mute').onclick=()=>{
     const muted=client.mute(!client.muted);
     $('mute').textContent=muted?'Unmute':'Mute';

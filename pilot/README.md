@@ -8,7 +8,7 @@ Run on Node 22.12+ in this directory. The tests use a simulated claim store and 
 
 ```sh
 npm ci --ignore-scripts
-node --test ../tests/sharjah-sales.test.mjs ../tests/sharjah-search.test.mjs ../tests/sharjah-seo.test.mjs ../tests/sharjah-gateway.test.mjs ../tests/pilot-desk.test.mjs ../tests/sharjah-stock.test.mjs ../tests/branch-sales.test.mjs ../tests/dubai-desk.test.mjs ../tests/adviser.test.mjs ../tests/branch-crm.test.mjs ../tests/branch-search.test.mjs ../tests/voice-pilot.test.mjs
+node --test ../tests/sharjah-sales.test.mjs ../tests/sharjah-search.test.mjs ../tests/sharjah-seo.test.mjs ../tests/sharjah-gateway.test.mjs ../tests/pilot-desk.test.mjs ../tests/sharjah-stock.test.mjs ../tests/branch-sales.test.mjs ../tests/dubai-desk.test.mjs ../tests/adviser.test.mjs ../tests/branch-crm.test.mjs ../tests/branch-search.test.mjs ../tests/voice-pilot.test.mjs ../tests/live-sample.test.mjs
 node build.mjs
 ```
 
@@ -46,6 +46,6 @@ Open the CRM tab, or choose one item after a fresh website quote and select Revi
 
 ## Browser voice test
 
-Use Voice test on the branch desk. The page reads one branch on each preview and start. Select a size to focus the assistant on that size. The default sample covers a limited selection. Verify all quoted prices in the price list before using them. No speaker test or microphone session starts on page load. Both actions consume the same allowance, including failed attempts after a slot has been reserved. The browser stops the greeting after 12 seconds and a normal session after 90 seconds or on leaving the page.
+Use Voice test on the branch desk. The page reads one branch on each preview and start. Select a size to focus the assistant on that size. The default sample covers a limited selection. Verify all quoted prices in the price list before using them. No speaker test or microphone session starts on page load. Both actions consume the same allowance, including failed attempts after a slot has been reserved. Normal sessions end at 90 seconds or when leaving the page. For networks with WebRTC problems, Test greeting runs a short server-side Live session. Ask once sends up to eight seconds of microphone audio through the private function for a single spoken answer. The page keeps only the latest response for local replay. Each mode uses one slot. Replays do not contact the provider.
 
 Use only a restricted, expiring Live key with the approved hard spending limit. Keep KAT_LIVE_TEST_KEY in the private project's primary deployment as a secret, outside Git. Leave the other API permissions disabled. The provider receives audio and the displayed branch snapshot. The app keeps transcript text in page memory only and persists anonymous attempt markers. The application has no telephony integration.

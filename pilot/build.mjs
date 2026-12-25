@@ -7,7 +7,7 @@ const at = fileURLToPath(new URL(".",import.meta.url));
 const out = join(at,"dist");
 const src = join(at,"../src");
 const assets = ["desk.mjs","desk.css","sales.mjs","catalogue.mjs","search.mjs","seo.mjs"];
-const pilotAssets = ["voice.html","voice.css","voice.js","voice-transport.js","start.mjs","_headers","stock-view.mjs","stock-view.css","sell.mjs","branch-sales.mjs","dubai-view.mjs","dubai-topics.mjs","dubai.css","adviser-view.mjs","adviser.css","enquiry.mjs","crm-view.mjs","crm.css"];
+const pilotAssets = ["voice.html","voice-capture.js","voice.css","voice.js","voice-transport.js","start.mjs","_headers","stock-view.mjs","stock-view.css","sell.mjs","branch-sales.mjs","dubai-view.mjs","dubai-topics.mjs","dubai.css","adviser-view.mjs","adviser.css","enquiry.mjs","crm-view.mjs","crm.css"];
 const allowed = new Set([...assets,"index.html",...pilotAssets]);
 // A subsequent Netlify build can restore content that we do not publish.
 // Isolate it outside the web root on CI. Never clean a developer's workspace.
