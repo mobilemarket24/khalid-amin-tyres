@@ -11,12 +11,14 @@
   const copy = {
     access:'Sign in as the pilot owner and open this page in Safari.',
     live_access:'OpenAI did not grant Live access. Check the key and its expiry before retrying.',
+    missing_scope:'OpenAI requires an additional permission for this test.',
     missing_api_key:'The Live key is missing. Contact the pilot owner.',
     catalogue:'The branch catalogue is unavailable. Refresh to try again.',
     refresh:'The selected size changed. Refresh the list and choose again.',
     exhausted:'The shared pilot has no tries left.',
     counter:'Unable to verify the test allowance. Try again later.',
     live_limit:'Live reached a spending or rate limit. Check usage before retrying.',
+    short_scope:'The short voice modes need additional API permission. Use Start voice test in Safari.',
     live_rejected:'Live rejected the audio setup. Check the session configuration.',
     live_timeout:'Timed out waiting for Live. Check your network.',
     live_network:'Unable to reach OpenAI Live.',
@@ -31,7 +33,7 @@
     NotFoundError:'No microphone was found. Check your headset or test the greeting only.',
     NotReadableError:'The microphone is busy. Close any other call and try again.'
   };
-  let preview, busy=false, active=false, remaining=0, duration=90, ready=false;
+  let shortOff=false, preview, busy=false, active=false, remaining=0, duration=90, ready=false;
   let deadline=0, ticker, cutoff, snapshot=[], connected=false, timed=false;
   for (const strip of document.querySelectorAll('.signal')) {
     for (let i=0;i<13;i++) strip.append(document.createElement('i'));
@@ -42,6 +44,7 @@
   }
   function issue(e) {
     $('error').textContent=copy[e.name] || copy[e.code] || 'Unable to connect. Check your sign-in and network, then refresh this page.';
+    if(e.code==='short_scope')shortOff=$('listen').hidden=$('once').hidden=true;
     if(e.tag)$('error').textContent+=' ('+e.tag+')';
     $('error').hidden=false;
   }
@@ -52,7 +55,7 @@
   function buttons() {
     for(const id of ['start','listen','once']) {
       $(id).disabled=!ready || busy || active || remaining<1;
-      $(id).hidden=active;
+      $(id).hidden=active || (id!=='start' && shortOff);
     }
     $('end').hidden=!active;
     $('mute').hidden=!active || !connected;

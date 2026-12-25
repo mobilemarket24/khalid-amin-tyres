@@ -17,7 +17,7 @@ export async function liveSample({ apiKey, instructions, greeting, signal, pcm, 
     throw failure('invalid_pcm', 400);
 
   const session = {
-    model: 'gpt-live-1.2', store: false,
+    model: 'gpt-live-1.2', store: false, delegation: { type: 'client' },
     audio: { format: { type: 'audio/pcm', rate: 24000 } },
     instructions: instructions.trim() + '\nNever delegate. No tools or external actions are available. ' +
       (speaker ? 'For this speaker check, immediately say only the supplied greeting once, then stay silent.'
@@ -128,6 +128,10 @@ export async function liveSample({ apiKey, instructions, greeting, signal, pcm, 
         const stage = !started?'start':closing?'end':head>=0?'output':'stream';
         const error = failure('live_rejected');
         error.tag=stage+'_'+tag;
+        if(tag==='missing_scope'){
+          const scopes=String(event.error?.message||'').match(/\bapi\.[a-z_]+(?:\.[a-z_]+){0,4}\b/g) || [];
+          error.required=[...new Set(scopes)].filter(x=>x.length<60).slice(0,4);
+        }
         return close(error);
       }
       if (type === 'session.closed') return finish(closing ? null : failure('live_answer'), true);

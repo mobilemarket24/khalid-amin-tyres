@@ -31,7 +31,7 @@ test('speaker check sends only silence after startup, then waits for final capti
   assert.equal(type, 'session.start');
   assert.equal(session.model, 'gpt-live-1.2');
   assert.equal(session.store, false);
-  assert.equal(session.delegation, undefined);
+  assert.deepEqual(session.delegation, {type:'client'});
   assert.deepEqual(session.audio.format, { type: 'audio/pcm', rate: 24000 });
   assert.equal(session.input, undefined);
   assert.ok(!JSON.stringify(sent).includes(config.apiKey));
@@ -139,4 +139,10 @@ test('provider errors are sanitized and credentials never appear in returned err
   ws.emit('message', JSON.stringify({ type: 'error', error: { message: 'mock-key private detail' } }));
   await assert.rejects(result, { code: 'live_rejected', message: 'live_rejected' });
   assert.ok(ws.terminated);
+});
+
+test('access errors return scope names alone', async t=>{
+  const {result,ws}=setup(t);
+  ws.emit('message',JSON.stringify({type:'error',error:{code:'missing_scope',message:'Requires api.live.read. Details: mock-key.'}}));
+  await assert.rejects(result, e=>e.tag==='start_missing_scope'&&e.required.join()==='api.live.read'&&!JSON.stringify(e).includes('mock-key'));
 });

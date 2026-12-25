@@ -145,6 +145,10 @@ export async function handleVoice(req,ctx,{env,store,readFeed=readCatalogue,conn
     const session=await connect({apiKey,sdp:data.sdp,signal:req.signal,...guidance(data.branch,data.language,picks)});
     return reply(200,{sdp:session.sdp,sessionId:session.sessionId,picks,asOf:feed.asOf});
   }catch(err){
+    if(err.code==='live_rejected'&&err.tag==='start_missing_scope'){
+      const scopes=(err.required||[]).filter(s=>/^api\.[a-z_]+(?:\.[a-z_]+){0,4}$/.test(s)).slice(0,4);
+      return reply(503,{code:'short_scope',tag:scopes.join(', ')});
+    }
     if(err.code==='live_rejected'&&/^(start|stream|output|end)_[a-z_]{3,56}$/.test(err.tag||''))return reply(502,{code:'live_rejected',tag:err.tag});
     const known=['live_limit','live_access','live_answer','live_timeout','live_network','live_unavailable','live_rejected','no_speech'];
     return reply(known.includes(err.code)&&Number.isInteger(err.status)?err.status:502,{code:known.includes(err.code)?err.code:'live_unavailable'});
