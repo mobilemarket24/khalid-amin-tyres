@@ -135,3 +135,9 @@ test('no false success on missing final acknowledgement', async t => {
   await assert.rejects(result, {code:'live_timeout'});
   assert.ok(ws.terminated);
 });
+
+test('missing scope diagnostics keep only permission names, including non-api prefixes', async t=>{
+  const {result,ws}=setup(t);
+  ws.emit('message',JSON.stringify({type:'error',error:{code:'missing_scope',message:'Missing scopes: model.request, api.responses.write. Private detail mock-key and a@b.invalid.'}}));
+  await assert.rejects(result,e=>e.code==='missing_scope' && e.scopes.join(' ')==='model.request api.responses.write'&&!JSON.stringify(e).includes('mock-key'));
+});

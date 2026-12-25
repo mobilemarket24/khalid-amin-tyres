@@ -1,4 +1,4 @@
-import { liveSample } from './live-sample.mjs';
+import { liveSample, requiredScopes } from './live-sample.mjs';
 import { ownerRequest, readCatalogue } from './functions/sharjah-stock.mjs';
 import { offer } from './sell.mjs';
 import { validAudioOffer, createLiveSession } from './live-api.mjs';
@@ -142,6 +142,10 @@ export async function handleVoice(req,ctx,{env,store,readFeed=readCatalogue,conn
   }catch(err){
     const known=['missing_scope','cancelled','live_limit','live_access','live_answer','live_timeout','live_network','live_unavailable','live_rejected'];
     const code=known.includes(err?.code)?err.code:'live_unavailable';
-    return reply(code==='missing_scope'?503:known.includes(err?.code)&&Number.isInteger(err.status)?err.status:502,{code});
+    if(code==='missing_scope'){
+      const scopes=requiredScopes(Array.isArray(err.scopes)?err.scopes.join(' '):'');
+      return reply(503,scopes.length?{code,scopes}:{code});
+    }
+    return reply(known.includes(err?.code)&&Number.isInteger(err.status)?err.status:502,{code});
   }
 }

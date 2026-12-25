@@ -54,6 +54,11 @@
   function issue(e) {
     if(['missing_scope','live_access'].includes(e.code))pausePaid(true);
     $('error').textContent=copy[e.name] || copy[e.code] || 'Unable to connect. Check your sign-in and network, then refresh this page.';
+    if(e.code==='missing_scope'){
+      const names=String(e.message||'').toLowerCase().match(/\b(?:[a-z][a-z_]{0,35}\.){1,5}(?:read|write|request|create|access|use|execute|invoke|run|manage|list|send|generate|inference)\b/g)||[];
+      const scopes=[...new Set(names)].slice(0,6);
+      if(scopes.length)$('error').textContent+=' Required permission: '+scopes.join(', ')+'.';
+    }
     $('error').hidden=false;
   }
   function counter(count) {
@@ -344,7 +349,7 @@
         referrerPolicy:'same-origin',cache:'no-store',redirect:'error',body:JSON.stringify(fields('greeting')),signal:job.signal});
       const data=await res.json();
       if(job.signal.aborted)return;
-      if(!res.ok)throw {code:data.code};
+      if(!res.ok)throw {code:data.code,message:Array.isArray(data.scopes)?data.scopes.join(' '):''};
       clip=wavUrl(data.audio);
       player.src=clip;
       $('replay').textContent='Play greeting · Free';$('replay').hidden=false;

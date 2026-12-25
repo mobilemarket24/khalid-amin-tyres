@@ -4,6 +4,11 @@ const endpoint = 'wss://api.openai.com/v1/live/sessions';
 const frameMs = 50, bytesPerSecond = 24000 * 2, frameBytes = bytesPerSecond * frameMs / 1000;
 const silence = Buffer.alloc(frameBytes).toString('base64');
 const failure = (code, status = 502) => Object.assign(new Error(code), { code, status });
+// Keep only permission identifiers. No message, key, request or account id.
+export function requiredScopes(message){
+  const names=String(message??'').toLowerCase().match(/\b(?:[a-z][a-z_]{0,35}\.){1,5}(?:read|write|request|create|access|use|execute|invoke|run|manage|list|send|generate|inference)\b/g)||[];
+  return [...new Set(names)].slice(0,6);
+}
 const timeout = () => failure('live_timeout', 504);
 const connect = (url, options) => new WebSocket(url, options);
 
@@ -108,7 +113,12 @@ export async function liveSample({ apiKey, greeting, signal, socketFactory = con
       const type = event?.type;
       if (type === 'error' || type === 'session.error') {
         const missing = [event.error?.code, event.error?.type].includes('missing_scope');
-        return close(missing ? failure('missing_scope', 503) : failure('live_rejected'));
+        if(missing){
+          const denied=failure('missing_scope',503);
+          denied.scopes=requiredScopes(event.error?.message);
+          return close(denied);
+        }
+        return close(failure('live_rejected'));
       }
       if (type === 'session.closed') return finish(closing ? null : failure('live_answer'), true);
       if (type === 'session.started' && !started) {

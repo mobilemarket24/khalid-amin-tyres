@@ -247,3 +247,11 @@ test('a denied greeting exposes only missing_scope and consumes one shared slot'
   assert.deepEqual(await res.json(),{code:'missing_scope'});
   assert.equal(used.size,1);
 });
+
+test('permission denial exposes only filtered names',async()=>{
+  const {deps}=harness();
+  deps.sample=async()=>{throw Object.assign(new Error('private'),{code:'missing_scope',scopes:['model.request', 'bad identifier', 'api.responses.write']});};
+  const res=await handleVoice(request({...preview,action:'greeting'}),ctx,deps);
+  assert.equal(res.status,503);
+  assert.deepEqual(await res.json(),{code:'missing_scope',scopes:['model.request','api.responses.write']});
+});

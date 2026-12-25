@@ -166,7 +166,8 @@
         if (event.type === 'session.closed') this._finish(c, null, true);
         if (event.type === 'error' || event.type === 'session.error') {
           const code=[event.error?.code,event.error?.type].includes('missing_scope')?'missing_scope':event.error?.code;
-          fail(problem('Live voice service error.', code || 'live_error'));
+          const needed=code==='missing_scope'?String(event.error?.message||'').toLowerCase().match(/\b(?:[a-z][a-z_]{0,35}\.){1,5}(?:read|write|request|create|access|use|execute|invoke|run|manage|list|send|generate|inference)\b/g):null;
+          fail(problem(needed?.slice(0,6).join(' ')||'Live voice service error.', code || 'live_error'));
         }
       };
       const offer = await peer.createOffer();
