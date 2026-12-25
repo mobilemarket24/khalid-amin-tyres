@@ -1,4 +1,3 @@
-import {liveSample} from './live-sample.mjs';
 import { ownerRequest, readCatalogue } from './functions/sharjah-stock.mjs';
 import { offer } from './sell.mjs';
 import { validAudioOffer, createLiveSession } from './live-api.mjs';
@@ -86,7 +85,7 @@ export async function slots(store,claim=false){
 }
 
 async function read(req){
-  if(Number(req.headers.get('Content-Length')||0)>514000)throw Error();
+  if(Number(req.headers.get('Content-Length')||0)>85000)throw Error();
   const reader=req.body?.getReader();
   if(!reader)throw Error();
   const parts=[];
@@ -95,13 +94,13 @@ async function read(req){
     const {done,value}=await reader.read();
     if(done)break;
     length+=value.length;
-    if(length>514000){await reader.cancel();throw Error();}
+    if(length>85000){await reader.cancel();throw Error();}
     parts.push(value);
   }
   return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
 
-export async function handleVoice(req,ctx,{env,store,readFeed=readCatalogue,connect=createLiveSession,sample=liveSample}){
+export async function handleVoice(req,ctx,{env,store,readFeed=readCatalogue,connect=createLiveSession}){
   if(!ownerRequest(req,ctx,env,'branch-voice')||req.headers.get('origin')!==new URL(req.url).origin||
     !ctx.deploy?.published ||ctx.deploy.context!=='production')return reply(403,{code:'access'});
   if(req.method!=='POST')return reply(405,{code:'method'});
@@ -110,20 +109,13 @@ export async function handleVoice(req,ctx,{env,store,readFeed=readCatalogue,conn
   try {data=await read(req);}catch{return reply(400,{code:'request'});}
   if(!data||typeof data!=='object'||!['sharjah','dubai'].includes(data.branch)||
     !['ar','en','fa','ur'].includes(data.language)||typeof data.size!=='string'||
-    (data.size!==''&&!sizeRE.test(data.size))||!['preview','start','greeting','question'].includes(data.action)||
-    Object.keys(data).sort().join(',')!==(data.action==='start'?'action,branch,language,sdp,size':data.action==='question'?'action,branch,language,pcm,size':'action,branch,language,size'))
+    (data.size!==''&&!sizeRE.test(data.size))||!['preview','start'].includes(data.action)||
+    Object.keys(data).sort().join(',')!==(data.action==='preview'?'action,branch,language,size':'action,branch,language,sdp,size'))
     return reply(400,{code:'request'});
   const start=data.action==='start';
   if(start&&(!validAudioOffer(data.sdp)||!data.sdp.includes('m=application ')))return reply(400,{code:'invalid_sdp'});
-  let pcm;
-  if(data.action==='question'){
-    if(typeof data.pcm!=='string'||data.pcm.length>512000||data.pcm.length<6400||
-       /[^a-z0-9+/=]/i.test(data.pcm))return reply(400,{code:'invalid_pcm'});
-    pcm=Buffer.from(data.pcm,'base64');
-    if(pcm.length%2||pcm.toString('base64')!==data.pcm)return reply(400,{code:'invalid_pcm'});
-  }
   const apiKey=env.KAT_LIVE_TEST_KEY?.trim();
-  if(data.action!=='preview'&&!apiKey)return reply(503,{code:'missing_api_key'});
+  if(start&&!apiKey)return reply(503,{code:'missing_api_key'});
   let feed;
   try {feed=await readFeed(env,fetch,Date.now(),data.branch);}catch{return reply(503,{code:'catalogue'});}
   if(feed?.city!==data.branch||!Array.isArray(feed.rows))return reply(503,{code:'catalogue'});
@@ -132,25 +124,15 @@ export async function handleVoice(req,ctx,{env,store,readFeed=readCatalogue,conn
   let bucket;
   try{
     bucket=store();
-    if(data.action==='preview')return reply(200,{city:data.branch,sizes,picks,remaining:await slots(bucket),configured:!!apiKey,asOf:feed.asOf,duration});
+    if(!start)return reply(200,{city:data.branch,sizes,picks,remaining:await slots(bucket),configured:!!apiKey,asOf:feed.asOf,duration});
     if(req.signal?.aborted)return reply(408,{code:'cancelled'});
     if(!await slots(bucket,true))return reply(429,{code:'exhausted'});
   }catch{return reply(503,{code:'counter'});}
   try{
-    if(!start){
-      const {audio,text,heard}=await sample({apiKey,pcm,signal:req.signal,...guidance(data.branch,data.language,picks)});
-      if(!audio)return reply(502,{code:'no_speech'});
-      return reply(200,{audio,text,heard,picks,asOf:feed.asOf});
-    }
     const session=await connect({apiKey,sdp:data.sdp,signal:req.signal,...guidance(data.branch,data.language,picks)});
     return reply(200,{sdp:session.sdp,sessionId:session.sessionId,picks,asOf:feed.asOf});
   }catch(err){
-    if(err.code==='live_rejected'&&err.tag==='start_missing_scope'){
-      const scopes=(err.required||[]).filter(s=>/^api\.[a-z_]+(?:\.[a-z_]+){0,4}$/.test(s)).slice(0,4);
-      return reply(503,{code:'short_scope',tag:scopes.join(', ')});
-    }
-    if(err.code==='live_rejected'&&/^(start|stream|output|end)_[a-z_]{3,56}$/.test(err.tag||''))return reply(502,{code:'live_rejected',tag:err.tag});
-    const known=['live_limit','live_access','live_answer','live_timeout','live_network','live_unavailable','live_rejected','no_speech'];
-    return reply(known.includes(err.code)&&Number.isInteger(err.status)?err.status:502,{code:known.includes(err.code)?err.code:'live_unavailable'});
+    const known=['live_limit','live_access','live_answer','live_timeout','live_network','live_unavailable','live_rejected'];
+    return reply(known.includes(err.code)?err.status:502,{code:known.includes(err.code)?err.code:'live_unavailable'});
   }
 }

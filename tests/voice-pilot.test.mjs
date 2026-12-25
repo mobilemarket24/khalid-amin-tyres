@@ -210,33 +210,3 @@ test('provider errors do not leak credentials, retry the offer, or allow duplica
   assert.equal(used.size, 5);
   assert.equal(validAudioOffer(sdp + 'm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n'), false);
 });
-
-test('short tests only accept a server greeting or a bounded audio clip from the owner and share the live limit',async()=>{
-  const {deps,used,stats}=harness();
-  const greeting={...preview,action:'greeting'};
-  const audio=Buffer.alloc(24000,1);
-  const question={...preview,action:'question',pcm:audio.toString('base64')};
-  let n=0;
-  deps.sample=async opts=>{
-    n++;
-    assert.equal(opts.apiKey,env.KAT_LIVE_TEST_KEY);
-    if(n===1)assert.equal(opts.pcm,undefined);
-    else assert.deepEqual(opts.pcm,audio);
-    return {audio:'fixture',text:'Example',heard:'Test',untrusted:opts.apiKey};
-  };
-  for(const payload of [greeting,question]){
-    assert.equal((await handleVoice(request(payload),{},deps)).status,403);
-    assert.equal((await handleVoice(request({...payload,instructions:'other'}),ctx,deps)).status,400);
-    const out=await handleVoice(request(payload),ctx,deps);
-    assert.equal(out.status,200);
-    const data=await out.json();
-    assert.equal(data.audio,'fixture');
-    assert.doesNotMatch(JSON.stringify(data),/test-token-never-return|untrusted/);
-  }
-  for(const pcm of [null,'!'.repeat(6400),'a'.repeat(513000),Buffer.alloc(4801).toString('base64')])
-    assert.equal((await handleVoice(request({...question,pcm}),ctx,deps)).status,400);
-  assert.equal(n,2);
-  assert.equal(stats.created,0);
-  assert.equal(used.size,2);
-  assert.equal((await (await handleVoice(request(preview),ctx,deps)).json()).remaining,limit-2);
-});

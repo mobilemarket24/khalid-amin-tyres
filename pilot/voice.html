@@ -7,7 +7,6 @@
 <title>Voice test · Khalid Amin Tyres</title>
 <link rel="stylesheet" href="/voice.css">
 <script defer src="/voice-transport.js"></script>
-<script defer src="/voice-capture.js"></script>
 <script defer src="/voice.js"></script>
 </head>
 <body>
@@ -35,15 +34,15 @@
     <div class="signal"></div>
    </div>
    <div class="controls">
-    <button id="start" disabled>Start voice test</button><button id="send" hidden>Send now</button><button id="mute" hidden>Mute</button><button id="end" hidden>End test</button>
+    <button id="start" disabled>Start voice test</button><button id="mute" hidden>Mute</button><button id="end" hidden>End test</button>
    </div>
    <button id="sound" hidden>Tap to enable sound</button>
-   <div class="alternates"><button id="listen" disabled>Test greeting</button><button id="once" disabled>Ask once · 8 sec</button></div>
-   <button id="replay" hidden>Play reply again</button>
+   <div class="checks"><button id="micTest">Check mic · Free</button><button id="listen" disabled>Greeting · 12 sec</button></div>
+   <progress id="level" hidden aria-label="Microphone level" max="100" value="0"></progress>
    <div id="error" role="alert" hidden></div><button id="retry" hidden>Refresh settings</button>
-   <p id="hint">Each start uses one try. Allow microphone access in Safari for two-way audio.</p>
+   <p id="hint">Voice and greeting tests use one try each. The mic check stays on this device.</p>
   </div>
-  <p class="privacy">Audio goes to OpenAI. “Ask once” sends up to 8 seconds through the private server. Leave out customer details. No phone lines or bookings.</p>
+  <p class="privacy">Browser only. No phone lines, bookings or payments. Audio goes to OpenAI. Keep customer details out of the test.</p>
  </section>
  <section class="right" aria-label="Voice test results">
   <div id="example" hidden><small>TRY ASKING</small><p id="ask" dir="auto"></p></div>

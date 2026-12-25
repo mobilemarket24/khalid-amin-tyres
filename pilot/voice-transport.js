@@ -10,7 +10,7 @@
     if (peer.iceGatheringState === 'complete') return Promise.resolve();
     return new Promise((resolve, reject) => {
       // The browser keeps gathering after the offer. Do not stall on slow networks.
-      const timer = setTimeout(() => done(), 1200);
+      const timer = setTimeout(() => done(), 4000);
       function done(error) {
         clearTimeout(timer);
         peer.removeEventListener('icegatheringstatechange', check);

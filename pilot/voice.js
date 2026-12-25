@@ -7,33 +7,30 @@
   const headers = {'X-Kat': 'branch-voice', 'Content-Type':'application/json'};
   const fields = action => ({action, branch, language:$('lang').value, size:$('size').value});
   const reference = $('reference'), lines = $('lines');
-  const help = 'Each test uses one try. Allow the microphone in Safari for two-way audio.';
+  const help = 'Voice and greeting tests use one try each. The mic check stays on this device.';
   const copy = {
     access:'Sign in as the pilot owner and open this page in Safari.',
     live_access:'OpenAI did not grant Live access. Check the key and its expiry before retrying.',
-    missing_scope:'OpenAI requires an additional permission for this test.',
     missing_api_key:'The Live key is missing. Contact the pilot owner.',
     catalogue:'The branch catalogue is unavailable. Refresh to try again.',
     refresh:'The selected size changed. Refresh the list and choose again.',
     exhausted:'The shared pilot has no tries left.',
     counter:'Unable to verify the test allowance. Try again later.',
     live_limit:'Live reached a spending or rate limit. Check usage before retrying.',
-    short_scope:'The short voice modes need additional API permission. Use Start voice test in Safari.',
     live_rejected:'Live rejected the audio setup. Check the session configuration.',
+    live_answer:'The Live service returned an incomplete audio connection.',
     live_timeout:'Timed out waiting for Live. Check your network.',
     live_network:'Unable to reach OpenAI Live.',
     invalid_sdp:'Unsupported microphone setup. Open this page directly in Safari.',
     startup_timeout:'Could not establish the audio connection. Check Wi-Fi or mobile data.',
-    disconnected:'The live connection dropped. Try Ask once or switch networks.',
-    live_answer:'Live did not return a usable reply. Try a shorter question.',
-    no_speech:'No speech received. Check your microphone and try again.',
-    invalid_pcm:'The recording was too short. Try recording a full question.',
+    disconnected:'Audio connection lost. Open the link directly in Safari. Switch between Wi-Fi and mobile data before retrying.',
+    missing_scope:'Live reported a missing permission. Stop here and check the key.',
     unsupported:'Open this private page directly in Safari to use voice.',
     NotAllowedError:'Microphone access is off. In Safari, open Website Settings, allow Microphone and try again.',
     NotFoundError:'No microphone was found. Check your headset or test the greeting only.',
     NotReadableError:'The microphone is busy. Close any other call and try again.'
   };
-  let shortOff=false, preview, busy=false, active=false, remaining=0, duration=90, ready=false;
+  let preview, busy=false, active=false, listening=false, remaining=0, duration=90, ready=false;
   let deadline=0, ticker, cutoff, snapshot=[], connected=false, timed=false;
   for (const strip of document.querySelectorAll('.signal')) {
     for (let i=0;i<13;i++) strip.append(document.createElement('i'));
@@ -44,8 +41,6 @@
   }
   function issue(e) {
     $('error').textContent=copy[e.name] || copy[e.code] || 'Unable to connect. Check your sign-in and network, then refresh this page.';
-    if(e.code==='short_scope')shortOff=$('listen').hidden=$('once').hidden=true;
-    if(e.tag)$('error').textContent+=' ('+e.tag+')';
     $('error').hidden=false;
   }
   function counter(count) {
@@ -53,12 +48,14 @@
     $('budget').textContent=count+' '+(count===1?'try':'tries')+' left';
   }
   function buttons() {
-    for(const id of ['start','listen','once']) {
+    for(const id of ['start','listen']) {
       $(id).disabled=!ready || busy || active || remaining<1;
-      $(id).hidden=active || (id!=='start' && shortOff);
+      $(id).hidden=active;
     }
-    $('end').hidden=!active;
-    $('mute').hidden=!active || !connected;
+    $('micTest').hidden=active&&!probe;
+    $('micTest').disabled=busy;
+    $('end').hidden=!active||!!probe;
+    $('mute').hidden=!active || !connected || listening;
     $('lang').disabled=active;
     $('size').disabled=active || busy || !$('size').options[1];
     for(const city of branches) {
@@ -148,7 +145,6 @@
     }
   }
   function clearText() {
-    discard();
     lines.replaceChildren();
     $('clear').hidden=true;
     $('empty').hidden=false;
@@ -175,10 +171,10 @@
     if(mode==='disconnected')status(mode,'Reconnecting…');
     if(mode==='connected'){
       connected=true;
-      status(mode,client.muted?'Microphone muted':'Live · '+(branch==='dubai'?'Dubai':'Sharjah'));
+      status(mode,listening?'Greeting only':client.muted?'Microphone muted':'Live · '+(branch==='dubai'?'Dubai':'Sharjah'));
       $('end').textContent='End test';
       if(!deadline){
-        const length=duration;
+        const length=listening?12:duration;
         deadline=Date.now()+length*1000;
         ticker=setInterval(stopOnTime,250);
         cutoff=setTimeout(stopOnTime,length*1000+20);
@@ -191,6 +187,7 @@
       $('sound').hidden=true;
       $('hint').textContent=help;
       $('start').textContent='Start voice test';
+      clock(duration);
       connected=false;
       void refresh(true);
     }
@@ -201,129 +198,93 @@
     onAudioBlocked:()=>{$('sound').hidden=false;},
     onSnapshot:data=>{counter(Math.max(0,remaining-1));showStock(data);status('connecting','Live accepted · Connecting…');}
   });
-  // A short, server-mediated Live session provides a second way to check audio.
-  // Use transient blob URLs for local replay. No audio is saved on the device.
-  let short=null, replayURL=null;
-  const player=new Audio();
-  player.setAttribute('playsinline','');
-  function discard() {
-    player.pause();
-    player.removeAttribute('src');
-    if(replayURL)URL.revokeObjectURL(replayURL);
-    replayURL=null;
-    $('replay').hidden=true;
-  }
-  function wav(data) {
-    const pcm=Uint8Array.from(atob(data),s=>s.charCodeAt(0));
-    if(!pcm.length||pcm.length%2)throw {code:'no_speech'};
-    const header=new ArrayBuffer(44),v=new DataView(header);
-    function word(offset,s){[...s].forEach((c,i)=>v.setUint8(offset+i,c.charCodeAt(0)));}
-    word(0,'RIFF');v.setUint32(4,36+pcm.length,true);word(8,'WAVE');word(12,'fmt ');
-    v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
-    v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
-    word(36,'data');v.setUint32(40,pcm.length,true);
-    return URL.createObjectURL(new Blob([header,pcm],{type:'audio/wav'}));
-  }
-  function playReply() {
-    if(!replayURL)return;
-    if(!player.paused){player.pause();return;}
-    const url=replayURL;
-    player.play().catch(()=>{if(url===replayURL)$('replay').textContent='Tap to play reply';});
-  }
-  player.onplaying=()=>{$('replay').textContent='Pause reply';};
-  player.onpause=()=>{$('replay').textContent='Play reply';};
-  player.onended=()=>{$('replay').textContent='Play reply again';};
-  $('replay').onclick=playReply;
-  function finishShort(job,e) {
-    if(short!==job)return;
-    short=null;
-    clearInterval(job.clock);clearTimeout(job.timeout);
-    job.capture?.cancel();job.ac.abort();
-    $('send').hidden=true;
-    active=false;
-    clock(duration);
+  // Local level check. No recorder, playback, network requests or saved samples.
+  let probe;
+  function finishProbe(message) {
+    const current=probe;
+    if(!current)return;
+    probe=null;
+    cancelAnimationFrame(current.frame);
+    clearTimeout(current.timeout);
+    current.stream?.getTracks().forEach(t=>{t.onended=null;t.stop();});
+    current.context?.close().catch(()=>{});
+    $('level').hidden=true;
+    $('level').value=0;
     $('hint').textContent=help;
-    if(e){
-      if(e.name==='AbortError')status('ended','Cancelled');
-      else{status('error','Test stopped');issue(e);}
-    } else status('ready',job.ask?'Reply ready':'Greeting ready');
-    if(job.sent)void refresh(true);
-    else buttons();
-  }
-  async function submitShort(job,pcm) {
-    if(short!==job || job.sent)return;
-    if(document.hidden){finishShort(job,{name:'AbortError'});return;}
-    clearInterval(job.clock);
-    $('send').hidden=true;clock(0);
-    job.sent=true;
-    $('hint').textContent=job.ask?'Microphone off. Waiting for a short reply.':'Your microphone stays off. Wait for the greeting.';
-    status('connecting',job.ask?'Getting reply…':'Getting greeting…');
-    job.timeout=setTimeout(()=>finishShort(job,{code:'live_timeout'}),43000);
-    try{
-      const data=fields(job.ask?'question':'greeting');
-      if(job.ask)data.pcm=pcm;
-      const r=await fetch(endpoint,{method:'POST',mode:'same-origin',referrerPolicy:'same-origin',redirect:'error',cache:'no-store',
-        credentials:'same-origin',headers,body:JSON.stringify(data),signal:job.ac.signal});
-      const value=await r.json();
-      if(short!==job)return;
-      if(!r.ok)throw {code:value.code,tag:value.tag};
-      const url=wav(value.audio);
-      replayURL=url;player.src=url;
-      $('replay').textContent='Play reply';$('replay').hidden=false;
-      if(value.heard)caption({role:'user',id:'short-heard',text:value.heard});
-      if(value.text)caption({role:'assistant',id:'short-reply',text:value.text});
-      showStock(value);
-      counter(Math.max(0,remaining-1));
-      finishShort(job);
-      playReply();
-    }catch(e){finishShort(job,e);}
-  }
-  function startShort(ask) {
-    if(active||busy||!ready||!remaining)return;
-    clearText();
-    const job=short={ask,ac:new AbortController()};
-    active=true;
-    $('end').textContent='Cancel';
-    $('error').hidden=true;
+    $('micTest').textContent='Check mic · Free';
+    $('end').hidden=true;
+    $('time').hidden=false;
+    active=false;
     buttons();
-    if(!ask){void submitShort(job);return;}
+    status('ended',message);
+  }
+  async function checkMic() {
+    if(probe)return finishProbe('Mic check ended');
+    if(active||busy)return;
+    const job=probe={};
+    active=true;
+    buttons();
+    $('end').hidden=true;
+    $('error').hidden=true;
+    $('time').hidden=true;
+    $('micTest').textContent='Stop mic check';
+    $('hint').textContent='Speak for a few seconds. The level meter runs on your device only.';
     status('requesting','Allow microphone');
-    $('hint').textContent='Speak after the microphone opens. Your question sends automatically at 8 seconds.';
+    job.timeout=setTimeout(()=>finishProbe('Mic check timed out'),25000);
     try{
-      job.capture=new window.KatCapture({
-        onReady(){
-          if(short!==job)return;
-          status('connected','Recording question');
-          $('send').hidden=false;
-          const until=Date.now()+8000;
-          clock(8);
-          job.clock=setInterval(()=>clock(Math.max(0,Math.ceil((until-Date.now())/1000))),200);
-        },
-        onDone:pcm=>void submitShort(job,pcm),
-        onError:e=>finishShort(job,e)
+      const Context=window.AudioContext||window.webkitAudioContext;
+      if(!Context||!navigator.mediaDevices?.getUserMedia)throw {code:'unsupported'};
+      const context=job.context=new Context();
+      const resume=context.resume();
+      const mic=navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(stream=>{
+        if(probe!==job){stream.getTracks().forEach(t=>t.stop());return;}
+        job.stream=stream;
+        stream.getTracks()[0].onended=()=>{if(probe===job)finishProbe('Microphone stopped');};
       });
-      job.capture.start();
-    }catch(e){finishShort(job,e);}
+      await Promise.all([resume,mic]);
+      if(probe!==job)return;
+      if(context.state!=='running')throw {code:'unsupported'};
+      const meter=context.createAnalyser();
+      meter.fftSize=1024;
+      job.source=context.createMediaStreamSource(job.stream);
+      job.source.connect(meter);
+      const bytes=new Uint8Array(meter.fftSize);
+      let detected=false;
+      function show(){
+        if(probe!==job)return;
+        meter.getByteTimeDomainData(bytes);
+        let power=0;
+        for(const b of bytes)power+=(b-128)**2;
+        const level=Math.sqrt(power/bytes.length);
+        $('level').value=Math.min(100,level*6);
+        if(level>1.5&&!detected){detected=true;status('ready','Mic signal detected');}
+        job.frame=requestAnimationFrame(show);
+      }
+      status('requesting','Speak now');
+      $('level').hidden=false;
+      show();
+      clearTimeout(job.timeout);
+      job.timeout=setTimeout(()=>finishProbe(detected?'Mic check passed':'No mic signal detected'),5000);
+    }catch(e){
+      if(probe!==job)return;
+      finishProbe('Mic unavailable');issue(e);
+    }
   }
-  $('send').onclick=()=>short?.capture?.finish();
-  function stopShort() {
-    if(short)finishShort(short,{name:'AbortError'});
-    player.pause();
-  }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopShort();});
-  window.addEventListener('pagehide',()=>{stopShort();discard();});
+  $('micTest').onclick=checkMic;
+  window.addEventListener('pagehide',()=>finishProbe('Mic check ended'));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishProbe('Mic check ended');});
 
-  function start() {
+  function start(only) {
     if(active||busy||!ready||!remaining)return;
     clearText();
-    active=true;timed=false;
+    listening=only;active=true;timed=false;
     $('end').textContent='Cancel';
     $('mute').textContent='Mute';
     $('error').hidden=true;
-    $('hint').textContent='Stay on this page. Switching apps ends the test.';
-    clock(duration);
+    $('hint').textContent=only?'Speaker test. Your microphone stays off.':'Stay on this page. Switching apps ends the test.';
+    clock(only?12:duration);
     buttons();
-    client.start(fields('start')).catch(()=>{});
+    client.start({...fields('start'),listenOnly:only}).catch(()=>{});
   }
   function change(city) {
     if(active)return;
@@ -335,14 +296,13 @@
     clearText();void refresh();
   }
   for(const city of branches)$(city).onclick=()=>change(city);
-  $('lang').onchange=()=>{clearText();if(!busy&&ready)sample();};
+  $('lang').onchange=()=>{if(!busy&&ready)sample();};
   $('size').onchange=()=>{clearText();void refresh();};
   $('retry').onclick=()=>change(branch);
   $('clear').onclick=clearText;
-  $('start').onclick=start;
-  $('listen').onclick=()=>startShort(false);
-  $('once').onclick=()=>startShort(true);
-  $('end').onclick=()=>short?stopShort():client.stop();
+  $('start').onclick=()=>start(false);
+  $('listen').onclick=()=>start(true);
+  $('end').onclick=()=>client.stop();
   $('mute').onclick=()=>{
     const muted=client.mute(!client.muted);
     $('mute').textContent=muted?'Unmute':'Mute';

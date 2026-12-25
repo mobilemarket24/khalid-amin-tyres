@@ -80,7 +80,9 @@ li{padding:13px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 li p{margin-top:4px}
 @media(max-width:760px){body{max-width:550px}.grid{grid-template-columns:1fr;gap:0}header{min-height:62px}.intro{margin:18px 0}.logo{font-size:12px;gap:4px}.logo i{width:23px;height:17px;background-size:auto;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 8px)}a{font-size:13px}.limit{font-size:11px}.limit b{font-size:15px}.fields{margin:14px 0}label{font-size:13px}.console,.transcript{padding:16px}.wave{margin:23px 0}.signal{gap:3px}.mic{width:66px;height:66px}#example{margin:5px 0;padding:4px 13px}#ask{font-size:17px}.right{gap:12px}.transcript{min-height:125px}.privacy{margin:12px 2px}.branches button{padding:6px}#lines{max-height:240px}}
 @media(max-width:370px){.logo{font-size:10px}select{padding:0 3px}.signal i:nth-child(n+10){display:none}.limit{max-width:105px}small{letter-spacing:.08em}}
-.alternates{display:flex;justify-content:space-evenly;align-items:center}
-.alternates button,#replay{font-size:14px;color:#eaeef6;padding:0 5px}
-#send{background:var(--gold);color:var(--ink)}
-#replay{color:var(--gold);display:block;margin:auto}
+
+.checks{display:flex;gap:6px;align-items:center;justify-content:space-evenly}
+.checks button{font-size:14px;color:#eceef3;font-weight:600;padding:0 4px}
+#micTest{color:var(--gold)}
+#level{width:90%;accent-color:var(--gold);height:15px;margin:10px auto}
+@media(max-width:360px){.checks button,#listen{font-size:12px}}
