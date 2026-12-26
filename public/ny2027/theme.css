@@ -1,0 +1,258 @@
+/* New Year 2027. The same controls and campaign clock stay in service. */
+html.kat-ny27 {
+  --champagne: #f5ce89;
+  --gilt: linear-gradient(108deg,#dca856,#ffe4a7 54%,#eab665);
+  --stroke: rgba(227,181,96,.28);
+}
+html.kat-ny27 :is(body > header, #kat-michelin-band, .finder, .benefit-strip) {
+  font-family: Inter, Tajawal, Arial, sans-serif;
+}
+html.kat-ny27 body > header {
+  background: #0b0b0df7;
+  box-shadow: none;
+  border-bottom: 1px solid var(--stroke);
+}
+html.kat-ny27 header > div:first-child > div:first-child > a {gap:14px}
+html.kat-ny27 header > div:first-child > div:first-child > a > div:first-child {
+  position: relative;
+  border-radius: 7px;
+  background: white;
+  box-shadow: 0 0 0 1px #d8ae6d55;
+}
+html.kat-ny27 header > div:first-child > div:first-child > a > div:first-child::after,
+html.kat-ny27 header > div:first-child > div:first-child > a > div:first-child::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  background: var(--champagne);
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+  clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+html.kat-ny27 header > div:first-child > div:first-child > a > div:first-child::before {
+  top: 9px; right: -10px; width: 8px; height: 8px;
+}
+html.kat-ny27 header > div:first-child > div:first-child > a img {border-radius:7px}
+html.kat-ny27 header > div:first-child > div:first-child > a p:last-child,
+html.kat-ny27 header > div:first-child > div:first-child > nav > a:first-child,
+html.kat-ny27 header > div:first-child > div:first-child > nav > [data-service-toggle]:hover {
+  color: var(--champagne);
+}
+html.kat-ny27 header > div:first-child > div:first-child > nav > [data-service-toggle] {
+  color: #f1f1f1;
+  font-size: 14px;
+  font-weight: 800;
+}
+html.kat-ny27 header [data-header-whatsapp] > summary {
+  color: #181005;
+  background: var(--gilt);
+  border-radius: 8px;
+}
+html.kat-ny27 header [data-header-whatsapp] > summary:hover {filter:brightness(1.09)}
+html.kat-ny27 header > div:first-child > div:first-child [data-language-switch] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 44px;
+  border-radius: 8px;
+}
+html.kat-ny27 header [data-language-switch][lang=ar] {font:700 17px/1 Tajawal,Arial,sans-serif}
+html.kat-ny27 header .kat-mobile-services {color:var(--champagne);border-color:var(--stroke)}
+@media (min-width:1280px) {
+  html.kat-ny27 header > div:first-child > div:first-child > a > div:nth-child(2) {display:block}
+}
+@media (max-width:839px) {
+  html.kat-ny27 header [data-kat-account] span {display:none}
+  html.kat-ny27 header [data-kat-account] {padding-inline:6px}
+}
+@media (max-width:767px) {
+  html.kat-ny27 header > div:first-child > div:first-child {height:66px}
+  html.kat-ny27 header > div:first-child > div:first-child > a img {height:45px}
+  html.kat-ny27 header > div:first-child > div:first-child [data-language-switch] {height:42px;padding:8px 10px}
+  html.kat-ny27 header [data-header-whatsapp] > summary {min-height:42px;padding:9px 10px}
+  html.kat-ny27 header #siteMobileMenuButton {height:42px;width:42px;border-radius:9px}
+}
+@media (max-width:469px) {
+  /* The full services menu is also available from the hamburger. */
+  html.kat-ny27 header .kat-mobile-services {display:none}
+}
+@media (max-width:379px) {
+  html.kat-ny27 header > div:first-child > div:first-child [data-language-switch] {padding-inline:6px;font-size:13px}
+  html.kat-ny27 header [data-header-whatsapp] > summary {padding-inline:7px}
+  html.kat-ny27 header > div:first-child > div:first-child > a img {height:39px}
+}
+@media (max-width:339px) {
+  /* If sign-in is available keep the alternate language in the mobile menu. */
+  html.kat-ny27 header > div:first-child > div:first-child:has([data-kat-account]:not([hidden])) [data-language-switch] {display:none}
+}
+
+/* Preserve the live price, countdown, branch eligibility and expiry. */
+html.kat-ny27 #kat-michelin-band {
+  border-block: 1px solid #7a613b;
+  background: linear-gradient(115deg,#16130e,#211c15 39%,#151311 85%);
+  color: #faf7f1;
+}
+html.kat-ny27 #kat-michelin-band > a {
+  display: grid;
+  grid-template-columns: auto 1.1fr 1fr 1.55fr .85fr auto;
+  align-items: center;
+  gap: clamp(12px,1vw,18px);
+  max-width: 1534px;
+  min-height: 104px;
+  margin-inline: auto;
+  padding: 13px clamp(32px,4.4vw,78px);
+}
+html.kat-ny27 #kat-michelin-band img {display:block;width:76px;height:76px;object-fit:contain}
+html.kat-ny27 #kat-michelin-band .kat-set-model {text-align:left}
+html.kat-ny27[dir=rtl] #kat-michelin-band .kat-set-model {text-align:right}
+html.kat-ny27 #kat-michelin-band .kat-set-model strong {
+  font-weight: 700;
+  font-size: clamp(15px,1.2vw,21px);
+  letter-spacing: -.03em;
+  line-height: 1.35;
+}
+html.kat-ny27 #kat-michelin-band :is(.kat-set-model span,.kat-set-price small,.kat-set-perks span) {
+  display: block; margin-top: 4px; font-size: clamp(13px,.98vw,16px); font-weight: 450; line-height: 1.4; color: #d1cec7;
+}
+html.kat-ny27 #kat-michelin-band :is(.kat-set-perks,.kat-set-price) {
+  padding-inline-start: clamp(18px,2.4vw,48px);
+  border-inline-start: 1px solid #cba56444;
+}
+html.kat-ny27 #kat-michelin-band .kat-set-price strong {
+  font-size: clamp(19px,1.62vw,29px);
+  font-weight: 700;
+  color: var(--champagne);
+  letter-spacing: -.032em;
+  line-height: 1.2;
+}
+html.kat-ny27[dir=rtl] #kat-michelin-band .kat-set-price strong {letter-spacing:0}
+html.kat-ny27 #kat-michelin-band del {color:#bbb1a0;font-size:14px;font-weight:500;margin-inline-start:4px;opacity:1}
+html.kat-ny27 #kat-michelin-band .kat-set-perks b {font-size:clamp(14px,1.1vw,18px);line-height:1.35}
+html.kat-ny27 #kat-michelin-band .kat-set-cta {text-align:start}
+html.kat-ny27 #kat-michelin-band .kat-set-cta span {font-weight:550;font-size:14px;color:#d1cec7}
+html.kat-ny27 #kat-michelin-band time {
+  font: 670 clamp(17px,1.26vw,21px)/1.5 Inter,Tajawal,Arial,sans-serif;
+  color: var(--champagne);
+  font-variant-numeric: tabular-nums;
+}
+html.kat-ny27 #kat-michelin-band .kat-set-link {
+  color: #1a1206;
+  background: var(--gilt);
+  border: 1px solid #f3cf90;
+  border-radius: 8px;
+  padding: 10px 17px;
+  text-align: center;
+  font-size: clamp(14px,1.045vw,18px);
+  font-weight: 730;
+}
+html.kat-ny27 #kat-michelin-band > a:hover .kat-set-link {filter:brightness(1.09)}
+@media (max-width:1160px) {
+  html.kat-ny27 #kat-michelin-band > a {grid-template-columns:auto 1.25fr 1.1fr .95fr auto;padding-inline:3.6%}
+  html.kat-ny27 #kat-michelin-band .kat-set-perks {display:none}
+  html.kat-ny27 #kat-michelin-band .kat-set-price {padding-inline-start:18px}
+}
+@media (max-width:990px) {
+  html.kat-ny27 #kat-michelin-band > a {min-height:85px;gap:10px;padding-inline:3%}
+  html.kat-ny27 #kat-michelin-band img {width:57px;height:60px}
+  html.kat-ny27 #kat-michelin-band .kat-set-link {padding:10px 12px}
+  html.kat-ny27 #kat-michelin-band time {font-size:15px}
+  html.kat-ny27 #kat-michelin-band del {display:none}
+  html.kat-ny27 #kat-michelin-band .kat-set-price strong {font-size:18px}
+}
+@media (max-width:790px) {
+  html.kat-ny27 #kat-michelin-band > a {
+    grid-template-columns: auto minmax(0,1fr) auto;
+    max-width: 580px;
+    padding: 13px 4% 15px;
+    gap: 10px 8px;
+  }
+  html.kat-ny27 #kat-michelin-band img {width:48px;height:53px;grid-row:1}
+  html.kat-ny27 #kat-michelin-band .kat-set-model strong {font-size:clamp(13px,3.4vw,17px)}
+  html.kat-ny27 #kat-michelin-band .kat-set-model span {font-size:12px;margin-top:3px}
+  html.kat-ny27 #kat-michelin-band .kat-set-price {border:0;padding:0;text-align:end}
+  html.kat-ny27 #kat-michelin-band .kat-set-price strong {font-size:clamp(17px,4.6vw,21px)}
+  html.kat-ny27 #kat-michelin-band .kat-set-price small {font-size:12px;margin-top:2px;white-space:normal}
+  html.kat-ny27[dir=rtl] #kat-michelin-band .kat-set-price small {max-width:125px}
+  html.kat-ny27 #kat-michelin-band .kat-set-cta {
+    grid-column: 1/3;
+    flex-flow: row wrap;
+    column-gap: 7px;
+    align-items: center;
+    white-space: normal;
+  }
+  html.kat-ny27 #kat-michelin-band .kat-set-cta span {font-size:13px}
+  html.kat-ny27 #kat-michelin-band time {font-size:14px;white-space:nowrap}
+  html.kat-ny27 #kat-michelin-band .kat-set-link {font-size:14px;padding:9px 10px}
+}
+@media (max-width:420px) {
+  html.kat-ny27 #kat-michelin-band > a {gap:9px 6px}
+  html.kat-ny27 #kat-michelin-band img {width:37px}
+  html.kat-ny27 #kat-michelin-band .kat-set-model span {font-size:11.5px;letter-spacing:-.02em}
+  html.kat-ny27 #kat-michelin-band .kat-set-price small {max-width:116px}
+}
+@media (max-width:379px) {
+  html.kat-ny27 #kat-michelin-band > a {grid-template-columns:minmax(0,1fr) auto;padding-inline:3.6%}
+  html.kat-ny27 #kat-michelin-band img {display:none}
+  html.kat-ny27 #kat-michelin-band .kat-set-cta {grid-column:1}
+  html.kat-ny27 #kat-michelin-band .kat-set-link {padding-inline:7px}
+  html.kat-ny27 #kat-michelin-band .kat-set-price small {font-size:11.5px}
+}
+
+/* Keep the original search controls and their selected states. */
+html.kat-ny27 .finder {border:0;background:#171819}
+html.kat-ny27 .finder-layout {width:min(91.2%,1398px);padding-block:22px;gap:clamp(14px,2vw,28px)}
+html.kat-ny27 .finder [data-hero-tabs] > * {border-radius:6px;min-height:34px;padding:6px 15px;font-weight:650;font-size:14px}
+html.kat-ny27 .finder [data-hero-tab][aria-pressed=true],
+html.kat-ny27 .finder [data-hero-send-tyre],
+html.kat-ny27 .finder [data-hero-send-rim] {
+  color: #161009;
+  background: var(--gilt);
+  font-weight: 750;
+}
+html.kat-ny27 .finder [data-hero-panel] select {
+  appearance: none;
+  background-color: #0d0e10;
+  border-color: #56544f;
+  padding: 8px 30px 8px 14px;
+  font-size: 16px;
+  font-weight: 650;
+  background-image: linear-gradient(45deg,transparent 49%,#e2cead 50% 65%,transparent 66%),linear-gradient(135deg,transparent 49%,#e2cead 50% 65%,transparent 66%);
+  background-position: calc(100% - 18px) 54%,calc(100% - 12px) 54%;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  direction: ltr;
+}
+html.kat-ny27 .finder [data-hero-panel] label {font-weight:600;font-size:14px}
+html.kat-ny27 .finder [data-hero-panel=tyre] nav {font-weight:550}
+html.kat-ny27 .finder [data-hero-panel=tyre] nav a:first-child,
+html.kat-ny27 .benefit-strip :is(a,svg),
+html.kat-ny27 .finder .quote-link {color:var(--champagne)}
+html.kat-ny27 .finder .quote-link {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 10px;
+  cursor: pointer;
+}
+html.kat-ny27 .finder .tabby {margin:0 auto;align-self:center}
+html.kat-ny27 .offers .go span {background:var(--gilt);color:#1b1407}
+@media (max-width:767px) {
+  html.kat-ny27 .finder-layout {grid-template-columns:1fr;gap:14px;padding:20px 0}
+  html.kat-ny27 .finder-layout > div:first-child {display:flex;align-items:center;justify-content:space-between;gap:4px}
+  html.kat-ny27 .finder-layout > div:first-child h2 {margin:0;font-size:22px}
+  html.kat-ny27 .finder .quote-link {margin:0;white-space:nowrap}
+  html.kat-ny27 .finder-layout > div:first-child p {display:none}
+  html.kat-ny27 .finder-layout .tabby {display:none}
+  html.kat-ny27 .finder [data-hero-tabs] > * {padding:8px 14px;min-height:40px}
+  html.kat-ny27 .finder [data-hero-panel] select {padding:8px 26px 8px 9px}
+  html.kat-ny27 .finder [data-hero-panel=tyre]:not(.hidden) {grid-template-columns:1fr}
+  html.kat-ny27 .finder [data-hero-panel=tyre] nav {gap:7px 13px;font-size:13px}
+}
+@media (max-width:370px) {
+  html.kat-ny27 .finder-layout > div:first-child h2 {font-size:19px}
+  html.kat-ny27 .finder [data-hero-tabs] > * {padding-inline:9px;font-size:13px}
+}
