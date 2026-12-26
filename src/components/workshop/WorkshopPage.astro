@@ -13,6 +13,7 @@ const t = (en:string, arabic:string) => ar ? arabic : en;
 const read = (text: TextPair) => text[ar ? 1 : 0];
 const root = (ar ? "/ar" : "") + workshopPath;
 const branch = business.branches.dubai;
+const priceTab = !repair ? "" : repair.slug==="ac-repair" ? "#battery" : repair.slug==="scheduled-maintenance" ? "#oil" : "#repairs";
 const heading = repair ? read(repair.heading) : t("Car service & repair","صيانة وإصلاح السيارات");
 const title = heading + t(" in Dubai | Al Quoz • Khalid Amin Tyres"," في دبي | القوز • خالد أمين");
 const description = repair ? read(repair.summary) : t(
@@ -40,6 +41,7 @@ const schema = {
      <p>{repair?description:t("Specialist care for German, luxury, Japanese and American cars.","ورشة متخصصة في صيانة السيارات الألمانية والفاخرة واليابانية والأمريكية.")}</p>
      {!repair && <a class="browse" href="#services">{t("Browse all 8 services ↓","تصفّح الخدمات الثماني ↓")}</a>}
      {repair && <a class="browse" href={root+"#services"}>{t("← All workshop services","جميع خدمات الورشة ←")}</a>}
+     <a class="browse" href={root+"prices/"+priceTab}>{t("Check service prices in Al Quoz","احسب تكلفة الخدمة في القوز")}</a>
      <figure><img src="/images/ferrari-service-bay.jpg.webp" alt={t("Red Ferrari in a workshop bay","سيارة فيراري حمراء داخل الورشة")} width="382" height="510" fetchpriority="high"/></figure>
     </div>
     <Enquiry ar={ar} initial={repair?.slug}/>

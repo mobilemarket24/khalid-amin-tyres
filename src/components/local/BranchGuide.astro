@@ -1,5 +1,6 @@
 ---
 import { catalogueHref } from "../../utils/catalogueState.mjs";
+import { createMenu } from "../workshop/prices/menu.mjs";
 import DubaiTyrePrices from "./DubaiTyrePrices.astro";
 import DubaiBrandSet from "./DubaiBrandSet.astro";
 import { dubaiBrandSets, dubaiExamples, dubaiPrices } from "../../utils/dubaiTyres";
@@ -20,6 +21,21 @@ const t=(en:string,arabic:string)=>ar?arabic:en;
 const here=market(branch,ar);
 const other=market(branch==="dubai"?"sharjah":"dubai",ar);
 const tyre=service==="tyres";
+const menu=createMenu(ar);
+const standard=menu.rates();
+const visit=menu.services().find(r=>r.id==="van")!.price;
+const mobile=service==="mobile-tyre-fitting";
+const pricePath=(ar?"/ar":"")+"/car-service-dubai/prices/"+(mobile?"#mobile":"#wheels");
+const priceHint=service==="wheel-alignment"
+ ? t("Four-wheel alignment for a sedan is AED "+standard.align+" including VAT. The Al Quoz 1 package with balancing for four standard 14–17 inch wheels is AED "+standard.pack+". Parts and calibration cost extra.",
+     "ضبط زوايا العجلات الأربع للصالون في القوز 1 بسعر "+standard.align+" درهم شامل الضريبة. الباقة مع ترصيص أربع عجلات عادية مقاس 14 إلى 17 إنش بسعر "+standard.pack+" درهم. القطع والمعايرة منفصلة.")
+ : service==="wheel-balancing"
+ ? t("For standard 14–17 inch wheels, balancing is AED "+standard.unit+" per wheel or AED "+standard.set+" for four, including VAT and weights. Balancing is already included with tyres bought and fitted here.",
+     "ترصيص الجنوط العادية من 14 إلى 17 إنش بسعر "+standard.unit+" درهم للعجلة أو "+standard.set+" درهم للأربع، شامل الضريبة والأوزان. الترصيص مشمول مع الإطارات اللي تشتريها وتركّبها عندنا.")
+ : mobile
+ ? t("The call-out to Al Quoz 1 is AED "+visit+" including VAT for one visit covering up to four tyres. Tyres, fitting and any on-site balancing are quoted separately. Confirm your area before dispatch.",
+     "رسوم الانتقال إلى القوز 1 هي "+visit+" درهم شاملة الضريبة لزيارة واحدة لما يصل إلى أربعة إطارات. سعر الإطارات والتركيب وأي ترصيص في الموقع منفصل. أكّد منطقتك قبل الإرسال.")
+ : "";
 const category=tyre?"tyre":"rim";
 const directory=tyre || service==="rims";
 const rows=directory?branchItems((await getProductDetailPaths()).map(r=>r.props.product).filter(p=>p.product_type===category),branch):[];
@@ -92,6 +108,11 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
 ---
 <section class="branch-guide" id="branch-guide" data-market={branch} aria-label={label+" · "+here.name}>
   <div class="column">
+    {branch==="dubai" && priceHint && <div class="dubai-prices">
+      <h2>{mobile?t("How much is a mobile visit in Dubai?","كم رسوم الزيارة المتنقلة في دبي؟"):service==="wheel-alignment"?t("Wheel alignment prices in Al Quoz 1","أسعار ميزان السيارة في القوز 1"):t("Balancing one wheel or all four?","ترصيص عجلة واحدة أو أربع؟")}</h2>
+      <p>{priceHint}</p>
+      <a class="jump" href={pricePath}>{mobile?t("Check the fee for your area","احسب رسوم الانتقال لمنطقتك"):t("Compare prices by vehicle and wheel size","قارن الأسعار حسب السيارة ومقاس الجنط")} {direction}</a>
+    </div>}
     {brands.length>0 && <div class="makers" id="branch-brands">
       <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")}/>
       <div class="head">
@@ -197,6 +218,7 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
         : sharjahBalancing && l.url===here.path("wheel-alignment") ? t("Wheel alignment in Sharjah","ضبط زوايا العجلات في الشارقة")
         : tyre && l.url===here.path("rims") ? t("Rim sets in ","أطقم الجنوط في ")+here.name : l.label
       }</a>)}
+      {branch==="dubai" && directory && <a href={pricePath}>{t("Dubai workshop prices","أسعار ورشة دبي")}</a>}
       <a class="switch" href={other.path(service)}>{label} {t("in ","في ")}{other.name} {direction}</a>
     </nav>
   </div>
@@ -214,6 +236,9 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
 #dubai-visit{scroll-margin-top:96px}
 .branch-guide{background:#f6f6f4;color:#13161b;padding:clamp(25px,4vw,58px) 5%;scroll-margin-top:96px}
 .column{max-width:1216px;margin:auto}
+.dubai-prices{margin-block-end:28px;padding:20px;background:#fff;border-inline-start:4px solid #f4bb10}
+.dubai-prices h2{font-size:clamp(20px,2.4vw,28px);font-weight:800;line-height:1.35}
+.dubai-prices p{max-width:78ch;line-height:1.65;margin-block:9px}
 .makers{margin-block-end:32px;scroll-margin-top:96px}
 .over{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.8rem;color:#745100}
 :global([dir=rtl]) .over{letter-spacing:normal}

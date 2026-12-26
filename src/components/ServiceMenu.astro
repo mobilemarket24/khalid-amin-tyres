@@ -34,7 +34,9 @@ function tyreWork(branch:string){
  ]);
 }
  const serviceRoot='/car-service-dubai/';
+ const showPrices = /^\/(?:ar\/)?(?:$|[^/]*dubai(?:\/|$))/.test(Astro.url.pathname);
  const carCare=serviceGroup('Car care','العناية بالسيارة',[
+  ...(showPrices ? [['shop','Service prices','أسعار الخدمات',serviceRoot+'prices/'] as Link] : []),
   ['drop','Oil & filter change','تغيير الزيت والفلتر',oilRoot],
   ['battery','Car batteries','بطاريات السيارات','/car-battery-dubai/'],
   ['calendar','Scheduled maintenance','الصيانة الدورية',serviceRoot+'scheduled-maintenance/'],

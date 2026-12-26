@@ -1,0 +1,1341 @@
+@font-face {
+  font-family: KatPriceInter;
+  src: url(/fonts/inter/latin-v21.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+#kat-prices {
+  --gold: #ffc21b;
+  --ink: #141619;
+  --muted: #5b626b;
+  --edge: #e1e3e7;
+  --soft: #f6f7f9;
+  font-family: KatPriceInter, system-ui, Tahoma, sans-serif;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.44;
+}
+#kat-prices * {
+  box-sizing: border-box;
+}
+#kat-prices,
+#kat-prices h1,
+#kat-prices h2,
+#kat-prices h3,
+#kat-prices p {
+  margin: 0;
+}
+#kat-prices button,
+#kat-prices a,
+#kat-prices input,
+#kat-prices select {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+#kat-prices button,
+#kat-prices a {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#kat-prices button:disabled {
+  cursor: default;
+  opacity: 0.36;
+}
+#kat-prices :focus-visible {
+  outline: 3px solid #ac7600;
+  outline-offset: 3px;
+}
+#kat-prices small {
+  font-size: 12px;
+}
+#kat-prices svg {
+  flex: none;
+  vertical-align: middle;
+}
+#kat-prices .wrap {
+  max-width: 1184px;
+  width: 91%;
+  margin-inline: auto;
+}
+#kat-prices nav {
+  background: white;
+}
+#kat-prices .vat,
+#kat-prices .nav,
+#kat-prices .nav button,
+#kat-prices .sectionhead,
+#kat-prices .sectionhead span,
+#kat-prices .sel,
+#kat-prices .buy,
+#kat-prices .itemname,
+#kat-prices .deal,
+#kat-prices .number,
+#kat-prices .counter,
+#kat-prices .counter button,
+#kat-prices .tickhead,
+#kat-prices .empty,
+#kat-prices .due,
+#kat-prices .cta,
+#kat-prices .why,
+#kat-prices .line,
+#kat-prices .modalhead,
+#kat-prices .quiet,
+#kat-prices .vanbox {
+  display: flex;
+  align-items: center;
+}
+#kat-prices .counter button:hover:not(:disabled) {
+  background: #f2f3f5;
+}
+#kat-prices .hero {
+  position: relative;
+  isolation: isolate;
+  background: #0d1014;
+  color: #fff;
+  overflow: hidden;
+}
+#kat-prices .photo {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  width: 63%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1;
+}
+#kat-prices .photo img {
+  display: block;
+  height: auto;
+  max-width: none;
+  position: absolute;
+  width: 154%;
+  min-width: 616px;
+  bottom: 0;
+  right: -5%;
+  transform: translateY(31.5%);
+}
+#kat-prices .photo:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #0d1014 0%,
+      rgba(13, 16, 20, 0.92) 10%,
+      rgba(13, 16, 20, 0.38) 34%,
+      transparent 67%
+    ),
+    linear-gradient(0deg, rgba(7, 9, 14, 0.35), transparent 60%);
+}
+#kat-prices .intro {
+  min-height: 246px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-block: 28px;
+}
+#kat-prices h1 {
+  font-size: clamp(40px, 4.6vw, 66px);
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  font-weight: 760;
+  margin: 13px 0 9px;
+}
+#kat-prices .intro p {
+  color: #e1e4e7;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+#kat-prices .vat {
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  margin-top: 21px;
+}
+#kat-prices .vat svg {
+  color: var(--gold);
+  stroke-width: 3;
+}
+#kat-prices nav {
+  position: sticky;
+  top: var(--header, 80px);
+  z-index: 25;
+  border-bottom: 1px solid var(--edge);
+}
+#kat-prices .nav {
+  overflow: auto;
+  scrollbar-width: none;
+  gap: clamp(22px, 3.6vw, 63px);
+}
+#kat-prices .nav::-webkit-scrollbar {
+  display: none;
+}
+#kat-prices .nav button {
+  gap: 9px;
+  position: relative;
+  font-size: 14px;
+  line-height: 1.4;
+  flex: none;
+  min-height: 65px;
+  font-weight: 570;
+  color: #5c626a;
+}
+#kat-prices .nav button:after {
+  content: "";
+  height: 3px;
+  width: 100%;
+  background: transparent;
+  bottom: 0;
+  position: absolute;
+  inset-inline-start: 0;
+  border-radius: 5px 5px 0 0;
+}
+#kat-prices .nav button[aria-pressed="true"],
+#kat-prices .nav button:hover {
+  color: #101216;
+  font-weight: 710;
+}
+#kat-prices .nav button[aria-pressed="true"]:after {
+  background: var(--gold);
+}
+#kat-prices .estimator {
+  padding: 33px 0 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(300px, 1fr);
+  gap: clamp(22px, 3vw, 45px);
+  align-items: start;
+}
+#kat-prices h2 {
+  font-size: 25px;
+  line-height: 1.3;
+  font-weight: 730;
+  letter-spacing: -0.038em;
+}
+#kat-prices .sectionhead {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 21px;
+}
+#kat-prices .sectionhead span {
+  font-size: 13px;
+  gap: 5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+#kat-prices .controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+#kat-prices .field {
+  display: block;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 580;
+}
+#kat-prices .sel,
+#kat-prices input[type="text"],
+#kat-prices .field > .counter {
+  border: 1px solid #d9dce1;
+  background: white;
+  min-height: 47px;
+  border-radius: 9px;
+  margin-top: 7px;
+  font-size: 15px;
+  font-weight: 550;
+  width: 100%;
+}
+#kat-prices .sel {
+  position: relative;
+}
+#kat-prices .sel svg {
+  position: absolute;
+  inset-inline-start: 15px;
+  pointer-events: none;
+  color: #44494f;
+}
+#kat-prices .sel svg.down {
+  inset-inline-start: auto;
+  inset-inline-end: 16px;
+}
+#kat-prices select,
+#kat-prices input[type="text"] {
+  appearance: none;
+  padding: 0 14px;
+  min-width: 0;
+}
+#kat-prices select {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  min-height: 45px;
+  cursor: pointer;
+  padding-inline: 45px 36px;
+  text-overflow: ellipsis;
+}
+#kat-prices .sel:focus-within {
+  outline: 2px solid #936800;
+}
+#kat-prices .sel select:focus {
+  outline: none;
+}
+#kat-prices .buy {
+  cursor: pointer;
+  gap: 9px;
+  width: fit-content;
+  margin: 9px 0 4px;
+  font-size: 14px;
+  min-height: 37px;
+}
+#kat-prices .buy input {
+  margin: 0;
+  accent-color: #151619;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+#kat-prices .items {
+  margin-top: 16px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+}
+#kat-prices .item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 42px;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 23px 22px;
+  position: relative;
+  border-top: 1px solid var(--edge);
+}
+#kat-prices .item:first-child {
+  border-top: 0;
+  border-radius: 14px 14px 0 0;
+}
+#kat-prices .item:last-child {
+  border-radius: 0 0 14px 14px;
+}
+#kat-prices .item:only-child {
+  border-radius: 14px;
+}
+#kat-prices .itemname {
+  gap: 7px 11px;
+  flex-wrap: wrap;
+}
+#kat-prices h3 {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  font-weight: 690;
+  line-height: 1.4;
+}
+#kat-prices .detail p,
+#kat-prices .why p,
+#kat-prices .vanbox p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+#kat-prices .rate {
+  text-align: end;
+}
+#kat-prices .rate b {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  font-weight: 730;
+  display: block;
+  white-space: nowrap;
+}
+#kat-prices .rate small,
+#kat-prices .line small {
+  color: var(--muted);
+  display: block;
+  line-height: 1.5;
+}
+#kat-prices .rate .four {
+  font-weight: 650;
+  color: #292d31;
+  margin-top: 2px;
+}
+#kat-prices .pick {
+  border: 1px solid #d4d8dd;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+#kat-prices .pick:hover {
+  border-color: #343639;
+}
+#kat-prices .featured {
+  margin: -1px;
+  background: #fffaec;
+  border: 1px solid #edc34e !important;
+  border-radius: 15px 15px 0 0 !important;
+}
+#kat-prices .featured .rate b {
+  font-size: 21px;
+}
+#kat-prices .featured .pick {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+#kat-prices .deal {
+  font-size: 11px;
+  font-weight: 690;
+  letter-spacing: -0.015em;
+  background: #ffeaac;
+  color: #643f00;
+  gap: 5px;
+  border-radius: 5px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+#kat-prices .chosen {
+  background: #fffaeb;
+}
+#kat-prices .pick[aria-pressed="true"] {
+  background: #16181c;
+  color: var(--gold);
+  border-color: #16181c;
+}
+#kat-prices .number {
+  grid-column: 1/-1;
+  font-size: 13px;
+  gap: 12px;
+  margin-top: 3px;
+}
+#kat-prices .number strong {
+  margin-inline-start: auto;
+}
+#kat-prices .counter {
+  background: white;
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  justify-content: space-between;
+  overflow: hidden;
+}
+#kat-prices .counter b {
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+#kat-prices .counter button {
+  height: 36px;
+  width: 36px;
+  justify-content: center;
+}
+#kat-prices .field .counter button {
+  width: 48px;
+  height: 45px;
+}
+#kat-prices .vanform,
+#kat-prices .vanform + .field,
+#kat-prices .modbody > .field {
+  margin-top: 16px;
+}
+#kat-prices .vanbox {
+  background: #171b20;
+  border-radius: 14px;
+  color: #fff;
+  margin-top: 20px;
+  overflow: hidden;
+}
+#kat-prices .vanbox img {
+  width: 35%;
+  max-height: 160px;
+  object-fit: cover;
+}
+#kat-prices .vanbox > div {
+  padding: 15px;
+}
+#kat-prices .vanbox p {
+  color: #d0d2d6;
+}
+#kat-prices .vanitem {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#kat-prices aside {
+  position: sticky;
+  top: calc(var(--header, 80px) + 83px);
+}
+#kat-prices .ticket {
+  padding: 24px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #dfe2e6;
+  box-shadow: 0 5px 15px #10213808;
+}
+#kat-prices .tickhead {
+  gap: 10px;
+}
+#kat-prices .tickhead h2 {
+  font-size: 20px;
+}
+#kat-prices .clear {
+  font-size: 12px;
+  margin-inline-start: auto;
+  color: #60656d;
+  text-decoration: underline;
+  padding: 7px 0;
+}
+#kat-prices .type {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+#kat-prices .empty {
+  margin-block: 20px;
+  background: #f6f7f8;
+  border-radius: 10px;
+  gap: 13px;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 19px 15px;
+}
+#kat-prices .empty svg {
+  padding: 3px;
+  border-radius: 50%;
+  border: 1px dashed #91989f;
+}
+#kat-prices .lines {
+  margin: 13px -4px 16px;
+  overflow: auto;
+  max-height: 32vh;
+}
+#kat-prices .line {
+  align-items: flex-start;
+  padding: 10px 4px;
+  font-size: 13px;
+  gap: 9px;
+}
+#kat-prices .line strong {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+#kat-prices .line button {
+  padding: 0 2px;
+  color: #62656c;
+}
+#kat-prices .line small {
+  margin-top: 3px;
+}
+#kat-prices .due {
+  gap: 12px;
+  justify-content: space-between;
+  border-top: 1px dashed #cbd0d5;
+  padding-top: 17px;
+  font-size: 14px;
+  font-weight: 550;
+}
+#kat-prices .due b,
+#kat-prices .dock b {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-align: end;
+}
+#kat-prices .hint {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 10px;
+}
+#kat-prices .cta {
+  background: var(--gold);
+  color: #111316;
+  min-height: 48px;
+  border-radius: 9px;
+  font-weight: 690;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+  width: 100%;
+  margin-top: 19px;
+}
+#kat-prices .cta:hover,
+#kat-prices .featured .pick[aria-pressed="false"]:hover {
+  background: #ffcc42;
+}
+#kat-prices .fine {
+  text-align: center;
+  display: block;
+  margin-top: 13px;
+  color: var(--muted);
+}
+#kat-prices .why {
+  padding: 22px 13px;
+  gap: 13px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+#kat-prices .why p {
+  margin-top: 3px;
+}
+#kat-prices .dock {
+  display: none;
+}
+#kat-prices dialog {
+  max-width: 540px;
+  width: 94%;
+  max-height: 90dvh;
+  border: 0;
+  border-radius: 18px;
+  background: white;
+  padding: 0;
+  color: inherit;
+  box-shadow: 0 20px 60px #0003;
+}
+#kat-prices dialog::backdrop {
+  background: #10141ac4;
+}
+body:has(#price-review[open]) {
+  overflow: hidden;
+}
+#kat-prices .modalhead {
+  padding: 18px 24px;
+  justify-content: space-between;
+  background: white;
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--edge);
+}
+#kat-prices .modalhead h2 {
+  font-size: 21px;
+}
+#kat-prices .modalhead button {
+  border-radius: 100%;
+  width: 36px;
+  height: 36px;
+  background: var(--soft);
+}
+#kat-prices .modbody {
+  padding: 22px 24px;
+}
+#kat-prices .modbody .controls {
+  grid-template-columns: 1.8fr 1fr;
+}
+#kat-prices pre {
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  padding: 16px;
+  border-radius: 11px;
+  margin: 20px 0;
+}
+#kat-prices .quiet,
+#kat-prices #price-feedback {
+  color: var(--muted);
+  font-size: 13px;
+  gap: 8px;
+}
+#kat-prices #price-feedback {
+  text-align: center;
+  margin-top: 12px;
+}
+#kat-prices #price-feedback:empty {
+  display: none;
+}
+#kat-prices #price-notice {
+  position: fixed;
+  z-index: 8;
+  bottom: 26px;
+  left: 50%;
+  transform: translate(-50%, 10px);
+  background: #17191d;
+  color: #fff;
+  font-size: 14px;
+  max-width: 90vw;
+  width: max-content;
+  border-radius: 9px;
+  padding: 14px 22px;
+  text-align: center;
+  opacity: 0;
+  transition: 0.18s;
+  pointer-events: none;
+  box-shadow: 0 5px 14px #0002;
+}
+#kat-prices #price-notice.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+html[dir="rtl"] #kat-prices * {
+  letter-spacing: 0;
+}
+html[dir="rtl"] #kat-prices .next {
+  transform: scaleX(-1);
+}
+html[dir="rtl"] #kat-prices .photo:after {
+  background:
+    linear-gradient(
+      270deg,
+      #0d1014 0%,
+      rgba(13, 16, 20, 0.92) 9%,
+      transparent 54%
+    ),
+    linear-gradient(90deg, #0d10147a, transparent 14%);
+}
+html[dir="rtl"] #kat-prices h1 {
+  font-size: clamp(36px, 4.05vw, 60px);
+  line-height: 1.44;
+  margin-block: 6px;
+}
+html[dir="rtl"] #kat-prices .kicker {
+  font-size: 13px;
+}
+html[dir="rtl"] #kat-prices .detail p,
+html[dir="rtl"] #kat-prices .why p,
+html[dir="rtl"] #kat-prices .vanbox p {
+  line-height: 1.8;
+}
+html[dir="rtl"] #kat-prices .cta,
+html[dir="rtl"] #kat-prices .nav button {
+  font-size: 15px;
+}
+
+@media (min-width: 1660px) {
+  #kat-prices .photo {
+    width: 58%;
+  }
+  #kat-prices .photo img {
+    transform: translateY(33%);
+  }
+  #kat-prices .photo:after {
+    background: linear-gradient(90deg, #0d1014 0%, transparent 65%);
+  }
+}
+@media (max-width: 1080px) {
+  #kat-prices .nav {
+    gap: 25px;
+  }
+  #kat-prices .nav button,
+  html[dir="rtl"] #kat-prices .nav button {
+    font-size: 13px;
+  }
+  #kat-prices .ticket {
+    padding: 19px;
+  }
+  #kat-prices .item {
+    padding: 20px 17px;
+    column-gap: 15px;
+  }
+  #kat-prices .intro {
+    min-height: 225px;
+  }
+  #kat-prices .intro p {
+    max-width: 52%;
+  }
+}
+@media (max-width: 880px) {
+  #kat-prices .wrap {
+    width: 92%;
+  }
+  #kat-prices .estimator {
+    grid-template-columns: 1fr;
+    padding-top: 24px;
+  }
+  #kat-prices aside {
+    position: static;
+  }
+  #kat-prices .ticket {
+    display: none;
+  }
+  #kat-prices .why {
+    padding: 2px;
+  }
+  #kat-prices .nav button {
+    min-height: 56px;
+  }
+  #kat-prices .nav {
+    width: 100%;
+    padding-inline: 4%;
+    gap: 27px;
+  }
+  #kat-prices .dock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: white;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    box-shadow: 0 -3px 18px #1523350d;
+    border-top: 1px solid var(--edge);
+    padding: 12px 4% calc(12px + env(safe-area-inset-bottom));
+  }
+  #kat-prices .dock > div {
+    min-width: 0;
+  }
+  #kat-prices .dock b {
+    display: block;
+    font-size: 18px;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  #kat-prices .dock small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  #kat-prices .dock .cta {
+    min-width: 36%;
+    width: auto;
+    padding-inline: 18px;
+    margin: 0;
+    flex: none;
+  }
+  #kat-prices #price-notice {
+    bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+  #kat-prices .photo {
+    width: 65%;
+  }
+  #kat-prices .intro p {
+    font-size: 14px;
+  }
+  #kat-prices .intro {
+    min-height: 210px;
+  }
+}
+@media (max-width: 650px) {
+  #kat-prices .wrap {
+    width: 91%;
+  }
+  #kat-prices .hero {
+    background: #0c1015;
+  }
+  #kat-prices .intro {
+    justify-content: flex-end;
+    min-height: 212px;
+    padding: 22px 0;
+  }
+  #kat-prices .intro p {
+    max-width: 73%;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ebedf2;
+  }
+  #kat-prices h1 {
+    font-size: clamp(30px, 8.4vw, 42px);
+    margin-block: 10px 7px;
+  }
+  html[dir="rtl"] #kat-prices h1 {
+    font-size: clamp(26px, 7.4vw, 37px);
+    line-height: 1.45;
+  }
+  #kat-prices .vat {
+    font-size: 11px;
+    margin-top: 14px;
+    gap: 5px;
+  }
+  html[dir="rtl"] #kat-prices .kicker {
+    font-size: 10px;
+  }
+  #kat-prices .photo {
+    width: 100%;
+  }
+  #kat-prices .photo img {
+    min-width: 530px;
+    width: 153%;
+    right: -5%;
+  }
+  #kat-prices .photo:after {
+    background:
+      linear-gradient(
+        90deg,
+        #0c1015e8,
+        rgba(12, 16, 21, 0.45) 66%,
+        rgba(12, 16, 21, 0.08)
+      ),
+      linear-gradient(0deg, #0c101592, transparent);
+  }
+  html[dir="rtl"] #kat-prices .photo:after {
+    background:
+      linear-gradient(270deg, #0c1015e0, rgba(12, 16, 21, 0.41) 68%, #0c101515),
+      linear-gradient(0deg, #0c101597, transparent);
+  }
+  #kat-prices .nav {
+    width: 100%;
+    padding-inline: 4.5%;
+    gap: 24px;
+  }
+  #kat-prices .nav button,
+  html[dir="rtl"] #kat-prices .nav button {
+    min-height: 54px;
+    font-size: 13px;
+    gap: 7px;
+  }
+  #kat-prices .nav svg {
+    width: 19px;
+  }
+  #kat-prices .estimator {
+    padding: 21px 0 30px;
+  }
+  #kat-prices h2 {
+    font-size: 21px;
+  }
+  #kat-prices .sectionhead {
+    margin-bottom: 15px;
+  }
+  #kat-prices .sectionhead span {
+    font-size: 11px;
+    gap: 4px;
+  }
+  #kat-prices .controls {
+    gap: 10px;
+  }
+  #kat-prices .field,
+  #kat-prices .buy {
+    font-size: 12px;
+  }
+  #kat-prices .buy {
+    margin-top: 7px;
+    font-size: 13px;
+  }
+  #kat-prices .sel,
+  #kat-prices input[type="text"],
+  #kat-prices .field > .counter {
+    font-size: 14px;
+    min-height: 43px;
+    margin-top: 5px;
+  }
+  #kat-prices input[type="text"] {
+    font-size: 16px;
+  }
+  #kat-prices .sel select {
+    min-height: 42px;
+    padding-inline: 11px 26px;
+  }
+  #kat-prices .sel svg:not(.down) {
+    display: none;
+  }
+  #kat-prices .sel svg.down {
+    inset-inline-end: 8px;
+    width: 14px;
+  }
+  #kat-prices .items {
+    margin-top: 11px;
+  }
+  #kat-prices .item {
+    grid-template-columns: minmax(0, 1fr) auto 39px;
+    gap: 7px 11px;
+    align-items: center;
+    padding: 17px 14px;
+  }
+  #kat-prices .item .detail {
+    display: contents;
+  }
+  #kat-prices .itemname,
+  #kat-prices .vanitem h3 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #kat-prices h3 {
+    font-size: 15px;
+    line-height: 1.32;
+  }
+  #kat-prices .rate {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #kat-prices .rate b,
+  #kat-prices .featured .rate b {
+    font-size: 15px;
+  }
+  #kat-prices .rate small {
+    font-size: 11px;
+  }
+  #kat-prices .pick {
+    grid-column: 3;
+    grid-row: 1;
+    width: 39px;
+    height: 39px;
+  }
+  #kat-prices .item .detail p {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin-top: 1px;
+    font-size: 12px;
+  }
+  #kat-prices .featured .itemname {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  #kat-prices .deal {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  #kat-prices .vanitem {
+    grid-template-columns: 1fr auto;
+  }
+  #kat-prices .vanitem .rate b {
+    white-space: normal;
+    max-width: 135px;
+  }
+  #kat-prices .vanbox {
+    font-size: 13px;
+  }
+  #kat-prices .vanbox p {
+    font-size: 12px;
+  }
+  #kat-prices .vanbox img {
+    width: 33%;
+    min-height: 106px;
+  }
+  #kat-prices [type="text"]::placeholder {
+    font-size: 13px;
+  }
+  #kat-prices .modalhead,
+  #kat-prices .modbody {
+    padding: 16px;
+  }
+  #kat-prices .modalhead h2 {
+    font-size: 19px;
+  }
+  #kat-prices .modbody pre {
+    font-size: 13px;
+  }
+  #kat-prices .dock .cta,
+  html[dir="rtl"] #kat-prices .dock .cta {
+    font-size: 13px;
+    padding-inline: 14px;
+    gap: 7px;
+  }
+  #kat-prices .dock .cta {
+    min-width: 42%;
+  }
+  #kat-prices .dock b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  #kat-prices .item {
+    padding-inline: 10px;
+    column-gap: 7px;
+  }
+  #kat-prices h3 {
+    font-size: 14px;
+  }
+  #kat-prices .rate b,
+  #kat-prices .featured .rate b {
+    font-size: 14px;
+  }
+  #kat-prices .sectionhead h2 {
+    font-size: 19px;
+  }
+  #kat-prices .dock .cta {
+    padding-inline: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #kat-prices * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+#kat-prices .photo img {
+  transform: translateY(-13%);
+  top: 0;
+  bottom: auto;
+  min-width: 690px;
+}
+@media (max-width: 650px) {
+  #kat-prices .photo img {
+    min-width: 544px;
+    transform: translateY(-7.5%);
+  }
+}
+@media (min-width: 1720px) {
+  #kat-prices .photo img {
+    transform: translateY(-18%);
+  }
+}
+#kat-prices .nav .short {
+  display: none;
+}
+#kat-prices .editlines {
+  font-size: 13px;
+  margin: -4px 0 16px;
+  padding: 10px 0;
+  color: #353a40;
+  border-bottom: 1px solid var(--edge);
+}
+#kat-prices .editlines summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+#kat-prices .editlines button {
+  min-width: 30px;
+  min-height: 30px;
+}
+@media (max-width: 880px) {
+  #kat-prices .nav {
+    display: grid;
+    grid-template-columns: 0.93fr 0.95fr 1.07fr 1.38fr 1fr;
+    gap: 0;
+    align-items: stretch;
+    padding: 0 1%;
+    overflow: visible;
+  }
+  #kat-prices .nav button,
+  html[dir="rtl"] #kat-prices .nav button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-size: clamp(10px, 2.85vw, 12.5px);
+    min-height: 63px;
+    text-align: center;
+    line-height: 1.5;
+  }
+  #kat-prices .nav .short {
+    display: inline;
+  }
+  #kat-prices .nav .long {
+    display: none;
+  }
+  #kat-prices .nav button:after {
+    width: 80%;
+    inset-inline-start: 10%;
+  }
+}
+
+#kat-prices .photo img {
+  max-width: none;
+  height: auto;
+}
+#kat-prices #price-app,
+#kat-prices #packages {
+  scroll-margin-top: calc(var(--header, 80px) + 4px);
+}
+#kat-prices dialog {
+  margin: auto;
+}
+#kat-prices button {
+  cursor: pointer;
+}
+html[dir="rtl"] #kat-prices .intro h1 {
+  font-size: clamp(29px, 3.2vw, 50px);
+}
+#kat-prices .intro h1 {
+  font-size: clamp(35px, 3.9vw, 60px);
+  max-width: 60%;
+}
+#kat-prices .trail,
+#kat-prices .contact,
+#kat-prices .related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 15px;
+}
+#kat-prices .trail {
+  font-size: 13px;
+  font-weight: 550;
+  color: #ffcf3a;
+  gap: 8px;
+}
+#kat-prices .trail a:hover {
+  text-decoration: underline;
+}
+#kat-prices .trail span {
+  color: #fff;
+}
+#kat-prices .guide {
+  padding-bottom: 55px;
+}
+#kat-prices .guide section {
+  padding-block: 28px;
+  border-top: 1px solid #d6d9df;
+}
+#kat-prices .guide h2 {
+  margin-bottom: 14px;
+}
+#kat-prices .guide p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #424850;
+  margin: 10px 0;
+  max-width: 86ch;
+}
+#kat-prices .guide a {
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#kat-prices .packages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 20px 0;
+}
+#kat-prices .packages > div {
+  border-radius: 13px;
+  background: white;
+  padding: 21px;
+  border: 1px solid var(--edge);
+}
+#kat-prices .guide summary {
+  cursor: pointer;
+  font-weight: 630;
+  list-style: revert;
+  display: list-item;
+}
+#kat-prices .guide details {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--edge);
+}
+#kat-prices .guide details:last-child {
+  border: 0;
+}
+#kat-prices .related {
+  gap: 14px 25px;
+  margin-block: 20px 28px;
+}
+#kat-prices .secondary {
+  margin-top: 10px;
+  background: white;
+  border: 1px solid var(--edge);
+}
+#kat-prices .dock {
+  z-index: 28;
+}
+#kat-prices .cta:hover {
+  text-decoration: none;
+}
+#kat-prices .editlines summary {
+  display: list-item;
+  list-style: revert;
+}
+#kat-prices .modalhead {
+  z-index: 2;
+}
+#kat-prices #price-notice {
+  z-index: 38;
+}
+html[dir="rtl"] #kat-prices h3 {
+  line-height: 1.65;
+}
+html[dir="rtl"] #kat-prices h2 {
+  line-height: 1.5;
+}
+#kat-prices select {
+  border-radius: 9px;
+}
+#kat-prices .vanbox img {
+  height: auto;
+}
+#kat-prices .buy input {
+  appearance: auto;
+}
+@media (max-width: 880px) {
+  #kat-prices .guide {
+    padding-bottom: 112px;
+  }
+  #kat-prices .packages {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #kat-prices .intro h1 {
+    max-width: 74%;
+  }
+  #kat-prices .dock {
+    padding-inline-end: max(75px, 9%);
+  }
+}
+@media (max-width: 650px) {
+  #kat-prices .intro {
+    min-height: 210px;
+  }
+  #kat-prices .intro h1 {
+    font-size: clamp(28px, 7.2vw, 38px);
+    max-width: 98%;
+  }
+  html[dir="rtl"] #kat-prices .intro h1 {
+    font-size: clamp(25px, 6.4vw, 35px);
+    max-width: 100%;
+  }
+  #kat-prices .intro p {
+    max-width: 80%;
+  }
+  #kat-prices .trail {
+    font-size: 11px;
+  }
+  #kat-prices .dock .cta {
+    min-width: 0;
+    padding-inline: 12px;
+  }
+  #kat-prices .guide p {
+    font-size: 14px;
+  }
+  #kat-prices .guide h2 {
+    font-size: 20px;
+  }
+  #kat-prices .guide section {
+    padding-block: 22px;
+  }
+  #kat-prices .guide a {
+    line-height: 1.75;
+  }
+  #kat-prices .dock {
+    padding-inline-end: 4%;
+  }
+}
+
+#kat-prices .price-language {
+  display: none;
+}
+@media (max-width: 880px) {
+  #kat-prices .intro {
+    position: relative;
+  }
+  #kat-prices .price-language {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset-inline-end: 0;
+    top: 14px;
+    background: #101318bf;
+    border: 1px solid #fff7;
+    border-radius: 8px;
+    min-height: 36px;
+    padding: 4px 10px;
+    font-weight: 650;
+    font-size: 13px;
+  }
+  #kat-prices .trail {
+    padding-inline-end: 76px;
+    gap: 5px;
+    min-height: 36px;
+  }
+  #kat-prices .intro {
+    padding-top: 14px;
+  }
+}
+@media (max-width: 370px) {
+  #kat-prices .trail {
+    font-size: 10px;
+  }
+}
+@media (scripting: none) {
+  #kat-prices :is(.nav, .controls, .buy, .pick, .dock, aside) {
+    display: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { createMenu } from "../components/workshop/prices/menu.mjs";
 import { axleSet } from "./staggeredTyres.ts";
 import { business, type BranchKey } from "./business.ts";
 import { tyreStock, setPrice, type StockSource } from "../utils/tyreStock.ts";
@@ -32,6 +33,7 @@ export function market(city:BranchKey, ar:boolean) {
 }
 
 type PageMeta = [string,string,string,string];
+const dubaiStandard=createMenu().rates();
 const localCopy:Record<string,PageMeta> = {
   "/wheel-alignment-sharjah/":[
     "Wheel Alignment in Sharjah | Industrial Area 4 Workshop",
@@ -40,10 +42,10 @@ const localCopy:Record<string,PageMeta> = {
     "اسأل فرع الصناعية ٤ بالشارقة عبر واتساب عن تكلفة فحص الزوايا وما يشمله السعر وأقرب موعد للميزان الأرضي. الفرع مفتوح حتى ١١:٣٠ مساءً."
   ],
   "/wheel-alignment-dubai/":[
-    "Wheel Alignment in Dubai | Al Quoz 1, Al Manara Street",
-    "Car pulling to one side? Request a wheel alignment check in Al Quoz 1, Dubai. Send your car model for a quote and confirm a time before visiting Al Manara Street.",
-    "ميزان أرضي وضبط زوايا في دبي | القوز ١، شارع المنارة",
-    "السيارة تسحب لجهة؟ اطلب فحص زوايا العجلات في القوز ١ بدبي. أرسل موديل السيارة لمعرفة السعر والموعد المتاح قبل زيارة فرع شارع المنارة."
+    "Wheel Alignment in Dubai | Al Quoz 1 Prices & Adjustments",
+    "Sedan wheel alignment in Al Quoz 1, Dubai is AED "+dubaiStandard.align+" including VAT. Compare readings before and after, or check the price with four-wheel balancing.",
+    "أسعار الميزان الأرضي وضبط زوايا السيارة في دبي | القوز 1",
+    "ضبط زوايا العجلات للصالون في القوز 1 بدبي بسعر "+dubaiStandard.align+" درهم شامل الضريبة. قارن القراءات قبل الضبط وبعده وشوف سعر الباقة مع ترصيص أربع عجلات."
   ],
   "/wheel-balancing-sharjah/":[
     "Wheel Balancing in Sharjah Industrial Area 4 | Get a Quote",
@@ -52,10 +54,10 @@ const localCopy:Record<string,PageMeta> = {
     "اسأل فريق الصناعية ٤ بالشارقة عن تكلفة ترصيص عجلة وحدة أو أربع عجلات. اذكر مقاس الجنط ومتى ووين تحس بالرجّة."
   ],
   "/wheel-balancing-dubai/":[
-    "Wheel Balancing in Dubai | Al Quoz 1 Tyre Workshop",
-    "Feel vibration in the steering wheel or seat? Ask the Al Quoz 1 team in Dubai for a wheel balancing quote. Share the wheel size and when the vibration started.",
-    "ترصيص إطارات في دبي | ورشة القوز الصناعية ١",
-    "تحس برجّة في المقود أو المقعد؟ تواصل مع فريق القوز ١ بدبي لمعرفة سعر ترصيص الإطارات. أرسل مقاس الجنط ووقت ظهور الرجّة لتحديد الفحص."
+    "Wheel Balancing in Dubai | One or Four Wheels in Al Quoz 1",
+    "Wheel balancing in Dubai for standard 14–17 inch wheels costs AED "+dubaiStandard.unit+" each or AED "+dubaiStandard.set+" for four with VAT and weights. Check other sizes at Al Quoz 1.",
+    "ترصيص إطارات في دبي | سعر عجلة وأربع عجلات في القوز 1",
+    "ترصيص الإطارات في دبي للجنوط العادية من 14 إلى 17 إنش بسعر "+dubaiStandard.unit+" درهم للعجلة أو "+dubaiStandard.set+" درهم للأربع مع الضريبة والأوزان. شوف باقي المقاسات في القوز 1."
   ],
   "/tyres-dubai/":[
     "Tyre Prices in Dubai | Compare One or Four in Al Quoz",

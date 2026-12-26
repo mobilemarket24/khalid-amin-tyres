@@ -11,8 +11,8 @@ const ar = lang === "ar";
 const t=(en:string,arabic:string)=>ar?arabic:en;
 const dubai = business.branches.dubai;
 const title = t("Car battery replacement in Dubai | Khalid Amin Tyres","تبديل بطارية السيارة في دبي | خالد أمين تايرز");
-const description = t("Get a car battery fitted at your location in Dubai or in Al Quoz. Free battery testing and installation with an 18-month battery warranty. Request a quote.",
-"بدّل بطارية سيارتك في موقعك بدبي أو في ورشة القوز. فحص وتركيب مجاناً وضمان ١٨ شهراً على البطارية. اطلب السعر المناسب لسيارتك.");
+const description = t("Buy a car battery in Al Quoz 1, Dubai with standard fitting included and an 18-month battery warranty. Check fitting fees for your own battery.",
+"اشترِ بطارية سيارتك في القوز 1 بدبي مع التركيب العادي وضمان 18 شهراً على البطارية. راجع أجرة التركيب إذا كانت البطارية من عندك.");
 const wa=getWhatsAppUrl("dubai", t("Hello, I need help with a car battery in Dubai.","مرحباً، أحتاج إلى مساعدة بخصوص بطارية سيارتي في دبي."));
 const tel="tel:+"+dubai.whatsappNumber;
 // Make each brand discoverable before the customer expands the range.
@@ -25,7 +25,7 @@ const faqs=[
     "أرسل نوع السيارة والموديل وسنة الصنع وصورة واضحة لملصق البطارية. اذكر منطقتك في دبي إذا طلبت زيارة متنقلة.")],
  [t("Can you come to my car in Dubai?","هل تصلون إلى موقعي في دبي؟"),t("Yes. Tell us your area in Dubai. We’ll confirm coverage, timing and the total price before dispatch. You can share a pin in WhatsApp.","نعم، اذكر منطقتك في دبي لنؤكد التغطية والوقت والتكلفة الإجمالية قبل إرسال الفني. يمكنك مشاركة موقعك عبر واتساب.")],
  [t("How do I know which battery fits?","كيف أعرف البطارية المناسبة؟"),t("Send the make, model and year of your car. A photo of the battery label helps us check the code and specifications. Capacity alone doesn’t confirm fit.","أرسل نوع السيارة والموديل وسنة الصنع. تساعدنا صورة ملصق البطارية الحالية على التحقق من الرمز والمواصفات، فالسعة وحدها لا تكفي لتحديد الملاءمة.")],
- [t("What is free?","ما الخدمات المجانية؟"),t("Battery testing and installation are free. Ask for the battery price and any call-out fee for your area before confirming.","فحص البطارية وتركيبها مجاناً. اسأل عن سعر البطارية وأي رسوم انتقال إلى منطقتك قبل التأكيد.")],
+ [t("What is free?","ما الخدمات المجانية؟"),t("The initial workshop test is free. Standard installation is included with a battery bought from us. If you bring your own, check the fitting fee. Confirm any coding or mobile charge separately.","الفحص الأولي في الورشة مجاني. التركيب العادي مشمول عند شراء البطارية منّا. إذا البطارية من عندك، راجع أجرة التركيب. تأكد من رسوم البرمجة والانتقال بشكل منفصل.")],
  [t("How long is the battery warranty?","كم مدة ضمان البطارية؟"),t("We offer an 18-month battery warranty through our Dubai branch. Ask for the terms for your selected battery before purchase.","نقدم ضماناً لمدة ١٨ شهراً على البطارية من فرع دبي. اطلب شروط ضمان البطارية المختارة قبل الشراء.")],
  [t("Does the Sharjah branch offer this service?","هل تتوفر الخدمة في فرع الشارقة؟"),t("Battery service is available only through our Dubai branch, at your location in Dubai or at our Al Quoz 1 workshop.","خدمة البطاريات متوفرة من فرع دبي فقط، في موقعك بدبي أو في ورشة القوز الصناعية ١.")]
 ];
@@ -44,8 +44,9 @@ const schema={"@context":"https://schema.org","@type":"Service","@id":new URL(As
           <h1>{t("Car battery","تبديل بطارية السيارة")}<em>{t("replacement","في دبي")}</em></h1>
           <p>{t("Mobile service at your location in Dubai or at our Al Quoz workshop.","نصل إليك في دبي، أو تفضل بزيارتنا في ورشة القوز.")}</p>
           <div class="benefits">
-            <span>{t("Free testing","فحص مجاني")}</span><span>{t("Free fitting","تركيب مجاني")}</span><span>{t("18-month warranty","ضمان ١٨ شهراً")}</span>
+            <span>{t("Free workshop test","فحص مجاني في الورشة")}</span><span>{t("Standard fitting included with purchase","التركيب العادي مشمول عند الشراء")}</span><span>{t("18-month warranty","ضمان ١٨ شهراً")}</span>
           </div>
+          <a class="inline-block mt-3 text-amber-300 underline" href={(ar?"/ar":"")+"/car-service-dubai/prices/#battery"}>{t("Bringing your own battery? Check fitting fees","البطارية من عندك؟ شوف أجرة التركيب")}</a>
           <div class="scene" aria-hidden="true"><img src="/images/service-batteries.webp" alt="" width="960" height="640" fetchpriority="high"/></div>
           <a href={tel} class="urgent" data-call>
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h4l1 5-3 2q2 5 7 7l2-3 5 1v4q0 3-4 2A19 19 0 0 1 3 7q-1-4 2-4Z"/></svg>
@@ -68,7 +69,7 @@ const schema={"@context":"https://schema.org","@type":"Service","@id":new URL(As
               <select name="reason">
                 <option value="replace">{t("Battery replacement quote","سعر تبديل البطارية")}</option>
                 <option value="start">{t("My car won’t start","السيارة لا تعمل")}</option>
-                <option value="check">{t("Free battery test","فحص البطارية مجاناً")}</option>
+                <option value="check">{t("Battery test (free in workshop)","فحص البطارية (مجاني في الورشة)")}</option>
               </select>
             </label>
             <div class="car">

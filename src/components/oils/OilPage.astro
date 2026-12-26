@@ -135,6 +135,7 @@ const icons={
    <label class="filter"><span class="sronly">{t("Filter by oil grade","تصفية حسب اللزوجة")}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.sliders}/><span class="select"><select id="grade"><option value="">{t("All grades","كل الدرجات")}</option>{grades.map(grade=><option value={grade}>{grade}</option>)}</select><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.down}/></span></label>
   </div>
   <p class="sale-terms">{t("Price per bottle in the size shown. Filter and labour are extra.","الأسعار للعبوة الواحدة بالحجم الموضّح. الفلتر وأجرة التغيير منفصلان.")}</p>
+  <p class="sale-terms"><a href={workshop+"prices/#oil"} style="text-decoration:underline">{t("Check oil change labour by vehicle type","شوف أجرة تغيير الزيت حسب فئة السيارة")}</a></p>
   <div hidden data-pack-controls><div class="pack-filter" role="group" aria-label={t("Bottle size","حجم العبوة")}>
    <button type="button" data-size="" aria-pressed="true">{t("All sizes","كل الأحجام")}</button>
    {[1,4].map(l=><button type="button" data-size={l} aria-pressed="false">{packLabel(l,ar)}</button>)}

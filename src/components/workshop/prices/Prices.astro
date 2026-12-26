@@ -1,0 +1,151 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { business } from "../../../data/business";
+import { getWhatsAppUrl } from "../../../utils/whatsapp";
+import { createView } from "./view.mjs";
+import { createMenu } from "./menu.mjs";
+import "./prices.css";
+
+const ar=Astro.url.pathname.startsWith("/ar/");
+const {T:t,render,money,ic}=createView(ar);
+const base=ar?"/ar":"";
+const branch=business.branches.dubai;
+const domain="https://khalidamintyres.com";
+const url=domain+base+"/car-service-dubai/prices/";
+const title=t("Car Service Prices in Dubai | Al Quoz 1 · Khalid Amin Tyres","أسعار صيانة السيارات في دبي | القوز 1 · خالد أمين للإطارات");
+const description=t(
+ "Compare car service prices in Al Quoz 1, Dubai. Check wheel alignment, balancing, oil change labour and mobile visit fees with VAT. Get a WhatsApp quote.",
+ "قارن أسعار ميزان السيارة والترصيص وأجرة تغيير الزيت ورسوم الانتقال في القوز 1 بدبي. احسب تكلفة الخدمات شاملة الضريبة واطلب عرض سعر عبر واتساب."
+);
+const heading=t('Car service prices in Dubai','أسعار صيانة السيارات في دبي');
+const crumb=[
+ [t('Home','الرئيسية'),base+'/'],
+ [t('Al Quoz workshop','ورشة القوز'),base+'/car-service-dubai/'],
+ [t('Service prices','أسعار الخدمات'),Astro.url.pathname]
+];
+// Build the crawlable rate card from the same data as the interactive estimate.
+// Each label keeps the scope of the price, including VAT, units and exclusions.
+const standard=createMenu(ar),suv=createMenu(ar),special=createMenu(ar);
+Object.assign(suv.state,{vehicle:1,size:1,zone:1});
+Object.assign(special.state,{vehicle:2,size:2,zone:2});
+const variants=[standard,suv,special].map(m=>m.services());
+const amount=(id:string,index=0)=>{
+ const row=variants[index].find(r=>r.id===id)!;
+ const value=row.price;
+ return (row.from?t('from ','من '):'')+money(value);
+};
+const pairs=[standard,suv].map((m,index)=>({
+ name:index?t('SUV or 4×4, 18–22 inch wheels','دفع رباعي أو SUV، جنوط من 18 إلى 22 إنش'):t('Sedan, 14–17 inch wheels','صالون، جنوط من 14 إلى 17 إنش'),
+ price:m.rates().pack,
+ align:m.rates().align,
+ balance:m.rates().set,
+ saving:m.rates().align+m.rates().set-m.rates().pack
+}));
+const packageName=t('Four-wheel alignment and balancing','ضبط الزوايا وترصيص العجلات الأربع');
+const detail=t("Includes a pressure check, balancing all four wheels and adjusting the angles your car allows. Compare readings before and after. Repairs, parts and calibration are separate.",
+ "يشمل فحص ضغط الإطارات وترصيص العجلات الأربع وضبط الزوايا القابلة للتعديل مع عرض القراءات قبل الضبط وبعده. الإصلاح والقطع والمعايرة منفصلة.");
+const links=[
+ ["/wheel-alignment-dubai/",t("Wheel alignment in Al Quoz","ميزان السيارة في القوز")],
+ ["/wheel-balancing-dubai/",t("Wheel balancing in Dubai","ترصيص الإطارات في دبي")],
+ ["/tyres-dubai/",t("Dubai tyre prices by size","أسعار الإطارات في دبي حسب المقاس")],
+ ["/mobile-tyre-fitting-dubai/",t("Mobile tyre fitting","تركيب الإطارات المتنقل")],
+ ["/car-service-dubai/oil-filter/",t("Oil grades and bottle prices","لزوجة الزيت وأسعار العبوات")],
+ ["/car-battery-dubai/",t("Battery replacement","تبديل البطارية")],
+ ["/car-service-dubai/ac-repair/",t("A/C repair and recharge","إصلاح المكيّف وشحنه")],
+ ["/car-service-dubai/brakes/",t("Brake pads and discs","فحمات الفرامل والهوبات")],
+ ["/car-service-dubai/electrical-diagnostics/",t("Electrical diagnostics","فحص كهرباء السيارة")],
+];
+const schema={
+ "@context":"https://schema.org",
+ "@graph":[
+   {"@id":url+"#webpage","@type":"WebPage",breadcrumb:{"@id":url+"#breadcrumb"},mainEntity:{"@id":url+"#service"}},
+   {"@id":url+"#breadcrumb","@type":"BreadcrumbList",itemListElement:crumb.map(([name,path],i)=>({"@type":"ListItem",name,item:domain+path,position:i+1}))},
+   {"@id":url+"#service","@type":"Service",name:heading,url,description,provider:{"@id":domain+"/#dubai-branch"},
+   areaServed:{"@type":"City",name:t("Dubai","دبي")},
+   hasOfferCatalog:{"@type":"OfferCatalog",name:packageName,itemListElement:pairs.map(p=>({
+     "@type":"Offer",url:url+"#packages",name:packageName+" · "+p.name,
+     priceCurrency:"AED",price:p.price,
+     priceSpecification:{"@type":"PriceSpecification",priceCurrency:"AED",price:p.price,valueAddedTaxIncluded:true},
+     itemOffered:{"@type":"Service",name:packageName+" · "+p.name,description:detail,provider:{"@id":domain+"/#dubai-branch"}}
+   }))}}
+ ]
+};
+const direct=getWhatsAppUrl("dubai",t("Hello Al Quoz 1 team, please confirm the total for the following service, including VAT, parts and labour. Car and year: __. Service: __.",
+ "مرحبا فرع القوز 1، أبغي تأكيد السعر الإجمالي مع الضريبة والقطع وأجرة العمل. السيارة وسنة الصنع: __. الخدمة المطلوبة: __."));
+---
+<BaseLayout title={title} description={description} lang={ar?"ar":"en"} image="/images/service-alignment.webp" preferPageMeta>
+ <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")} />
+ <main id="kat-content" tabindex="-1">
+  <div id="kat-prices" data-market="dubai">
+    <section class="hero">
+      <div class="photo"><img src="/images/service-alignment.webp" width="1536" height="1024" fetchpriority="high" alt=""/></div>
+      <div class="wrap intro">
+        <a class="price-language" data-language-switch lang={ar?"en":"ar"} href={(ar?"":"/ar")+"/car-service-dubai/prices/"}>{ar?"English":"العربية"}</a>
+        <div class="trail" aria-label={t("Breadcrumb","مسار التصفح")}>{crumb.map(([name,path],i)=>i===2?<span aria-current="page">{name}</span>:<><a href={path}>{name}</a><span aria-hidden="true">/</span></>)}</div>
+        <h1>{heading}</h1>
+        <p>{t("Get a service quote from Al Quoz 1.","اطلب عرض سعر من فرع القوز 1.")}</p>
+        <span class="vat"><Fragment set:html={ic('check',17)}/>{t('5% VAT included','الأسعار شاملة ضريبة القيمة المضافة 5٪')}</span>
+      </div>
+    </section>
+    <noscript><p class="wrap">{t("Use the price guide below or contact Al Quoz 1 for a quote. The calculator requires JavaScript.","راجع دليل الأسعار أدناه أو تواصل مع فرع القوز 1. الحاسبة تحتاج إلى تفعيل جافاسكربت.")}</p></noscript>
+    <div id="price-app" set:html={render()}></div>
+    <dialog id="price-review" aria-labelledby="price-modal-title"></dialog>
+    <div id="price-notice" role="status"></div>
+    <div class="wrap guide">
+      <section id="packages">
+        <h2>{t("How much is wheel alignment with balancing?","كم سعر ميزان السيارة مع الترصيص؟")}</h2>
+        <p>{detail}</p>
+        <div class="packages">{pairs.map(p=><div>
+          <h3>{p.name}</h3>
+          <p>{t('Alignment','ضبط الزوايا')} <bdi>{money(p.align)}</bdi> · {t("Four-wheel balancing","ترصيص أربع عجلات")} <bdi>{money(p.balance)}</bdi></p>
+          <strong>{t('Together','سعر الباقة')} <bdi>{money(p.price)}</bdi></strong> · {t('Save','وفّر')} <bdi>{money(p.saving)}</bdi>
+        </div>)}</div>
+        <p>{t('These packages are for standard tyres. Ask about run-flat tyres, mixed sizes or performance cars. If you buy tyres from us, fitting and balancing at the workshop are already included. Select the purchase option above and only add alignment if needed.',
+        'الباقتان للإطارات العادية. اسألنا عن إطارات رن فلات والمقاسات المختلفة والسيارات الرياضية. إذا اشتريت الإطارات منّا فالتركيب والترصيص في الفرع مشمولان. اختر الشراء من خالد أمين أعلاه وأضف ضبط الزوايا إذا احتجته فقط.')}</p>
+      </section>
+      <section>
+        <h2>{t('What does the price cover?','شو يشمل السعر؟')}</h2>
+        <details open><summary>{t('Mobile tyre fitting in Dubai','تركيب الإطارات المتنقل في دبي')}</summary>
+          <p>{t('One call-out for up to four tyres','رسوم زيارة واحدة لما يصل إلى أربعة إطارات')} · {standard.zones().slice(0,3).map((zone,index)=><span>{index>0?' · ':''}{zone} <bdi>{amount('van',index)}</bdi></span>)}.
+          {t(' Send your area, tyre size and quantity. We confirm the zone, tyres, fitting and any on-site balancing separately before dispatch.',' أرسل المنطقة والمقاس والعدد. نؤكد نطاق الزيارة وسعر الإطارات والتركيب وإمكانية الترصيص في الموقع وتكلفته قبل الإرسال.')}</p>
+        </details>
+        <details><summary>{t('Oil and filter change labour','أجرة تغيير الزيت والفلتر')}</summary>
+          <p>{t('Sedan','صالون')} <bdi>{amount('oil')}</bdi> · {t('SUV','دفع رباعي')} <bdi>{amount('oil',1)}</bdi> · {t('Performance','رياضية')} <bdi>{amount('oil',2)}</bdi>.
+          {t(' Oil and filter cost extra. Share the model, engine and year so we can quote the correct grade, quantity and filter.',' الزيت والفلتر بتكلفة إضافية. أرسل الموديل والمحرك وسنة الصنع لتأكيد نوع الزيت والكمية والفلتر.')}</p>
+        </details>
+        <details><summary>{t('A/C check and refrigerant recharge','فحص المكيّف وشحن الغاز')}</summary>
+          <p>{t('A/C check','فحص المكيّف')} <bdi>{amount('acCheck')}</bdi> · <bdi>R134a</bdi> <bdi>{amount('r134')}</bdi> · <bdi>R1234yf</bdi> <bdi>{amount('r1234')}</bdi>.
+          {t(' Recharge includes gas and labour. Confirm the refrigerant and quantity first. Leak testing and repairs are separate.',' الشحن يشمل الغاز وأجرة العمل. نراجع نوع الغاز والكمية أولاً. فحص التسرّب والإصلاح منفصلان.')}</p>
+        </details>
+        <details><summary>{t('Fitting a customer-supplied battery','إذا البطارية من عندي، كم أجرة التركيب؟')}</summary>
+          <p>{t('Standard fitting','تركيب عادي')} <bdi>{amount('battFit')}</bdi> · {t('Fitting when coding is required','تركيب بطارية تحتاج برمجة')} <bdi>{amount('battCode')}</bdi>.
+          {t(' Coding is extra. Standard fitting is included when you buy our battery.',' البرمجة بسعر منفصل. التركيب العادي مشمول مع البطارية اللي تشتريها منّا.')}</p>
+        </details>
+        <details><summary>{t('Brake labour, diagnostics and suspension checks','أجرة الفرامل وفحص الكمبيوتر والتعليق')}</summary>
+          <p>{t('Labour for one axle','أجرة العمل لمحور واحد')} · {t('Pads','الفحمات')} <bdi>{amount('pads')}</bdi> · {t('Pads and discs','الفحمات والهوبات')} <bdi>{amount('discs')}</bdi>.
+          {t(' Parts and sensors are extra.',' القطع والحسّاسات منفصلة.')}</p>
+          <p>{t('Computer scan','فحص كمبيوتر')} <bdi>{amount('scan')}</bdi> · {t('Advanced diagnostics','تشخيص متقدّم')} <bdi>{amount('deep')}</bdi> · {t('Suspension inspection','فحص التعليق')} <bdi>{amount('susp')}</bdi>.
+          {t(' Confirm the scope before authorising repairs.',' راجع تفاصيل العمل قبل الموافقة على الإصلاح.')}</p>
+        </details>
+        <details><summary>{t('Scheduled service and gearbox oil','الصيانة الدورية وزيت القير')}</summary>
+          <p>{t('Major service labour for a sedan or SUV','أجرة الصيانة الكبرى للصالون أو الدفع الرباعي')} <bdi>{amount('major')}</bdi> · {t('Performance cars','السيارات الرياضية')} <bdi>{amount('major',2)}</bdi> · {t('Gearbox oil change labour','أجرة تغيير زيت القير')} <bdi>{amount('gearOil')}</bdi>.
+          {t(' Ask for a quote including filters, parts and fluids for your model and mileage.',' اطلب السعر مع الفلاتر والقطع والسوائل حسب موديل سيارتك وقراءة العدّاد.')}</p>
+        </details>
+      </section>
+      <section>
+        <h2>{t("Dubai workshop services","خدمات ورشة دبي")}</h2>
+        <div class="related">{links.map(([path,name])=><a href={base+path}>{name}</a>)}</div>
+        <p>{t(branch.address,"شارع المنارة، القوز الصناعية 1، دبي")}</p>
+        <div class="contact">{t("Confirm your visit","تأكيد الزيارة")}
+          <a href={branch.mapUrl} target="_blank" rel="noopener noreferrer">{t("Directions","الاتجاهات")}</a>
+          <a href={'tel:+'+branch.whatsappNumber}><bdi dir="ltr">{branch.whatsappLocal}</bdi></a>
+          <a href={direct} target="_blank" rel="noopener noreferrer">{t("WhatsApp Dubai","واتساب دبي")}</a>
+        </div>
+      </section>
+    </div>
+  </div>
+ </main>
+</BaseLayout>
+<script>
+ import "./client.mjs";
+</script>

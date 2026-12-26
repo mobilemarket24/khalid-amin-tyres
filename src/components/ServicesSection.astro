@@ -54,7 +54,7 @@ const services = isArabic
         titleKey: "services_ar_batteries_title",
         descKey: "services_ar_batteries_desc",
         fallbackTitle: "بطاريات",
-        fallbackDesc: "تبديل البطارية في موقعك بدبي أو في ورشة القوز. الفحص والتركيب مجاناً.",
+        fallbackDesc: "تبديل البطارية في موقعك بدبي أو في القوز. الفحص مجاني في الورشة والتركيب العادي مشمول عند الشراء.",
         label: "BATTERY",
         accent: "cyan",
       },
@@ -121,7 +121,7 @@ const services = isArabic
         descKey: "services_batteries_desc",
         fallbackTitle: "Batteries",
         fallbackDesc:
-          "Mobile battery replacement in Dubai or at our Al Quoz workshop. Free testing and installation.",
+          "Dubai battery replacement at your location or in Al Quoz. Free workshop test and standard fitting with purchase.",
         label: "BATTERY",
         accent: "cyan",
       },
@@ -242,6 +242,7 @@ const services = isArabic
             <div class="p-6">
               <DynamicSiteText
                 textKey={service.imageKey === "services_batteries_image" ? service.descKey + "_dubai" : service.descKey}
+                replacedCopy={service.imageKey==="services_batteries_image" ? (isArabic ? "تبديل البطارية في موقعك بدبي أو في ورشة القوز. الفحص والتركيب مجاناً." : "Mobile battery replacement in Dubai or at our Al Quoz workshop. Free testing and installation.") : undefined}
                 fallback={service.fallbackDesc}
                 as="p"
                 class="min-h-[84px] text-sm font-semibold leading-7 text-slate-500"
