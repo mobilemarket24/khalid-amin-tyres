@@ -99,27 +99,27 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
   },
 
   balancing: {
-    sectionTitle: "Wheel balancing in Sharjah",
+    sectionTitle: "Do I need to balance all four wheels if my steering wheel vibrates?",
     intro: [
-      "Balancing and alignment are often confused, but they fix different problems. Alignment is about the angles the wheels sit at; balancing is about weight distribution around each wheel. If a wheel is even slightly heavier on one side, that imbalance turns into a vibration once the wheel is spinning fast — which is why the classic symptom is a shake through the steering wheel or the seat that appears at around 80 to 120 km/h and fades when you slow down.",
-      "Left alone, an unbalanced wheel does more than annoy. The vibration works on suspension components and bearings, and it scallops the tread in patches so the tyre becomes noisy and wears out early. Wheel balancing is carried out at our Sharjah branch in Industrial Area 4 and is done as a matter of course whenever we fit new tyres, so a fresh set runs smoothly from the first drive.",
+      "Not necessarily. Vibration alone does not confirm an imbalance. Tyre or wheel damage and other faults may also need inspection.",
+      "Ask our Sharjah Industrial Area 4 team to check the cause before deciding how many wheels need balancing.",
     ],
     highlights: [
       {
-        title: "Vibration at speed",
-        text: "A shake that appears around 80 to 120 km/h and settles when you slow down usually means imbalance.",
+        title: "Wheel balancing",
+        text: "Balancing corrects uneven weight distribution in the tyre and rim assembly.",
       },
       {
-        title: "Not the same as alignment",
-        text: "Balancing corrects wheel weight distribution; alignment corrects wheel angles. Many cars need both.",
+        title: "Wheel alignment",
+        text: "Alignment adjusts wheel angles. Ask for a separate price if an alignment check is recommended.",
       },
       {
-        title: "Done with every fitting",
-        text: "New tyres fitted at the Sharjah branch are balanced as part of the job.",
+        title: "Recent tyre work",
+        text: "Tell the team if the vibration started before or after a tyre change or puncture repair.",
       },
     ],
     closing:
-      "If you feel a vibration at highway speed, message us on WhatsApp and we will check the balance at the Sharjah branch.",
+      "Before agreeing to the work, confirm which wheels are covered and the total payable.",
   },
 };
 

@@ -8,6 +8,7 @@ import FAQSection from "../components/FAQSection.astro";
 import FinalCtaSection from "../components/FinalCtaSection.astro";
 import LocalContentSection from "../components/LocalContentSection.astro";
 import { getLocalContent } from "../data/localContent";
+import { sharjahBalancingRequest } from "../data/localMarket";
 
 const localContent = getLocalContent("sharjah", "balancing");
 ---
@@ -19,18 +20,14 @@ const localContent = getLocalContent("sharjah", "balancing");
   <main id="kat-content" tabindex="-1">
     <SeoPageHero
       imageKey="wheel_balancing_sharjah_hero"
-      badge="Wheel Balancing Sharjah"
+      badge="Industrial Area 4 · Sharjah"
       titleKey="wheel_balancing_sharjah_hero_title"
       subtitleKey="wheel_balancing_sharjah_hero_subtitle"
+      replacedSubtitle="Reduce vibration and improve driving comfort with wheel balancing support from Khalid Amin Tyres."
       title="Wheel Balancing in Sharjah"
-      subtitle="Reduce vibration and improve driving comfort with wheel balancing support from Khalid Amin Tyres."
+      subtitle="Ask for the cost of balancing one wheel or four at our Sharjah workshop. If you feel a vibration, tell us when it started and where you feel it."
+      message={sharjahBalancingRequest.en}
       branch="sharjah"
-      bullets={[
-        "Wheel balancing support",
-        "Vibration check",
-        "Tyre fitting support",
-        "Fast WhatsApp booking",
-      ]}
     />
 
     <BranchGuide branch="sharjah" service="wheel-balancing" />

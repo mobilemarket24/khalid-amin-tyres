@@ -12,6 +12,7 @@ interface Props {
   subtitle: string;
   titleKey?: string;
   subtitleKey?: string;
+  replacedSubtitle?: string;
   showTyreLinks?: boolean;
   bullets?: string[];
   message?: string;
@@ -26,6 +27,7 @@ const {
   subtitle,
   titleKey,
   subtitleKey,
+  replacedSubtitle,
   showTyreLinks = false,
   bullets = [],
   message,
@@ -85,6 +87,7 @@ const branchLabel = isArabic ? `واتساب فرع ${cityName}` : `WhatsApp ${b
           <DynamicSiteText
             textKey={subtitleKey}
             fallback={subtitle}
+            replacedCopy={replacedSubtitle}
             as="p"
             class="mt-6 max-w-2xl text-lg font-semibold leading-8 text-slate-200"
           />

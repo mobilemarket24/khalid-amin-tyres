@@ -10,6 +10,7 @@ import BranchesSection from "../../components/BranchesSection.astro";
 import LeadCaptureSection from "../../components/LeadCaptureSection.astro";
 import { arabicLocalPages, localCities, localServices, type LocalService } from "../../data/arabicLocalPages";
 import { business, type BranchKey } from "../../data/business";
+import { sharjahBalancingRequest } from "../../data/localMarket";
 
 export function getStaticPaths() {
   return (Object.keys(arabicLocalPages) as BranchKey[]).flatMap(branch =>
@@ -41,7 +42,9 @@ const productType = service === "tyres" ? "tyre" : service === "rims" ? "rim" : 
       message={service === "tyres" ? (branch === "dubai"
         ? "مرحباً فرع القوز، المقاس الأمامي __، الخلفي __، العدد __. أريد معرفة الموديل وسنة الإنتاج والسعر مع التركيب."
         : "مرحباً فرع الشارقة، المقاس __، العدد __. أريد تأكيد التوفر وسنة الإنتاج والسعر مع التركيب والترصيص.")
-        : "مرحباً فرع "+city+"، "+subject.request}
+        : branch === "sharjah" && service === "wheel-balancing"
+          ? sharjahBalancingRequest.ar
+          : "مرحباً فرع "+city+"، "+subject.request}
       defaultType={service === "rims" ? "rim" : "tyre"}
       branch={branch}
       showTyreLinks={service === "tyres"}

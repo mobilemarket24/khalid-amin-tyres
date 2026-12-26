@@ -46,10 +46,10 @@ const localCopy:Record<string,PageMeta> = {
     "السيارة تسحب لجهة؟ اطلب فحص زوايا العجلات في القوز ١ بدبي. أرسل موديل السيارة لمعرفة السعر والموعد المتاح قبل زيارة فرع شارع المنارة."
   ],
   "/wheel-balancing-sharjah/":[
-    "Wheel Balancing in Sharjah | Tyre Shop in Industrial Area 4",
-    "Get a wheel balancing quote in Sharjah Industrial Area 4. Tell us where you feel the vibration and how many wheels need checking. Call for a time before visiting.",
-    "ترصيص إطارات في الشارقة | فرع الصناعية ٤",
-    "اطلب سعر ترصيص الإطارات في الصناعية ٤ بالشارقة. اذكر عدد العجلات ومكان الرجّة وهل ظهرت بعد تبديل الإطارات أو إصلاح بنشر، وتأكد من الموعد."
+    "Wheel Balancing in Sharjah Industrial Area 4 | Get a Quote",
+    "Ask our Sharjah Industrial Area 4 team for the balancing cost for one or four wheels. Mention rim size, where vibration is felt and when it started.",
+    "ترصيص إطارات في الشارقة الصناعية ٤ | اطلب السعر",
+    "اسأل فريق الصناعية ٤ بالشارقة عن تكلفة ترصيص عجلة وحدة أو أربع عجلات. اذكر مقاس الجنط ومتى ووين تحس بالرجّة."
   ],
   "/wheel-balancing-dubai/":[
     "Wheel Balancing in Dubai | Al Quoz 1 Tyre Workshop",
@@ -98,6 +98,12 @@ export function marketMeta(path:string,ar:boolean){
   const row=localCopy[path];
   return row ? {title:row[ar?2:0],description:row[ar?3:1]} : null;
 }
+
+// Keep the hero and the itemised quote linked to the same branch-specific request.
+export const sharjahBalancingRequest = {
+  en: "Hi Sharjah team, please quote wheel balancing at Industrial Area 4. Car model: __. Rim size: __. Wheels to quote (one, four or unsure): __. When and where I feel vibration: __. Recent tyre change or repair: __. Please itemise VAT and any extra charges, and confirm whether fitting includes balancing.",
+  ar: "مرحباً فرع الشارقة الصناعية ٤، أبغي عرض سعر للترصيص. موديل السيارة: __. مقاس الجنط: __. عدد العجلات (وحدة أو أربع أو مب متأكد): __. متى ووين أحس بالرجّة: __. آخر تبديل أو تصليح للتاير: __. ممكن توضحون الضريبة وأي رسوم إضافية وهل التركيب يشمل الترصيص؟",
+};
 
 type Listing=StockSource & {
   slug:string; title:string; product_type:string; model?:string|null; size_display?:string|null;

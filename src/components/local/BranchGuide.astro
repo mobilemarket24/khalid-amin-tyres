@@ -6,7 +6,7 @@ import { dubaiBrandSets, dubaiExamples, dubaiPrices } from "../../utils/dubaiTyr
 import { getSizeDirectory } from "../../lib/sizeDirectory";
 import { sizePath } from "../../utils/sizePages";
 import { branchDiscoverySizes } from "../../utils/branchDiscoverySizes.mjs";
-import { market, serviceNames, type LocalService } from "../../data/localMarket";
+import { market, serviceNames, sharjahBalancingRequest, type LocalService } from "../../data/localMarket";
 import type { BranchKey } from "../../data/business";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
 import { getBrandsByCategory } from "../../lib/brands";
@@ -34,6 +34,7 @@ const brands=directory?(await getBrandsByCategory(category)).flatMap(brand=>{
 }).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)):[];
 const dubaiShop=tyre && branch==="dubai";
 const sharjahShop=tyre && branch==="sharjah";
+const sharjahBalancing=service==="wheel-balancing" && branch==="sharjah";
 const example=sharjahShop ? sharjahTyreExample(rows) : null;
 const sizeGroups = tyre ? (await getSizeDirectory()).visible : [];
 const sizeLinks = branchDiscoverySizes(sizeGroups, branch);
@@ -69,7 +70,8 @@ const instructions={
   "wheel-balancing":t("Tell us if you feel vibration through the seat or steering wheel and when it began. Include the rim diameter and mention any recent tyre replacement or puncture repair.","اذكر هل تشعر بالرجّة في المقعد أو المقود ومتى بدأت. أرسل قطر الجنط واذكر إذا بدّلت إطاراً أو أصلحت بنشراً مؤخراً."),
   "mobile-tyre-fitting":t("Send a location pin and tyre size. For covered parking, include the height limit and access details. Ask for the call-out fee and arrival time. The hours shown are for the shop.","أرسل الموقع ومقاس الإطار. للمواقف المغطاة اذكر الارتفاع المسموح وطريقة الدخول. اسأل عن رسوم الزيارة وموعد الوصول. أوقات الدوام تخص الفرع.")
 };
-const request=sharjahShop
+const request=sharjahBalancing ? sharjahBalancingRequest[ar ? "ar" : "en"]
+  : sharjahShop
   ? t("Hi Sharjah team, tyre size __, load/speed __, quantity __. Please confirm the model, production year and availability, and itemise the tyre price, fitting, balancing, any alignment inspection or adjustment charges, and the final total including applicable VAT.", "مرحباً فرع الشارقة، مقاس التاير __، رمزَا الحمولة والسرعة __، العدد __. يرجى تأكيد الموديل وسنة الإنتاج والتوفّر وتفصيل سعر التواير والتركيب والترصيص وأي رسوم لفحص أو ضبط الزوايا والإجمالي شامل الضريبة المطبّقة.")
   : dubaiShop
   ? t("Hi Al Quoz team, front tyres __, rear tyres __. Can you quote each pair and the fitted total?", "مرحباً فرع القوز، المقاس الأمامي __، الخلفي __. كم سعر كل زوج والإجمالي مع التركيب؟")
@@ -77,7 +79,8 @@ const request=sharjahShop
   ? t("Hi "+here.name+" team, wheel code __, car model and trim __, year __, tyre size __. Please check fitment and quote four rims. Please itemise tyres and fitting separately.",
       "مرحباً فرع "+here.name+"، رقم الجنط __، السيارة والفئة __، السنة __، مقاس التاير __. يرجى تأكيد التوافق وسعر أربعة جنوط وتوضيح تكلفة التواير والتركيب بشكل منفصل.")
   : t("Hi, I need a quote for "+label.toLowerCase()+" in "+here.name+". Can you confirm the price and next available time?","مرحباً، أود الاستفسار عن "+label+" في "+here.name+". كم التكلفة وما أقرب موعد؟");
-const action=sharjahShop ? t("Get My Itemised Tyre Quote — Sharjah Branch","اطلب سعر التواير بالتفصيل من فرع الشارقة")
+const action=sharjahBalancing ? t("Request an itemised balancing quote — Sharjah Industrial Area 4","اطلب عرض سعر الترصيص بالتفصيل من فرع الشارقة الصناعية ٤")
+  : sharjahShop ? t("Get My Itemised Tyre Quote — Sharjah Branch","اطلب سعر التواير بالتفصيل من فرع الشارقة")
   : dubaiShop ? t("Ask for both tyre sizes on WhatsApp","اطلب سعر المقاسين على واتساب")
   : service==="rims" ? t("Check fitment and get a four-rim quote","تأكّد من التوافق واطلب سعر الطقم")
   : t("Ask ","واتساب ")+here.name+t(" on WhatsApp","");
@@ -155,6 +158,15 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
           </ul>
           <p class="prompt mt-3">{t("An alignment check and an alignment adjustment are different services. Ask which is included before confirming your purchase.",
             "فحص الزوايا غير عن تعديلها، فتأكّد شو المشمول في السعر قبل ما تعتمد الطلب.")}</p>
+        </> : sharjahBalancing ? <>
+          <p class="prompt">{t(
+            "Send your car model, rim diameter, when and where you feel the vibration, and whether a tyre was recently replaced or repaired.",
+            "طرّش موديل السيارة ومقاس الجنط بالإنش، ومتى ووين تحس بالرجّة، وإذا بدّلت تاير أو صلّحت بنشر مؤخراً."
+          )}</p>
+          <p class="prompt mt-3">{t(
+            "Request an itemised quote for one or four wheels, confirming applicable VAT and any additional charges. If you are buying tyres, check whether balancing is included in the fitting quote.",
+            "اطلب عرض سعر مفصّل لعجلة وحدة أو أربع عجلات، واسأل إذا يشمل ضريبة القيمة المضافة وأي رسوم إضافية. وإذا بتشتري تواير، تأكّد إذا الترصيص مشمول في عرض سعر التركيب."
+          )}</p>
         </> : <p class="prompt">{service==="wheel-alignment" && t(
           "The quote depends on your car and which adjustments it needs. Send the model and year to "+here.area+" for a price before booking. ",
           "يعتمد السعر على السيارة والتعديلات المطلوبة. أرسل الموديل وسنة الصنع لفرع "+here.area+" قبل الحجز. ")}
@@ -181,7 +193,9 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
     </div>
     <nav aria-label={t("Related services in ","خدمات أخرى في ")+here.name}>
       {here.links.filter(l=>l.url!==here.path(service)).map(l=><a href={l.url}>{
-        tyre && l.url===here.path("rims") ? t("Rim sets in ","أطقم الجنوط في ")+here.name : l.label
+        sharjahBalancing && l.url===here.path("tyres") ? t("Compare tyre prices in Sharjah","قارن أسعار التواير في الشارقة")
+        : sharjahBalancing && l.url===here.path("wheel-alignment") ? t("Wheel alignment in Sharjah","ضبط زوايا العجلات في الشارقة")
+        : tyre && l.url===here.path("rims") ? t("Rim sets in ","أطقم الجنوط في ")+here.name : l.label
       }</a>)}
       <a class="switch" href={other.path(service)}>{label} {t("in ","في ")}{other.name} {direction}</a>
     </nav>

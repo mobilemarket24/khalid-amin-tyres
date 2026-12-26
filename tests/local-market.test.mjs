@@ -1,7 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { market, marketMeta, localServices, markets, branchItems, tyreRange, brandMeta } from "../src/data/localMarket.ts";
+import { market, marketMeta, localServices, markets, branchItems, tyreRange, brandMeta, sharjahBalancingRequest } from "../src/data/localMarket.ts";
 import { getLocalizedRoutes } from "../src/utils/localizedRoutes.ts";
+
+test("Sharjah balancing quotes keep the workshop, wheel count and tax questions in each language", () => {
+  for (const ar of [false, true]) {
+    const {title, description} = marketMeta("/wheel-balancing-sharjah/", ar);
+    const message = sharjahBalancingRequest[ar ? "ar" : "en"];
+    assert.match(title, ar ? /الشارقة الصناعية ٤/ : /Sharjah Industrial Area 4/);
+    assert.match(description, ar ? /وحدة أو أربع/ : /one or four/);
+    assert.match(message, ar ? /الضريبة/ : /VAT/);
+    assert.match(message, ar ? /مقاس الجنط/ : /Rim size/);
+    assert.doesNotMatch([title, description, message].join(" "), /Dubai|دبي|Al Quoz|القوز/i);
+    assert.ok([...title.normalize("NFC")].length <= 65);
+    assert.ok([...description.normalize("NFC")].length <= 160);
+  }
+});
 test("Local services have reciprocal language routes and distinct Dubai and Sharjah metadata",()=>{
  const titles=new Set(),descs=new Set();
  for(const ar of [false,true])for(const key of markets){
