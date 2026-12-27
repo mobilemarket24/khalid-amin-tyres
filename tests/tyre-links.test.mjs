@@ -95,3 +95,28 @@ test('empty inventory does not generate product links', () => {
     assert.ok(links(resolve, path).every(href => !href.includes('/products/')));
   }
 });
+
+for (const root of ['', '/ar']) {
+  test('home size links are localized, optional and separate from existing cards ' + (root || 'EN'), () => {
+    const target = tyre('kumho-ecsta-ps71-275-35r20-102y-2026', 'kumho', 'dubai', { model: 'Ecsta PS71' });
+    const other = tyre('another-model', 'kumho', 'dubai');
+    const six = Array.from({ length: 6 }, (_, i) => tyre('recent-' + i, 'kumho', 'sharjah'));
+    const created = new Map(six.map((p, i) => [p.slug, 10 - i]));
+    const resolve = createTyreLinks([group([...six, target, other], '275/35R20')], created, brands);
+    const home = root + '/';
+    const [cards, sizes] = resolve(home);
+    assert.deepEqual(cards.links.map(l => l.href), six.map(p => root + '/products/' + p.slug + '/'));
+    assert.equal(sizes.links.length, 1);
+    const link = sizes.links[0];
+    assert.equal(link.href, root + '/products/' + target.slug + '/');
+    assert.match(link.label, /275\/35R20/);
+    assert.match(link.label, /Ecsta PS71/);
+    assert.match(sizes.title, root ? /المقاس/ : /by size/);
+    assert.deepEqual(Object.keys(link).sort(), ['href', 'label']);
+    assert.equal(resolve(home, [target.slug]).length, 1);
+    assert.equal(resolve(root + '/tyres-sharjah/').length, 1);
+    assert.equal(createTyreLinks([group([target])], created, brands)(home).length, 1);
+    const gone = { ...target, stock: { dubai: null, sharjah: null } };
+    assert.equal(createTyreLinks([group([...six, gone])], created, brands)(home).length, 1);
+  });
+}

@@ -10,6 +10,16 @@ type Tyre = SizeGroup["items"][number];
 type City = typeof cities[number];
 type Link = { href: string; label: string; detail?: string; price?: string };
 type Section = { title: string; links: Link[]; note?: string };
+// Ordered by rim diameter. Only link to models still eligible for the home catalogue.
+const sizePicks = [
+  "sailun-atrezzo-eco-205-50r17-93w-2026",
+  "sailun-terramax-at-275-65r17-115s-2026",
+  "zeetex-ht5000-max-255-70r18-113h-2026",
+  "yokohama-geolandar-cv-g058-225-55r19-99v-2026",
+  "kumho-ecsta-ps71-275-35r20-102y-2026",
+  "yokohama-advan-sport-v107-275-35r20-102y-2026",
+  "laufenn-s-fit-as-lh01-275-50r20-113w-2026",
+];
 const guide = "/tyres/pirelli/oe-markings/";
 const featuredInGuide = new Set<string>([...oeStock, ...examples].map(row => row[4]));
 const validSlug = (slug: string) => /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(slug);
@@ -130,8 +140,23 @@ export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>,
       const heading = path === guide ? t("More Pirelli tyres", "المزيد من إطارات بيريللي")
         : branch ? t("Recently listed in ", "إطارات أضيفت مؤخراً في ") + cityName(branch)
         : t("New to our tyre catalogue", "أحدث الإطارات في الكتالوج");
-      add(heading, varied(choices, p => branch || path === guide
-        ? bySlug.get(p.slug)!.group.size : p.brandSlug || p.slug, 6).map(card));
+      const featured = varied(choices, p => branch || path === guide
+        ? bySlug.get(p.slug)!.group.size : p.brandSlug || p.slug, 6);
+      add(heading, featured.map(card));
+      if (path === "/") {
+        const candidates = new Map(choices.map(p => [p.slug, p]));
+        for (const p of featured) candidates.delete(p.slug);
+        const picks = sizePicks.flatMap(slug => {
+          const item = candidates.get(slug);
+          if (!item) return [];
+          const size = bySlug.get(slug)!.group.size;
+          const name = [brand(item), item.model].filter(Boolean).join(" ");
+          return [{ href: root + "/products/" + slug + "/", label: [size, name].filter(Boolean).join(" · ") }];
+        });
+        add(t("Selected tyres by size", "إطارات مختارة حسب المقاس"), picks,
+          t("Match the size, load index and speed rating to your vehicle’s requirements.",
+            "تحقّق من أن المقاس ومؤشر الحمولة ورمز السرعة تناسب متطلّبات سيارتك."));
+      }
       return sections;
     }
 
