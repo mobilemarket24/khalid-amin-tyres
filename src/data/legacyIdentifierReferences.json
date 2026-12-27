@@ -1,0 +1,77 @@
+{
+  "continental-contisportcontact-5-suv-295-40r22-112y-xl-fr-2026": {
+    "gtin": "4019238310436",
+    "mpn": "0315744",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_2077799_EN.pdf"
+  },
+  "continental-crosscontact-rx-hl-275-45r22-115w-xl-lr-2026": {
+    "gtin": "4019238065053",
+    "mpn": "0359486",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_646819_EN.pdf"
+  },
+  "continental-ecocontact-6-q-285-40r23-107y-mo-contisilent-fr-2026": {
+    "gtin": "4019238089547",
+    "mpn": "0313469",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_1140023_EN.pdf"
+  },
+  "continental-ecocontact-6-q-325-35r23-111y-mo-contisilent-fr-2026": {
+    "gtin": "4019238089462",
+    "mpn": "0313496",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_1138503_EN.pdf"
+  },
+  "continental-sportcontact-6-295-35zr24-110y-xl-fr-2026": {
+    "gtin": "4019238007763",
+    "mpn": "0358706",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_481428_EN.pdf"
+  },
+  "continental-sportcontact-7-285-40zr23-111y-xl-fr-2026": {
+    "gtin": "4019238282603",
+    "mpn": "0314497",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_1578083_EN.pdf"
+  },
+  "goodyear-eagle-f1-asymmetric-suv-mo1-295-40r22-112w-xl-2026": {
+    "gtin": null,
+    "mpn": "543478",
+    "source": "https://eprel.ec.europa.eu/labels/tyres/Label_529755.pdf"
+  },
+  "michelin-pilot-sport-4-s-n0-305-30zr20-103y-xl-2026": {
+    "gtin": null,
+    "mpn": "077027",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_408604_DE.pdf"
+  },
+  "pirelli-p-zero-n1-305-30zr20-103y-xl-2026": {
+    "gtin": null,
+    "mpn": "2617500",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_595262_EN.pdf"
+  },
+  "pirelli-p-zero-pz4-285-35zr23-107y-xl-l-2026": {
+    "gtin": "8019227305692",
+    "mpn": "3056900",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_595796_EN.pdf"
+  },
+  "pirelli-p-zero-pz4-325-30zr23-109y-xl-l-2026": {
+    "gtin": "8019227305708",
+    "mpn": "3057000",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_595797_EN.pdf"
+  },
+  "pirelli-p-zero-pz4-hl275-35r23-108y-xl-bmw-star-2026": {
+    "gtin": "8019227395426",
+    "mpn": "3954200",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_1069987_EN.pdf"
+  },
+  "pirelli-p-zero-pz4-hl315-30r23-111y-xl-bmw-star-2026": {
+    "gtin": "8019227395433",
+    "mpn": "3954300",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_1069988_EN.pdf"
+  },
+  "pirelli-scorpion-zero-asimmetrico-mo1-295-40r22-112w-xl-2025": {
+    "gtin": null,
+    "mpn": "3136900",
+    "source": "https://eprel.ec.europa.eu/informationsheet/Fiche_595888_EN.pdf"
+  },
+  "pirelli-scorpion-zero-asimmetrico-mo1-295-40r22-112w-xl-2026": {
+    "gtin": "8019227313697",
+    "mpn": "3136900",
+    "source": "https://eprel.ec.europa.eu/fiches/tyres/Fiche_595888_EN.pdf"
+  }
+}

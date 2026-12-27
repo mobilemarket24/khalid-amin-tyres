@@ -1,0 +1,45 @@
+<section class="rounded-[2rem] border border-white/10 bg-white/10 p-6">
+  <h3 class="text-2xl font-black">Manufacturer identifiers</h3>
+  <p class="mt-2 text-sm text-slate-300">Optional. Use only the manufacturer or supplier evidence for this exact tyre or rim, including size, approval, load/speed or wheel finish. Never use a shop SKU, DOT date, model number or EPREL registration number as a GTIN.</p>
+  <div class="mt-5 grid gap-5 md:grid-cols-2">
+    <label class="text-sm font-bold text-slate-300">GTIN / EAN / UPC (digits)
+      <input id="verifiedGtin" type="text" inputmode="numeric" autocomplete="off" maxlength="14" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-white" />
+      <span id="verifiedGtinStatus" role="status" class="mt-1 block text-xs text-slate-400">Leave blank if unknown. A valid check digit does not prove assignment.</span>
+    </label>
+    <label class="text-sm font-bold text-slate-300">Manufacturer part number (MPN)
+      <input id="verifiedMpn" type="text" maxlength="70" autocomplete="off" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-white" />
+    </label>
+    <label class="text-sm font-bold text-slate-300">Actual manufacturer brand (if not already known)
+      <input id="verifiedManufacturer" type="text" maxlength="100" autocomplete="off" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-white" />
+    </label>
+    <label class="text-sm font-bold text-slate-300">Identifier applies to
+      <select id="verifiedUnit" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-white">
+        <option value="single">One tyre / one rim</option>
+        <option value="set">Exact manufacturer-assigned set / package (not individual components)</option>
+      </select>
+    </label>
+    <label class="text-sm font-bold text-slate-300 md:col-span-2">Non-confidential evidence reference
+      <input id="verifiedSource" type="text" maxlength="500" autocomplete="off" placeholder="Public manufacturer catalogue URL or supplier label reference" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-white" />
+      <span class="mt-1 block text-xs text-slate-400">The product catalogue is public. Do not enter private invoice/customer details, credentials or private file links.</span>
+    </label>
+    <label class="text-sm font-bold text-slate-300 md:col-span-2">Evidence reviewed for this exact variant and sale unit?
+      <select id="verifiedConfirmation" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-white">
+        <option value="no">Not confirmed / no change</option>
+        <option value="yes">Yes — checked against manufacturer or supplier documentation</option>
+      </select>
+    </label>
+  </div>
+  <p class="mt-3 text-xs text-slate-400">Leave unknown identifiers blank. Existing source-linked references remain available where the original variant still matches; a changed variant requires fresh confirmation.</p>
+</section>
+
+<script>
+  import { validGtin } from "../../utils/productIdentifiers.mjs";
+  const field = document.getElementById("verifiedGtin") as HTMLInputElement | null;
+  const message = document.getElementById("verifiedGtinStatus");
+  field?.addEventListener("input",() => {
+    const value = field.value.trim();
+    const valid = Boolean(validGtin(value));
+    if(message)message.textContent = !value ? "Leave blank if unknown." : valid ? "Format and check digit valid; source verification required." : "Invalid GTIN length or check digit.";
+    field.setAttribute("aria-invalid",String(Boolean(value)&&!valid));
+  });
+</script>

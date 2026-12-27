@@ -4,11 +4,12 @@ interface Props {
 }
 
 const { current = "dashboard" } = Astro.props;
-const showPublish = current !== "prices";
+const showPublish = current !== "prices" && current !== "product-seo-health";
 
 const navItems = [
   { key: "dashboard", label: "Dashboard", href: "/admin/dashboard/" },
   { key: "products", label: "Products", href: "/admin/products/" },
+  { key: "product-seo-health", label: "Product SEO Health", href: "/admin/product-seo-health/" },
   { key: "prices", label: "Prices & offers", href: "/admin/prices/" },
   { key: "dubai-oils", label: "Dubai Oils", href: "/admin/dubai-oils/" },
   { key: "services", label: "Services", href: "/admin/services/" },

@@ -5,6 +5,10 @@ import { priceAnswer, englishFaq } from "../utils/storefront";
 import { isScorpionLR } from "../utils/scorpionZeroLR";
 import { tyreSearchCopy } from "../utils/tyreSearchCopy";
 import { merchantCategory, merchantOffer } from "../utils/merchantProduct";
+import { assessIdentity } from "../utils/catalogueIdentityHealth.mjs";
+import legacyIdentifierReferences from "../data/legacyIdentifierReferences.json";
+import legacyIdentifierSignatures from "../data/legacyIdentifierSignatures.json";
+import reviewedGtinCandidates from "../data/reviewedGtinCandidates.json";
 import {
   axleInfo, axleSet, setStockLabel, setTotal, axleMark, isUrusSet, matchedKit, setContents,
   urus as urus2025, urusSingles as urusSingles2025, urus2026, urusSingles2026,
@@ -444,6 +448,23 @@ const pointsOfSale = branchBlocks.filter(({id}) => {
   const state = orderStock?.[id];
   return state==="set" || (state==="limited" && !isFourRimSet && !bundle);
 }).map(({id})=>({"@id":SITE_URL+"/#"+id+"-branch"}));
+// Identifiers describe the exact sale unit, not the translated page or a
+// component of a set. Current editorial references must still match the
+// reviewed catalogue identity; future records carry explicit source evidence.
+const identifiers = assessIdentity(product, {
+  unit: bundle || isFourRimSet ? "set" : "single",
+  groupedByStyle,
+  references: legacyIdentifierReferences,
+  signatures: legacyIdentifierSignatures,
+  candidates: reviewedGtinCandidates,
+});
+const identifierReferenceLabels = [copy("Manufacturer reference","مرجع الشركة"), copy("Barcode","الباركود")];
+const visibleReferenceSpecs = [
+  ...referenceSpecs.filter(([label]) => !identifierReferenceLabels.includes(label)),
+  ...(identifiers.brand && identifiers.brand !== brandName ? [[copy("Manufacturer brand","العلامة التجارية المصنّعة"), identifiers.brand]] : []),
+  ...(identifiers.mpn ? [[identifierReferenceLabels[0], identifiers.mpn]] : []),
+  ...(identifiers.gtin ? [[identifierReferenceLabels[1], identifiers.gtin]] : []),
+];
 const productSchema = {
   "@id": productId,
   mainEntityOfPage: { "@id": canonical+"#webpage" },
@@ -455,7 +476,7 @@ const productSchema = {
   image: cataloguePhotos.length ? cataloguePhotos.map((i) =>
     i.image_url.startsWith("/") ? SITE_URL + i.image_url : i.image_url
   ) : [`${SITE_URL}/og-image.jpg`],
-  sku: product.sku || undefined,
+  ...identifiers.schema,
   ...(scorpionLR ? {
     model: product.model, size: product.size_display,
     additionalProperty: [
@@ -484,9 +505,7 @@ const productSchema = {
       [copy("Season","الموسم"),copy("Summer","صيفي")],
     ].map(([name,value])=>({"@type":"PropertyValue",name,value})),
   } : {}),
-  mpn: premium?.mpn || labelSpec?.part || undefined,
   ...(labelled ? {
-    gtin13: labelled.gtin13,
     ...(relatedTyre && !isUrus && !matched ? {isRelatedTo: {"@id":SITE_URL+homePath+"products/"+relatedTyre.slug+"/#product"}} : {}),
     additionalProperty: [
       ...referenceSpecs.slice(0, -2),
@@ -536,7 +555,6 @@ const productSchema = {
       .map(p => ({"@id": SITE_URL + productPath(p.slug) + "#product"})),
   } : {}),
   category: merchantCategory(product.product_type),
-  brand: brandName && !groupedByStyle ? { "@type": "Brand", name: brandName } : undefined,
   offers: offer && {
     ...offer,
     ...(vatIncluded ? {priceSpecification:{"@type":"UnitPriceSpecification",price:priceValue,priceCurrency:"AED",valueAddedTaxIncluded:true}} : {}),
@@ -586,7 +604,7 @@ const relatedFaq = scorpionLR && ar
    answer:"تقيس البطاقة الأوروبية ضجيج دوران الإطار خارج السيارة. تساعد طبقة الفوم الداخلية بتقنية ContiSilent على تخفيف الضجيج الذي يصل إلى المقصورة، ويختلف مستواه بحسب السيارة والطريق."},
 ] : sc7 && ar ? [
   {question:"كيف أتأكّد من إصدار سبورت كونتاكت 7 قبل التركيب؟",
-   answer:`ابحث عن المقاس ${sportMark} ورقم الصنف ${sc7.part} والباركود ${sc7.gtin13} على الملصق. اطلب من فرع دبي أو الشارقة صورة الملصق ورمز تاريخ الإنتاج لكل إطار.`},
+   answer:`ابحث عن المقاس ${sportMark}${identifiers.mpn ? " ورقم الصنف "+identifiers.mpn : ""}${identifiers.gtin ? " والباركود "+identifiers.gtin : ""} على الملصق. اطلب من فرع دبي أو الشارقة صورة الملصق ورمز تاريخ الإنتاج لكل إطار.`},
   {question:"ما معنى (111Y) وXL؟",
    answer:"يعادل مؤشر الحمولة 111 حمولة قدرها 1,090 كغ لكل إطار في ظروف التصنيف. يشير القوسان إلى فئة السرعة (Y)، ويرمز XL إلى قدرة تحمّل إضافية. طابق الرمز الكامل مع دليل السيارة وراجع ضغط الإطارات المحدّد لكل محور."},
   {question:"هل تعني علامة FR أن الإطار من نوع ران فلات؟",
@@ -1116,7 +1134,7 @@ const breadcrumbSchema = {
               {copy("Continental Defender fitment guide · p. 66 (PDF)", "دليل كونتيننتال لديفندر · ص 66 (PDF)")} ↗
             </a>}
             {labelSpec?.label && <section class="mt-6 border-t border-white/15 pt-5" data-eu-label>
-              <h3 class="text-lg font-bold">{copy("EU tyre label", "بطاقة الإطار الأوروبية")} · <bdi>{labelSpec.part}</bdi></h3>
+              <h3 class="text-lg font-bold">{copy("EU tyre label", "بطاقة الإطار الأوروبية")}{identifiers.legacySource && !identifiers.conflicts.length && <> · <bdi>{labelSpec.part}</bdi></>}</h3>
               <dl class="mt-4 grid grid-cols-3 gap-2 text-center">
                 {[[copy("Wet grip", "التماسك على البلل"),labelSpec.grip],
                   [copy("Fuel efficiency", "كفاءة الوقود"),labelled?.fuel ?? suv?.fuel ?? "D"],
@@ -1152,7 +1170,7 @@ const breadcrumbSchema = {
             <p class="mt-4 text-sm leading-6 text-slate-300">{sizeGuide.advice}</p>
           </section>
         )}
-        {specs.length > 0 && (
+        {(specs.length > 0 || visibleReferenceSpecs.length > 0) && (
           <div class="rounded-[2rem] border border-white/10 bg-white/5 p-7">
             <h2 class="text-xl font-black text-white">{copy("Specifications", "المواصفات")}</h2>
             <dl class="mt-4 divide-y divide-white/10">
@@ -1162,7 +1180,7 @@ const breadcrumbSchema = {
                   <dd class="text-sm font-bold text-slate-200"><bdi>{ar ? arabicProductValue(value) : value}</bdi></dd>
                 </div>
               ))}
-              {referenceSpecs.map(([label,value]) =>
+              {visibleReferenceSpecs.map(([label,value]) =>
                 <div class="flex items-center justify-between gap-3 py-3">
                   <dt class="text-xs font-bold text-slate-400">{label}</dt>
                   <dd class="text-end text-sm font-bold text-slate-200"><bdi>{value}</bdi></dd>

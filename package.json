@@ -9,7 +9,7 @@
     "check:storefront": "node scripts/verify-storefront.mjs dist",
     "test:tyre-search": "node --experimental-strip-types --test tests/tyre-search.test.mjs",
     "dev": "astro dev",
-    "test:catalogue": "node --experimental-strip-types --test tests/catalogue-state.test.mjs tests/order-language.test.mjs tests/size-discovery.test.mjs tests/tyre-search.test.mjs",
+    "test:catalogue": "node --experimental-strip-types --test tests/catalogue-state.test.mjs tests/order-language.test.mjs tests/size-discovery.test.mjs tests/tyre-search.test.mjs tests/product-identifiers.test.mjs tests/product-seo-health.test.mjs",
     "build": "npm run test:catalogue && astro build && node scripts/check-size-discovery.mjs",
     "preview": "astro preview",
     "astro": "astro"

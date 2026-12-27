@@ -1,0 +1,57 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import AdminShell from "../../components/admin/AdminShell.astro";
+import "../../styles/admin/product-seo-health.css";
+---
+<AdminLayout title="Product SEO Health | Khalid Amin Tyres Admin">
+  <AdminShell current="product-seo-health">
+    <div id="productSeoHealth" class="kh-root" role="status">Loading active product identity data…</div>
+  </AdminShell>
+  <script>
+    import { supabase, verifyAdminAccess } from "../../lib/supabase";
+    import { mountProductSeoHealth } from "../../utils/productSeoHealthView.mjs";
+    import { prepareIdentityChange, catalogueSaleUnit } from "../../utils/catalogueIdentityHealth.mjs";
+    import { axleSet } from "../../data/staggeredTyres";
+    import wheels24 from "../../data/wheels24.json";
+    import references from "../../data/legacyIdentifierReferences.json";
+    import signatures from "../../data/legacyIdentifierSignatures.json";
+    import candidates from "../../data/reviewedGtinCandidates.json";
+
+    const root = document.getElementById("productSeoHealth")!;
+    // Deliberately exclude prices, quantity, stock and customer information.
+    const fields = "id,updated_at,slug,product_type,title,sku,model,size_display,brand_id,manufacture_year,tire_year,load_index,tire_load_index,speed_rating,tire_speed_rating,rim_diameter,rim_width,rim_pcd,rim_offset,rim_center_bore,rim_finish,run_flat,season,origin,merchant_identifiers,brands(name,slug)";
+    const unitFor = (p: any) => catalogueSaleUnit(p, Boolean(axleSet(p.slug)));
+    const styleFor = (p: any) => p.product_type==="rim" && wheels24.some(w=>w.slug===p.slug && w.style===p.brands?.name);
+    const config = {references,signatures,candidates,unitFor,styleFor};
+    async function load() {
+      if(await verifyAdminAccess()!=="admin") {root.textContent="Administrator access is required.";return;}
+      const rows: any[] = [];
+      const size = 300;
+      let count: number | null = null;
+      for(let offset=0;;offset+=size){
+        const result=await supabase.from("products").select(fields,{count:"exact"})
+          .eq("status","active").in("product_type",["tyre","rim"]).order("id").range(offset,offset+size-1);
+        if(result.error || result.count===null || (count!==null && result.count!==count)) throw new Error("Cannot read a stable catalogue. Check the staged identifier migration or refresh.");
+        count=result.count;rows.push(...(result.data||[]));
+        if(rows.length>=count)break;
+        if(!result.data?.length)throw new Error("Catalogue response was incomplete.");
+      }
+      if(rows.length!==count || new Set(rows.map(p=>p.id)).size!==count)throw new Error("Catalogue response was incomplete. Refresh before reviewing.");
+      root.removeAttribute("role");
+      mountProductSeoHealth(root,{...config,products:rows,preview:false,snapshotLabel:"Active catalogue · authenticated",
+        async saveRecord(product: any,record: any){
+          if(await verifyAdminAccess()!=="admin")throw new Error("Administrator access expired. Reopen the page.");
+          // Revalidate the variant and evidence before any write. The optimistic
+          // guard blocks changes made after the review. No price/stock columns.
+          prepareIdentityChange(product,{gtin:record.gtin,mpn:record.mpn,brand:record.brand,source:record.source,confirmed:record.verified},{references,signatures,candidates,unit:unitFor(product),groupedByStyle:styleFor(product)});
+          let update=supabase.from("products").update({merchant_identifiers:record}).eq("id",product.id).eq("status","active");
+          update=product.updated_at==null?update.is("updated_at",null):update.eq("updated_at",product.updated_at);
+          const result=await update.select("updated_at,merchant_identifiers").maybeSingle();
+          if(result.error||!result.data)throw new Error("Identifier save was blocked or the product changed. Reload and review.");
+          return {...product,...result.data};
+        },
+      });
+    }
+    load().catch(e=>{root.textContent=e instanceof Error?e.message:"Cannot load catalogue. No changes were made.";});
+  </script>
+</AdminLayout>

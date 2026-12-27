@@ -2,6 +2,7 @@
 import "../../../styles/global.css";
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import AdminShell from "../../../components/admin/AdminShell.astro";
+import MerchantIdentifiersFields from "../../../components/admin/MerchantIdentifiersFields.astro";
 ---
 
 <AdminLayout title="Edit Product | Khalid Amin Tyres Admin">
@@ -317,6 +318,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
         </div>
       </div>
 
+      <MerchantIdentifiersFields />
       <div class="rounded-[2rem] border border-white/10 bg-white/10 p-6">
         <h3 class="text-2xl font-black">SEO & WhatsApp</h3>
         <p dir="ltr" lang="en" class="mt-3 text-sm leading-7 text-slate-300">
@@ -380,7 +382,9 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
   <script>
     import { axleSet, isUrusSet, matchedKit, isAxleSingle } from "../../../data/staggeredTyres";
     import { supabase } from "../../../lib/supabase";
+    import { catalogueSaleUnit } from "../../../utils/catalogueIdentityHealth.mjs";
     import { storedPrice, productPriceFields } from "../../../lib/pricing/productPrice";
+    import { identifierFieldIds, identifierFormValues, identifierFromForm, needsIdentifierUpdate } from "../../../utils/merchantIdentifierAdmin.mjs";
 
     const loading = document.getElementById("loading");
     const errorBox = document.getElementById("errorBox");
@@ -571,6 +575,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
       setValue("metaDescription", product.meta_description || "");
       setValue("whatsappMessage", product.whatsapp_message || "");
       setValue("faq", joinFaq(product.faq));
+      for (const [id, value] of Object.entries(identifierFormValues(product))) setValue(id, value);
 
       const primaryImg = (product.product_images || []).find((i) => i.is_primary) ||
         (product.product_images || [])[0];
@@ -743,6 +748,33 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
       imageNotice.classList.remove("hidden");
     });
 
+    async function saveProductPatch(patch: Record<string, unknown>) {
+      // An editor opened before another price change must not overwrite it.
+      const update = supabase.from("products")
+        .update(patch)
+        .eq("id", productId);
+      const guarded = loadedProduct.updated_at == null
+        ? update.is("updated_at", null)
+        : update.eq("updated_at", loadedProduct.updated_at);
+      const { data: saved, error: productError } = await guarded
+        .select("id, updated_at").maybeSingle();
+
+      if (productError) {
+        throw new Error(productError.message);
+      }
+
+      if (!saved) throw new Error("This product changed. Reload it and check the current price before saving.");
+      loadedProduct.updated_at = saved.updated_at;
+    }
+
+    function finishSaving() {
+      showMessage("Product updated successfully ✅", "success");
+
+      setTimeout(() => {
+        window.location.href = "/admin/products/";
+      }, 900);
+    }
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
@@ -759,6 +791,16 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
         }
 
         const changed = changedFields();
+        // Keep the original variant and avoid normalizing unrelated fields or
+        // invoking stock and pricing triggers when only identifiers changed.
+        if (changed.size > 0 && [...changed].every(id => identifierFieldIds.includes(id))) {
+          const unit = catalogueSaleUnit(loadedProduct, Boolean(axleSet(loadedProduct.slug)));
+          const record = identifierFromForm(loadedProduct, inputValue, unit);
+          await saveProductPatch({ merchant_identifiers: record });
+          finishSaving();
+          return;
+        }
+
         const priceFields = productPriceFields(inputValue("price"), loadedProduct);
         const priceOnly = changed.size === 1 && changed.has("price");
         if (priceOnly && !("price" in priceFields)) {
@@ -797,28 +839,17 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
           sort_order: numberOrNull(inputValue("sortOrder")) || 0,
         };
 
+        const nextProduct = {...loadedProduct, ...productPayload};
+        if (!priceOnly && needsIdentifierUpdate(loadedProduct, nextProduct, changed)) {
+          Object.assign(productPayload, {merchant_identifiers: identifierFromForm(nextProduct, inputValue, catalogueSaleUnit(nextProduct, Boolean(axleSet(nextProduct.slug))))});
+        }
+
         const faqItems = parseFaq(inputValue("faq"));
         if (faqItems.length) {
           productPayload.faq = faqItems;
         }
 
-        // An editor opened before another price change must not overwrite it.
-        // Price-only edits also leave SEO copy, stock, images and URLs untouched.
-        const update = supabase.from("products")
-          .update(priceOnly ? priceFields : productPayload)
-          .eq("id", productId);
-        const guarded = loadedProduct.updated_at == null
-          ? update.is("updated_at", null)
-          : update.eq("updated_at", loadedProduct.updated_at);
-        const { data: saved, error: productError } = await guarded
-          .select("id, updated_at").maybeSingle();
-
-        if (productError) {
-          throw new Error(productError.message);
-        }
-
-        if (!saved) throw new Error("This product changed. Reload it and check the current price before saving.");
-        loadedProduct.updated_at = saved.updated_at;
+        await saveProductPatch(priceOnly ? priceFields : productPayload);
 
         await saveBranchAvailability(productId, changed);
 
@@ -838,11 +869,7 @@ import AdminShell from "../../../components/admin/AdminShell.astro";
             .eq("is_primary", true);
         }
 
-        showMessage("Product updated successfully ✅", "success");
-
-        setTimeout(() => {
-          window.location.href = "/admin/products/";
-        }, 900);
+        finishSaving();
       } catch (error) {
         showMessage(error.message || "Something went wrong.");
         saveButton.textContent = "Save Changes";

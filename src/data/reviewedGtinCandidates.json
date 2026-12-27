@@ -1,0 +1,42 @@
+{
+  "goodyear-eagle-f1-asymmetric-suv-mo1-295-40r22-112w-xl-2026": {
+    "mpn": "543478",
+    "gtin": "5452000710949",
+    "sources": [
+      "https://eprel.ec.europa.eu/labels/tyres/Label_529755.pdf",
+      "https://www.autodoc.co.uk/tyres/goodyear-5452000710949-543478",
+      "https://www.ic24.uk/products/e4e62e-summer-tyre-eagle-f1-asymmetric-suv-295-40r22-112w-xl-fp-mo1-295-40r22-ltgo-112w-f1amo"
+    ],
+    "review": "Exact MPN, model, size, load/speed, XL, MO1 and EPREL match. Confirm against KAT stock label before release."
+  },
+  "michelin-pilot-sport-4-s-n0-305-30zr20-103y-xl-2026": {
+    "mpn": "077027",
+    "gtin": "3528700770278",
+    "sources": [
+      "https://eprel.ec.europa.eu/fiches/tyres/Fiche_408604_DE.pdf",
+      "https://www.autodoc.co.uk/tyres/michelin-3528700770278-077027",
+      "https://www.shop.wm.de/de/artikel/305-30r20-103y-pilot-sport-4-s-100702039"
+    ],
+    "review": "Exact manufacturer CAI, size, load/speed, XL and Porsche N0 match. Confirm against KAT stock label before release."
+  },
+  "pirelli-p-zero-n1-305-30zr20-103y-xl-2026": {
+    "mpn": "2617500",
+    "gtin": "8019227261752",
+    "sources": [
+      "https://eprel.ec.europa.eu/fiches/tyres/Fiche_595262_EN.pdf",
+      "https://www.autodoc.co.uk/tyres/pirelli-8019227261752-2617500",
+      "https://www.tyreleader.co.uk/car-tyres/pirelli/pzero/305-30-zr20-103y-1267278"
+    ],
+    "review": "Exact manufacturer IP, 305/30ZR20 103Y XL and Porsche N1 match. Confirm against KAT stock label before release."
+  },
+  "pirelli-scorpion-zero-asimmetrico-mo1-295-40r22-112w-xl-2025": {
+    "mpn": "3136900",
+    "gtin": "8019227313697",
+    "sources": [
+      "https://eprel.ec.europa.eu/informationsheet/Fiche_595888_EN.pdf",
+      "https://www.autodoc.co.uk/tyres/pirelli-8019227313697-3136900",
+      "https://www.intercars24.ee/products/f6ef33-summer-tyre-scorpion-zero-asimmetrico-295-40r22-112w-xl-fr-mo1-295-40r22-ltpi-112w-szam1"
+    ],
+    "review": "Matches the already documented 2026 manufacturer's article 3136900, not just size. GTIN identifies the trade item, not DOT year; keep the separate KAT SKUs. Confirm against 2025 stock label before release."
+  }
+}
