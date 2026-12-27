@@ -41,7 +41,7 @@ const mobile=Boolean(branch);
     <button type="submit">{t("Request my quote","أرسل طلب السعر")}</button>
   </form>
   <p role="status" data-result></p>
-  <a data-follow hidden rel="noopener noreferrer" target="_blank">{t("Continue on WhatsApp","متابعة عبر واتساب")}</a>
+  <div data-follow-slot data-label={t("Continue on WhatsApp","متابعة عبر واتساب")}></div>
 </dialog>
 <script>
  import { isFilledTrap } from "../utils/enquiryChecks";
@@ -57,7 +57,17 @@ const mobile=Boolean(branch);
   const mode=form.querySelector<HTMLSelectElement>('[name="mode"]')!;
   const submit=form.querySelector("button")!;
   const status=dialog.querySelector<HTMLElement>("[data-result]")!;
-  const follow=dialog.querySelector<HTMLAnchorElement>("[data-follow]")!;
+  const slot=dialog.querySelector<HTMLElement>("[data-follow-slot]")!;
+  // Keep the link out of the document until the selected branch and message are ready.
+  const follow=document.createElement("a");
+  follow.dataset.follow="";
+  follow.rel="noopener noreferrer";
+  follow.target="_blank";
+  follow.textContent=slot.dataset.label!;
+  const clearFollow=()=>{
+    follow.remove();
+    follow.removeAttribute("href");
+  };
   const toggleArea=()=>{
     const mobile=mode.value==="mobile";
     area.required=mobile;area.disabled=!mobile;
@@ -77,13 +87,12 @@ const mobile=Boolean(branch);
       .forEach(el=>el.disabled=false);
     toggleArea();
     form.hidden=false;
-    follow.hidden=true;
-    follow.removeAttribute("href");
+    clearFollow();
     status.textContent="";
   });
   form.addEventListener("input",()=>{
     [phone,details,area].forEach(i=>i.setCustomValidity(""));
-    if(!submit.disabled){status.textContent="";follow.hidden=true;}
+    if(!submit.disabled){status.textContent="";clearFollow();}
   });
   form.addEventListener("submit",async event=>{
     event.preventDefault();
@@ -99,10 +108,10 @@ const mobile=Boolean(branch);
     const branch=new FormData(form).get("branch")==="dubai"?"dubai":"sharjah";
     const place=locationText?t("Mobile fitting","تركيب متنقل")+" · "+locationText:t("In-store fitting","تركيب في الفرع");
     const message=[t("Please quote tyres for","أرغب في معرفة سعر الإطارات"),size,place].join("\n");
+    clearFollow();
     follow.href="https://wa.me/"+form.dataset[branch]+"?text="+encodeURIComponent(message);
     const controls=Array.from(form.querySelectorAll("input,select,button"));
     controls.forEach(el=>el.disabled=true);
-    follow.hidden=true;
     status.textContent=t("Sending…","جارٍ الإرسال…");
     try{
       const {createClient}=await import("@supabase/supabase-js");
@@ -124,7 +133,7 @@ const mobile=Boolean(branch);
       toggleArea();
       status.textContent=t("We couldn't confirm receipt. Send the details directly on WhatsApp.","تعذر تأكيد استلام الطلب. أرسل التفاصيل مباشرة عبر واتساب.");
     }
-    follow.hidden=false;
+    slot.replaceChildren(follow);
     follow.focus();
   });
  }
@@ -140,7 +149,7 @@ const mobile=Boolean(branch);
  input,select{background:#08090c;border:1px solid #ffffff40;border-radius:8px;padding:10px;font-size:16px;font-weight:450;width:100%;display:block;margin-top:5px;min-height:46px}
  .pair{display:grid;grid-template-columns:.9fr 1.1fr;gap:9px}
  [data-close]{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;font-size:26px;color:white;cursor:pointer}
- [type=submit],a:not([hidden]){display:block;text-align:center;font-size:1rem;border-radius:8px;width:100%;padding:13px;margin-top:16px;color:#100f0d;background:#ffce32;font-weight:800;cursor:pointer}
+ [type=submit],[data-follow-slot] > :global(a[data-follow]){display:block;text-align:center;font-size:1rem;border-radius:8px;width:100%;padding:13px;margin-top:16px;color:#100f0d;background:#ffce32;font-weight:800;cursor:pointer}
  [role=status]:not(:empty){margin-top:14px;color:#ffdd7d}
  input:focus,select:focus{outline:2px solid #ffce32}
  :disabled{opacity:.65}
