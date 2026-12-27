@@ -113,7 +113,8 @@ const unitNote=axleGuide ? comparable.filter(p=>p.each).map(p=>[
   t(cash(p.each!)+" per tyre",cash(p.each!)+" للإطار"),
   p.pair ? t(cash(p.pair)+" for two",cash(p.pair)+" للإطارين") : ""
 ].filter(Boolean).join(" — ")+".").join(" ") : compareContinental ? items.map(p=>sizePrices([p],ar)).filter(Boolean).join(" ") : sizePrices(items,ar);
-const singleTitle=onlyEco?t(size+" Tyres in Dubai & Sharjah | "+onlyEco.rating+" MO Prices",
+const cupN2 = size==="325/30R21" && items.find(p=>p.slug==="michelin-pilot-sport-cup-2-325-30zr21-108y-xl-n2" && p.year===2026 && p.model==="Pilot Sport Cup 2" && p.each);
+const singleTitle=cupN2 && items.length===1 ? t("325/30R21 Michelin Cup 2 N2 | Dubai & Sharjah", "إطارات ميشلان 325/30R21 كاب 2 N2 في دبي والشارقة") : onlyEco?t(size+" Tyres in Dubai & Sharjah | "+onlyEco.rating+" MO Prices",
   "أسعار إطارات "+size+" في دبي والشارقة | "+onlyEco.rating+" MO"):onlySport?t(size+" Tyre Prices in Dubai & Sharjah | "+onlySport.rating+" XL",
   "أسعار إطارات "+size+" في دبي والشارقة | "+onlySport.rating+" XL"):onlyRx?t("275/45R22 Tyres in Dubai & Sharjah | HL 115W XL Prices",
   "أسعار إطارات 275/45R22 في دبي والشارقة | HL 115W XL"):single?t(size+" "+brand(items[0])+" Tyres | Dubai & Sharjah", "إطارات "+brand(items[0])+" "+size+" في دبي والشارقة"):"";
@@ -184,7 +185,10 @@ const sizeExamples = items.length ? vehicleExamples(size, ar) : [];
 const example = items.find(p => !p.kit && p.each && p.model && p.brandName);
 const localOffer = example ? places(example.stock,ar) : undefined;
 const specialised = bmw || onlyRx || onlySport || onlyEco || compareContinental || urusGuide || suvGuide || approvedPair;
-const description = sharedRear ? t(
+const description = cupN2 && items.length===1 && cupN2.each && cupN2.pair && localOffer?.city ? t(
+  "Michelin Pilot Sport Cup 2 N2 325/30ZR21 (108Y) XL, 2026. "+cash(cupN2.each)+" per tyre or "+cash(cupN2.pair)+" for two. Check fitting in "+localOffer.city+".",
+  "ميشلان Pilot Sport Cup 2 N2 مقاس 325/30ZR21 (108Y) XL إنتاج 2026. سعر الإطار "+cash(cupN2.each)+" والإطارين "+cash(cupN2.pair)+". التركيب في "+localOffer.city+"."
+) : sharedRear ? t(
   "Compare Pirelli "+size+" 107Y rear tyres and 2025 sets. BMW ★ uses 275/35R22 fronts and Porsche N0 uses 285/35R22 fronts. Check stock in Dubai or Sharjah.",
   "قارن إطارات بيريللي الخلفية "+size+" 107Y وأطقم 2025. المقاس الأمامي لطقم BMW ★ هو 275/35R22 ولطقم بورشه N0 هو 285/35R22. تحقّق من التوفر في دبي أو الشارقة."
 ) : !specialised && example?.each && localOffer?.city ? [
@@ -412,6 +416,10 @@ const faq=[
         "تشير FR إلى حماية حافة الجنط في إطار كونتيننتال. إذا اشترطت سيارتك MO1، تحقّق من الرمز على الإطار وراجع سنة الإنتاج.") :
         t("Check whether your vehicle requires MO1. The Vitour 112Y XL listed here has no verified MO1 marking.",
         "تأكّد من حاجة سيارتك لاعتماد MO1. لا توجد علامة MO1 موثّقة لإطار فيتور 112Y XL المعروض هنا.")}</p>}
+    {cupN2 && <p class="hint"><strong dir="ltr">325/30ZR21 (108Y) XL N2</strong>{" · "}
+      {t("Match the Porsche approval as well as the size. The Cup 2 N2 and the Pilot Sport 4 S ND0 have different specifications.",
+         "طابق اعتماد بورش إلى جانب المقاس. تختلف مواصفات Cup 2 N2 عن مواصفات Pilot Sport 4 S ND0.")}
+    </p>}
     {approvedPair && <p class="hint"><strong dir="ltr">305/30ZR20 (103Y) XL</strong>{" · "}
       {t("Check the Porsche N code and both axle sizes before ordering. Keep the same make and approval code on the vehicle.",
         "راجع رمز بورش ومقاس كل محور قبل الطلب. التزم بنفس العلامة التجارية ورمز الاعتماد على السيارة.")}</p>}
