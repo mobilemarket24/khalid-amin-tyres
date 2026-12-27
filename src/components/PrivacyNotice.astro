@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { business } from "../data/business";
+const ar = Astro.url.pathname.startsWith('/ar/');
+const t = (en:string,arabic:string) => ar ? arabic : en;
+const sections = [
+  [t("Quotes and orders","طلبات الأسعار والشراء"),
+   t("When you ask for a quote, a callback or an order, we use the contact details, product, vehicle and branch information you enter to handle that request. The website can save an enquiry even if you decide not to send the WhatsApp message.",
+   "عند طلب سعر أو اتصال أو شراء، نستخدم بيانات التواصل وتفاصيل المنتج والسيارة والفرع التي تدخلها لمتابعة طلبك. قد يحفظ الموقع استفسارك حتى إذا اخترت عدم إرسال رسالة واتساب.")],
+  [t("Mobile fitting and location","التركيب المتنقل والموقع"),
+   t("If you choose mobile fitting, the branch needs a service location. You can place the pin manually. Finding your location uses your browser’s permission. OpenStreetMap loads the area you view. The confirmed location is sent with your request.",
+   "يحتاج الفرع إلى موقع الخدمة للتركيب المتنقل. يمكنك تحديد النقطة يدوياً أو السماح للمتصفح بتحديد موقعك. تعرض خرائط OpenStreetMap المنطقة التي تتصفحها، ويُرسَل الموقع الذي تؤكده مع الطلب.")],
+  [t("Guest orders and saved orders","الطلب كزائر وحفظ الطلبات"),
+   t("You can continue as a guest. If you sign in and save an order, you can view it in your account. The option to receive WhatsApp offers is separate from messages about your request. You can ask the branch to stop sending offers.",
+   "تقدر تكمل كزائر. إذا سجّلت الدخول وحفظت الطلب، تقدر تراجعه في حسابك. اختيار استقبال عروض واتساب منفصل عن رسائل متابعة طلبك. تقدر تطلب من الفرع إيقاف العروض.")],
+  [t("Site use and external services","استخدام الموقع والخدمات الخارجية"),
+   t("We use Supabase to store form and order information. Google Analytics measures visits, product interactions and contact clicks. Cookies and browser storage may be used for sign-in, preferences and measurement. Where advertising measurement is offered, you can manage it through the site’s advertising controls. WhatsApp, Google Maps and payment providers handle information under their own privacy terms when you use them.",
+   "نستخدم Supabase لحفظ بيانات النماذج والطلبات، وGoogle Analytics لقياس الزيارات والتفاعل مع المنتجات ونقرات التواصل. قد تُستخدم ملفات تعريف الارتباط والتخزين في المتصفح لتسجيل الدخول والتفضيلات والقياس. عند إتاحة قياس الإعلانات يمكنك التحكم به من إعدادات الإعلانات في الموقع. تخضع بياناتك لشروط خصوصية واتساب وخرائط Google ومزوّدي الدفع عند استخدام خدماتهم.")],
+  [t("Questions about your information","استفسارات عن بياناتك"),
+   t("Contact us to ask about information you provided, request a correction or deletion, or change your marketing preference. Include your branch and order reference if you have one. Do not send card numbers, PINs or verification codes.",
+   "تواصل معنا للاستفسار عن بياناتك أو طلب تصحيحها أو حذفها أو تعديل تفضيلات العروض. اذكر الفرع ورقم الطلب إن وُجد. لا ترسل أرقام البطاقات أو الأرقام السرية أو رموز التحقق.")]
+];
+---
+<BaseLayout lang={ar?"ar":"en"} preferPageMeta
+  title={t("Website privacy | Khalid Amin Tyres","خصوصية الموقع | خالد أمين للإطارات")}
+  description={t("How Khalid Amin Tyres uses quote, fitting and order details. Find out how to get help with your information or marketing preferences.","اعرف كيف نستخدم بيانات الاستفسار والتركيب والطلب وكيف تتواصل معنا لتعديل بياناتك وتفضيلات العروض.")}>
+  <main id="kat-content" tabindex="-1" class="mx-auto max-w-3xl px-5 py-12 text-slate-200 sm:px-8">
+    <a class="text-sm font-semibold text-amber-300 underline underline-offset-4" href={ar?'/ar/contact/':'/contact/'}>{t("Contact our branches","تواصل مع الفروع")}</a>
+    <h1 class="mt-6 mb-9 text-4xl font-black leading-tight text-white md:text-5xl">{t("Website privacy","الخصوصية في الموقع")}</h1>
+    {sections.map(([title,copy])=><section class="mb-6 border-t border-white/20 pt-5">
+      <h2 class="mb-3 text-xl font-bold leading-snug text-white">{title}</h2>
+      <p class="text-base leading-8">{copy}</p>
+    </section>)}
+    <a class="inline-block max-w-full text-amber-300 underline underline-offset-4 [overflow-wrap:anywhere]" dir="ltr" href={"mailto:"+business.email}>{business.email}</a>
+  </main>
+</BaseLayout>

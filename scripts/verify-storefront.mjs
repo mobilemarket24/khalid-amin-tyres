@@ -9,7 +9,8 @@ const attr = (html, key) => html.match(new RegExp('(?:^|\\s)'+key+'="([^"]*)"','
 const tags = (html, tag) => html.match(new RegExp('<'+tag+'\\b[^>]*>', 'gi')) || [];
 async function scan(root) {
   const inventory = new Map();
-  for (const file of await readdir(root,{recursive:true})) {
+  for (const entry of await readdir(root,{recursive:true})) {
+    const file = entry.replaceAll('\\','/');
     if (file !== 'index.html' && !file.endsWith('/index.html') || file.startsWith('admin/')) continue;
     const path = '/'+file.slice(0,-10);
     const html = await readFile(join(root,file),'utf8');
@@ -35,7 +36,7 @@ async function scan(root) {
 // Opt in once when comparing the reviewed bilingual guides with the pre-guide
 // build. Only the specific noindex -> index transition can change.
 const makes = ['audi','bmw','chevrolet','hyundai','kia','lexus','mitsubishi','nissan','range-rover'];
-export async function verifyStorefront(root,baseline,compareGuideLaunch=false) {
+export async function verifyStorefront(root,baseline,compareGuideLaunch=false,compareSupportLaunch=false) {
   const {inventory,map}=await scan(root);
   const old=baseline ? await scan(baseline) : null;
   const errors=[];
@@ -61,7 +62,11 @@ export async function verifyStorefront(root,baseline,compareGuideLaunch=false) {
     const eligible = compareGuideLaunch && prior?.robots==='noindex, follow' &&
       robots==='index, follow' && makes.some(make=>en==='/rims/'+make+'/');
     const expected = eligible ? JSON.stringify([robots,...JSON.parse(prior.guard).slice(1)]) : prior?.guard;
-    if(old && guard!==expected)issue(path,'changed index, commercial data or order entry');
+    // Only newly introduced bilingual information pages can be added in this comparison.
+    // Every prior URL, including any pre-existing support page, keeps the full guard.
+    const support = compareSupportLaunch && !prior && ['/contact/','/about/','/privacy/'].includes(en)
+      && map.has(url) && !product && !JSON.parse(guard).at(-1);
+    if(old && !support && guard!==expected)issue(path,'changed index, commercial data or order entry');
     if(!robots||map.has(url)===/noindex/i.test(robots))issue(path,'robots / sitemap mismatch');
     if(!html.includes('href="#kat-content"')||!html.includes('id="kat-content"')) issue(path,'keyboard shortcut');
     if(!map.has(url))continue;
@@ -87,4 +92,4 @@ export async function verifyStorefront(root,baseline,compareGuideLaunch=false) {
   return {public:inventory.size,indexable:map.size,excluded:inventory.size-map.size,compared:!!old};
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href)
-  console.log(await verifyStorefront(process.argv[2]||'dist',process.argv[3],process.argv[4]==='--compare-guide-launch'));
+  console.log(await verifyStorefront(process.argv[2]||'dist',process.argv[3],process.argv[4]==='--compare-guide-launch',process.argv[4]==='--compare-support-launch'));

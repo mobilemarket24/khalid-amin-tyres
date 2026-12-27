@@ -11,7 +11,12 @@
   import { trackBranchLinks } from "../utils/salesAnalytics";
   import { setupChatGPTAds } from "../utils/chatgptAds";
   import "../styles/chatgpt-ads.css";
+  import { measureShopAction } from "../utils/intentSignal";
   trackBranchLinks(business.branches);
+  measureShopAction(document,(action)=>{
+    const target = window as Window & {gtag?:(...args:unknown[])=>void};
+    target.gtag?.("event","shop_interaction",{action,language:document.documentElement.lang==="ar"?"ar":"en"});
+  });
   const project = import.meta.env.PUBLIC_SUPABASE_URL;
   const anon = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
   if (project && anon) void setupChatGPTAds(async (name, body) => {

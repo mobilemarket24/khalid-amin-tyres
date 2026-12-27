@@ -27,8 +27,8 @@ export const rimGuides: RimGuide[] = [
   {
     slug: "bmw", make: "BMW", model: "M4 Convertible · 825 M",
     question: ["Why does this BMW M4 use two different rim sizes?", "لماذا يختلف مقاس الجنط الأمامي عن الخلفي في هذا الطراز من بي إم دبليو M4؟"],
-    answer: ["The 825 M option for the M4 Convertible pairs a narrower 19-inch front rim with a wider 20-inch rear. A request for one replacement needs the axle as well as the wheel design.",
-      "في خيار 825 M لسيارة M4 المكشوفة، يأتي الجنط الأمامي بمقاس 19 إنش والخلفي أعرض وبمقاس 20 إنش. عند طلب جنط واحد حدّد المحور الأمامي أو الخلفي مع ذكر التصميم."],
+    answer: ["BMW’s silver 825 M double-spoke design uses a 19-inch front wheel and a wider 20-inch rear wheel on the M4 Convertible. For one replacement, match the axle and the width stamped inside the rim.",
+      "في تصميم 825 M الفضي مزدوج الأذرع لسيارة M4 المكشوفة، يأتي الجنط الأمامي بقياس 19 إنش والخلفي أعرض وبقياس 20 إنش. لاستبدال جنط واحد، حدّد المحور وطابق العرض المحفور داخل الجنط."],
     tip: ["For a full set, request two fronts and two rears with both widths specified. For another BMW, send the exact model and a separate photo of each axle’s tyre markings.",
       "لطلب طقم كامل حدّد عرض الجنطين الأماميين وعرض الجنطين الخلفيين. لسيارة بي إم دبليو أخرى أرسل اسم الموديل وصورة منفصلة لمقاس الإطار على كل محور."],
     specs: [{wheel:"9.5J × 19",tyre:"275/35R19",label:["Front","أمامي"]},{wheel:"10.5J × 20",tyre:"285/30R20",label:["Rear","خلفي"]}],
@@ -65,14 +65,18 @@ export const rimGuides: RimGuide[] = [
     source:"Kia UAE · Sportage L 1.5 T-GDi · 2025",url:"https://www.kia-uae.com/wp-content/uploads/2025/04/Sportage-L-1.5-2025.pdf#page=1"
   },
   {
-    slug: "lexus", make: "Lexus", model: "LX 600 F SPORT · 2026",
-    question: ["What wheel is listed for the 2026 Lexus LX 600 F SPORT?", "ما مقاس جنط لكزس LX 600 فئة F SPORT موديل 2026؟"],
-    answer: ["The UAE LX 600 specification lists a 22-inch F SPORT alloy wheel for this trim. When matching a single rim, identify the LX variant and finish before comparing designs.",
-      "تحدد مواصفات لكزس الإمارات لهذه الفئة من LX 600 جنط ألمنيوم F SPORT بقياس 22 إنش. لمطابقة جنط واحد حدّد فئة LX ولون الجنط وتشطيبه قبل مقارنة التصاميم."],
+    slug: "lexus", make: "Lexus", model: "LX 600 · 2026",
+    question: ["Which rim size fits my 2026 Lexus LX 600 trim?", "ما مقاس الجنوط حسب فئة لكزس LX 600 موديل 2026؟"],
+    answer: ["Lexus UAE lists three different diameters across these LX 600 trims. Check the trim and wheel finish when replacing one rim. If you plan to keep the tyres, compare the number after R on the sidewall with the wheel diameter.",
+      "تذكر لكزس الإمارات ثلاثة أقطار مختلفة لهذه الفئات من LX 600. إذا كنت تستبدل جنطاً واحداً، تأكد من الفئة وتشطيب الجنط. وإذا أردت الاحتفاظ بالإطارات، طابق الرقم بعد حرف R على جانب الإطار مع قطر الجنط."],
     tip: ["For an LX 570, LX 600 or LX 700h enquiry, include the complete badge, year and tyre size. Ask for the wheel part number and load rating to be checked against your exact vehicle.",
       "عند الاستفسار عن LX 570 أو LX 600 أو LX 700h، اذكر الاسم الكامل للفئة والسنة ومقاس الإطار. اطلب التحقق من رقم قطعة الجنط وتصنيف الحمولة حسب سيارتك."],
-    specs:[{wheel:"22″",label:["F SPORT alloy","ألمنيوم F SPORT"]}],
-    source:"Lexus UAE · Al-Futtaim · LX 600 F SPORT · p. 4",url:"https://dam.alfuttaim.com/wps/wcm/connect/c6cd163d-f70c-4d38-8049-ea2642286fe7/lx600-spec-sheets-2024.pdf?MOD=AJPERES#page=4"
+    specs:[
+      {wheel:"18″",label:["Overtrail · matte dark alloy","أوفرتريل · ألمنيوم داكن مطفي"]},
+      {wheel:"20″",label:["Prestige","بريستيج"]},
+      {wheel:"22″",label:["F SPORT alloy","ألمنيوم F SPORT"]},
+    ],
+    source:"Lexus UAE · Al-Futtaim · LX 600 · pp. 1, 2, 4",url:"https://dam.alfuttaim.com/wps/wcm/connect/c6cd163d-f70c-4d38-8049-ea2642286fe7/lx600-spec-sheets-2024.pdf?MOD=AJPERES#page=1"
   },
   {
     slug: "mitsubishi", make: "Mitsubishi", model: "Outlander",

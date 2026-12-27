@@ -10,9 +10,11 @@
     "test:tyre-search": "node --experimental-strip-types --test tests/tyre-search.test.mjs",
     "dev": "astro dev",
     "test:catalogue": "node --experimental-strip-types --test tests/catalogue-state.test.mjs tests/order-language.test.mjs tests/size-discovery.test.mjs tests/tyre-search.test.mjs tests/product-identifiers.test.mjs tests/product-seo-health.test.mjs",
-    "build": "npm run test:catalogue && astro build && node scripts/check-size-discovery.mjs",
+    "build": "node scripts/safe-files.mjs build && npm test && astro build && node scripts/safe-files.mjs output && node scripts/check-size-discovery.mjs && npm run check:storefront",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "guard:install": "node scripts/install-file-guard.mjs",
+    "test": "node --experimental-strip-types --test \"tests/*.test.mjs\""
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

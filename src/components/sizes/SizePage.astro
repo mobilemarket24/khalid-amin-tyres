@@ -12,6 +12,7 @@ import { suvTyre } from "../../utils/suvTyres";
 import TyreCompare from "../TyreCompare.astro";
 import SizeSpecs from "./SizeSpecs.astro";
 import { sizePrices, tyreMarks } from "../../utils/sizeSpecs";
+import { brandComparison } from "../../utils/brandComparison";
 import Frame from "./Frame.astro";
 import { checkSet, cities, setLocation, stockLabel } from "../../utils/tyreStock";
 import { premiumTyre } from "../../utils/premiumTyres2026";
@@ -54,6 +55,7 @@ const yearPairs=items.some(p=>p.kit) && items.every(p=>p.kit || isAxleSingle(p.s
 const cards=yearPairs?[...items].sort(yearOrder):items;
 const links=cards.map(p=>({name:withYear(p),url:detail(p.slug),image:p.image}));
 const single=items.length===1;
+const versions=brandComparison([Astro.props.group],size==="275/60R20"?"bridgestone":"michelin",ar);
 const orders=import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true";
 const sets=items.filter(p=>p.set!==null);
 const comparable=items.filter(p=>!p.kit);
@@ -519,7 +521,11 @@ const faq=[
         <p class="kicker">{t("Before you buy","قبل الشراء")}</p>
         <h2>{t("Choosing ","اختيار إطار ")}<bdi>{size}</bdi></h2>
         {ratings && <p>{t("Listed load and speed ratings","مؤشرات الحمولة والسرعة المدرجة")}<bdi dir="ltr" class="rating">{ratings}</bdi></p>}
-        {compareTip && <p>{compareTip}</p>}
+        {versions ? <p>{versions.note}<br/>
+          {versions.items.map(p=><a class="city-link" data-action="product" href={detail(p.slug)}>
+            <bdi>{p.year && size==="275/60R20" ? [p.model || p.title,p.year].join(" · ") : p.title}</bdi>
+          </a>)}
+        </p> : compareTip && <p>{compareTip}</p>}
         {scorpionLR && <p><a class="city-link" href={root+"/tyres/pirelli/oe-markings/"}>
           {t("How to read Pirelli approval codes","دليل رموز اعتماد بيريللي")}
         </a></p>}

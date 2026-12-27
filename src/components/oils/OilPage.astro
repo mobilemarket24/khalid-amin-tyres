@@ -88,7 +88,7 @@ const icons={
     <div class="packshot"><img src={oil.image} alt={imgAlt(oil)} fetchpriority="high"/></div>
     <div>
      <div class="row loc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin}/>{t("Dubai only · Al Quoz 1","دبي فقط · القوز ١")}</div>
-     <h1 dir="ltr">{oil.name.includes(oil.grade) ? <>{oil.name.split(oil.grade)[0]}<bdi style="white-space:nowrap">{oil.grade}</bdi>{oil.name.split(oil.grade).slice(1).join(oil.grade)}</> : oil.name}<bdi dir={ar?"rtl":"ltr"} style="white-space:nowrap">{" · "+pack}</bdi></h1>
+     <h1 dir="ltr">{oil.name.includes(oil.grade) ? <>{oil.name.split(oil.grade)[0]}<bdi style="white-space:nowrap">{oil.grade}</bdi>{oil.name.split(oil.grade).slice(1).join(oil.grade)}</> : oil.name}{" "}<span dir="ltr" style="white-space:nowrap">{"· "}<bdi dir={ar?"rtl":"ltr"}>{pack}</bdi></span></h1>
      <p class="intro">{ranges[oil.family].blend[ar?1:0]} · {bottle(oil)}</p>
      <div class="pack-price">
       <strong data-pack-price>{price(oil)}</strong>
@@ -118,7 +118,7 @@ const icons={
  <section class="hero" id="service">
  <div class="frame hero-inner">
   <div class="row loc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin}/><span id="areaName">{t("Dubai only · Al Quoz 1","دبي فقط · القوز ١")}</span></div>
-  <h1><span id="first">{t("Engine oil &","تغيير زيت")}</span><span id="second" class="gold">{t("filter change","المحرك والفلتر")}</span></h1>
+  <h1><span id="first">{t("Engine oil &","تغيير زيت")}</span>{" "}<span id="second" class="gold">{t("filter change","المحرك والفلتر")}</span></h1>
   <p id="heroText" class="lede">{t("Tell us what you drive. We’ll check the oil your engine needs and quote for the oil, filter and labour.","اختر سيارتك ليتأكد فريقنا من الزيت المناسب لمحركها ويقدّم لك عرضاً يشمل الزيت والفلتر وأجرة التغيير.")}</p>
  </div>
  </section>

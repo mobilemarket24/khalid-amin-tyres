@@ -38,7 +38,8 @@ const t=(en:string,arabic:string)=>ar?arabic:en;
 .markets{padding:4px;border:1px solid #44505b;border-radius:12px;gap:2px;background:#1b1d25}
 button,select{font:inherit;border-radius:8px;cursor:pointer}
 .markets button{padding:10px 16px;color:white}
-button[aria-pressed=true]{color:#101216;background:#ffcb36}
+.markets button[aria-pressed="true"]{color:#101216;background:#ffcb36}
+.markets button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 select{min-height:46px;background:#fff;color:#15191f;padding:8px 12px;min-width:160px}
 label{gap:8px;cursor:pointer;min-height:40px}
 input{width:18px;height:18px;accent-color:#ffcb36}

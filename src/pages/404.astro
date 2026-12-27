@@ -1,0 +1,89 @@
+---
+import BrandLogo from "../components/BrandLogo.astro";
+import { localizePath } from "../utils/localizedRoutes";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+import "../styles/global.css";
+
+const languages = ["en", "ar"] as const;
+---
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>Page not found | الصفحة غير موجودة | Khalid Amin Tyres</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Netlify serves the same static 404.html at every missing URL.
+      // Keep both sets of links accessible if scripts are unavailable.
+      (() => {
+        const root = document.documentElement;
+        const select = (ar) => {
+          root.lang = ar ? "ar" : "en";
+          root.dir = ar ? "rtl" : "ltr";
+          root.dataset.language = root.lang;
+          document.title = (ar ? "الصفحة غير موجودة | خالد أمين للإطارات" : "Page not found | Khalid Amin Tyres");
+        };
+        select(/^\/ar(?:\/|$)/.test(location.pathname));
+        document.addEventListener("DOMContentLoaded", () => {
+          const button = document.getElementById("change-language");
+          button.hidden = false;
+          button.addEventListener("click", () => select(root.lang !== "ar"));
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="mx-auto flex max-w-6xl items-center justify-between border-b border-white/15 px-5 py-4">
+      {languages.map(lang => (
+        <a data-copy={lang} href={localizePath("/", lang === "ar")} lang={lang} class="flex items-center gap-2 font-extrabold">
+          <BrandLogo compact />
+          <span class="hidden sm:inline">{lang === "ar" ? "خالد أمين للإطارات" : "Khalid Amin Tyres"}</span>
+        </a>
+      ))}
+      <button hidden id="change-language" type="button" class="min-h-11 cursor-pointer rounded-lg border border-white/30 px-4 text-white hover:border-amber-300">
+        <span data-copy="en" lang="ar">العربية</span>
+        <span data-copy="ar" lang="en">English</span>
+      </button>
+    </header>
+    <main class="mx-auto grid max-w-6xl items-center gap-9 px-5 py-10 md:min-h-[75vh] md:grid-cols-[1.1fr_1fr]">
+      <div>
+        <p class="text-5xl font-black text-amber-300">404</p>
+        <h1 class="mt-3 text-4xl font-black leading-tight text-white md:text-5xl">
+          <span data-copy="en" lang="en" class="block">Page not found</span>
+          <span data-copy="ar" lang="ar" dir="rtl" class="block">الصفحة غير موجودة</span>
+        </h1>
+        {languages.map(lang => {
+          const ar = lang === "ar";
+          const link = (path: string) => localizePath(path, ar);
+          const t = (en: string, arabic: string) => ar ? arabic : en;
+          return (
+            <div data-copy={lang} lang={lang} dir={ar ? "rtl" : "ltr"} class="mt-4">
+              <p class="max-w-md leading-7 text-slate-300">{t("Check the address or find a tyre by the size on its sidewall.", "تأكّد من الرابط أو ابحث عن الإطار بالمقاس المدوّن على جانبه.")}</p>
+              <nav class="mt-6 flex flex-wrap items-center gap-3" aria-label={t("Shop navigation", "روابط المتجر")}>
+                <a href={link("/tyres/size/")} class="rounded-xl bg-amber-400 px-5 py-3 font-extrabold text-slate-950 hover:bg-amber-300">{t("Find tyres by size", "ابحث بالمقاس")}</a>
+                <a href={link("/rims/")} class="rounded-xl border border-white/30 px-5 py-3 font-bold hover:border-amber-300">{t("Browse rims", "تصفّح الجنوط")}</a>
+                <a href={link("/")} class="px-2 py-3 font-bold hover:text-amber-300">{t("Home", "الرئيسية")}</a>
+                <a href={link("/contact/")} class="px-2 py-3 font-bold hover:text-amber-300">{t("Contact us", "تواصل معنا")}</a>
+              </nav>
+              <div class="mt-6 flex flex-wrap gap-x-6 border-t border-white/15 pt-3">
+                {(["sharjah", "dubai"] as const).map(id => {
+                  const city = id === "sharjah" ? t("Sharjah", "الشارقة") : t("Dubai", "دبي");
+                  const message = t(`Hi ${city}, can you help me find a tyre or rim?`, `مرحباً فرع ${city}، أحتاج مساعدة في البحث عن إطار أو جنط.`);
+                  return <a class="inline-flex min-h-11 items-center font-bold text-amber-300 hover:text-white" href={getWhatsAppUrl(id, message)}>{t(`WhatsApp ${city}`, `واتساب ${city}`)}</a>;
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <img src="/images/home-tyre-tread-720.webp" alt="" width="720" height="480" class="w-full rounded-2xl" />
+    </main>
+  </body>
+</html>
+<style>
+  :global(html[data-language="ar"]) [data-copy="en"],
+  :global(html[data-language="en"]) [data-copy="ar"] { display:none }
+  :focus-visible { outline:3px solid #fcd34d; outline-offset:4px }
+</style>

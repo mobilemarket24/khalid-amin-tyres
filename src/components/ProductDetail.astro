@@ -1,5 +1,6 @@
 ---
 import { catalogueHref } from "../utils/catalogueState.mjs";
+import { hasStandardBranchTerms } from "../utils/mobileOffer";
 import { business } from "../data/business";
 import { priceAnswer, englishFaq } from "../utils/storefront";
 import { isScorpionLR } from "../utils/scorpionZeroLR";
@@ -135,6 +136,7 @@ const money = (amount: number) => ar
   ? `${amount.toLocaleString("ar-AE", { numberingSystem: "latn" })} درهم`
   : `AED ${amount.toLocaleString("en-AE")}`;
 const priceLabel = hasPrice ? money(priceValue) : "";
+const branchTerms = hasPrice && !bundle && !axle && hasStandardBranchTerms(product, priceValue);
 const year = product.manufacture_year || product.tire_year || "";
 const sameYear = isUrus || matched || axle ? (await getProductDetailPaths()).map(p => p.props.product)
   .filter(p => Number(p.manufacture_year || p.tire_year) === Number(year)) : [];
@@ -689,7 +691,7 @@ const breadcrumbSchema = {
 <BaseLayout {productId} lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"} title={pageTitle} description={pageDescription} image={primaryImage}>
   <main id="kat-content" tabindex="-1" data-tyre-search={isTyre ? (bundle ? "kit" : "single") : undefined} data-kit-page={bundle?"true":undefined} class:list={["bg-[#0a0a0e] text-slate-100", { "rim-product": isFourRimSet }]}>
     <!-- Breadcrumb -->
-    <nav aria-label={copy("Breadcrumb", "مسار التنقل")} class="mx-auto max-w-7xl px-5 pt-8 sm:px-8 lg:px-12">
+    <nav aria-label={copy("Breadcrumb", "مسار التنقل")} class="mx-auto max-w-7xl px-5 pt-4 sm:px-8 lg:px-12 lg:pt-8">
       <ol class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-400">
         <li><a href={homePath} class="hover:text-amber-300">{copy("Home", "الرئيسية")}</a></li>
         <li aria-hidden="true">/</li>
@@ -700,21 +702,134 @@ const breadcrumbSchema = {
             <li><a data-product-brand href={brandHref} class="hover:text-amber-300">{brandName}</a></li>
           </>
         )}
-        <li aria-hidden="true">/</li>
-        <li class="text-slate-200"><bdi>{bundle ? product.model : product.title}</bdi></li>
+        <li class="hidden lg:block" aria-hidden="true">/</li>
+        <li class="hidden text-slate-200 lg:block"><bdi>{bundle ? product.model : product.title}</bdi></li>
       </ol>
     </nav>
 
     {wheel24 && <div class="mx-auto max-w-7xl px-5 pt-5 sm:px-8 lg:px-12"><a class="font-bold text-amber-300 hover:underline" href={wheel24Collection(ar)}>{copy("Compare all 24-inch wheels","قارن جميع جنوط 24 إنش")}</a></div>}
     {isFourRimSet && <div class="mx-auto max-w-7xl px-5 pt-5 sm:px-8 lg:px-12"><a data-rim-back class="font-bold text-amber-300 hover:underline" href={homePath + "rims/#rim-catalog"}><span aria-hidden="true">{ar ? "→" : "←"}</span> {copy("Back to rims", "العودة إلى الجنوط")}</a></div>}
-    <section data-kit-hero={bundle?"true":undefined} class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:px-12 lg:py-14">
+    <section data-product-hero data-kit-hero={bundle?"true":undefined} class="mx-auto grid max-w-7xl grid-cols-1 items-start gap-x-10 gap-y-4 px-5 pt-4 pb-10 sm:px-8 lg:grid-cols-2 lg:gap-y-0 lg:px-12 lg:py-14">
+      <!-- The same price block serves every screen and remains the order form’s price-change target. -->
+      <div class="flex min-w-0 flex-col lg:col-start-2 lg:row-start-1">
+        {!isTyre && <div class="flex items-center gap-3">
+          {brand?.logo_url && !groupedByStyle ? (
+            <img
+              src={getOptimizedImageUrl(brand.logo_url, 200, 80)}
+              alt={brandName}
+              width="130"
+              height="28"
+              class="h-7 w-auto max-w-[130px] object-contain"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : brandName ? (
+            <span class="text-sm font-black uppercase tracking-[0.14em] text-amber-300">{brandName}</span>
+          ) : null}
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-amber-700">
+            {ar ? noun : product.product_type || "product"}
+          </span>
+        </div>}
+
+        <h1 class:list={["text-3xl font-black leading-tight sm:text-4xl", !isTyre && "mt-4"]}>
+          {scorpionLR ? <><bdi>{scorpionName}</bdi>
+            <bdi dir="ltr" class="mt-2 block text-xl font-black sm:text-2xl">285/40R23 111Y XL LR PNCS</bdi>
+            <span class="mt-2 block text-base font-bold text-amber-300">{copy("Production year","سنة الإنتاج")} <bdi>{year}</bdi></span></> :
+          matchedSet ? <><bdi>{matchedName}</bdi>
+            <span class="mt-2 block text-base font-bold text-amber-300">{copy("Set of 4 · Production year","طقم 4 إطارات · سنة الإنتاج")} <bdi>{year}</bdi></span></> :
+          premium || zetum || zeetexSU ? <>{ar && noun+" "}<bdi dir="ltr">{fullName}</bdi>
+            <span class="mt-2 block text-base font-bold text-amber-300">{copy("Production year","سنة الإنتاج")} <bdi>{year}</bdi></span></> : isUrus ? <><bdi>{urusName}</bdi>
+            <span class="mt-2 block text-base font-bold text-amber-300"><bdi dir="ltr">{urusSet ? copy("Set of 4","طقم ٤ إطارات") : axleMark(urus.axles[axleIndex])} · {year}</bdi></span></> : kitName ? <><bdi>{ar?"يوكوهاما":"Yokohama"} {product.model}</bdi><span class="mt-2 block text-base font-bold text-amber-300">{copy("Set of 4 · 2026","طقم ٤ إطارات · إنتاج 2026")}</span></> : wheel24 ? <bdi>{wheelName}</bdi> : <>{ar && `${noun} `}<bdi>{fullName}</bdi></>}
+        </h1>
+
+        {bundle && <div data-axle-set class="mt-4 grid gap-2">
+          {bundle.axles.map((axle,i)=><a class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-bold hover:border-amber-400" data-size-return href={sizePath(ar,axle.size.replace(/^HL/, ""))}>
+            <span class="text-sm">{i?copy("Rear","الخلف"):copy("Front","الأمام")}</span>
+            <bdi class="text-amber-300" dir="ltr">2 × {axleMark(axle)}</bdi>
+          </a>)}
+        </div>}
+        {hasPrice && (isTyre || isRim) && (
+          <BranchOffers slug={product.slug} title={heading} canonical={canonical} ar={ar}
+            rim={isRim} set={!!bundle || isFourRimSet}
+            regular={isFourRimSet ? priceValue * 4 : priceValue} />
+        )}
+        {hasPrice && (
+          <div data-catalog-price class="mt-3 rounded-2xl border border-white/15 bg-white/5 p-3.5 sm:mt-4 sm:p-5">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class:list={["text-3xl font-black", isFourRimSet ? "text-amber-300" : "text-white"]}>{isFourRimSet ? setOfFour : priceLabel}</span>
+              <span class="text-sm font-bold text-slate-300">{bundle ? copy("for the complete set of 4","للطقم الكامل من ٤ إطارات") : isFourRimSet ? copy("for four rims", "لطقم من أربعة جنوط") : ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
+            </div>
+            {branchTerms && (
+              <p data-included-services data-vat-included class="mt-1 text-sm font-semibold leading-5 text-amber-200">{copy(
+                "Includes 5% VAT, standard in-store fitting and wheel balancing.",
+                "يشمل السعر ضريبة القيمة المضافة (5٪) والتركيب العادي والترصيص في الفرع."
+              )}</p>
+            )}
+            {vatIncluded && <p data-vat-included class="mt-1 text-sm font-semibold text-slate-200">{copy("VAT included","شامل ضريبة القيمة المضافة")}</p>}
+            {wheel24 && <div class="mt-3" data-wheel24-stock>
+              {branchBlocks.some(b=>wheelStock(product,b.id,ar).full) && <p class="mb-2 text-sm text-slate-200">{copy("Set of four rims","طقم من أربعة جنوط")} · <bdi>{money(priceValue*4)}</bdi></p>}
+              <div class="flex flex-wrap gap-2">{branchBlocks.map(b=>{
+                const stock=wheelStock(product,b.id,ar);
+                return <span data-wheel-branch={b.id} class:list={["rounded-lg border border-white/10 px-3 py-2 text-sm font-bold",stock.confirmed?"bg-emerald-500/10 text-emerald-200":"text-amber-200"]}>
+                    {branchMeta[b.id].label} · {stock.label}
+                </span>
+              })}</div>
+            </div>}
+            {stockByCity && !bundle && <div class="branch-status mt-3 flex flex-wrap gap-2">
+              {branchBlocks.map(b => <span class="rounded-lg border border-white/15 px-2 py-1 text-sm font-bold text-slate-100">
+                {branchMeta[b.id].label} · {stockLabel(stockByCity[b.id], ar, b.status)}
+              </span>)}
+            </div>}
+            {bundle && <div class="mt-3 flex flex-wrap gap-2">{branchBlocks.map(b=>
+              <span data-set-branch={b.id} class="rounded-lg border border-white/15 px-2 py-1 text-xs font-bold">{branchMeta[b.id].label} · {orderStock?.[b.id]==="set" ? setStockLabel(ar) : stockLabel(orderStock?.[b.id] ?? null,ar,b.status)}</span>)}</div>}
+            {axle && <p class="mt-2 text-sm font-bold text-slate-200" data-pair-price>
+              {axle.side==="front" ? copy("Two front tyres","إطاران أماميان") : copy("Two rear tyres","إطاران خلفيان")}
+              {" · "}<bdi>{pairPrice(priceValue)}</bdi>
+            </p>}
+            {axle && kitProduct && <a data-size-return data-matched-kit href={productPath(kitProduct.slug)}
+              class="mt-4 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-black text-slate-950 hover:bg-amber-200">
+              <span><bdi>{matchedName} · {year}</bdi>
+                <span class="block">{copy("2 front + 2 rear","إطاران أماميان وإطاران خلفيان")}</span>
+              </span>
+              <bdi>{kitTotal ? money(kitTotal) : copy("View set","عرض الطقم")} {ar?"←":"→"}</bdi>
+            </a>}
+            {axleIndex>=0 && urusKit && <a data-size-return data-urus-kit href={productPath(urus.slug)}
+              class="mt-4 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-black text-slate-950 hover:bg-amber-200">
+              <span>{copy("Urus set","طقم أوروس")} <bdi>{year}</bdi> · {copy("2 front + 2 rear","٢ أمامي + ٢ خلفي")}</span>
+              <bdi>{urusTotal ? money(urusTotal) : copy("View set","عرض الطقم")} {ar?"←":"→"}</bdi>
+            </a>}
+            {!bundle && !isRim && !axle && (
+              <p class="mt-2 text-sm font-bold text-slate-300">{copy("Set of 4:", "طقم من أربعة إطارات:")} <span
+                data-tyre-set={stockByCity ? setOfFour : undefined}
+                data-sharjah={stockByCity ? setSummary(stockByCity, priceValue, ar, money, "sharjah") : undefined}
+                data-dubai={stockByCity ? setSummary(stockByCity, priceValue, ar, money, "dubai") : undefined}
+              >{setOfFour}</span></p>
+            )}
+            {!axle && (labelSpec || zetum || zeetexSU) && stockByCity && (stockByCity.dubai === "set" || stockByCity.sharjah === "set") && (
+              <p class="mt-2 text-sm font-bold text-slate-200" data-pair-price>
+                {copy("Two tyres", "إطاران")} · <bdi>{money(priceValue * 2)}</bdi>
+              </p>
+            )}
+            {zeetexSU && (
+              <p data-included-services class="mt-2 text-sm font-bold text-amber-300">{copy(
+                "Free fitting, valve replacement and wheel balancing at both branches",
+                "التركيب وتغيير صمام الإطار والترصيص مجاناً في كلا الفرعين"
+              )}</p>
+            )}
+            {fittingIncluded && (
+              <p class="mt-2 text-sm font-bold text-amber-300">{copy("Free fitting and wheel balancing", "تركيب وترصيص مجاناً")}</p>
+            )}
+          </div>
+        )}
+      </div>
+
       <!-- GALLERY -->
-      <div>
+      <div class="min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
         {wheel24 && images.length > 1 && <div class="mb-3 flex flex-wrap gap-2" aria-label={copy("Gallery views","عرض الصور")}>
           <button type="button" data-wheel24-view="wheel" class="min-h-11 rounded-lg border border-white/20 px-3 font-bold aria-pressed:border-amber-300 aria-pressed:text-amber-300" aria-pressed="true">{copy("Wheel photo","صورة الجنط")}</button>
           <button type="button" data-wheel24-view="car" class="min-h-11 rounded-lg border border-white/20 px-3 font-bold aria-pressed:border-amber-300 aria-pressed:text-amber-300" aria-pressed="false">{copy("AI on-car visualisation","تصوّر على السيارة بالذكاء الاصطناعي")}</button>
         </div>}
-        <div class:list={["relative overflow-hidden rounded-[2rem] border border-white/10", wheel24 ? "bg-[#101215]" : "bg-white p-6", isTyre && "pt-16"]}>
+        <div class:list={["relative overflow-hidden rounded-[2rem] border border-white/10", wheel24 ? "bg-[#101215]" : "bg-white p-6", isTyre && "tyre-frame pt-16"]}>
           {isTyre && (
             <div data-tyre-photo-badge class="absolute start-4 top-4 z-10 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 shadow-sm">
               {brand?.logo_url && !groupedByStyle ? (
@@ -786,44 +901,7 @@ const breadcrumbSchema = {
         )}
       </div>
 
-      <!-- INFO -->
-      <div class="flex min-w-0 flex-col">
-        {!isTyre && <div class="flex items-center gap-3">
-          {brand?.logo_url && !groupedByStyle ? (
-            <img
-              src={getOptimizedImageUrl(brand.logo_url, 200, 80)}
-              alt={brandName}
-              width="130"
-              height="28"
-              class="h-7 w-auto max-w-[130px] object-contain"
-              loading="lazy"
-              decoding="async"
-            />
-          ) : brandName ? (
-            <span class="text-sm font-black uppercase tracking-[0.14em] text-amber-300">{brandName}</span>
-          ) : null}
-          <span class="rounded-full bg-amber-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-amber-700">
-            {ar ? noun : product.product_type || "product"}
-          </span>
-        </div>}
-
-        <h1 class:list={["text-3xl font-black leading-tight sm:text-4xl", !isTyre && "mt-4"]}>
-          {scorpionLR ? <><bdi>{scorpionName}</bdi>
-            <bdi dir="ltr" class="mt-2 block text-xl font-black sm:text-2xl">285/40R23 111Y XL LR PNCS</bdi>
-            <span class="mt-2 block text-base font-bold text-amber-300">{copy("Production year","سنة الإنتاج")} <bdi>{year}</bdi></span></> :
-          matchedSet ? <><bdi>{matchedName}</bdi>
-            <span class="mt-2 block text-base font-bold text-amber-300">{copy("Set of 4 · Production year","طقم 4 إطارات · سنة الإنتاج")} <bdi>{year}</bdi></span></> :
-          premium || zetum || zeetexSU ? <>{ar && noun+" "}<bdi dir="ltr">{fullName}</bdi>
-            <span class="mt-2 block text-base font-bold text-amber-300">{copy("Production year","سنة الإنتاج")} <bdi>{year}</bdi></span></> : isUrus ? <><bdi>{urusName}</bdi>
-            <span class="mt-2 block text-base font-bold text-amber-300"><bdi dir="ltr">{urusSet ? copy("Set of 4","طقم ٤ إطارات") : axleMark(urus.axles[axleIndex])} · {year}</bdi></span></> : kitName ? <><bdi>{ar?"يوكوهاما":"Yokohama"} {product.model}</bdi><span class="mt-2 block text-base font-bold text-amber-300">{copy("Set of 4 · 2026","طقم ٤ إطارات · إنتاج 2026")}</span></> : wheel24 ? <bdi>{wheelName}</bdi> : <>{ar && `${noun} `}<bdi>{fullName}</bdi></>}
-        </h1>
-
-        {bundle && <div data-axle-set class="mt-4 grid gap-2">
-          {bundle.axles.map((axle,i)=><a class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-bold hover:border-amber-400" data-size-return href={sizePath(ar,axle.size.replace(/^HL/, ""))}>
-            <span class="text-sm">{i?copy("Rear","الخلف"):copy("Front","الأمام")}</span>
-            <bdi class="text-amber-300" dir="ltr">2 × {axleMark(axle)}</bdi>
-          </a>)}
-        </div>}
+      <div class="flex min-w-0 flex-col lg:col-start-2 lg:row-start-2">
         {!bundle && product.size_display && (
           <p class="mt-2 text-2xl font-black tracking-tight text-amber-300">{sizeGuideKey
             ? <a class="underline decoration-amber-300/40 underline-offset-4" data-size-return href={sizePath(ar,sizeGuideKey)}><bdi>{product.size_display}</bdi> <small class="text-sm">{comparison ? copy("Compare tyres", "قارن الإطارات") : copy("Size guide", "دليل المقاس")}</small></a>
@@ -836,8 +914,11 @@ const breadcrumbSchema = {
         </section>}
         {summary && (
           <p class="mt-4 max-w-xl text-base font-semibold leading-7 text-slate-300">
-            {isTyre && !bundle && !axle && stockByCity && (stockByCity.dubai === "set") !== (stockByCity.sharjah === "set")
-              ? copy("Check each branch’s quantity below before choosing a set of four.", "راجع الكمية في كل فرع أدناه قبل اختيار طقم من أربعة إطارات.")
+            {branchTerms
+              ? copy("Before booking, confirm the quantity with your branch and ask for a photo of the DOT date code.",
+                  "قبل الحجز، تأكّد من الكمية مع الفرع واطلب صورة رمز تاريخ الإنتاج (DOT).")
+              : isTyre && !bundle && !axle && stockByCity && (stockByCity.dubai === "set") !== (stockByCity.sharjah === "set")
+              ? copy("Check each branch’s quantity before choosing a set of four.", "راجع الكمية في كل فرع قبل اختيار طقم من أربعة إطارات.")
               : summary}
           </p>
         )}
@@ -852,74 +933,6 @@ const breadcrumbSchema = {
               </a>}
             </p>
           </aside>
-        )}
-
-        {hasPrice && (isTyre || isRim) && (
-          <BranchOffers slug={product.slug} title={heading} canonical={canonical} ar={ar}
-            rim={isRim} set={!!bundle || isFourRimSet}
-            regular={isFourRimSet ? priceValue * 4 : priceValue} />
-        )}
-        {hasPrice && (
-          <div data-catalog-price class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
-            <div class="flex items-baseline gap-3">
-              <span class:list={["text-3xl font-black", isFourRimSet ? "text-amber-300" : "text-white"]}>{isFourRimSet ? setOfFour : priceLabel}</span>
-              <span class="text-xs font-bold text-slate-400">{bundle ? copy("for the complete set of 4","للطقم الكامل من ٤ إطارات") : isFourRimSet ? copy("for four rims", "لطقم من أربعة جنوط") : ar ? unit : `per ${isRim ? "rim" : "tyre"}`}</span>
-            </div>
-            {vatIncluded && <p data-vat-included class="mt-1 text-sm font-semibold text-slate-200">{copy("VAT included","شامل ضريبة القيمة المضافة")}</p>}
-            {wheel24 && <div class="mt-3" data-wheel24-stock>
-              {branchBlocks.some(b=>wheelStock(product,b.id,ar).full) && <p class="mb-2 text-sm text-slate-200">{copy("Set of four rims","طقم من أربعة جنوط")} · <bdi>{money(priceValue*4)}</bdi></p>}
-              <div class="flex flex-wrap gap-2">{branchBlocks.map(b=>{
-                const stock=wheelStock(product,b.id,ar);
-                return <span data-wheel-branch={b.id} class:list={["rounded-lg border border-white/10 px-3 py-2 text-sm font-bold",stock.confirmed?"bg-emerald-500/10 text-emerald-200":"text-amber-200"]}>
-                    {branchMeta[b.id].label} · {stock.label}
-                </span>
-              })}</div>
-            </div>}
-            {stockByCity && !bundle && <div class="mt-3 flex flex-wrap gap-2">
-              {branchBlocks.map(b => <span class="rounded-lg border border-white/15 px-2 py-1 text-sm font-bold text-slate-100">
-                {branchMeta[b.id].label} · {stockLabel(stockByCity[b.id], ar, b.status)}
-              </span>)}
-            </div>}
-            {bundle && <div class="mt-3 flex flex-wrap gap-2">{branchBlocks.map(b=>
-              <span data-set-branch={b.id} class="rounded-lg border border-white/15 px-2 py-1 text-xs font-bold">{branchMeta[b.id].label} · {orderStock?.[b.id]==="set" ? setStockLabel(ar) : stockLabel(orderStock?.[b.id] ?? null,ar,b.status)}</span>)}</div>}
-            {axle && <p class="mt-2 text-sm font-bold text-slate-200" data-pair-price>
-              {axle.side==="front" ? copy("Two front tyres","إطاران أماميان") : copy("Two rear tyres","إطاران خلفيان")}
-              {" · "}<bdi>{pairPrice(priceValue)}</bdi>
-            </p>}
-            {axle && kitProduct && <a data-size-return data-matched-kit href={productPath(kitProduct.slug)}
-              class="mt-4 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-black text-slate-950 hover:bg-amber-200">
-              <span><bdi>{matchedName} · {year}</bdi>
-                <span class="block">{copy("2 front + 2 rear","إطاران أماميان وإطاران خلفيان")}</span>
-              </span>
-              <bdi>{kitTotal ? money(kitTotal) : copy("View set","عرض الطقم")} {ar?"←":"→"}</bdi>
-            </a>}
-            {axleIndex>=0 && urusKit && <a data-size-return data-urus-kit href={productPath(urus.slug)}
-              class="mt-4 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-black text-slate-950 hover:bg-amber-200">
-              <span>{copy("Urus set","طقم أوروس")} <bdi>{year}</bdi> · {copy("2 front + 2 rear","٢ أمامي + ٢ خلفي")}</span>
-              <bdi>{urusTotal ? money(urusTotal) : copy("View set","عرض الطقم")} {ar?"←":"→"}</bdi>
-            </a>}
-            {!bundle && !isRim && !axle && (
-              <p class="mt-1 text-sm font-bold text-slate-400">{copy("Set of 4:", "طقم من أربعة إطارات:")} <span
-                data-tyre-set={stockByCity ? setOfFour : undefined}
-                data-sharjah={stockByCity ? setSummary(stockByCity, priceValue, ar, money, "sharjah") : undefined}
-                data-dubai={stockByCity ? setSummary(stockByCity, priceValue, ar, money, "dubai") : undefined}
-              >{setOfFour}</span></p>
-            )}
-            {!axle && (labelSpec || zetum || zeetexSU) && stockByCity && (stockByCity.dubai === "set" || stockByCity.sharjah === "set") && (
-              <p class="mt-2 text-sm font-bold text-slate-200" data-pair-price>
-                {copy("Two tyres", "إطاران")} · <bdi>{money(priceValue * 2)}</bdi>
-              </p>
-            )}
-            {zeetexSU && (
-              <p data-included-services class="mt-2 text-sm font-bold text-amber-300">{copy(
-                "Free fitting, valve replacement and wheel balancing at both branches",
-                "التركيب وتغيير صمام الإطار والترصيص مجاناً في كلا الفرعين"
-              )}</p>
-            )}
-            {fittingIncluded && (
-              <p class="mt-2 text-sm font-bold text-amber-300">{copy("Free fitting and wheel balancing", "تركيب وترصيص مجاناً")}</p>
-            )}
-          </div>
         )}
 
         {axle && <div class="mt-4 border-s-2 border-amber-400 ps-3 text-sm leading-6 text-slate-200" data-axle-note>
@@ -1349,13 +1362,21 @@ const breadcrumbSchema = {
 </BaseLayout>
 
 <style>
-  @media(max-width:1023px){
-    [data-kit-page] > nav{padding-top:16px}
-    [data-kit-hero]{gap:20px;padding-top:16px}
-    [data-kit-hero] #productMainImage{height:clamp(132px,22svh,240px);object-fit:contain}
-    [data-kit-hero] h1{font-size:clamp(20px,5vw,26px)}
-    [data-kit-hero] [data-axle-set] a{justify-content:flex-start;column-gap:12px;font-size:14px}
-    [data-kit-hero] [data-catalog-price]{padding:14px}
-    [data-kit-hero] [data-catalog-price]>div:first-child{flex-wrap:wrap;row-gap:3px}
+  [data-product-hero] h1 {
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  @media (min-width: 64rem) {
+    [data-product-hero] { grid-template-rows: auto 1fr; }
+  }
+  @media (max-width: 63.999rem) {
+    [data-product-hero] h1 { font-size: clamp(1.25rem, 5.75vw, 1.75rem); }
+    .tyre-frame { padding: 3.5rem 1rem .875rem; border-radius: 1.25rem; }
+    .tyre-frame #productMainImage { height: clamp(13rem, 32svh, 23rem); object-fit: contain; }
+    .tyre-frame [data-tyre-photo-badge] { top: .65rem; inset-inline-start: .75rem; }
+    [data-kit-hero] #productMainImage { height: clamp(132px, 22svh, 240px); }
+    [data-kit-hero] [data-axle-set] a { justify-content: flex-start; column-gap: 12px; font-size: 14px; }
+    .branch-status { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .branch-status span { font-size: .8125rem; line-height: 1.35; }
   }
 </style>

@@ -553,6 +553,7 @@ const organizationSchema = {
     {routes?.en === "/" && mobileHeroSources.map(({ media, src }) => (
       <link rel="preload" as="image" type="image/avif" media={media} href={src} fetchpriority="high" />
     ))}
+    {!isAr && <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/fonts/inter/latin-v21.woff2" />}
     <style is:inline>
       /* Inter variable Latin, served locally. License: /fonts/inter/OFL.txt */
       @font-face {

@@ -1,4 +1,5 @@
 ---
+import EnquiryTrap from "../EnquiryTrap.astro";
 import { business } from "../../data/business";
 import { repairs, symptoms } from "../../data/dubaiWorkshop";
 import Icon from "./Icon.astro";
@@ -11,6 +12,7 @@ const branch=business.branches.dubai;
 <section data-garage data-target={branch.whatsappNumber} id="workshop-quote" lang={ar?"ar":"en"} tabindex="-1">
  <noscript><a href={"https://wa.me/"+branch.whatsappNumber}>{t("Ask the Dubai workshop on WhatsApp","تواصل مع ورشة دبي عبر واتساب")}</a></noscript>
  <form hidden method="post" autocomplete="off">
+      <EnquiryTrap />
   <div class="steps"><div class="tag"></div><div class="meter" aria-hidden="true"><b></b><b></b><b></b></div></div>
   <div data-step="1">
    <h2>{t("What does your car need?","ماذا تحتاج سيارتك؟")}</h2>
@@ -72,6 +74,7 @@ const branch=business.branches.dubai;
  </form>
 </section>
 <script>
+ import { isFilledTrap } from "../../utils/enquiryChecks";
  import {uaePhone} from "../../utils/fitting";
  const garage=document.querySelector<HTMLElement>("[data-garage]");
  if(garage) setup(garage);
@@ -129,6 +132,7 @@ const branch=business.branches.dubai;
   form.addEventListener("submit",async e=>{
    e.preventDefault();
    if(busy||finished)return;
+    if(isFilledTrap(form)){status.textContent=t("Check the details and try again.","تحقّق من التفاصيل وحاول مرة أخرى.");return;}
    if(step===1){
     const b=current();
     if(!b){status.textContent=t("Choose a problem or service.","اختر المشكلة أو الخدمة.");return;}

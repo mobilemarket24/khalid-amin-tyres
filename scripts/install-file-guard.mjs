@@ -1,0 +1,20 @@
+// This is opt-in on developer machines. Production builds never install hooks.
+import {execFileSync} from 'node:child_process';
+import {existsSync, writeFileSync, mkdirSync, readFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+const root=git('rev-parse','--show-toplevel');
+if(resolve(root)!==resolve(process.cwd()))throw Error('Run this in the root of the website repository.');
+const hooks=resolve(git('rev-parse','--git-path','hooks'));
+const base=resolve(git('rev-parse','--git-common-dir'));
+if(hooks!==join(base,'hooks'))throw Error('Custom hooks detected. Keep them and integrate the file guard manually.');
+const target=join(hooks,'pre-commit');
+const source=readFileSync(fileURLToPath(new URL('./safe-files.mjs',import.meta.url)),'utf8');
+const entry='#!/bin/sh\nset -eu\nnode "$(git rev-parse --git-common-dir)/hooks/kat-files.mjs" index\n';
+const helper=join(hooks,'kat-files.mjs');
+for (const [f,data] of [[target,entry],[helper,source]]) if(existsSync(f)&&readFileSync(f,'utf8')!==data)throw Error('Existing hook preserved. Please review before combining hooks.');
+mkdirSync(hooks,{recursive:true});
+for(const [f,data] of [[helper,source],[target,entry]])if(!existsSync(f))writeFileSync(f,data,{mode:0o755,flag:'wx'});
+git('hook','run','pre-commit');
+console.log('Local Git file guard installed and verified.');

@@ -15,7 +15,8 @@ const root = (ar ? "/ar" : "") + workshopPath;
 const branch = business.branches.dubai;
 const priceTab = !repair ? "" : repair.slug==="ac-repair" ? "#battery" : repair.slug==="scheduled-maintenance" ? "#oil" : "#repairs";
 const heading = repair ? read(repair.heading) : t("Car service & repair","صيانة وإصلاح السيارات");
-const title = heading + t(" in Dubai | Al Quoz • Khalid Amin Tyres"," في دبي | القوز • خالد أمين");
+const brandedTitle = heading + t(" in Dubai | Al Quoz • Khalid Amin Tyres"," في دبي | القوز • خالد أمين");
+const title = brandedTitle.length > 60 ? heading + t(" in Dubai | Al Quoz 1", " في دبي | القوز ١") : brandedTitle;
 const description = repair ? read(repair.summary) : t(
   "Ask our Al Quoz workshop in Dubai about engine, gearbox and A/C repairs, brakes, suspension, diagnostics or scheduled servicing. Get a quote on WhatsApp.",
   "تواصل مع ورشتنا في القوز ١ بدبي لصيانة المحرك والقير والتعليق والفرامل والمكيّف وفحص الكمبيوتر والصيانة الدورية. اطلب السعر عبر واتساب."
@@ -37,10 +38,11 @@ const schema = {
    <div class="inside stage">
     <div class="visual">
      <div class="eyebrow"><Icon name="pin"/>{t("Dubai  /  Al Quoz 1","دبي  /  القوز ١")}</div>
-     <h1 class:list={{long:!!repair}}>{repair?heading:t("Car service","صيانة سيارتك")}<em>{t("in Al Quoz","في القوز")}</em></h1>
+     <h1 class:list={{long:!!repair}}>{repair?heading:t("Car service","صيانة سيارتك")}{" "}<em>{t("in Al Quoz","في القوز")}</em></h1>
      <p>{repair?description:t("Specialist care for German, luxury, Japanese and American cars.","ورشة متخصصة في صيانة السيارات الألمانية والفاخرة واليابانية والأمريكية.")}</p>
      {!repair && <a class="browse" href="#services">{t("Browse all 8 services ↓","تصفّح الخدمات الثماني ↓")}</a>}
      {repair && <a class="browse" href={root+"#services"}>{t("← All workshop services","جميع خدمات الورشة ←")}</a>}
+     {repair && <p class="quote-note">{t("For a repair quote, send the car model, year and symptoms. Ask for a breakdown of inspection, parts and labour.", "لعرض سعر الإصلاح، أرسل نوع السيارة والموديل وسنة الصنع ووصف المشكلة. اطلب توضيح تكلفة الفحص وقطع الغيار وأجرة العمل كلّاً على حدة.")}</p>}
      <a class="browse" href={root+"prices/"+priceTab}>{t("Check service prices in Al Quoz","احسب تكلفة الخدمة في القوز")}</a>
      <figure><img src="/images/ferrari-service-bay.jpg.webp" alt={t("Red Ferrari in a workshop bay","سيارة فيراري حمراء داخل الورشة")} width="382" height="510" fetchpriority="high"/></figure>
     </div>

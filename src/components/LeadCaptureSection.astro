@@ -1,4 +1,5 @@
 ﻿---
+import EnquiryTrap from "./EnquiryTrap.astro";
 import BranchCallLink from "./BranchCallLink.astro";
 import DynamicSiteImage from "./DynamicSiteImage.astro";
 
@@ -155,7 +156,8 @@ const initialType = content.types.find(type => type.value === defaultType) || co
 
       <div id="leadStatus" role="status" aria-live="polite" class="mt-5 hidden rounded-2xl border px-4 py-3 text-sm font-bold"></div>
 
-      <form id="leadRequestForm" data-default-type={initialType.value} class="mt-7 grid gap-5">
+      <form method="post" id="leadRequestForm" data-default-type={initialType.value} class="mt-7 grid gap-5">
+      <EnquiryTrap />
         <input type="hidden" id="leadRequestType" name="request_type" value={initialType.value} />
 
         <div class="grid gap-3 sm:grid-cols-4">
@@ -186,7 +188,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
 
             <input
               id="leadName"
-              name="name"
+              name="name" maxlength="100"
               type="text"
               placeholder={content.namePlaceholder}
               class="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-4 text-sm font-semibold text-white outline-none placeholder:text-slate-500 focus:border-amber-400"
@@ -200,7 +202,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
 
             <input
               id="leadWhatsapp"
-              name="whatsapp"
+              name="whatsapp" maxlength="30"
               type="tel"
               dir="ltr"
               autocomplete="tel"
@@ -219,7 +221,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
 
             <input
               id="leadDetails"
-              name="details"
+              name="details" maxlength="200"
               type="text"
               required
               placeholder={initialType.placeholder}
@@ -250,7 +252,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
 
           <textarea
             id="leadNote"
-            name="note"
+            name="note" maxlength="1000"
             rows="4"
             placeholder={content.notePlaceholder}
             class="w-full resize-none rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-4 text-sm font-semibold text-white outline-none placeholder:text-slate-500 focus:border-amber-400"
@@ -264,6 +266,10 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         >
           {content.submit}
         </button>
+        <p class="text-sm leading-6 text-slate-300">
+          {isArabic ? "نحفظ الطلب ليتابعه الفرع. " : "We save your request so the branch can follow up. "}
+          <a class="underline text-amber-300 underline-offset-4" href={isArabic?"/ar/privacy/":"/privacy/"}>{isArabic?"الخصوصية":"Privacy"}</a>
+        </p>
       </form>
       <a id="leadWhatsAppContinue" target="_blank" rel="noopener noreferrer"
         class="mt-3 hidden w-fit rounded-xl border border-amber-300/60 px-4 py-3 text-sm font-bold text-amber-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
@@ -277,6 +283,7 @@ const initialType = content.types.find(type => type.value === defaultType) || co
   </div>
 
   <script>
+ import { isFilledTrap, contactNumber } from "../utils/enquiryChecks";
     import { enquiryRef, recordSavedLead } from "../utils/salesAnalytics";
     // A lead may still be sent through WhatsApp if saving fails. Load the
     // authenticated database SDK only after a valid submit, not on page view.
@@ -378,19 +385,6 @@ const initialType = content.types.find(type => type.value === defaultType) || co
 
     if (requestTypeInput.value === "battery") setActiveType(typeButtons.find(b => b.dataset.leadType === "battery"));
 
-    function normalizeWhatsAppNumber(value) {
-      const digits = String(value || "")
-        .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
-        .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0))
-        .replace(/\D/g, "");
-
-      if (digits.startsWith("971")) return digits;
-      if (digits.startsWith("0")) return `971${digits.slice(1)}`;
-      if (digits.length === 9) return `971${digits}`;
-
-      return digits;
-    }
-
     function getBranchPhone(branch) {
       return branch === "dubai" ? "971561615010" : "971507374697";
     }
@@ -481,13 +475,18 @@ const initialType = content.types.find(type => type.value === defaultType) || co
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
+      if (submitBtn.disabled) return;
+      if (isFilledTrap(form)) {
+        showLeadStatus(pageIsArabic ? "تحقّق من التفاصيل وحاول مرة أخرى." : "Check the details and try again.", "error");
+        return;
+      }
       continueLink?.classList.add("hidden");
       continueLink?.removeAttribute("href");
       const formData = new FormData(form);
 
       const data = {
         name: String(formData.get("name") || "").trim(),
-        whatsapp: normalizeWhatsAppNumber(formData.get("whatsapp")),
+        whatsapp: contactNumber(String(formData.get("whatsapp") || "")),
         rawWhatsapp: String(formData.get("whatsapp") || "").trim(),
         requestType: String(formData.get("request_type") || "tyre").trim(),
         details: String(formData.get("details") || "").trim(),
@@ -495,8 +494,8 @@ const initialType = content.types.find(type => type.value === defaultType) || co
         note: String(formData.get("note") || "").trim(),
       };
 
-      if (!data.whatsapp || !data.details) {
-        showLeadStatus(pageIsArabic ? "أدخل رقم واتساب وتفاصيل الطلب." : "Please enter WhatsApp number and request details.", "error");
+      if (!data.whatsapp || data.details.length < 2) {
+        showLeadStatus(pageIsArabic ? "أدخل رقم واتساب صحيحاً وتفاصيل طلبك. أضف رمز الدولة للأرقام من خارج الإمارات." : "Enter a valid WhatsApp number and your request. For non-UAE numbers, include the country code.", "error");
         return;
       }
 

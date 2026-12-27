@@ -22,7 +22,7 @@ const quickLinks = isAr
       { labelKey: "footer_ar_link_services", fallbackLabel: "الخدمات", href: "/ar/#services" },
       { labelKey: "footer_ar_link_branches", fallbackLabel: "الفروع", href: "/ar/#branches" },
       { labelKey: "footer_ar_link_faq", fallbackLabel: "الأسئلة", href: "/ar/#faq" },
-      { labelKey: "footer_ar_link_contact", fallbackLabel: "تواصل معنا", href: "/ar/#contact" },
+      { labelKey: "footer_ar_link_contact", fallbackLabel: "تواصل معنا", href: "/contact/" },
     ]
   : [
       { labelKey: "footer_link_home", fallbackLabel: "Home", href: "/" },
@@ -32,8 +32,15 @@ const quickLinks = isAr
       { labelKey: "footer_link_services", fallbackLabel: "Services", href: "/#services" },
       { labelKey: "footer_link_branches", fallbackLabel: "Branches", href: "/#branches" },
       { labelKey: "footer_link_faq", fallbackLabel: "FAQ", href: "/#faq" },
-      { labelKey: "footer_link_contact", fallbackLabel: "Contact", href: "/#contact" },
+      { labelKey: "footer_link_contact", fallbackLabel: "Contact", href: "/contact/" },
     ];
+
+const helpLinks = [
+  { href: "/about/", label: isAr ? "من نحن" : "About us" },
+  { href: "/contact/#orders", label: isAr ? "كيفية الطلب" : "How to order" },
+  { href: "/contact/#support", label: isAr ? "استفسارات الإرجاع والضمان" : "Returns & warranty help" },
+  { href: "/privacy/", label: isAr ? "سياسة الخصوصية" : "Privacy policy" },
+];
 
 const services = isAr
   ? [
@@ -219,6 +226,13 @@ const dubaiMessage = isAr
               />
             </a>
           </div>
+          <nav class="mt-6 grid border-t border-white/15 pt-3" aria-label={isAr ? "معلومات المتجر والمساعدة" : "Store information and help"}>
+            {helpLinks.map(({ href, label }) => (
+              <a href={localizePath(href, isAr)} class="flex min-h-11 items-center text-sm font-bold text-slate-200 hover:text-amber-300">
+                {label}
+              </a>
+            ))}
+          </nav>
         </div>
 
         <div>

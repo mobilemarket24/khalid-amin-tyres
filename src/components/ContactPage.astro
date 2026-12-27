@@ -1,0 +1,95 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { business } from "../data/business";
+import { localizePath } from "../utils/localizedRoutes";
+import { getWhatsAppUrl } from "../utils/whatsapp";
+
+const ar = Astro.url.pathname.startsWith("/ar/");
+const t = (en: string, arabic: string) => ar ? arabic : en;
+const locations = (["sharjah", "dubai"] as const).map(id => {
+  const branch = business.branches[id];
+  const city = t(branch.shortLabel, id === "sharjah" ? "الشارقة" : "دبي");
+  return {
+    ...branch,
+    id,
+    city,
+    street: t(branch.address, id === "sharjah" ? "الصناعية 4، الشارقة" : "شارع المنارة، القوز الصناعية الأولى، دبي"),
+    times: t(branch.hours, id === "sharjah" ? business.branches.sharjah.hoursAr : "من 9:00 صباحاً إلى 2:00 بعد منتصف الليل"),
+    message: t(`Hi, I need help with a tyre or rim enquiry at your ${city} branch.`, `مرحباً فرع ${city}، عندي استفسار عن الإطارات أو الجنوط.`),
+    help: t(`Hi, I have a question about a return or warranty for a purchase from your ${city} branch.`, `مرحباً فرع ${city}، لدي استفسار عن الإرجاع أو الضمان لطلب اشتريته من فرعكم.`),
+  };
+});
+const orderSteps = [
+  t("Choose a product, branch and quantity. Check whether the price covers one item or a set.", "اختر المنتج والفرع والكمية. تأكّد إن كان السعر للحبة أم للطقم."),
+  t("Where online ordering is available, review the details and send your request as a guest. For tyres, you can request a fitting time. If stock needs checking, ask the branch first.", "إذا كان الطلب الإلكتروني متاحاً، راجع التفاصيل وأرسل طلبك كزائر. للإطارات، يمكنك طلب موعد للتركيب. إذا ظهر لك طلب التحقق من التوفر، تواصل مع الفرع أولاً."),
+  t("Sending a request does not take payment or reserve a time. The branch confirms availability, fitting arrangements and payment with you. Ask about any mobile fitting fee before you confirm.", "إرسال الطلب لا يخصم أي مبلغ ولا يحجز الموعد تلقائياً. يتواصل معك الفرع لتأكيد التوفر وترتيب التركيب والدفع. اسأل عن أي رسوم للتركيب المتنقّل قبل التأكيد."),
+];
+---
+
+<BaseLayout
+  lang={ar ? "ar" : "en"}
+  preferPageMeta
+  title={t("Contact Khalid Amin Tyres | Sharjah & Dubai Branches", "تواصل مع خالد أمين للإطارات | فرعا الشارقة ودبي")}
+  description={t(
+    "Call or WhatsApp Khalid Amin Tyres in Sharjah Industrial Area 4 or Dubai Al Quoz 1. Get hours, directions and help with orders, returns and warranty questions.",
+    "اتصل بفرع الشارقة الصناعية 4 أو دبي القوز 1 أو راسلنا على واتساب. اعرف مواعيد العمل وموقع كل فرع وطريقة الطلب والاستفسار عن الإرجاع والضمان."
+  )}
+>
+  <main id="kat-content" tabindex="-1" class="mx-auto max-w-6xl px-5 pt-8 pb-16 sm:px-8 sm:pt-14">
+    <h1 class="text-3xl font-black leading-tight text-white sm:text-5xl">{t("Contact Khalid Amin Tyres", "تواصل مع خالد أمين للإطارات")}</h1>
+    <p class="mt-3 max-w-3xl leading-7 text-slate-200">{t(
+      "For a quote, send your tyre size, quantity and vehicle model to the branch you plan to visit.",
+      "لطلب عرض سعر، أرسل مقاس الإطار والكمية وموديل السيارة للفرع الذي تودّ زيارته."
+    )}</p>
+    <div id="branches" class="mt-6 grid scroll-mt-24 gap-4 md:grid-cols-2 md:gap-6">
+      {locations.map(({ id, city, street, times, whatsappLocal, whatsappNumber, message, mapUrl }) => (
+        <section id={id} class="flex scroll-mt-24 flex-col rounded-2xl border border-white/15 bg-white/5 p-5 sm:p-7">
+          <h2 class="text-2xl font-black text-white">{city}</h2>
+          <p class="mt-2 leading-6 text-slate-200">{street}</p>
+          <p class="mb-4 mt-1 text-sm leading-6 text-slate-300">{times}</p>
+          <div class="mt-auto flex flex-wrap gap-3">
+            <a href={getWhatsAppUrl(id, message)} class="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-400 px-4 py-2 font-bold text-slate-950 hover:bg-amber-300">
+              {t(`WhatsApp ${city}`, `واتساب ${city}`)}
+            </a>
+            <a href={`tel:+${whatsappNumber}`} class="inline-flex min-h-12 flex-wrap items-center justify-center gap-x-2 rounded-xl border border-white/40 px-4 py-2 font-bold text-white hover:border-amber-300">
+              {t("Call", "اتصل")} <bdi dir="ltr">{whatsappLocal}</bdi>
+            </a>
+          </div>
+          <a href={mapUrl} target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex min-h-11 items-center gap-2 self-start font-bold text-amber-300 hover:text-white">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            {t(`Directions to ${city} branch`, `موقع فرع ${city} على الخريطة`)}
+          </a>
+        </section>
+      ))}
+    </div>
+    <section id="orders" class="help">
+      <h2>{t("How to order", "كيفية الطلب")}</h2>
+      <ol class="list-decimal space-y-3 ps-5 marker:font-bold marker:text-amber-300">
+        {orderSteps.map(step => <li class="ps-2">{step}</li>)}
+      </ol>
+    </section>
+    <section id="support" class="help">
+      <h2>{t("Returns and warranty help", "استفسارات الإرجاع والضمان")}</h2>
+      <div>
+        <p>{t(
+          "Contact the branch on your invoice. If you have the order or invoice number, include it with the product name and a brief description of the issue. Ask which terms apply to your purchase and whether to bring the item in for inspection.",
+          "تواصل مع الفرع المذكور في فاتورتك. أرسل رقم الطلب أو الفاتورة إن وُجد، مع اسم المنتج ووصف مختصر للمشكلة. اسأل عن الشروط التي تنطبق على مشترياتك وما إذا كنت بحاجة إلى إحضار المنتج للفحص."
+        )}</p>
+        <div class="mt-3 flex flex-wrap gap-x-6">
+          {locations.map(({ id, city, help }) => (
+            <a class="inline-flex min-h-11 items-center font-bold text-amber-300 hover:text-white" href={getWhatsAppUrl(id, help)}>
+              {t(`Ask ${city} on WhatsApp`, `راسل فرع ${city} على واتساب`)}
+            </a>
+          ))}
+        </div>
+        <a href={localizePath("/privacy/", ar)} class="inline-flex min-h-11 items-center text-sm font-semibold text-slate-300 underline underline-offset-4 hover:text-white">{t("Privacy policy", "سياسة الخصوصية")}</a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .help { display:grid; gap:1rem; margin-block-start:2rem; border-block-start:1px solid #ffffff30; padding-block-start:2rem; scroll-margin-block-start:6rem; line-height:1.8; color:#e2e8f0 }
+  .help h2 { font-size:1.5rem; font-weight:800; line-height:1.35; color:#fff }
+  @media (min-width: 48rem) { .help { grid-template-columns:1fr 2fr; gap:2.5rem } }
+</style>

@@ -111,6 +111,9 @@ export function tyreSearchCopy(p:Product, ar:boolean, verified?:VehicleInput["re
   const suffix = kit ? t("Set of 4","طقم 4") : price || t("Tyre price","سعر الإطار");
   const context = city && exact ? city.replace(" and "," & ") : "";
   const localTitle = parts(identity, "|", suffix, context && "·", context);
-  const title = context && localTitle.length <= 68 ? localTitle : identity+" | "+suffix;
+  // Preserve the full variant, year, amount and single-branch context.
+  // A long dual-city suffix can be omitted here: both cities remain in the description.
+  const dualCity = city === "Dubai and Sharjah" || city === "دبي والشارقة";
+  const title = context && localTitle.length <= (dualCity ? 60 : 68) ? localTitle : identity+" | "+suffix;
   return { title, description, vehicle, offer, checkStock, identity, name };
 }

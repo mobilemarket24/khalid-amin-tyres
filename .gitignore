@@ -24,4 +24,16 @@ pnpm-debug.log*
 .idea/
 lead.id
 lead.status
-{
+[{]
+
+# Private recovery material must never enter the repository, even nested.
+[Kk][Aa][Tt]-[Bb][Aa][Cc][Kk][Uu][Pp]*
+[Kk][Aa][Tt]-[Rr][Ee][Cc][Oo][Vv][Ee][Rr][Yy]-[Kk][Ee][Yy]*
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.key
+*.sql.gz
+*.dump

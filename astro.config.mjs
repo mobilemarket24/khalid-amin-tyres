@@ -74,7 +74,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Keep admin pages out of the public sitemap.
-      filter: (page) => !new URL(page).pathname.startsWith('/admin/'),
+      filter: (page) => !new URL(page).pathname.startsWith('/admin/') && !['/404/', '/404', '/404.html'].includes(new URL(page).pathname),
       i18n: { defaultLocale: 'en', locales: { en: 'en-AE', ar: 'ar-AE' } },
       serialize(item) {
         const english = item.links?.find((link) => link.lang === 'en-AE');

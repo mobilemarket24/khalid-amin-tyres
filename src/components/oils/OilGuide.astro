@@ -62,7 +62,7 @@ const sources=car?car.sources:[["Castrol Arabia · SAE","https://www.castrol.com
    <section class="frame guide-lead">
     <div>
      <p class="eyebrow">{t("Dubai only · Al Quoz 1","دبي فقط · القوز ١")}</p>
-     <h1>{ar && <span>{car?"تغيير زيت":"زيت كاسترول"} </span>}<span class="gold"><bdi>{label}</bdi> </span>{ar?"في دبي":car?"Oil change in Dubai":"Engine oil in Dubai"}</h1>
+     <h1>{ar && <><span>{car?"تغيير زيت":"زيت كاسترول"}</span>{" "}</>}<span class="gold"><bdi dir="auto">{label}</bdi></span>{" "}<span>{ar?"في دبي":car?"Oil change in Dubai":"Engine oil in Dubai"}</span></h1>
      <p class="lede">{read(car?car.intro:grade!.focus)}</p>
      {priceLines.map(line=><p class="guide-price"><small>{line.label}</small> · <bdi>{line.price}</bdi></p>)}
      <a class="jump" href="#compare">{car?t("Identify my engine","تحديد المحرك"):t("See Castrol specifications","مواصفات كاسترول")} ↓</a>

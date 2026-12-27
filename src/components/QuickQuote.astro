@@ -1,4 +1,5 @@
 ---
+import EnquiryTrap from "./EnquiryTrap.astro";
 import {business, type BranchKey} from "../data/business";
 interface Props { branch?: BranchKey; }
 const {branch} = Astro.props;
@@ -12,6 +13,7 @@ const mobile=Boolean(branch);
   <h2 id="quick-title">{t("Get a tyre quote","اطلب سعر الإطارات")}</h2>
   <p class="note">{t("We’ll check stock and reply on WhatsApp.","نتحقق من المخزون ونرد عليك عبر واتساب.")}</p>
   <form data-fast-quote method="post" data-dubai={business.branches.dubai.whatsappNumber} data-sharjah={business.branches.sharjah.whatsappNumber}>
+      <EnquiryTrap />
     <label>{t("Tyre size or vehicle model and year","مقاس الإطار أو طراز السيارة وسنتها")}
       <input name="details" required dir="auto" maxlength="60" minlength="3" placeholder={t("275/60R20 or Patrol 2024","275/60R20 أو باترول 2024")} />
     </label>
@@ -42,6 +44,7 @@ const mobile=Boolean(branch);
   <a data-follow hidden rel="noopener noreferrer" target="_blank">{t("Continue on WhatsApp","متابعة عبر واتساب")}</a>
 </dialog>
 <script>
+ import { isFilledTrap } from "../utils/enquiryChecks";
  import { enquiryRef, recordSavedLead } from "../utils/salesAnalytics";
  import { uaePhone } from "../utils/fitting";
  const dialog=document.querySelector<HTMLDialogElement>("[data-quick-dialog]");
@@ -85,6 +88,7 @@ const mobile=Boolean(branch);
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     if(submit.disabled)return;
+    if(isFilledTrap(form)){status.textContent=t("Check the details and try again.","تحقّق من التفاصيل وحاول مرة أخرى.");return;}
     const number=uaePhone(phone.value);
     const size=details.value.trim();
     const locationText=mode.value==="mobile"?area.value.trim():"";

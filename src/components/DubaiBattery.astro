@@ -1,4 +1,5 @@
 ---
+import EnquiryTrap from "./EnquiryTrap.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { business } from "../data/business";
 import { batteries, batteryBrands, capacities } from "../data/dubaiBatteries";
@@ -89,6 +90,7 @@ const schema={"@context":"https://schema.org","@type":"Service","@id":new URL(As
             <details>
               <summary>{t("Prefer a call from our Dubai team?","تفضل اتصالاً من فرع دبي؟")}</summary>
               <form data-callback method="post">
+      <EnquiryTrap />
                 <label>{t("UAE mobile","رقم جوال إماراتي")}<input type="tel" inputmode="tel" name="phone" dir="ltr" autocomplete="tel" required maxlength="25" placeholder="05X XXX XXXX" /></label>
                 <label class="consent"><input type="checkbox" name="consent" required/>{t("I agree that the Dubai branch can contact me about this request.","أوافق على تواصل فرع دبي معي بخصوص هذا الطلب.")}</label>
                 <button type="submit" class="action">{t("Request a callback","اطلب اتصالاً")}</button>
@@ -135,6 +137,7 @@ const schema={"@context":"https://schema.org","@type":"Service","@id":new URL(As
   </main>
 </BaseLayout>
 <script>
+ import { isFilledTrap } from "../utils/enquiryChecks";
  import { searchCode, batteryMessage, type BatteryRequest } from "../utils/battery";
  import { uaePhone } from "../utils/fitting";
 
@@ -201,6 +204,7 @@ const schema={"@context":"https://schema.org","@type":"Service","@id":new URL(As
    request.onsubmit=async e=>{
      e.preventDefault();
      if(confirmed||busy||review.hidden||!message||!field("consent").checked)return;
+    if(isFilledTrap(request)){result.textContent=t("Check the details and try again.","تحقّق من التفاصيل وحاول مرة أخرى.");return;}
      const number=uaePhone(phone.value);
      if(!number){phone.setCustomValidity(t("Enter a UAE mobile number.","أدخل رقم جوال إماراتياً صحيحاً."));phone.reportValidity();return;}
      const buttons=box.querySelectorAll<HTMLButtonElement>("[data-callback] button,[data-edit],[data-choose]");
