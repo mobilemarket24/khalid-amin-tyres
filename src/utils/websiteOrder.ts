@@ -5,6 +5,7 @@ import { recordSavedLead } from "./salesAnalytics";
 import { translatedOrder } from "./orderLocale";
 import { prepareReceipt, rememberReceipt } from "./customerReceipt";
 import { setupFittingAddress } from "./fittingAddress";
+import { showOrderPdf } from "./orderPdfLinks";
 import { fittingWindow, fittingLabel, uaePhone, type Fitting } from "./fitting";
 import {
   aed,
@@ -270,8 +271,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       modal.close();
   });
   const downloads = root.querySelector<HTMLElement>("[data-order-downloads]");
-  const download = root.querySelector<HTMLAnchorElement>("[data-order-download]");
-  const open = root.querySelector<HTMLAnchorElement>("[data-order-open]");
+  const pdfActions = root.querySelector<HTMLElement>("[data-order-pdf-actions]");
   const retry = root.querySelector<HTMLButtonElement>("[data-order-pdf-retry]");
   const pdfStatus = root.querySelector<HTMLElement>("[data-order-pdf-status]");
   async function preparePdf(confirmed: {
@@ -285,25 +285,15 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     ar: boolean;
     fitting: Fitting | null;
   }) {
-    if (!download || !open || !downloads || !retry || !pdfStatus) return;
+    if (!pdfActions || !downloads || !retry || !pdfStatus) return;
     retry.hidden = true;
     pdfStatus.textContent = ar ? "جارٍ تجهيز الفاتورة الأولية…" : "Preparing your pro forma PDF…";
     try {
       const { websiteOrderPdf } = await import("./websiteOrderPdf");
       const blob = await websiteOrderPdf(confirmed);
-      const url = URL.createObjectURL(blob);
-      download.href = open.href = url;
-      download.download = confirmed.ref + "-unpaid.pdf";
+      showOrderPdf(pdfActions, blob, confirmed.ref);
       downloads.hidden = false;
       pdfStatus.textContent = "";
-      // Preserve the PDF when the browser temporarily puts this page in history cache.
-      addEventListener(
-        "pagehide",
-        (e) => {
-          if (!e.persisted) URL.revokeObjectURL(url);
-        },
-        { once: true },
-      );
     } catch {
       pdfStatus.textContent = ar
         ? "تم تسجيل الطلب. تعذر تجهيز الملف."

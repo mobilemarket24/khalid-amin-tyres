@@ -130,10 +130,9 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
  </dialog>
  <p data-order-status class="mt-2 [overflow-wrap:anywhere] text-sm text-slate-300" role="status"></p>
  <div data-order-downloads hidden class="mt-3">
-  <div class="flex flex-wrap items-center gap-3">
-   <a data-order-download class="rounded-xl bg-amber-400 px-4 py-2 font-black text-slate-950">{t("Download pro forma PDF", "تنزيل الفاتورة الأولية PDF")}</a>
-   <a data-order-open target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-white underline">{t("Open PDF", "فتح ملف PDF")}</a>
-  </div>
+  <div class="flex flex-wrap items-center gap-3" data-order-pdf-actions
+    data-download-label={t("Download pro forma PDF", "تنزيل الفاتورة الأولية PDF")}
+    data-open-label={t("Open PDF", "فتح ملف PDF")}></div>
  </div>
  <button data-order-pdf-retry type="button" hidden class="mt-3 text-sm font-semibold text-amber-300 underline">{t("Retry PDF download", "أعد محاولة تنزيل الملف")}</button>
  <div data-member-after hidden class="kat-member-note">
