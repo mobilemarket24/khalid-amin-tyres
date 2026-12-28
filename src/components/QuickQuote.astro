@@ -34,9 +34,16 @@ const mobile=Boolean(branch);
         </select>
       </label>
     </div>
-    <label data-neighbourhood hidden={!mobile}>{t("Area or neighbourhood","المنطقة أو الحي")}
-      <input name="area" dir="auto" minlength="2" maxlength="64" required={mobile} disabled={!mobile} placeholder={t("e.g. Al Majaz","مثلاً المجاز")}/>
-    </label>
+    <div class:list={[branch==="dubai" && "pair"]} data-quote-area>
+      {branch==="dubai" && <label data-count>{t("Tyres needed","عدد التواير")}
+        <input name="requestedCount" dir="ltr" type="text" inputmode="numeric" required maxlength="3"
+          pattern="[0-9٠-٩۰-۹]{1,3}" placeholder={t("e.g. 2","مثلاً ٢")} />
+      </label>}
+      <label data-neighbourhood hidden={!mobile}>{branch==="dubai"?t("Area","المنطقة"):t("Area or neighbourhood","المنطقة أو الحي")}
+        <input name="area" dir="auto" minlength="2" maxlength="64" required={mobile} disabled={!mobile}
+          placeholder={branch==="dubai"?t("e.g. Al Quoz 1","مثلاً القوز ١"):t("e.g. Al Majaz","مثلاً المجاز")}/>
+      </label>
+    </div>
     <p class="note">{t("By requesting a quote, you agree that the branch can contact you about this enquiry. No payment required.","بطلب السعر توافق على أن يتواصل معك الفرع بخصوص استفسارك. لا يلزم الدفع.")}</p>
     <button type="submit">{t("Request my quote","أرسل طلب السعر")}</button>
   </form>
@@ -55,6 +62,8 @@ const mobile=Boolean(branch);
   const input=(name:string)=>form.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
   const details=input("details"), phone=input("phone"), area=input("area");
   const mode=form.querySelector<HTMLSelectElement>('[name="mode"]')!;
+  const count=form.querySelector<HTMLInputElement>('[name="requestedCount"]');
+  const branchSelect=form.querySelector<HTMLSelectElement>('[name="branch"]')!;
   const submit=form.querySelector("button")!;
   const status=dialog.querySelector<HTMLElement>("[data-result]")!;
   const slot=dialog.querySelector<HTMLElement>("[data-follow-slot]")!;
@@ -70,9 +79,22 @@ const mobile=Boolean(branch);
   };
   const toggleArea=()=>{
     const mobile=mode.value==="mobile";
+    const dubai=branchSelect.value==="dubai";
+    if(count){
+      count.disabled=!dubai;
+      count.required=dubai;
+      count.closest("label")!.hidden=!dubai;
+      count.closest("[data-quote-area]")!.classList.toggle("pair",mobile && dubai);
+    }
+    if(count)area.placeholder=dubai?t("e.g. Al Quoz 1","مثلاً القوز ١"):t("e.g. Al Majaz","مثلاً المجاز");
     area.required=mobile;area.disabled=!mobile;
     area.closest("label")!.hidden=!mobile;
   };
+  if(count)branchSelect.addEventListener("change",()=>{
+    area.value="";
+    count.value="";
+    toggleArea();
+  });
   mode.addEventListener("change",toggleArea);
   toggleArea();
   document.querySelectorAll<HTMLElement>("[data-quick-open]").forEach(button=>button.addEventListener("click",()=>{
@@ -91,6 +113,7 @@ const mobile=Boolean(branch);
     status.textContent="";
   });
   form.addEventListener("input",()=>{
+    count?.setCustomValidity("");
     [phone,details,area].forEach(i=>i.setCustomValidity(""));
     if(!submit.disabled){status.textContent="";clearFollow();}
   });
@@ -104,10 +127,15 @@ const mobile=Boolean(branch);
     if(!number) phone.setCustomValidity(t("Enter your UAE mobile number.","أدخل رقم جوال إماراتي صحيحاً."));
     if(size.length<3||/[<>]/.test(size))details.setCustomValidity(t("Enter your tyre size or vehicle.","أدخل المقاس أو طراز السيارة."));
     if(mode.value==="mobile" && (locationText.length<2 || /[<>]/.test(locationText)))area.setCustomValidity(t("Enter your area.","أدخل منطقتك."));
+    const qty=count && !count.disabled ? count.value.replace(/[٠-٩۰-۹]/g,
+      digit=>String(digit.charCodeAt(0)-(digit<="٩"?0x660:0x6f0))) : "";
+    if(count && !count.disabled && !/^[1-9][0-9]{0,2}$/.test(qty))
+      count.setCustomValidity(t("Enter a whole number of tyres above zero.","أدخل عدد التواير كرقم صحيح أكبر من صفر."));
     if(!form.reportValidity())return;
     const branch=new FormData(form).get("branch")==="dubai"?"dubai":"sharjah";
     const place=locationText?t("Mobile fitting","تركيب متنقل")+" · "+locationText:t("In-store fitting","تركيب في الفرع");
-    const message=[t("Please quote tyres for","أرغب في معرفة سعر الإطارات"),size,place].join("\n");
+    const message=[t("Please quote tyres for","أرغب في معرفة سعر الإطارات"),size,
+      ...(qty?[t("Tyres needed","عدد التواير")+" "+qty]:[]),place].join("\n");
     clearFollow();
     follow.href="https://wa.me/"+form.dataset[branch]+"?text="+encodeURIComponent(message);
     const controls=Array.from(form.querySelectorAll("input,select,button"));

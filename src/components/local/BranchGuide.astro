@@ -65,7 +65,7 @@ if (dubaiShop) {
 }
 const label=serviceNames[service][ar?1:0];
 const questions={
-  tyres:dubaiShop ? t("What if my front and rear tyres are different sizes?", "كيف أحسب السعر إذا اختلف مقاس الإطارات الأمامية والخلفية؟")
+  tyres:dubaiShop ? t("In-store or mobile tyre fitting?", "أركّب التواير في الفرع أو في موقعي؟")
     : t("What should my tyre fitting quote include?", "شو يشمل سعر تبديل التواير؟"),
   rims:branch==="dubai" ? t("Can I get a quote for rims and tyres together in Dubai?", "هل أقدر أطلب عرض سعر للجنوط والتواير معاً في دبي؟")
     : t("What should I check before buying four rims in Sharjah?", "ماذا أراجع قبل شراء طقم جنوط في الشارقة؟"),
@@ -74,8 +74,8 @@ const questions={
   "mobile-tyre-fitting":t("What does a mobile fitting visit cost in "+here.name+"?", "كم تكلفة التركيب المتنقل في "+here.name+"؟"),
 };
 const instructions={
-  tyres:dubaiShop ? t("A four-tyre price covers one size. Send both sidewall codes and label each axle. Ask the Al Quoz team for two front tyres, two rear tyres and the total fitted price.",
-    "سعر الطقم المعروض لأربعة إطارات بمقاس واحد. أرسل مقاس كل محور واطلب من فريق القوز سعر الإطارين الأماميين والإطارين الخلفيين والإجمالي مع التركيب.")
+  tyres:dubaiShop ? t("Compare the same model and year. The table shows one tyre or four matching tyres. For mixed sizes, use the 2 front + 2 rear total.",
+    "قارن نفس الموديل وسنة الإنتاج. الجدول للحبة أو أربع تواير بنفس المقاس. للمقاسين، شوف سعر الطقم (٢ أمامي و٢ خلفي).")
     : t("Send the sidewall size, load and speed ratings and quantity. If the front and rear differ, label both sizes. Ask for the price per tyre and the fitted total, including balancing.",
     "أرسل المقاس ورمزَي الحمولة والسرعة والعدد. إذا اختلف المقاس الأمامي عن الخلفي، حدّد كل واحد. اطلب سعر الحبة والإجمالي مع التركيب والترصيص."),
   rims:branch==="dubai" ? t("Send the wheel code, finish, vehicle model, year and trim. Include the tyre sizes you plan to keep or request a breakdown for four rims, tyres and fitting. Confirm offset and brake clearance before ordering.",
@@ -90,14 +90,14 @@ const request=sharjahBalancing ? sharjahBalancingRequest[ar ? "ar" : "en"]
   : sharjahShop
   ? t("Hi Sharjah team, tyre size __, load/speed __, quantity __. Please confirm the model, production year and availability, and itemise the tyre price, fitting, balancing, any alignment inspection or adjustment charges, and the final total including applicable VAT.", "مرحباً فرع الشارقة، مقاس التاير __، رمزَا الحمولة والسرعة __، العدد __. يرجى تأكيد الموديل وسنة الإنتاج والتوفّر وتفصيل سعر التواير والتركيب والترصيص وأي رسوم لفحص أو ضبط الزوايا والإجمالي شامل الضريبة المطبّقة.")
   : dubaiShop
-  ? t("Hi Al Quoz team, front tyres __, rear tyres __. Can you quote each pair and the fitted total?", "مرحباً فرع القوز، المقاس الأمامي __، الخلفي __. كم سعر كل زوج والإجمالي مع التركيب؟")
+  ? t("Hi Al Quoz team. Size __, rear size if different __, quantity __, Dubai area __. Please quote two VAT-inclusive totals for the same tyre model and production year, fitted at the branch and at my location. Show the call-out fee, fitting and any balancing separately. For different sizes, include each pair’s price.", "مرحباً فرع القوز، المقاس __، المقاس الخلفي إذا اختلف __، العدد __، المنطقة في دبي __. أبغي السعر الإجمالي شامل الضريبة لنفس الموديل وسنة الإنتاج في الفرع وفي موقعي، مع تفصيل رسوم الزيارة والتركيب وأي ترصيص. إذا اختلف المقاس، كم سعر كل زوج؟")
   : service==="rims"
   ? t("Hi "+here.name+" team, wheel code __, car model and trim __, year __, tyre size __. Please check fitment and quote four rims. Please itemise tyres and fitting separately.",
       "مرحباً فرع "+here.name+"، رقم الجنط __، السيارة والفئة __، السنة __، مقاس التاير __. يرجى تأكيد التوافق وسعر أربعة جنوط وتوضيح تكلفة التواير والتركيب بشكل منفصل.")
   : t("Hi, I need a quote for "+label.toLowerCase()+" in "+here.name+". Can you confirm the price and next available time?","مرحباً، أود الاستفسار عن "+label+" في "+here.name+". كم التكلفة وما أقرب موعد؟");
 const action=sharjahBalancing ? t("Request an itemised balancing quote — Sharjah Industrial Area 4","اطلب عرض سعر الترصيص بالتفصيل من فرع الشارقة الصناعية ٤")
   : sharjahShop ? t("Get My Itemised Tyre Quote — Sharjah Branch","اطلب سعر التواير بالتفصيل من فرع الشارقة")
-  : dubaiShop ? t("Ask for both tyre sizes on WhatsApp","اطلب سعر المقاسين على واتساب")
+  : dubaiShop ? t("Get both quotes on WhatsApp","اطلب السعرين على واتساب")
   : service==="rims" ? t("Check fitment and get a four-rim quote","تأكّد من التوافق واطلب سعر الطقم")
   : t("Ask ","واتساب ")+here.name+t(" on WhatsApp","");
 const mainTitle=tyre?t("Tyre brands in ","ماركات الإطارات في "):t("Rim brands in ","ماركات الجنوط في ");
@@ -194,8 +194,10 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
           {service==="mobile-tyre-fitting" && t("The branch quotes the visit separately based on your location. ","يحدد الفرع رسوم الزيارة بشكل منفصل حسب موقعك. ")}
           {instructions[service]}</p>}
         {dubaiShop && <p class="prompt">
-          {t("Need fitting at your location? ","تحتاج تركيب في موقعك؟ ")}
-          <a class="jump" href={here.path("mobile-tyre-fitting")}>{t("Check mobile tyre fitting in Dubai and visit fees","راجع خدمة تركيب الإطارات المتنقلة في دبي ورسوم الزيارة")}</a>
+          {t("Al Quoz 1 call-out for up to four tyres is AED "+visit+" incl. VAT. Fees vary by area. Tyres, fitting and any balancing are separate. ",
+             "زيارة القوز ١ لحد أربع تواير بـ"+visit+" درهم شاملة الضريبة. الرسوم تختلف حسب المنطقة. التواير والتركيب وأي ترصيص بحساب منفصل. ")}
+          <a class="jump" href={(ar?"/ar":"")+"/car-service-dubai/prices/#mobile"}>{t("Dubai service prices","أسعار خدمات دبي")}</a>
+          {" · "}<a class="jump" href={here.path("mobile-tyre-fitting")}>{t("Mobile tyre fitting","التركيب المتنقل")}</a>
         </p>}
         {service==="rims" && <p class="prompt">
           <a class="jump" href={here.path("tyres")}>{t("Compare tyre prices in ","قارن أسعار التواير في ")}{here.name}</a>
