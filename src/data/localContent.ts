@@ -1,4 +1,5 @@
 import { sharjahOpeningHours } from "./business";
+import { getWhatsAppUrl } from "../utils/whatsapp";
 // محتوای محلی یکتا برای صفحات شعبه‌ها (شارجه و دبی).
 //
 // شارجه: Industrial Area 4، ساعت ۹ صبح تا ۱۱ شب، مشتریان از سراسر شارجه، عجمان
@@ -14,6 +15,7 @@ export type LocalPageKey = "tyres" | "rims" | "alignment" | "balancing";
 export interface LocalHighlight {
   title: string;
   text: string;
+  href?: string;
 }
 
 export interface LocalContent {
@@ -21,6 +23,7 @@ export interface LocalContent {
   intro: string[];
   highlights: LocalHighlight[];
   closing: string;
+  closingHref?: string;
 }
 
 const CLOSING_WHATSAPP =
@@ -28,26 +31,29 @@ const CLOSING_WHATSAPP =
 
 const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
   tyres: {
-    sectionTitle: "Buying tyres at our Sharjah branch",
+    sectionTitle: "Can I get a price for two tyres before driving to Industrial Area 4?",
     intro: [
-      "Our Sharjah branch sits in Industrial Area 4, which is why it ends up being the practical choice for a wide area rather than just the immediate neighbourhood. Drivers reach us from across Sharjah and from Ajman in a short run, and we regularly fit tyres for customers who drive over from Dubai — and occasionally from as far as Abu Dhabi — because the branch is easy to get in and out of without city-centre traffic.",
-      `The branch is open from ${sharjahOpeningHours.opens} until ${sharjahOpeningHours.closes}, every day. That late closing matters more than it sounds: most tyre problems are noticed on the drive home, not at nine in the morning, and being open until ${sharjahOpeningHours.closes} means you can deal with a worn or damaged tyre the same evening instead of taking time off work. Fitting and wheel balancing are both carried out here in branch, so a tyre change is finished in one visit.`,
+      "Yes. Send our Sharjah team a photo of the size on your tyre. Say whether you need a front or rear pair, especially if the sizes differ.",
+      "Ask for the pair price. It may differ from half the price of a four-tyre offer.",
     ],
     highlights: [
       {
-        title: `Open until ${sharjahOpeningHours.closes}`,
-        text: `Come after work rather than taking time off — the Sharjah branch stays open until ${sharjahOpeningHours.closes}, seven days a week.`,
+        title: "Compare 225/40R19 tyres",
+        href: "/tyres/size/225-40r19/#options;branch=sharjah&compare=all",
+        text: "Check the model, production year, load index and speed rating for this example size.",
       },
       {
-        title: "Stock checked first",
-        text: "Message us your size and we confirm it is physically in the Sharjah branch before you make the trip.",
+        title: "Check both tyres",
+        text: "Confirm that two matching tyres are available in Sharjah before you travel.",
       },
       {
-        title: "Fitted in one visit",
-        text: "Tyre fitting and wheel balancing are done on site, so you leave with the job completed.",
+        title: "What the quote should include",
+        href: "#sharjah-tyre-quote",
+        text: "Ask for the price of both tyres, fitting, balancing and the final total including applicable VAT.",
       },
     ],
-    closing: CLOSING_WHATSAPP,
+    closing: "WhatsApp Sharjah for a two-tyre quote ↗",
+    closingHref: getWhatsAppUrl("sharjah", "Hi Sharjah team, I need 2 tyres. Size __, front or rear __. Can you confirm availability, model, production year, load index and speed rating? Please quote the total for both including fitting, balancing and applicable VAT."),
   },
 
   rims: {

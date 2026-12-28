@@ -10,6 +10,7 @@ import BranchesSection from "../../components/BranchesSection.astro";
 import LeadCaptureSection from "../../components/LeadCaptureSection.astro";
 import { arabicLocalPages, localCities, localServices, type LocalService } from "../../data/arabicLocalPages";
 import { business, type BranchKey } from "../../data/business";
+import { getWhatsAppUrl } from "../../utils/whatsapp";
 import { sharjahBalancingRequest } from "../../data/localMarket";
 
 export function getStaticPaths() {
@@ -24,6 +25,9 @@ export function getStaticPaths() {
 const { branch, service } = Astro.props;
 const city = localCities[branch];
 const sharjahRims = branch === "sharjah" && service === "rims";
+const pairQuote = branch === "sharjah" && service === "tyres"
+  ? getWhatsAppUrl(branch, "السلام عليكم فرع الشارقة، أبا تايرين. المقاس __، جدام أو ورا __. ممكن تأكيد التوفّر والموديل وسنة الإنتاج ومؤشر الحمولة ورمز السرعة؟ كم إجمالي الحبتين مع التركيب والترصيص والضريبة المطبّقة؟")
+  : null;
 const copy = arabicLocalPages[branch][service];
 const subject = localServices[service];
 const location = branch === "dubai" ? "القوز الصناعية الأولى" : "المنطقة الصناعية 4";
@@ -74,10 +78,19 @@ const productType = service === "tyres" ? "tyre" : service === "rims" ? "rim" : 
         <a href={business.branches[branch].mapUrl} class="mt-5 inline-block font-bold text-slate-900 underline underline-offset-4">
           {`موقع فرع ${city} في ${location} على الخريطة`}
         </a>
-        <h2 class="mt-10 text-2xl font-bold">{subject.question}</h2>
-        <p class="mt-3 max-w-3xl text-base leading-8">{subject.answer}</p>
+        <h2 class="mt-10 text-2xl font-bold">{pairQuote ? "شو أتأكّد منه قبل الزيارة؟" : subject.question}</h2>
+        <p class="mt-3 max-w-3xl text-base leading-8">
+          {pairQuote ? (
+            <>
+              تأكّد من توفّر حبتين بنفس المواصفات. مثلاً، عند <a class="underline underline-offset-4" href="/ar/tyres/size/225-40r19/#options;branch=sharjah&compare=all">مقارنة تواير <bdi dir="ltr">225/40R19</bdi></a>، راجع الموديل وسنة الإنتاج ومؤشر الحمولة ورمز السرعة.
+              {" "}اطلب <a class="underline underline-offset-4" href="#sharjah-tyre-quote">تفاصيل السعر</a> والإجمالي مع التركيب والترصيص والضريبة المطبّقة.
+            </>
+          ) : subject.answer}
+        </p>
 
-        {service === "tyres" && <p class="mt-5 flex flex-wrap gap-x-8 gap-y-3"><a class="font-bold text-slate-800 underline" href="/ar/tyres/size/">تسوّق الإطارات حسب المقاس</a><a class="font-bold text-slate-800 underline" href={`/ar/tyres-${branch}/nissan-patrol/`}>مقاسات وأسعار إطارات نيسان باترول في {city}</a></p>}
+        {service === "tyres" && <p class="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+          {pairQuote && <a href={pairQuote} class="font-bold text-slate-800 underline" data-local-action="whatsapp" target="_blank" rel="noopener noreferrer">اطلب سعر تايرين من فرع الشارقة على واتساب ↗</a>}
+          <a class="font-bold text-slate-800 underline" href="/ar/tyres/size/">تسوّق الإطارات حسب المقاس</a><a class="font-bold text-slate-800 underline" href={`/ar/tyres-${branch}/nissan-patrol/`}>مقاسات وأسعار إطارات نيسان باترول في {city}</a></p>}
       </div>
     </section>
 

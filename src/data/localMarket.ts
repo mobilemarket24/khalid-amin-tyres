@@ -69,7 +69,7 @@ const localCopy:Record<string,PageMeta> = {
     "Tyre Shop in Sharjah Industrial Area 4 | Compare Prices",
     "Compare prices for one tyre or four at Khalid Amin Tyres in Sharjah Industrial Area 4. Send your size on WhatsApp to check fitting, balancing and availability.",
     "محل تواير في الشارقة الصناعية ٤ | سعر الحبة والطقم",
-    "قارن أسعار الإطارات في فرع خالد أمين بالصناعية ٤ في الشارقة. أرسل المقاس على واتساب لتأكيد سعر الحبة وطقم الأربعة وتكلفة التركيب والترصيص."
+    "قارن سعر الإطار الواحد وطقم الأربعة بفرع خالد أمين في الصناعية ٤ بالشارقة. أرسل المقاس والعدد على واتساب للتأكد من التوفّر وطلب السعر مع التركيب والترصيص."
   ],
   "/rims-dubai/":[
     "Car Rims & Alloy Wheels in Dubai | Al Quoz Set Prices",

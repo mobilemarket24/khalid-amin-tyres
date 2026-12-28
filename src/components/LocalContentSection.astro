@@ -30,7 +30,9 @@ const { content } = Astro.props;
             data-animate-delay={String(Math.min(index + 2, 5))}
             class="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-6"
           >
-            <h3 class="text-base font-black text-slate-900">{item.title}</h3>
+            <h3 class="text-base font-black text-slate-900">
+              {item.href ? <a href={item.href} class="underline underline-offset-4">{item.title}</a> : item.title}
+            </h3>
             <p class="mt-3 text-sm font-semibold leading-7 text-slate-600">{item.text}</p>
           </div>
         ))
@@ -38,7 +40,10 @@ const { content } = Astro.props;
     </div>
 
     <p data-animate class="mt-10 text-sm font-bold leading-7 text-slate-500">
-      {content.closing}
+      {content.closingHref ? (
+        <a href={content.closingHref} class="font-bold text-slate-800 underline underline-offset-4"
+          data-local-action="whatsapp" target="_blank" rel="noopener noreferrer">{content.closing}</a>
+      ) : content.closing}
     </p>
   </div>
 </section>
