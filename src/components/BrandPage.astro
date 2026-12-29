@@ -14,6 +14,7 @@ import { getWhatsAppUrl } from "../utils/whatsapp";
 import { getSizeDirectory } from "../lib/sizeDirectory";
 import { sizePath } from "../utils/sizePages";
 import { brandComparison } from "../utils/brandComparison";
+import { brandBuyingGuide } from "../data/p1Brands";
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getOptimizedImageUrl } from "../utils/images";
 import FeaturedProductsSection from "./FeaturedProductsSection.astro";
@@ -51,6 +52,7 @@ const list=products || [];
 const prefix=ar?"/ar":"";
 const directory=isTyre ? await getSizeDirectory():null;
 const compare=directory && brandComparison(directory.visible,brand.slug,ar);
+const buyingGuide=!ar && directory ? brandBuyingGuide(brand.slug,directory.visible) : null;
 const branchRows=markets.map(key=>{
   const b=market(key,ar);
   const items=branchItems(list,key);
@@ -88,7 +90,14 @@ const guideMeta = fitment?.slug==="bmw" ? {
   description:t("Compare 18, 20 and 22-inch Lexus LX 600 wheels by 2026 trim. Ask for a single rim or a full set quote in Dubai or Sharjah.",
     "قارن جنوط لكزس LX 600 موديل 2026 بقياس 18 و20 و22 إنش حسب الفئة. اطلب سعر جنط واحد أو الطقم من فرع دبي أو الشارقة.")
 } : null;
-const meta = fitment && !visible.length ? guideMeta ?? {
+// Preserve the existing branch-aware starting price from the catalogue.
+const localTitle = dubai && brand.slug === "yokohama"
+  ? dubai.meta.title.replace("Dubai & Sharjah", "Sharjah & Dubai")
+  : dubai?.meta.title;
+const meta = buyingGuide ? {
+  title: localTitle ? "Compare " + localTitle : buyingGuide.title,
+  description: buyingGuide.description,
+} : fitment && !visible.length ? guideMeta ?? {
   title:t(name+" Rim Fitment Guide | Dubai & Sharjah","دليل مقاسات جنوط "+titleName+" في دبي والشارقة"),
   description:t("Check "+name+" rim fitment with a "+fitment.model+" example. Compare wheel details and ask our Dubai or Sharjah branch for a quote.",
     "راجع مقاسات جنوط "+titleName+" مع مثال "+fitment.model+"، واطلب من فرع دبي أو الشارقة التحقق من توافق الجنط مع سيارتك وسعره.")
@@ -138,6 +147,9 @@ const intro=fitment && !visible.length ? t(
           <h1 class="text-2xl font-black leading-tight sm:text-4xl">{heading}</h1>
         </div>
         <p class="mt-3 text-sm text-slate-200 sm:text-base">{intro}</p>
+        {buyingGuide && !compare && <div class="specific-compare">
+          <a href="#brand-model-guide">{buyingGuide.jump} ↓</a>
+        </div>}
         {fitment && !visible.length && <nav class="rim-enquiry" aria-label={t("Choose a branch for a rim quote","اختر فرعاً لطلب سعر الجنط")}>
           {branchRows.map(b=><a href={b.whatsapp} target="_blank" rel="noopener noreferrer" data-local-action="whatsapp" data-market={b.city}>
             {t("WhatsApp ","واتساب ")}{b.name}
@@ -196,13 +208,23 @@ const intro=fitment && !visible.length ? t(
             </div>
           </article>)}
         </div>
+        {buyingGuide && <section id="brand-model-guide" class="mt-6 max-w-3xl scroll-mt-24">
+          <h2>{buyingGuide.question}</h2>
+          <p class="mt-3 leading-7 text-slate-700">{buyingGuide.answer}</p>
+          <div class="size-links mt-3">
+            {buyingGuide.links.map(link=><a data-brand-guide href={link.href}>{link.label}</a>)}
+          </div>
+          <p class="mt-3 leading-7 text-slate-700">
+            Fitting and balancing are free at both branches. Ask for a separate quote for mobile fitting or wheel alignment.
+          </p>
+        </section>}
         {guides.length>0 && <nav aria-label={t("Compare tyre sizes","مقارنة مقاسات الإطارات")}>
           <h3>{t("Compare "+name+" sizes with other brands","قارن مقاسات "+titleName+" مع ماركات أخرى")}</h3>
           <div class="size-links">{guides.map(key=><a data-brand-guide href={sizePath(ar,key!)}><bdi dir="ltr">{key}</bdi></a>)}</div>
         </nav>}
       </div>
     </section>
-    {list.length>0 && <BrandNotes {ar} slug={brand.slug} name={titleName} {isTyre} models={[...new Set<string>(list.map(p=>p.model).filter(Boolean))]} />}
+    {!buyingGuide && list.length>0 && <BrandNotes {ar} slug={brand.slug} name={titleName} {isTyre} models={[...new Set<string>(list.map(p=>p.model).filter(Boolean))]} />}
     {isTyre && (
       <section data-brand-size-finder class="bg-[#101019] px-4 py-7 text-white sm:px-8 lg:px-12">
         <div class="mx-auto max-w-7xl">
@@ -213,7 +235,7 @@ const intro=fitment && !visible.length ? t(
         </div>
       </section>
     )}
-    {brandContent && <BrandContentSection brandName={name} content={brandContent} />}
+    {brandContent && !buyingGuide && <BrandContentSection brandName={name} content={brandContent} />}
     {arabicGuide && (
       <section class="bg-white px-5 py-16 sm:px-8 lg:px-12">
         <div class="mx-auto max-w-5xl">

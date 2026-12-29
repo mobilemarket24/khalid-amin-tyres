@@ -18,11 +18,11 @@ const locale = arabic ? {
   inquiry: "مرحباً، أريد الاستفسار عن أسعار الإطارات وتوفرها.",
 } : {
   cities: "Dubai & Sharjah", first: "Tyres & Wheels", second: "for every drive.",
-  intro: "Compare tyre prices by size. Choose in-store or mobile fitting in Dubai and Sharjah.",
+  intro: "Compare tyre prices by size and year. Choose fitting at our Dubai or Sharjah shop, or request mobile fitting.",
   find: "Find Tyres by Size", rims: "Explore Rims", size: "Find your tyre size",
   compare: "Compare models and prices by size.", tabby: "Ask us about paying with",
   contact: "Ask your preferred branch on WhatsApp", dubai: "Dubai", sharjah: "Sharjah",
-  discover: "Explore Khalid Amin Tyres", premium: "Premium tyres", offroad: "Off-road rims", fitting: "Fitting & alignment",
+  discover: "Explore Khalid Amin Tyres", premium: "All tyre sizes", offroad: "Alloy wheels in Dubai", fitting: "Wheel alignment in Sharjah",
   alt: "A 4×4 driving across sand dunes",
   inquiry: "Hi, I need tyre prices and availability from Khalid Amin Tyres.",
 };
@@ -52,9 +52,9 @@ const benefits=[
  [t("See set offers","شاهد عروض الأطقم"),"M3 3h9l10 10-9 9L3 12ZM8 8h.1"]
 ];
 const cards = [
-  {label: locale.premium, href: "#tyres", image: "/images/home-tyre-tread-720.webp"},
-  {label: locale.offroad, href: root + "rims/", image: "/images/wheels/method-1056-silver-17x8-5-5x127-et0.jpg"},
-  {label: locale.fitting, href: "#services", image: "/images/workshop/sharjah.webp"},
+  {label: locale.premium, href: arabic ? "#tyres" : "/tyres/size/", image: "/images/home-tyre-tread-720.webp"},
+  {label: locale.offroad, href: arabic ? "/ar/rims/" : "/rims-dubai/", image: "/images/wheels/method-1056-silver-17x8-5-5x127-et0.jpg"},
+  {label: locale.fitting, href: arabic ? "#services" : "/wheel-alignment-sharjah/", image: "/images/workshop/sharjah.webp"},
 ];
 ---
 {/* Dune photo by Mitesh Zaveri, Unsplash (uV6UgAL3rKo). */}
@@ -106,6 +106,21 @@ const cards = [
 <SetOffers />
 <section class="wrap paths">
   <h2>{locale.discover}</h2>
+  {!arabic && (
+    <div class="mb-5 flex flex-wrap gap-x-10 gap-y-2 text-sm leading-7">
+      <p>
+        <strong>Visit a tyre shop</strong>{" · "}
+        <a class="underline underline-offset-4" href="/tyres-dubai/">Al Quoz 1, Dubai</a>{" · "}
+        <a class="underline underline-offset-4" href="/tyres-sharjah/">Industrial Area 4, Sharjah</a>
+      </p>
+      <p>
+        <strong>Compare tyre prices</strong>{" · "}
+        <a class="underline underline-offset-4" href="/tyres/size/195-65r15/">195/65R15</a>{" · "}
+        <a class="underline underline-offset-4" href="/tyres/size/215-55r17/">215/55R17</a>{" · "}
+        <a class="underline underline-offset-4" href="/tyres/size/275-60r20/">275/60R20</a>
+      </p>
+    </div>
+  )}
   <div class="cards">
     {cards.map(({label,href,image}) => (
       <a href={href} class="path-card">

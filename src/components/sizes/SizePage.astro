@@ -22,6 +22,7 @@ import { business, type BranchKey } from "../../data/business";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
 import { arabicProductValue, arabicWarranty } from "../../utils/productArabic";
 import { arabicBrandNames } from "../../data/brandArabic";
+import { englishSizeGuide } from "../../data/p1Sizes";
 
 interface Props {group:SizeGroup}
 const {group:{items, size, rim, brandCount, approvedPair, indexable, low, high}}=Astro.props;
@@ -57,6 +58,7 @@ const cards=yearPairs?[...items].sort(yearOrder):items;
 const links=cards.map(p=>({name:withYear(p),url:detail(p.slug),image:p.image}));
 const single=items.length===1;
 const versions=brandComparison([Astro.props.group],size==="275/60R20"?"bridgestone":"michelin",ar);
+const buyingGuide=ar ? undefined : englishSizeGuide(Astro.props.group, versions?.items);
 const orders=import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED==="true";
 const sets=items.filter(p=>p.set!==null);
 const comparable=items.filter(p=>!p.kit);
@@ -126,6 +128,9 @@ const title=sharedRear?t(size+" Rear Tyres | BMW ★ & Porsche N0 in Dubai & Sha
   "إطارات 285/40R23 في دبي والشارقة | بيريللي LR وكونتيننتال"):compareContinental?t("285/40R23 Tyres in Dubai & Sharjah | 107Y MO vs (111Y) XL",
   "إطارات 285/40R23 في دبي والشارقة | 107Y MO و(111Y) XL"):urusGuide?t(size+" Tyres | Urus "+axleName+" Prices in Dubai & Sharjah",
   "إطارات "+size+" للمحور "+axleName+" لأوروس في دبي والشارقة"):singleTitle || (suvGuide?t("295/40R22 SUV Tyres | MO1 & 112Y Prices in Dubai & Sharjah","أسعار إطارات 295/40R22 في دبي والشارقة | MO1 و112Y"):approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah"+(low?" from "+cash(low):""),"أسعار إطارات "+size+" في دبي والشارقة"+(low?" من "+cash(low):"")));
+const pageTitle = buyingGuide && low
+  ? size+" Tyre Prices from "+cash(low)+" | Dubai & Sharjah"
+  : buyingGuide?.title ?? title;
 const featured=items[0];
 const originalDescription=bmw ? [
   t("Pirelli P ZERO PZ4 ","بيريللي بي زيرو PZ4 ")+bmw.marking+" "+bmw.rating+" XL (*) · "+bmw.year+".",
@@ -201,7 +206,7 @@ const description = cupN2 && items.length===1 && cupN2.each && cupN2.pair && loc
     sizeExamples.length ? t("Check "+sizeExamples[0].name+" sizes by trim.","راجع مقاس "+sizeExamples[0].name+" حسب الفئة.")
       : t("Check the load and speed ratings before fitting.","راجع مؤشري الحمولة والسرعة قبل التركيب."),
 ].join(" ") : originalDescription;
-const ratings=[...new Set(items.map(p=>p.rating).filter(Boolean))].join(" · ");
+const ratings=[...new Set(items.map(p=>(!buyingGuide || p.load && p.speed) && p.rating).filter(Boolean))].join(" · ");
 const withRatings=items.filter(p=>p.rating && p.load && p.speed && p.brandName);
 const first=withRatings[0];
 const other=withRatings.find(p=>p.rating!==first?.rating);
@@ -368,9 +373,9 @@ const faq=[
     "التركيب والترصيص مجانيان في الفرع. سعر الطقم يساوي سعر أربعة إطارات متطابقة. أكّد السعر النهائي وأي رسوم للتركيب المتنقل مع الفرع قبل الحجز.")],
 ];
 ---
-<Frame {title} {description} {size} {links} noindex={!indexable}>
+<Frame title={pageTitle} description={buyingGuide?.description ?? description} {size} {links} noindex={!indexable}>
   <Fragment slot="headline">
-    <h1><bdi dir="ltr">{bmw?.marking || size}</bdi> <span>{intro}</span></h1>
+    <h1><bdi dir="ltr">{bmw?.marking || size}</bdi> <span>{buyingGuide ? "Tyre prices in Dubai & Sharjah" : intro}</span></h1>
     <div class="summary">
       {urusSets.map(p=><a data-action="product" data-kit-summary={p.slug} data-base={detail(p.slug)} href={detail(p.slug)}>
         {t(p.year+" Urus set · 2 front + 2 rear","طقم أوروس "+p.year+" · ٢ أمامي + ٢ خلفي")} · <bdi>{cash(p.kit!.total!)}</bdi> {ar?"←":"→"}
@@ -400,7 +405,7 @@ const faq=[
     </div>
     <p class="hint">{t("Free fitting and balancing at the branch.","تركيب وترصيص مجاناً في الفرع.")}{" "}
       {orders && items.some(p=>p.pair!==null || (p.kit?.total && !needsCheck(p))) && t("Select a price to review your order.","اختر السعر لمراجعة طلبك.")}
-      {!sharedRear && !hasSets && (!axleGuide || !items.some(p=>p.pair)) && items.length>0 && t("Ask the branch to confirm the quantity you need.","اطلب من الفرع تأكيد الكمية المطلوبة.")}</p>
+      {!sharedRear && !hasSets && (!axleGuide || !items.some(p=>p.pair)) && items.length>0 && t("Ask the branch to confirm the quantity you need.","اطلب من الفرع تأكيد الكمية المطلوبة.")}{buyingGuide && <>{" "}<a class="inline-link" href="#buying-guide">{buyingGuide.link} ↓</a></>}</p>
     {bmw && <p class="hint"><strong dir="ltr">{bmw.marking} {bmw.rating} XL (*)</strong>{" · "}
       {t("Check the BMW star and both axle sizes before ordering. Choose two tyres for this axle.",
          "راجع نجمة BMW ومقاس كل محور قبل الطلب. اختر إطارين لهذا المحور.")}</p>}
@@ -527,13 +532,20 @@ const faq=[
     </li>)}</ul>
   </section>}
   {items.length>0 && <SizeSpecs group={Astro.props.group} {ar} />}
-  <section class="guide">
+  <section class="guide" id={buyingGuide ? "buying-guide" : undefined}>
     <div class="shell split">
       <div>
         <p class="kicker">{t("Before you buy","قبل الشراء")}</p>
-        <h2>{t("Choosing ","اختيار إطار ")}<bdi>{size}</bdi></h2>
+        <h2>{buyingGuide ? buyingGuide.heading : <>{t("Choosing ","اختيار إطار ")}<bdi>{size}</bdi></>}</h2>
         {ratings && <p>{t("Listed load and speed ratings","مؤشرات الحمولة والسرعة المدرجة")}<bdi dir="ltr" class="rating">{ratings}</bdi></p>}
-        {versions ? <p>{versions.note}<br/>
+        {buyingGuide ? <>
+          <p>{buyingGuide.note}{size==="265/60R18" && <>{" "}<a class="city-link" href="#branch-quotes">Ask Dubai or Sharjah for a quote ↓</a></>}</p>
+          {buyingGuide.picks.map(p=><p>
+            <a class="city-link" data-action="product" data-guide-view={detail(p.slug)} href={detail(p.slug)}>
+              {[p.brandName,p.model,p.rating,p.xl && "XL",size==="275/60R20" && p.year].filter(Boolean).join(" ")}
+            </a>
+          </p>)}
+        </> : versions ? <p>{versions.note}<br/>
           {versions.items.map(p=><a class="city-link" data-action="product" href={detail(p.slug)}>
             <bdi>{p.year && size==="275/60R20" ? [p.model || p.title,p.year].join(" · ") : p.title}</bdi>
           </a>)}
@@ -556,12 +568,12 @@ const faq=[
           </p>;
         })}
 
-        {size==="275/60R20" && <p>{t("Looking for Nissan Patrol tyres? Check your grade in the local guide.","تبحث عن إطارات نيسان باترول؟ تحقّق من الفئة في دليل الفرع.")} {cities.map(city=><a class="city-link" href={root+"/tyres-"+city+"/nissan-patrol/"}>{cityName(city)}</a>)}</p>}
+        {size==="275/60R20" && <p>{buyingGuide ? "Check the factory wheel size for your Patrol trim." : t("Looking for Nissan Patrol tyres? Check your grade in the local guide.","تبحث عن إطارات نيسان باترول؟ تحقّق من الفئة في دليل الفرع.")} {cities.map(city=><a class="city-link" href={root+"/tyres-"+city+"/nissan-patrol/"}>{buyingGuide ? "Nissan Patrol tyres in "+cityName(city) : cityName(city)}</a>)}</p>}
       </div>
       <div>{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div>
     </div>
   </section>
-  <section class="shell fitting" data-branch-comparison>
+  <section class="shell fitting" data-branch-comparison id={buyingGuide && size==="265/60R18" ? "branch-quotes" : undefined}>
     <h2>{urusGuide ? t("Urus axle prices by year and branch","أسعار إطارات أوروس لكل محور حسب السنة والفرع")
       : axleGuide ? t("Prices by axle and branch","الأسعار حسب المحور والفرع")
       : byLocation.some(row=>row.offers.some(o=>o.item.kit)) ? t("What does the front and rear set cost?","كم سعر الطقم الأمامي والخلفي؟")
@@ -642,6 +654,9 @@ const faq=[
           product.href = catalogueHref(product.dataset.view!, {branch:city.value === "any" ? null : city.value});
         }
         if(!card.hidden) visible.add(card.dataset.item!);
+      }
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("#buying-guide [data-guide-view]")) {
+        link.href=catalogueHref(link.dataset.guideView!,{branch:city.value==="any"?null:city.value});
       }
       for (const link of document.querySelectorAll<HTMLAnchorElement>(".sizes [data-kit-summary]")) {
         link.hidden=!visible.has(link.dataset.kitSummary!);

@@ -25,7 +25,8 @@ export function getStaticPaths() {
 const { branch, service } = Astro.props;
 const city = localCities[branch];
 const sharjahRims = branch === "sharjah" && service === "rims";
-const pairQuote = branch === "sharjah" && service === "tyres"
+const sharjahTyres = branch === "sharjah" && service === "tyres";
+const pairQuote = sharjahTyres
   ? getWhatsAppUrl(branch, "السلام عليكم فرع الشارقة، أبا تايرين. المقاس __، جدام أو ورا __. ممكن تأكيد التوفّر والموديل وسنة الإنتاج ومؤشر الحمولة ورمز السرعة؟ كم إجمالي الحبتين مع التركيب والترصيص والضريبة المطبّقة؟")
   : null;
 const copy = arabicLocalPages[branch][service];
@@ -36,13 +37,15 @@ const productType = service === "tyres" ? "tyre" : service === "rims" ? "rim" : 
 
 <BaseLayout lang="ar" preferPageMeta={sharjahRims} title={sharjahRims ? "جنوط ألمنيوم في الشارقة | تصفّح الأطقم | خالد أمين تايرز" : copy.title} description={sharjahRims ? "تصفّح أطقم الجنوط في الصناعية 4 بالشارقة. قارن الصور والمقاسات وأسعار الأطقم المدرجة، وتواصل مع الفرع للتأكد من توافق الجنط مع سيارتك." : copy.description}>
   <main id="kat-content" tabindex="-1">
-    {service === "rims" ? <RimCollection branch={branch} heading={sharjahRims ? "جنوط ألمنيوم في الشارقة" : copy.heading} /> : service === "wheel-alignment" ? <WorkshopIntro branch={branch} /> : <SeoPageHero
+    {service === "rims" ? <RimCollection branch={branch} heading={sharjahRims ? "رنجات للبيع في الشارقة" : copy.heading} /> : service === "wheel-alignment" ? <WorkshopIntro branch={branch} /> : <SeoPageHero
       imageKey={`${subject.imageKey}_${branch}_hero`}
       badge={`فرع ${city} · ${location}`}
       title={service === "tyres" && branch === "dubai" ? "أسعار الإطارات في دبي بفرع القوز ١" : copy.heading}
-      subtitle={service === "tyres" && branch === "dubai"
-        ? "اختر مقاسك وقارن الموديلات وسنة الإنتاج وسعر الحبة وطقم الأربعة. إذا اختلف مقاس الأمام والخلف، اطلب سعر كل زوج على حدة."
-        : copy.description}
+      subtitle={sharjahTyres
+        ? "أدخل مقاس التاير وقارن الموديلات وسنة الإنتاج. تبا حبة أو حبتين أو طقم كامل؟ اسأل فرع الشارقة عن الإجمالي مع التركيب والترصيص."
+        : service === "tyres" && branch === "dubai"
+          ? "اختر مقاسك وقارن الموديلات وسنة الإنتاج وسعر الحبة وطقم الأربعة. إذا اختلف مقاس الأمام والخلف، اطلب سعر كل زوج على حدة."
+          : copy.description}
       message={service === "tyres" ? (branch === "dubai"
         ? "مرحباً فرع القوز، المقاس الأمامي __، الخلفي __، العدد __. أريد معرفة الموديل وسنة الإنتاج والسعر مع التركيب."
         : "مرحباً فرع الشارقة، المقاس __، العدد __. أريد تأكيد التوفر وسنة الإنتاج والسعر مع التركيب والترصيص.")
@@ -54,6 +57,22 @@ const productType = service === "tyres" ? "tyre" : service === "rims" ? "rim" : 
       showTyreLinks={service === "tyres"}
     />}
 
+    {sharjahTyres && (
+      <section class="bg-white px-5 py-7 text-slate-900 sm:px-8" aria-labelledby="sharjah-compare">
+        <div class="mx-auto max-w-6xl">
+          <h2 id="sharjah-compare" class="text-xl font-bold sm:text-2xl">ليش يختلف سعر التواير مع إن المقاس واحد؟</h2>
+          <p class="mt-2 max-w-3xl leading-8">
+            حتى لو كان المقاس <a class="font-bold underline underline-offset-4" href="/ar/tyres/size/215-55r17/" data-store-size="sharjah"><bdi dir="ltr">215/55R17</bdi></a>
+            في العرضين، ممكن يختلف الموديل أو مؤشر الحمولة أو رمز السرعة. قارن المواصفات كاملة وتأكّد إن السعر لنفس عدد التواير.
+          </p>
+          <p class="mt-2 max-w-3xl leading-8">
+            ناوي تزور <a class="font-bold underline underline-offset-4" href={business.branches.sharjah.mapUrl} data-local-action="directions" target="_blank" rel="noopener noreferrer">فرع الشارقة في الصناعية 4</a>؟
+            إذا لاحظت تآكل على طرف التاير، ورّيه للفني قبل التبديل واسأل عن
+            <a class="font-bold underline underline-offset-4" href="/ar/wheel-alignment-sharjah/">تكلفة فحص الزوايا</a>.
+          </p>
+        </div>
+      </section>
+    )}
     <BranchGuide {branch} {service} />
     {service === "tyres" && <div id="branch-tyres"></div>}
     {productType === "tyre" && (
@@ -88,9 +107,18 @@ const productType = service === "tyres" ? "tyre" : service === "rims" ? "rim" : 
           ) : subject.answer}
         </p>
 
+        {sharjahRims && (
+          <nav aria-label="اختيار الجنوط والتواير" class="mt-5 flex flex-wrap gap-x-8 gap-y-3 font-bold underline-offset-4">
+            <a class="underline" href="/ar/rims/">كل تصاميم الجنوط</a>
+            <a class="underline" href="/ar/rims/24-inch/">جنوط 24 إنش</a>
+            <a class="underline" href="/ar/tyres-sharjah/">إطارات الشارقة حسب المقاس</a>
+          </nav>
+        )}
         {service === "tyres" && <p class="mt-5 flex flex-wrap gap-x-8 gap-y-3">
           {pairQuote && <a href={pairQuote} class="font-bold text-slate-800 underline" data-local-action="whatsapp" target="_blank" rel="noopener noreferrer">اطلب سعر تايرين من فرع الشارقة على واتساب ↗</a>}
-          <a class="font-bold text-slate-800 underline" href="/ar/tyres/size/">تسوّق الإطارات حسب المقاس</a><a class="font-bold text-slate-800 underline" href={`/ar/tyres-${branch}/nissan-patrol/`}>مقاسات وأسعار إطارات نيسان باترول في {city}</a></p>}
+          <a class="font-bold text-slate-800 underline" href="/ar/tyres/size/" data-store-size={sharjahTyres ? branch : undefined}>تسوّق الإطارات حسب المقاس</a><a class="font-bold text-slate-800 underline" href={`/ar/tyres-${branch}/nissan-patrol/`}>مقاسات وأسعار إطارات نيسان باترول في {city}</a>
+          {sharjahTyres && <a class="font-bold text-slate-800 underline" href="/ar/rims-sharjah/">رنجات للبيع في الشارقة وأسعار الأطقم</a>}
+        </p>}
       </div>
     </section>
 

@@ -9,6 +9,7 @@ import BranchesSection from "../components/BranchesSection.astro";
 import FAQSection from "../components/FAQSection.astro";
 import FinalCtaSection from "../components/FinalCtaSection.astro";
 import LocalContentSection from "../components/LocalContentSection.astro";
+import { business } from "../data/business";
 import { getLocalContent } from "../data/localContent";
 
 const localContent = getLocalContent("sharjah", "tyres");
@@ -23,19 +24,28 @@ const localContent = getLocalContent("sharjah", "tyres");
   <main id="kat-content" tabindex="-1">
     <SeoPageHero
       imageKey="tyres_sharjah_hero"
-      badge="Tyres Sharjah"
+      badge="Khalid Amin Tyres · Sharjah"
       title="Tyre shop in Sharjah Industrial Area 4"
-      subtitle="Enter the size on your sidewall, such as 225/40R19. Compare models by production year and ask for the fitted price of one tyre or a set of four."
+      subtitle="Enter the size on your tyre to compare models and production years. Ask our Sharjah team for the total with fitting and balancing for one tyre, a pair or all four."
       branch="sharjah"
       message="Hi Sharjah team, my tyre size is __, quantity __. Please confirm the model, production year, availability and total including fitting and balancing."
       showTyreLinks
-      bullets={[
-        "Premium tyre brands",
-        "Tyre fitting support",
-        "Wheel balancing",
-        "Fast WhatsApp pricing",
-      ]}
     />
+
+    <section class="bg-white px-5 py-7 text-slate-900 sm:px-8" aria-labelledby="sharjah-compare">
+      <div class="mx-auto max-w-6xl">
+        <h2 id="sharjah-compare" class="text-xl font-bold sm:text-2xl">Why are two tyres of the same size priced differently?</h2>
+        <p class="mt-2 max-w-3xl leading-7">
+          Two <a data-store-size="sharjah" class="font-bold underline underline-offset-4" href="/tyres/size/215-55r17/">215/55R17 tyres</a>
+          can have different load and speed ratings. Match the model and the full code on the sidewall, then check that both quotes cover the same quantity.
+        </p>
+        <p class="mt-2 max-w-3xl leading-7">
+          Visiting <a class="font-bold underline underline-offset-4" href={business.branches.sharjah.mapUrl} data-local-action="directions" target="_blank" rel="noopener noreferrer">our Industrial Area 4 shop</a>?
+          If one edge of a tyre has worn faster, show the team before fitting and ask about a separate
+          <a class="font-bold underline underline-offset-4" href="/wheel-alignment-sharjah/">wheel alignment check in Sharjah</a>.
+        </p>
+      </div>
+    </section>
 
     <BranchGuide branch="sharjah" service="tyres" />
     <div id="branch-tyres"></div>
@@ -46,13 +56,17 @@ const localContent = getLocalContent("sharjah", "tyres");
       limit={12}
       badge="Tyres Available in Sharjah"
       title="Shop tyres available from our Sharjah branch"
-      subtitle="Browse active tyre options available for Sharjah customers, including tyre size, year, origin, vehicle type and direct WhatsApp pricing."
+      subtitle="Open a model to check its size, production year and origin. Confirm the quantity you need with the Sharjah team before you travel."
       emptyText="No active Sharjah tyres are available right now. Please contact us on WhatsApp for current stock."
     />
 
     <MobileFitting branch="sharjah" />
 
-    <p class="flex flex-wrap justify-center gap-x-8 gap-y-3 bg-white px-5 py-4 text-center"><a class="font-bold text-slate-800 underline" href="/tyres/size/">Shop tyres by size</a><a class="font-bold text-slate-800 underline" href="/tyres-sharjah/nissan-patrol/">Check your Nissan Patrol tyre size in Sharjah</a></p>
+    <nav aria-label="Tyre and rim options in Sharjah" class="flex flex-wrap justify-center gap-x-8 gap-y-3 bg-white px-5 py-4 text-center font-bold text-slate-800 underline-offset-4">
+      <a class="underline" data-store-size="sharjah" href="/tyres/size/">Browse tyre sizes in Sharjah</a>
+      <a class="underline" href="/tyres-sharjah/nissan-patrol/">Check your Nissan Patrol tyre size in Sharjah</a>
+      <a class="underline" href="/rims-sharjah/">Compare rim sets in Sharjah</a>
+    </nav>
 
     {localContent && <LocalContentSection content={localContent} />}
 

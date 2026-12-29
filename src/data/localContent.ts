@@ -81,27 +81,30 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
   },
 
   alignment: {
-    sectionTitle: "Wheel alignment at the Sharjah branch",
+    sectionTitle: "What does a wheel alignment check cover in Sharjah?",
     intro: [
-      "Tell our Sharjah team if you recently changed tyres or had suspension work done. We’ll show you the readings and confirm which angles can be adjusted on your car before you decide.",
-      "Planning a tyre change at Industrial Area 4? Share a photo of any uneven wear before the old tyres are removed. Check whether an alignment inspection can be arranged during the same visit and confirm the total before work starts.",
+      "At our Industrial Area 4 workshop, ask to see how the four wheel readings compare with the factory specifications for your car. If a reading is outside the specified range, the technician can explain which angles are adjustable before you approve any work.",
+      "If you are changing tyres, show us the worn edges before the old set comes off. Mention any recent suspension work. This helps the team decide what to check during the same visit.",
     ],
     highlights: [
       {
-        title: "Signs to watch for",
-        text: "Pulling to one side, an off-centre steering wheel, or uneven wear on one tyre edge.",
+        title: "Check the total for your car",
+        href: "#branch-guide",
+        text: "Choose your vehicle category in the price list. The same-visit adjustment total already includes the check.",
       },
       {
-        title: "Check with new tyres",
-        text: "Ask whether a separate alignment check is needed when your new tyres are fitted.",
+        title: "Is the steering wheel vibrating?",
+        href: "/wheel-balancing-sharjah/",
+        text: "Note when the vibration starts and whether you feel it through the steering wheel or seat. Ask the team about balancing.",
       },
       {
-        title: "Open late",
-        text: `Until ${sharjahOpeningHours.closes} daily, so an alignment check fits around a working day.`,
+        title: "Changing tyres too?",
+        href: "/tyres-sharjah/",
+        text: "Compare tyre prices for your size. Ask for the fitting and alignment costs separately before confirming your visit.",
       },
     ],
     closing:
-      "Message us on WhatsApp with your car model and we will confirm timing and price for a wheel alignment at the Sharjah branch.",
+      `The Sharjah branch is open until ${sharjahOpeningHours.closes} daily. Confirm a workshop slot before travelling to First Industrial Street.`,
   },
 
   balancing: {
@@ -155,27 +158,30 @@ const DUBAI_CONTENT: Record<LocalPageKey, LocalContent> = {
   },
 
   rims: {
-    sectionTitle: "Rim upgrades in Dubai",
+    sectionTitle: "How much is a set of four alloy wheels in Al Quoz?",
     intro: [
-      "Most rim enquiries we get in Dubai are upgrades: moving from a factory 18 or 19-inch wheel to a 20 or 22-inch design. Done properly, it changes the look of a car completely. Done carelessly, it upsets the speedometer, rubs the wheel arches on full lock, or leaves the car riding on a tyre so thin it cracks a rim on the first pothole. The key is keeping the overall rolling diameter close to the original, which means a larger rim has to be paired with a lower-profile tyre in the right size.",
-      "We work that out with you before anything is fitted. Tell us the car, the rim size you have in mind and how you use it — daily commuting on Sheikh Zayed Road is a different brief from weekend trips out to the desert — and we will suggest wheel and tyre combinations that suit it. Because the Dubai branch in Al Quoz is open until 2 AM, you can come in for the fitting after work rather than losing a day to it.",
+      "Check the unit beside each design. If the listing shows a price per rim, ask the Al Quoz 1 team to confirm four matching wheels in that finish. For a package, ask for the rims, tyres and fitting on separate lines so you can compare like for like.",
+      "Two wheels with the same diameter and bolt pattern can have different widths and offsets. Send the design code, your vehicle’s year and trim, and the tyre size on each axle. Ask us to check the centre bore, load rating and brake clearance before fitting.",
     ],
     highlights: [
       {
-        title: "Rolling diameter kept",
-        text: "Larger rims paired with the right lower-profile tyre, so the speedometer and handling stay accurate.",
+        title: "Compare rim designs",
+        href: "/rims/",
+        text: "Filter by diameter, bolt pattern and finish. Keep the wheel code for your quote.",
       },
       {
-        title: "Clearance checked",
-        text: "We check arch and brake clearance so the new wheels do not rub on full steering lock.",
+        title: "Considering 24-inch wheels?",
+        href: "/rims/24-inch/",
+        text: "Compare finishes and check the wheel dimensions against the specification for your exact vehicle.",
       },
       {
-        title: "Fitted after work",
-        text: "Open until 2 AM, so a full wheel and tyre change does not cost you a working day.",
+        title: "Adding tyres in Dubai?",
+        href: "/tyres-dubai/",
+        text: "Check the approved tyre sizes for the new wheels before comparing fitted prices.",
       },
     ],
     closing:
-      "Message us on WhatsApp with your car model and the rim size you are considering, and we will tell you what fits and what it costs at the Dubai branch.",
+      "For an in-person fitment check, confirm the design code and your visit time with the Al Quoz 1 branch on Al Manara Street.",
   },
 
   alignment: {

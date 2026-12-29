@@ -9,6 +9,7 @@ import BranchesSection from "../components/BranchesSection.astro";
 import FAQSection from "../components/FAQSection.astro";
 import FinalCtaSection from "../components/FinalCtaSection.astro";
 import LocalContentSection from "../components/LocalContentSection.astro";
+import { business } from "../data/business";
 import { getLocalContent } from "../data/localContent";
 
 const localContent = getLocalContent("dubai", "tyres");
@@ -25,11 +26,28 @@ const localContent = getLocalContent("dubai", "tyres");
       imageKey="tyres_dubai_hero"
       badge="Al Manara Street · Daily 9 AM – 2 AM"
       title="Tyre prices in Dubai at our Al Quoz 1 shop"
-      subtitle="Choose your size to compare models and production years. Check the price per tyre or for four matching tyres. For different front and rear sizes, ask for a quote for each pair."
+      subtitle="Compare prices for one tyre or four matching tyres by size, model and production year. Confirm your selection and fitting time with our Al Quoz team before you drive to Al Manara Street."
       message="Hi Al Quoz team, front size __, rear size __, quantity __. Please confirm the model, year and total fitted price for my tyres."
       branch="dubai"
       showTyreLinks
     />
+
+    <section class="bg-white px-5 py-7 text-slate-900 sm:px-8" aria-labelledby="dubai-two-sizes">
+      <div class="mx-auto max-w-6xl">
+        <h2 id="dubai-two-sizes" class="text-xl font-bold sm:text-2xl">Different sizes on the front and rear?</h2>
+        <p class="mt-2 max-w-3xl leading-7">
+          Check each size separately. For example, if the fronts read
+          <a class="font-bold underline underline-offset-4" href="/tyres/size/225-40r19/" data-store-size="dubai">225/40R19</a>
+          and the rears read <a class="font-bold underline underline-offset-4" href="/tyres/size/255-35r19/" data-store-size="dubai">255/35R19</a>,
+          ask for two of each and one fitted total. A price for four matching tyres only covers a single size.
+        </p>
+        <p class="mt-2 max-w-3xl leading-7">
+          For directions to <a class="font-bold underline underline-offset-4" href={business.branches.dubai.mapUrl} data-local-action="directions" target="_blank" rel="noopener noreferrer">our tyre shop in Al Quoz 1</a>,
+          look for Al Faris Al Malaki Tyres Trading LLC on Google Maps. For fitting at home or work, check the
+          <a class="font-bold underline underline-offset-4" href="/mobile-tyre-fitting-dubai/">Dubai mobile fitting fee</a> for your area.
+        </p>
+      </div>
+    </section>
 
     <BranchGuide branch="dubai" service="tyres" />
     <div id="branch-tyres"></div>
@@ -46,7 +64,12 @@ const localContent = getLocalContent("dubai", "tyres");
 
     <MobileFitting branch="dubai" />
 
-    <p class="flex flex-wrap justify-center gap-x-8 gap-y-3 bg-white px-5 py-4 text-center"><a class="font-bold text-slate-800 underline" href="/tyres/size/">Shop tyres by size</a><a class="font-bold text-slate-800 underline" href="/tyres-dubai/nissan-patrol/">Check Nissan Patrol tyre sizes and prices in Dubai</a></p>
+    <nav aria-label="Tyres, rims and workshop services in Al Quoz" class="flex flex-wrap justify-center gap-x-8 gap-y-3 bg-white px-5 py-4 text-center font-bold text-slate-800 underline-offset-4">
+      <a class="underline" data-store-size="dubai" href="/tyres/size/">Browse tyre sizes in Dubai</a>
+      <a class="underline" href="/tyres-dubai/nissan-patrol/">Nissan Patrol tyre sizes and prices</a>
+      <a class="underline" href="/rims-dubai/">Alloy wheels in Al Quoz</a>
+      <a class="underline" href="/car-service-dubai/">Plan a workshop visit in Dubai</a>
+    </nav>
 
     {localContent && <LocalContentSection content={localContent} />}
 
