@@ -50,9 +50,9 @@ export const brandTips: Record<string, {en: string; ar: string; slugs: string[]}
     slugs: ["davanti-dx640-315-35zr20-110w-xl", "davanti-dx640-315-35zr20-110y"],
   },
   "bfgoodrich": {
-    en: "Need a spare as well as four BFGoodrich Advantage Touring tyres? For 265/60R18 110H, ask Al Quoz to quote the fifth tyre separately and confirm the spare wheel size.",
-    ar: "تحتاج إلى سبير مع طقم بي إف جودريتش أدفانتج تورينغ بمقاس 265/60R18 110H؟ تأكّد من مقاس جنط السبير واطلب من فرع القوز سعر الإطار الخامس على حدة.",
-    slugs: ["bfgoodrich-advantage-touring-265-60r18-110h-2026"],
+    en: "For gravel tracks, check the All-Terrain T/A KO3 in LT285/70R17 126/123S. The Advantage Touring here is 265/60R18 and needs an 18-inch wheel. Send the branch your door placard to check the size and ratings before booking.",
+    ar: "للمسارات الحصوية، اطّلع على إطار KO3 بمقاس LT285/70R17 126/123S. أمّا أدفانتج تورينغ المعروض بمقاس 265/60R18 فيحتاج إلى جنط 18 بوصة. أرسل صورة ملصق باب السيارة إلى الفرع لمطابقة المقاس والحمولة والسرعة قبل الحجز.",
+    slugs: ["bfgoodrich-all-terrain-ta-ko3-lt285-70r17-126-123s-2026", "bfgoodrich-advantage-touring-265-60r18-110h-2026"],
   },
   "armstrong": {
     en: "BLU TRAC PC and TRU TRAC SU sound similar over the phone. For an Armstrong quote in Dubai, mention the model along with 175/70R14 for the PC or 275/40R20 for the SU.",
