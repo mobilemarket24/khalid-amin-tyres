@@ -1,4 +1,5 @@
 ---
+import { alignmentFigures, sharjahAlignmentRequest } from "../data/localMarket";
 import copy from "../data/workshopIntro.json";
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getWhatsAppUrl } from "../utils/whatsapp";
@@ -7,10 +8,9 @@ interface Props { branch: "dubai" | "sharjah" }
 const { branch } = Astro.props;
 const ar = Astro.url.pathname.startsWith("/ar/");
 const content = copy[branch][ar ? "ar" : "en"];
+const fees = alignmentFigures(ar);
 const message = branch === "sharjah"
-  ? (ar
-    ? "مرحباً فرع الشارقة، أريد معرفة سعر فحص زوايا العجلات. هل يشمل السعر الضبط وما أقرب موعد؟ نوع السيارة والموديل والسنة: … المشكلة: …"
-    : "Hi Sharjah team, how much is a wheel alignment check? Does the price include adjustments? When is the next appointment? Make, model and year: … Symptoms: …")
+  ? sharjahAlignmentRequest[ar ? "ar" : "en"]
   : ar
   ? `مرحباً، أود معرفة سعر فحص زوايا العجلات والموعد المتاح في ورشة ${content.location}. نوع السيارة والموديل والسنة: … الأعراض ومتى تظهر: … ما الفحص المناسب وهل الخدمة متوفرة؟`
   : `Hello, I would like a wheel alignment quote and appointment at the ${content.location} workshop. Vehicle make, model and year: … Symptoms and when they occur: … Which check is appropriate and is it available?`;
@@ -22,9 +22,13 @@ const message = branch === "sharjah"
       <div class="p-6 sm:p-10">
         <p class="font-bold text-amber-300">{content.location}</p>
         <h1 class="mt-4 text-4xl font-black leading-tight lg:text-6xl">{ar ? (branch==="dubai" ? "ميزان أرضي وضبط زوايا في دبي" : "ميزان أرضي وضبط زوايا في الشارقة") : "Wheel alignment in "+(branch==="dubai"?"Dubai":"Sharjah")}</h1>
-        <p class="mt-5 max-w-xl text-lg leading-8">{content.summary}</p>
+        <p class="mt-5 max-w-xl text-lg leading-8">{branch === "sharjah" && (ar
+          ? `فحص زوايا العجلات الأربع بـ${fees.check} درهم للسيارة العادية غير المعدّلة، شامل الضريبة. `
+          : `A four-wheel alignment check costs AED ${fees.check} per standard, unmodified car, including VAT. `)}{content.summary}</p>
         <a class="mt-6 inline-block rounded-xl bg-amber-400 px-6 py-3 font-black text-slate-950" data-local-action="whatsapp" href={getWhatsAppUrl(branch, message)}>{content.action}</a>
-        <a class="mt-4 block w-fit font-bold underline underline-offset-4" href="#branch-guide">{ar?"السعر وموقع الورشة":"Request a quote & get directions"} ↓</a>
+        <a class="mt-4 block w-fit font-bold underline underline-offset-4" href="#branch-guide">{branch === "sharjah"
+          ? (ar ? "أسعار الضبط وشروط إعادة الفحص" : "Alignment prices & recheck terms")
+          : (ar ? "السعر وموقع الورشة" : "Request a quote & get directions")} ↓</a>
       </div>
       <figure class="flex flex-col">
         <img class="h-56 w-full flex-1 object-cover md:min-h-80" src={`/images/workshop/${branch}.webp`} alt={branch === "dubai" ? (ar ? "يد فني ترتدي قفازاً قرب جنط سيارة" : "A technician’s gloved hand beside a car wheel") : ""} width={branch === "dubai" ? 860 : 960} height={branch === "dubai" ? 690 : 752} />
@@ -43,7 +47,7 @@ const message = branch === "sharjah"
         <a class="py-2 underline" href={ar ? "/ar/wheel-balancing-sharjah/" : "/wheel-balancing-sharjah/"}>{ar ? "ترصيص الإطارات في الشارقة" : "Wheel balancing in Sharjah"}</a>
         <a class="py-2 underline" href={ar ? "/ar/tyres-sharjah/" : "/tyres-sharjah/"}>{ar ? "أسعار إطارات الشارقة" : "Sharjah tyre prices"}</a>
       </nav>}
-      <a class="mt-2 inline-block text-amber-300 underline" href="#branch-guide">{ar ? "موقع الورشة وساعات العمل" : "Workshop location and hours"}</a>
+      <a class="mt-2 inline-block text-amber-300 underline" href={branch === "sharjah" ? "#sharjah-visit" : "#branch-guide"}>{ar ? "موقع الورشة وساعات العمل" : "Workshop location and hours"}</a>
     </div>
     <details class="mx-auto mt-8 max-w-lg">
       <summary class="cursor-pointer font-bold text-amber-300">{ar ? "تحتاج إطارات أيضاً؟ ابحث بالمقاس" : "Need tyres too? Search by size"}</summary>

@@ -83,7 +83,7 @@ const SHARJAH_CONTENT: Record<LocalPageKey, LocalContent> = {
   alignment: {
     sectionTitle: "Wheel alignment at the Sharjah branch",
     intro: [
-      "If you are comparing wheel alignment prices, ask for the inspection fee and the cost of any adjustments separately. Tell our Sharjah team if you have changed the tyres or had suspension work done recently.",
+      "Tell our Sharjah team if you recently changed tyres or had suspension work done. We’ll show you the readings and confirm which angles can be adjusted on your car before you decide.",
       "Planning a tyre change at Industrial Area 4? Share a photo of any uneven wear before the old tyres are removed. Check whether an alignment inspection can be arranged during the same visit and confirm the total before work starts.",
     ],
     highlights: [

@@ -187,7 +187,9 @@ const intro=fitment && !visible.length ? t(
             </div>
             <a class="pin" href={b.shop.mapUrl} target="_blank" rel="noopener noreferrer" data-local-action="directions">{t("Directions","الاتجاهات")} · {b.pin} ↗</a>
             <div class="more">
-              <a href={b.path(isTyre?"tyres":"rims")}>{t("All brands in ","كل الماركات في ")}{b.name}</a>
+              <a href={b.path(isTyre?"tyres":"rims")}>
+                {ar && isTyre && b.city==="sharjah" ? "ماركات الإطارات في الشارقة" : t("All brands in ","كل الماركات في ")+b.name}
+              </a>
               {isTyre && <a href={b.path("mobile-tyre-fitting")}>{t("Mobile fitting","تركيب متنقل")}</a>}
               <a href={b.path("wheel-alignment")}>{t("Wheel alignment","ضبط الزوايا")}</a>
               <a href={b.path("wheel-balancing")}>{t("Balancing","الترصيص")}</a>

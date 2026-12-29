@@ -7,7 +7,7 @@ import { dubaiBrandSets, dubaiExamples, dubaiPrices } from "../../utils/dubaiTyr
 import { getSizeDirectory } from "../../lib/sizeDirectory";
 import { sizePath } from "../../utils/sizePages";
 import { branchDiscoverySizes } from "../../utils/branchDiscoverySizes.mjs";
-import { market, serviceNames, sharjahBalancingRequest, type LocalService } from "../../data/localMarket";
+import { market, serviceNames, alignmentFigures, sharjahAlignmentRequest, sharjahBalancingRequest, type LocalService } from "../../data/localMarket";
 import type { BranchKey } from "../../data/business";
 import { getWhatsAppUrl } from "../../utils/whatsapp";
 import { getBrandsByCategory } from "../../lib/brands";
@@ -50,6 +50,8 @@ const brands=directory?(await getBrandsByCategory(category)).flatMap(brand=>{
 }).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)):[];
 const dubaiShop=tyre && branch==="dubai";
 const sharjahShop=tyre && branch==="sharjah";
+const fees=alignmentFigures(ar);
+const sharjahAlignment=service==="wheel-alignment" && branch==="sharjah";
 const sharjahBalancing=service==="wheel-balancing" && branch==="sharjah";
 const example=sharjahShop ? sharjahTyreExample(rows) : null;
 const sizeGroups = tyre ? (await getSizeDirectory()).visible : [];
@@ -86,7 +88,8 @@ const instructions={
   "wheel-balancing":t("Tell us if you feel vibration through the seat or steering wheel and when it began. Include the rim diameter and mention any recent tyre replacement or puncture repair.","اذكر هل تشعر بالرجّة في المقعد أو المقود ومتى بدأت. أرسل قطر الجنط واذكر إذا بدّلت إطاراً أو أصلحت بنشراً مؤخراً."),
   "mobile-tyre-fitting":t("Send a location pin and tyre size. For covered parking, include the height limit and access details. Ask for the call-out fee and arrival time. The hours shown are for the shop.","أرسل الموقع ومقاس الإطار. للمواقف المغطاة اذكر الارتفاع المسموح وطريقة الدخول. اسأل عن رسوم الزيارة وموعد الوصول. أوقات الدوام تخص الفرع.")
 };
-const request=sharjahBalancing ? sharjahBalancingRequest[ar ? "ar" : "en"]
+const request=sharjahAlignment ? sharjahAlignmentRequest[ar ? "ar" : "en"]
+  : sharjahBalancing ? sharjahBalancingRequest[ar ? "ar" : "en"]
   : sharjahShop
   ? t("Hi Sharjah team, tyre size __, load/speed __, quantity __. Please confirm the model, production year and availability, and itemise the tyre price, fitting, balancing, any alignment inspection or adjustment charges, and the final total including applicable VAT.", "مرحباً فرع الشارقة، مقاس التاير __، رمزَا الحمولة والسرعة __، العدد __. يرجى تأكيد الموديل وسنة الإنتاج والتوفّر وتفصيل سعر التواير والتركيب والترصيص وأي رسوم لفحص أو ضبط الزوايا والإجمالي شامل الضريبة المطبّقة.")
   : dubaiShop
@@ -95,7 +98,8 @@ const request=sharjahBalancing ? sharjahBalancingRequest[ar ? "ar" : "en"]
   ? t("Hi "+here.name+" team, wheel code __, car model and trim __, year __, tyre size __. Please check fitment and quote four rims. Please itemise tyres and fitting separately.",
       "مرحباً فرع "+here.name+"، رقم الجنط __، السيارة والفئة __، السنة __، مقاس التاير __. يرجى تأكيد التوافق وسعر أربعة جنوط وتوضيح تكلفة التواير والتركيب بشكل منفصل.")
   : t("Hi, I need a quote for "+label.toLowerCase()+" in "+here.name+". Can you confirm the price and next available time?","مرحباً، أود الاستفسار عن "+label+" في "+here.name+". كم التكلفة وما أقرب موعد؟");
-const action=sharjahBalancing ? t("Request an itemised balancing quote — Sharjah Industrial Area 4","اطلب عرض سعر الترصيص بالتفصيل من فرع الشارقة الصناعية ٤")
+const action=sharjahAlignment ? t("Confirm my price on WhatsApp","أكّد سعر الميزان عبر واتساب")
+  : sharjahBalancing ? t("Request an itemised balancing quote — Sharjah Industrial Area 4","اطلب عرض سعر الترصيص بالتفصيل من فرع الشارقة الصناعية ٤")
   : sharjahShop ? t("Get My Itemised Tyre Quote — Sharjah Branch","اطلب سعر التواير بالتفصيل من فرع الشارقة")
   : dubaiShop ? t("Get both quotes on WhatsApp","اطلب السعرين على واتساب")
   : service==="rims" ? t("Check fitment and get a four-rim quote","تأكّد من التوافق واطلب سعر الطقم")
@@ -165,7 +169,7 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
     <div class="plan" id={dubaiShop ? "dubai-visit" : sharjahShop ? "sharjah-tyre-quote" : undefined}>
       <div>
         <p class="over">{t("Plan your visit","قبل الزيارة")} · {here.name}</p>
-        <h2>{questions[service]}</h2>
+        <h2>{sharjahAlignment ? t("What if my alignment is already within spec?", "إذا الزوايا ضمن مواصفات المصنع، كم أدفع؟") : questions[service]}</h2>
         {sharjahShop ? <>
           <p class="prompt">{t("Before visiting our Sharjah Industrial Area 4 branch, send a clear photo of your tyre sidewall and tell us how many tyres you need. Include the load and speed ratings. If your front and rear tyre sizes differ, label each axle.",
             "قبل لا تزور فرعنا في الصناعية 4 بالشارقة، طرّش لنا صورة واضحة لجانب التاير وحدّد كم حبة تحتاج. اذكر رمزَي الحمولة والسرعة، وإذا اختلف مقاس الأمام والخلف حدّد كل واحد.")}</p>
@@ -179,6 +183,37 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
           </ul>
           <p class="prompt mt-3">{t("An alignment check and an alignment adjustment are different services. Ask which is included before confirming your purchase.",
             "فحص الزوايا غير عن تعديلها، فتأكّد شو المشمول في السعر قبل ما تعتمد الطلب.")}</p>
+        </> : sharjahAlignment ? <>
+          <p class="prompt">{t(
+            `We measure all four wheels and show you the readings. For standard, unmodified cars, you pay just AED ${fees.check} if no adjustment is needed or you decline it.`,
+            `للسيارات العادية غير المعدّلة، إذا الزوايا سليمة أو اخترت الفحص بس، تدفع ${fees.check} درهم. نقيس زوايا العجلات الأربع بالجهاز ونراويك القراءات.`
+          )}</p>
+          <h3 class="mt-4 font-bold">{t("Sharjah alignment prices per vehicle, including the check and VAT", "أسعار ضبط الزوايا في الشارقة للسيارة، شاملة الفحص والضريبة")}</h3>
+          <ul class="prompt list-disc space-y-2 ps-5 mt-2">
+            <li>{t(`Sedan: AED ${fees.sedan}`, `صالون: ${fees.sedan} درهم`)}</li>
+            <li>{t(`Crossover: AED ${fees.crossover}`, `كروس أوفر: ${fees.crossover} درهم`)}</li>
+            <li>{t(`SUV: AED ${fees.suv}`, `فئة SUV: ${fees.suv} درهم`)}</li>
+          </ul>
+          <p class="prompt mt-3">{t(
+            `We confirm the category and price before you approve any adjustment. On the same visit, the full check fee goes towards the total. For a sedan, if you’ve paid AED ${fees.check}, only AED ${fees.sedanBalance} remains.`,
+            `نأكد لك الفئة والسعر قبل ما توافق على الضبط. في نفس الزيارة، نخصم رسوم الفحص بالكامل من الإجمالي. مثلاً للصالون، إذا دفعت ${fees.check} درهم، يبقى عليك ${fees.sedanBalance} درهم بس.`
+          )}</p>
+          <p class="prompt mt-3">{t(
+            "Standard alignment covers factory-adjustable angles on unmodified vehicles. We check steering wheel centring and show you the before and after readings. Special or modified vehicles, seized adjusters, parts, balancing and calibration require a separate quote and your approval.",
+            "الضبط الأساسي للسيارات العادية غير المعدّلة يشمل الزوايا القابلة للضبط حسب المصنع. نراجع استقامة الدركسون ونراويك القراءات قبل الضبط وبعده. السيارات الخاصة أو المعدّلة وفك البراغي العالقة والقطع والترصيص والمعايرة لها تسعيرة منفصلة بموافقتك."
+          )}</p>
+          <p class="prompt mt-3"><strong>{t(
+            `Free recheck for the same issue within ${fees.days} days of alignment.`,
+            `إعادة الفحص لنفس المشكلة مجانية خلال ${fees.days} أيام من ضبط الزوايا.`
+          )}</strong>{" "}{t("This covers the check only. Further adjustments and repairs are quoted separately.", "المجاني هو الفحص بس. أي ضبط إضافي أو تصليح له تسعيرة منفصلة.")}</p>
+          <p class="prompt mt-3">
+            <a class="jump" href={here.path("wheel-balancing")}>{t("Check wheel balancing in Sharjah","ترصيص الإطارات في الشارقة")}</a>
+            {" · "}<a class="jump" href={here.path("tyres")}>{t("Compare Sharjah tyre prices","قارن أسعار التواير في الشارقة")}</a>
+          </p>
+          <p class="prompt mt-3">{t(
+            "Send your vehicle make, model, year and symptoms to our Sharjah Industrial Area 4 team.",
+            "أرسل نوع السيارة وموديلها وسنة الصنع والمشكلة اللي تلاحظها."
+          )}</p>
         </> : sharjahBalancing ? <>
           <p class="prompt">{t(
             "Send your car model, rim diameter, when and where you feel the vibration, and whether a tyre was recently replaced or repaired.",
@@ -205,7 +240,7 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
         </p>}
         <a class="chat" data-local-action="whatsapp" href={getWhatsAppUrl(branch,request)} target="_blank" rel="noopener noreferrer">{action} ↗</a>
       </div>
-      <aside>
+      <aside id={sharjahShop || sharjahAlignment ? "sharjah-visit" : undefined}>
         <h3>{here.area} · {here.name}</h3>
         <address>{here.address}</address>
         <p class="hours">{here.hours}</p>
@@ -235,7 +270,7 @@ const schema={"@context":"https://schema.org","@type":"ItemList","@id":listUrl+"
 {dubaiShop && (examples.length ? <DubaiTyrePrices rows={examples}/> :
   <p class="p-5 text-center" id="dubai-prices"><a class="font-bold underline" href={getWhatsAppUrl("dubai",request)}>{t("Ask Al Quoz for a set price","استفسر عن سعر الطقم من فرع القوز")}</a></p>)}
 <style>
-#dubai-visit{scroll-margin-top:96px}
+#dubai-visit,#sharjah-visit{scroll-margin-top:96px}
 .branch-guide{background:#f6f6f4;color:#13161b;padding:clamp(25px,4vw,58px) 5%;scroll-margin-top:96px}
 .column{max-width:1216px;margin:auto}
 .dubai-prices{margin-block-end:28px;padding:20px;background:#fff;border-inline-start:4px solid #f4bb10}

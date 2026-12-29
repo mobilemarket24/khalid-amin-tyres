@@ -564,7 +564,9 @@ const faq=[
       : t("How much are four "+size+" tyres at each branch?","كم سعر أربعة إطارات بمقاس "+size+" في كل فرع؟")}</h2>
     <div class="split">
       {byLocation.map(({city,offers})=><div>
-        <h3><a href={root+business.branches[city].pageUrl}>{cityName(city)} · {city==="sharjah"?t("Industrial Area 4","الصناعية ٤"):t("Al Quoz 1","القوز ١")}</a></h3>
+        <h3><a href={root+business.branches[city].pageUrl}>
+          {ar && city==="sharjah" ? "محل إطارات في الشارقة" : cityName(city)} · {city==="sharjah"?t("Industrial Area 4","الصناعية ٤"):t("Al Quoz 1","القوز ١")}
+        </a></h3>
         {offers.length ? offers.map(({item,total,qty,check})=><p class="branch-total">
           <span>{item.kit ? t("Front and rear set","طقم أمامي وخلفي") : qty===2 ? t("Two tyres","إطاران") : showAll || mixedSizes || eco ? t("Four identical tyres","أربعة إطارات متطابقة") : t("Lowest listed set of four","أقل سعر مدرج لأربعة إطارات")}</span>
           <a data-set-quote={qty!==2 && !check?city:undefined} data-pair-quote={qty===2?city:undefined} data-stock-check={check?city:undefined}

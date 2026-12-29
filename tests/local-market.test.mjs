@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { market, marketMeta, localServices, markets, branchItems, tyreRange, brandMeta, sharjahBalancingRequest } from "../src/data/localMarket.ts";
+import { market, marketMeta, localServices, markets, branchItems, tyreRange, brandMeta, sharjahAlignmentRates, alignmentFigures, sharjahAlignmentRequest, sharjahBalancingRequest } from "../src/data/localMarket.ts";
 import { getLocalizedRoutes } from "../src/utils/localizedRoutes.ts";
 
 test("Sharjah balancing quotes keep the workshop, wheel count and tax questions in each language", () => {
@@ -44,4 +44,23 @@ test("Local listings never promote hidden or cross-branch prices",()=>{
  assert.match(brandMeta(dubai,"Example",false,true).title,/AED 480/);
  assert.equal(tyreRange([list[1],item(-2,"dubai",4),item(0,"dubai",1)]),undefined);
  assert.equal(tyreRange([{...list[0],product_type:"rim"}]),undefined);
+});
+
+test("Sharjah alignment totals include one check and the recheck window is seven days", () => {
+  const { check, sedan, crossover, suv, recheckDays } = sharjahAlignmentRates;
+  assert.deepEqual([check, sedan, crossover, suv, recheckDays], [39, 99, 119, 129, 7]);
+  assert.deepEqual([sedan, crossover, suv].map(total => total - check), [60, 80, 90]);
+  for (const ar of [false, true]) {
+    const { title, description } = marketMeta("/wheel-alignment-sharjah/", ar);
+    const message = sharjahAlignmentRequest[ar ? "ar" : "en"];
+    const figures = alignmentFigures(ar);
+    assert.equal(figures.sedanBalance, ar ? "٦٠" : "60");
+    assert.equal(figures.days, ar ? "٧" : "7");
+    for (const key of ["check", "sedan", "crossover", "suv"]) assert.ok(description.includes(figures[key]));
+    for (const text of [description, message]) assert.match(text, ar ? /الضريبة/ : /VAT/);
+    assert.match(message, ar ? /نفس الزيارة/ : /same visit/);
+    assert.doesNotMatch([title, description, message].join(" "), /Dubai|دبي|Al Quoz|القوز/i);
+    assert.ok([...description.normalize("NFC")].length <= 160);
+    assert.ok([...title.normalize("NFC")].length <= 65);
+  }
 });

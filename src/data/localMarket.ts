@@ -34,12 +34,22 @@ export function market(city:BranchKey, ar:boolean) {
 
 type PageMeta = [string,string,string,string];
 const dubaiStandard=createMenu().rates();
+// Per vehicle, VAT included. Each standard adjustment total already covers the check.
+export const sharjahAlignmentRates = { check: 39, sedan: 99, crossover: 119, suv: 129, recheckDays: 7 } as const;
+export function alignmentFigures(ar: boolean) {
+  const { check, sedan, crossover, suv, recheckDays } = sharjahAlignmentRates;
+  const format = (n: number) => ar ? String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : String(n);
+  return { check: format(check), sedan: format(sedan), crossover: format(crossover), suv: format(suv),
+    sedanBalance: format(sedan - check), days: format(recheckDays) };
+}
+const shj = alignmentFigures(false);
+const shjAr = alignmentFigures(true);
 const localCopy:Record<string,PageMeta> = {
   "/wheel-alignment-sharjah/":[
     "Wheel Alignment Sharjah | Get a Quote in Industrial Area 4",
-    "Ask our Sharjah team on WhatsApp for the inspection price, included adjustments and earliest slot. Send your car model and year to Industrial Area 4.",
+    `Sharjah wheel alignment for standard cars: AED ${shj.check} for a check. Totals with adjustment and VAT: sedan AED ${shj.sedan}, crossover AED ${shj.crossover}, SUV AED ${shj.suv}.`,
     "ميزان أرضي في الشارقة | اطلب سعر ضبط الزوايا بالصناعية ٤",
-    "اسأل فرع الصناعية ٤ بالشارقة عبر واتساب عن تكلفة فحص الزوايا وما يشمله السعر وأقرب موعد للميزان الأرضي. الفرع مفتوح حتى ١١:٣٠ مساءً."
+    `فحص زوايا العجلات الأربع للسيارات العادية في الشارقة بـ${shjAr.check} درهم. الإجمالي مع الضبط والضريبة: صالون ${shjAr.sedan}، كروس أوفر ${shjAr.crossover}، وSUV ${shjAr.suv} درهم.`
   ],
   "/wheel-alignment-dubai/":[
     "Wheel Alignment in Dubai | Al Quoz 1 Prices & Adjustments",
@@ -102,6 +112,11 @@ export function marketMeta(path:string,ar:boolean){
 }
 
 // Keep the hero and the itemised quote linked to the same branch-specific request.
+export const sharjahAlignmentRequest = {
+  en: "Hi Sharjah Industrial Area 4 team. Make and model __, year __, symptoms __. Please confirm my vehicle category, the check fee and the VAT-inclusive total if I approve alignment on the same visit.",
+  ar: "مرحبا فرع الشارقة الصناعية ٤. نوع السيارة والموديل __، سنة الصنع __، المشكلة __. أبغي أتأكد من فئة السيارة وسعر الفحص والإجمالي شامل الضريبة إذا وافقت على ضبط الزوايا في نفس الزيارة."
+} as const;
+
 export const sharjahBalancingRequest = {
   en: "Hi Sharjah team, please quote wheel balancing at Industrial Area 4. Car model: __. Rim size: __. Wheels to quote (one, four or unsure): __. When and where I feel vibration: __. Recent tyre change or repair: __. Please itemise VAT and any extra charges, and confirm whether fitting includes balancing.",
   ar: "مرحباً فرع الشارقة الصناعية ٤، أبغي عرض سعر للترصيص. موديل السيارة: __. مقاس الجنط: __. عدد العجلات (وحدة أو أربع أو مب متأكد): __. متى ووين أحس بالرجّة: __. آخر تبديل أو تصليح للتاير: __. ممكن توضحون الضريبة وأي رسوم إضافية وهل التركيب يشمل الترصيص؟",

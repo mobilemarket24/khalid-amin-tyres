@@ -248,6 +248,12 @@ const services = isArabic
                 class="min-h-[84px] text-sm font-semibold leading-7 text-slate-500"
               />
 
+              {["/ar", "/ar/"].includes(Astro.url.pathname) && service.imageKey === "services_tyres_image" && (
+                <a class="inline-flex min-h-11 items-center font-bold text-slate-800 underline underline-offset-4"
+                   href="/ar/tyres-sharjah/">
+                  شراء تواير في الشارقة
+                </a>
+              )}
               {service.imageKey === "services_batteries_image" && (
                 <a class="inline-flex min-h-11 items-center font-bold text-slate-800 underline underline-offset-4"
                    href={isArabic ? "/ar/car-battery-dubai/" : "/car-battery-dubai/"}>

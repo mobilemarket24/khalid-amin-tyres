@@ -133,7 +133,7 @@ const branchLabel = isArabic ? `واتساب فرع ${cityName}` : `WhatsApp ${b
         </a>
 
         <a
-          href={showTyreLinks && branch==="dubai" ? "#dubai-visit" : "#branch-guide"}
+          href={showTyreLinks ? (branch === "dubai" ? "#dubai-visit" : "#sharjah-visit") : "#branch-guide"}
           class="rounded-2xl border border-white/15 bg-white/10 px-7 py-4 text-center font-black text-white backdrop-blur-xl transition hover:bg-white/15"
         >
           {isArabic ? "الموقع وساعات العمل" : "Hours & directions"}
