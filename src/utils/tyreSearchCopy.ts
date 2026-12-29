@@ -1,3 +1,4 @@
+import { branchTyrePackage } from "./branchTyrePackage.ts";
 import { isScorpionLR } from "./scorpionZeroLR.ts";
 import { arabicBrandNames } from "../data/brandArabic.ts";
 import { axleSet, axleMark, axleInfo, isUrusSet, matchedKit, setContents } from "../data/staggeredTyres.ts";
@@ -107,7 +108,8 @@ export function tyreSearchCopy(p:Product, ar:boolean, verified?:VehicleInput["re
     axle ? parts(name, axle.side === "front" ? t("front","أمامي") : t("rear","خلفي")) : name;
   const item = parts(full, validYear && !full.includes(validYear) &&
     t("("+validYear+" production)","(إنتاج "+validYear+")"));
-  const description = parts(item+".",offer,checkStock,check);
+  const terms = price && branchTyrePackage(p, ar);
+  const description = terms ? parts(identity+".",offer,checkStock,terms) : parts(item+".",offer,checkStock,check);
   const suffix = kit ? t("Set of 4","طقم 4") : price || t("Tyre price","سعر الإطار");
   const context = city && exact ? city.replace(" and "," & ") : "";
   const localTitle = parts(identity, "|", suffix, context && "·", context);

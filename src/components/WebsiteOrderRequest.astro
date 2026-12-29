@@ -11,6 +11,7 @@ interface Props {
  fourOnly: boolean;
  setOfFour?: boolean;
  productTitle: string;
+ includedTerms?: string;
 }
 const { isTyre, ar, slug, price, branches, fourOnly, productTitle } = Astro.props;
 const t = (a:string,b:string) => ar ? b : a;
@@ -59,6 +60,7 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
     <span data-order-label>{t("Order total","إجمالي الطلب")}</span>
     <bdi data-order-total>{quote && !quote.check ? aed(quote.total,ar) : t("Check first","تحقّق أولاً")}</bdi>
    </div>
+   {Astro.props.includedTerms && <p data-order-inclusions class="mt-2 text-sm font-semibold leading-6 text-slate-200">{Astro.props.includedTerms}</p>}
    <button class="kat-promo" hidden={!first.tabby || !quote} type="button" data-promo aria-haspopup="dialog" aria-controls="kat-payments">
     <span class="kat-line">
      <strong data-plan-text>{quote?.payments ? paymentText(quote.payments,ar) : check}</strong>

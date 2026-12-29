@@ -1,4 +1,5 @@
 ---
+import { branchTyrePackage } from "../../utils/branchTyrePackage";
 import { catalogueHref } from "../../utils/catalogueState.mjs";
 import { vehicleExamples } from "../../utils/tyreVehicles";
 import { places, amountLabel } from "../../utils/tyreSearchCopy";
@@ -436,6 +437,7 @@ const faq=[
     <div class:list={["choices",{four:items.length===4, pair:items.length===2, solo:single}]}>
       {cards.map((p,i)=>{
         const product=detail(p.slug);
+        const terms=p.each && branchTyrePackage(p,ar);
         const name=kitName(p);
         const family=matchedKit(p.slug)?.family;
         const ref=premium(p);
@@ -495,6 +497,7 @@ const faq=[
                 </dd>
               </div>)}
             </dl>
+            {terms && <p data-included-services class="care">{terms}</p>}
             {!p.kit && comparable.length > 1 && <label class="tc-select" hidden>
               <input type="checkbox" data-compare-item value={p.slug} aria-label={t("Compare ","قارن ") + withYear(p)} />
               {t("Compare","قارن")}

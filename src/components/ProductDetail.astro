@@ -1,5 +1,6 @@
 ---
 import { catalogueHref } from "../utils/catalogueState.mjs";
+import { branchTyrePackage } from "../utils/branchTyrePackage";
 import { hasStandardBranchTerms } from "../utils/mobileOffer";
 import { business } from "../data/business";
 import { priceAnswer, englishFaq } from "../utils/storefront";
@@ -171,15 +172,17 @@ const zeetexSU = isTyre && brand?.slug === "zeetex" && Number(year) === 2026 &&
 const ko3 = isTyre && brand?.slug === "bfgoodrich" && product.sku === "KAT-BFG-KO3-2857017-126123S-26"
   && product.model === "All-Terrain T/A KO3" && product.size_display === "LT285/70R17"
   && String(loadIndex) === "126/123" && speedRating === "S" && Number(year) === 2026;
-const vatIncluded = zetum || zeetexSU || ko3;
+const branchPackage = isTyre && hasPrice ? branchTyrePackage(product, ar) : undefined;
+const vatIncluded = zetum || zeetexSU || ko3 || !!branchPackage;
 const cupN2 = isTyre && brand?.slug === "michelin" && product.sku === "KAT-MIC-1CB675CD63E9"
   && product.model === "Pilot Sport Cup 2" && product.size_display === "325/30ZR21"
   && Number(year) === 2026 && String(loadIndex) === "108" && speedRating === "(Y)"
   && /\bXL N2\b/.test(fullName);
 const nd0 = isTyre && product.slug === "michelin-pilot-sport-4-s-325-30zr21-108y-xl-nd0";
+const showExactStock = cupN2 || ko3 || !!branchPackage;
 const branchQuantity = (id: "sharjah" | "dubai") => {
   const n = product.product_branch_availability?.find(row => row.branch_id === id)?.quantity;
-  return (cupN2 || ko3) && stockByCity?.[id] && Number.isSafeInteger(n) && n > 0 ? n : 0;
+  return showExactStock && stockByCity?.[id] && Number.isSafeInteger(n) && n > 0 ? n : 0;
 };
 const hasBranchPair = branchQuantity("sharjah") >= 2 || branchQuantity("dubai") >= 2;
 const zetumLabel = zetum && product.model === "KU39" && speedRating === "Y" && /\bXL\b/.test(fullName)
@@ -368,7 +371,7 @@ const schemaAvailability = unconfirmed ? undefined : statuses.includes("in_stock
 // --- SEO ---
 const kitName = matchedSet ? matchedName+" · "+copy("Set of 4","طقم 4 إطارات")+" · "+year : urusSet ? urusName+" · "+year : bundle ? copy("Yokohama BluEarth-GT AE51 · 2026 set of 4", "طقم يوكوهاما BluEarth-GT AE51 · ٤ إطارات 2026") : "";
 const scorpionName = copy("Pirelli Scorpion Zero All Season","بيريللي سكوربيون زيرو لجميع الفصول");
-const heading = scorpionLR ? scorpionName+" 285/40R23 111Y XL LR PNCS · "+year : premium || zetum || zeetexSU || cupN2 || ko3 ? (ar ? noun+" " : "")+fullName+" · "+year : isUrus ? (urusSet ? kitName : urusName+" · "+axleMark(urus.axles[axleIndex])+" · "+year) : kitName || (wheel24 ? wheelName : ar && isSilver1063Set ? "جنوط فضية مقاس 17 | رمز المخزون 1063" : ar ? `${noun} ${fullName}` : fullName);
+const heading = scorpionLR ? scorpionName+" 285/40R23 111Y XL LR PNCS · "+year : premium || zetum || zeetexSU || showExactStock ? (ar ? noun+" " : "")+fullName+" · "+year : isUrus ? (urusSet ? kitName : urusName+" · "+axleMark(urus.axles[axleIndex])+" · "+year) : kitName || (wheel24 ? wheelName : ar && isSilver1063Set ? "جنوط فضية مقاس 17 | رمز المخزون 1063" : ar ? `${noun} ${fullName}` : fullName);
 const summaryAr = [
   product.size_display ? `المقاس ${product.size_display}.` : "",
   loadIndex && speedRating && !isRim ? `مؤشر الحمولة ${loadIndex} ورمز السرعة ${speedRating}.` : "",
@@ -397,7 +400,11 @@ const details = matchedSet ? copy(matchedSet.description, matchedSet.description
   " تدل علامة L على إصدار لامبورغيني من بيريللي. قبل الحجز أرسل صورة ملصق المقاسات إلى الفرع للتأكد من فئة السيارة ومواصفات المحورين." : bundle && ar ? "يضمّ الطقم إطارين أماميين 225/40R19 93W XL وإطارين خلفيين 255/35R19 96W XL من إنتاج 2026. يشمل السعر التركيب والترصيص في فرع دبي أو الشارقة. أرسل صورة ملصق السيارة إلى الفرع للتأكد من المقاسين وعرض الجنوط ومؤشرات الحمولة والسرعة." : wheel24 ? copy(wheel24.copy, wheel24.copyAr) : spec && ar ? spec.detailsAr : sizeGuide?.overview ?? (ar && isSilver1063Set ? "جنوط فضية مقاس 17×8.5 بوصة وتوزيع مسامير 6×139.7. الإزاحة 0 مم وفتحة المركز 110.1 مم. رمز التشطيب MS ورمز المخزون 1063. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitaniaPM2NutSet ? "جنوط Titania 5643 PM2-NUT بتشطيب رمادي معدني داكن، مقاس 17×8.5 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isTitania5643Set ? "جنوط Titania 5643 Xtreme بتشطيب رمادي داكن وحافة سوداء، مقاس 17×9 بوصة وتوزيع مسامير 6×135. الإزاحة 0 مم، وفتحة المركز 87.1 مم، ورمز التشطيب U4GRA. تأكّد من التوافق مع الفرع قبل الطلب." : ar && isMethod1056Set ? "جنوط مقاس 17×8.5، توزيع مسامير 5×127، إزاحة 0 مم وفتحة مركز 71.6 مم. رمز التشطيب MS، ورمز المتجر 1056. تحقّق من التوافق مع الفرع قبل الطلب." : ar && isFF2131Set ? "جنوط مقاس 17×9 بوصة، توزيع مسامير 5×127، إزاحة −12 مم وفتحة مركز 71.6 مم. رمز التشطيب MR/MXL/S. تحقّق من الخلوص وتصنيف الحمولة ومقاس الإطار مع الفرع قبل الطلب." : ar && isSevenSet ? "مقاس الجنط 17×9، وتوزيع المسامير 5×127، والإزاحة 0 مم، وقطر فتحة المركز 71.6 مم. تأكّد مع الفرع من الخلوص وتصنيف الحمولة ومقاس الإطار قبل الطلب." : ar && isTitaniaSet ? titaniaFitmentAr : ar
   ? arabicModelParagraph(product.description) || descriptiveSpecs || fitmentAdvice
   : englishModelCopy(descriptionText));
-const summary = ko3 && ar
+const summary = branchPackage && ar ? (
+  brand?.slug === "otani" ? "صنع في تايلاند. صُممت نقشة KC1000 لتخفيف ضجيج الطريق. طابق الرمز 98W XL مع ملصق سيارتك."
+    : product.tire_rim_diameter === 19 ? "صنع في الصين. تحقّق من مقاس الإطارات الأمامية والخلفية قبل طلب أربعة إطارات متطابقة بمقاس 245/45R19."
+    : "صنع في الصين. عند مقارنة إطارات زيتكس بمقاس 215/55R17، تأكّد من اسم النقشة HP6000 Eco والرمز 98W XL."
+) : ko3 && ar
   ? "إطار بي إف جودريتش للقيادة داخل المدينة وعلى المسارات الحصوية. طابق رموز الإطار مع الفرع قبل الطلب. الجنط الظاهر في الصورة غير مشمول."
   : cupN2 ? copy(
   "Check the Porsche N2 marking on your sidewall. If your car uses a staggered setup, confirm which axle takes 325/30ZR21 before ordering.",
@@ -576,7 +583,7 @@ const productSchema = {
       ...(warranty ? [[copy("Warranty","الضمان"),warranty]] : []),
     ].map(([name,value]) => ({"@type":"PropertyValue",name,value})),
   } : {}),
-  ...(zeetexSU ? {
+  ...(zeetexSU || branchPackage ? {
     model: product.model, size: product.size_display,
     additionalProperty: [
       [copy("Production year","سنة الإنتاج"),String(year)],
@@ -674,7 +681,7 @@ const relatedFaq = scorpionLR && ar
   {question:"ما الذي يشمله سعر الطقم؟", answer:"يشمل أربعة إطارات يوكوهاما AE51 من إنتاج 2026. إطاران أماميان بمقاس 225/40R19 93W XL وإطاران خلفيان بمقاس 255/35R19 96W XL، مع التركيب والترصيص في الفرع."},
   {question:"هل يناسب الطقم سيارتي؟", answer:"راجع مواصفات المحورين على ملصق السيارة وفي دليل المالك. يستطيع الفرع التحقق من عرض الجنوط والمواصفات المطلوبة عند إرسال بيانات السيارة."},
 ] : wheelFaq || (ar ? [
-  ...(zetum || zeetexSU || cupN2 || ko3 ? storedFaq.filter(q=>/[ء-ي]/.test(q.question) && /[ء-ي]/.test(q.answer)) : []),
+  ...(zetum || zeetexSU || showExactStock ? storedFaq.filter(q=>/[ء-ي]/.test(q.question) && /[ء-ي]/.test(q.answer)) : []),
   ...(spec ? [{ question: spec.questionAr, answer: spec.answerAr }] : []),
   ...(!isRim ? [{ question: "ما سنة إنتاج هذا الإطار؟", answer: yearAnswer }] : []),
   { question: `كيف أتأكد من توافق ${isRim ? "الجنط" : "الإطار"} مع سيارتي؟`, answer: isTitaniaSet ? titaniaFitmentAr : fitmentAdvice },
@@ -694,7 +701,7 @@ const directAnswer = cupN2 && hasPrice && hasBranchPair ? {
   stock: orderStock ?? {dubai:null,sharjah:null},
   axles: bundle?.axles.map(a=>"2 × "+axleMark(a)).join(" + "),
 });
-const faqItems = [directAnswer, ...relatedFaq];
+const faqItems = [branchPackage ? { ...directAnswer, answer: directAnswer.answer+" "+branchPackage } : directAnswer, ...relatedFaq];
 
 const faqSchema = faqItems.length
   ? {
@@ -783,7 +790,7 @@ const breadcrumbSchema = {
             <span class="mt-2 block text-base font-bold text-amber-300">{copy("Production year","سنة الإنتاج")} <bdi>{year}</bdi></span></> :
           matchedSet ? <><bdi>{matchedName}</bdi>
             <span class="mt-2 block text-base font-bold text-amber-300">{copy("Set of 4 · Production year","طقم 4 إطارات · سنة الإنتاج")} <bdi>{year}</bdi></span></> :
-          premium || zetum || zeetexSU || cupN2 || ko3 ? <>{ar && noun+" "}<bdi dir="ltr">{fullName}</bdi>
+          premium || zetum || zeetexSU || showExactStock ? <>{ar && noun+" "}<bdi dir="ltr">{fullName}</bdi>
             <span class="mt-2 block text-base font-bold text-amber-300">{copy("Production year","سنة الإنتاج")} <bdi>{year}</bdi></span></> : isUrus ? <><bdi>{urusName}</bdi>
             <span class="mt-2 block text-base font-bold text-amber-300"><bdi dir="ltr">{urusSet ? copy("Set of 4","طقم ٤ إطارات") : axleMark(urus.axles[axleIndex])} · {year}</bdi></span></> : kitName ? <><bdi>{ar?"يوكوهاما":"Yokohama"} {product.model}</bdi><span class="mt-2 block text-base font-bold text-amber-300">{copy("Set of 4 · 2026","طقم ٤ إطارات · إنتاج 2026")}</span></> : wheel24 ? <bdi>{wheelName}</bdi> : <>{ar && `${noun} `}<bdi>{fullName}</bdi></>}
         </h1>
@@ -811,7 +818,8 @@ const breadcrumbSchema = {
                 "يشمل السعر ضريبة القيمة المضافة (5٪) والتركيب العادي والترصيص في الفرع."
               )}</p>
             )}
-            {vatIncluded && <p data-vat-included class="mt-1 text-sm font-semibold text-slate-200">{copy("VAT included","شامل ضريبة القيمة المضافة")}</p>}
+            {branchPackage && <p data-included-services data-vat-included class="mt-2 text-sm font-semibold leading-6 text-amber-200">{branchPackage}</p>}
+            {vatIncluded && !branchPackage && <p data-vat-included class="mt-1 text-sm font-semibold text-slate-200">{copy("VAT included","شامل ضريبة القيمة المضافة")}</p>}
             {wheel24 && <div class="mt-3" data-wheel24-stock>
               {branchBlocks.some(b=>wheelStock(product,b.id,ar).full) && <p class="mb-2 text-sm text-slate-200">{copy("Set of four rims","طقم من أربعة جنوط")} · <bdi>{money(priceValue*4)}</bdi></p>}
               <div class="flex flex-wrap gap-2">{branchBlocks.map(b=>{
@@ -844,7 +852,7 @@ const breadcrumbSchema = {
               <span>{copy("Urus set","طقم أوروس")} <bdi>{year}</bdi> · {copy("2 front + 2 rear","٢ أمامي + ٢ خلفي")}</span>
               <bdi>{urusTotal ? money(urusTotal) : copy("View set","عرض الطقم")} {ar?"←":"→"}</bdi>
             </a>}
-            {!bundle && !isRim && !axle && !nd0SoldOut && (!(cupN2 || ko3) || stockByCity?.dubai === "set" || stockByCity?.sharjah === "set") && (
+            {!bundle && !isRim && !axle && !nd0SoldOut && (!showExactStock || stockByCity?.dubai === "set" || stockByCity?.sharjah === "set") && (
               <p class="mt-2 text-sm font-bold text-slate-300">{copy("Set of 4:", "طقم من أربعة إطارات:")} <span
                 data-tyre-set={stockByCity ? setOfFour : undefined}
                 data-sharjah={stockByCity ? setSummary(stockByCity, priceValue, ar, money, "sharjah") : undefined}
@@ -1000,7 +1008,7 @@ const breadcrumbSchema = {
         {import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
           && hasPrice && ["tyre","rim"].includes(product.product_type)
           && branchBlocks.some((b) => ["in_stock","limited"].includes(b.status))
-          && <WebsiteOrderRequest setOfFour={!!bundle} isTyre={isTyre} ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet} productTitle={bundle ? kitName+" · "+product.size_display : axle
+          && <WebsiteOrderRequest includedTerms={branchPackage} setOfFour={!!bundle} isTyre={isTyre} ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet} productTitle={branchPackage ? heading : bundle ? kitName+" · "+product.size_display : axle
               ? [fullName, !fullName.includes(String(year)) && year, axle.side==="front" ? copy("Front", "أمامي") : copy("Rear", "خلفي")].filter(Boolean).join(" · ")
               : fullName}
               branches={branchBlocks.filter((b) => ["in_stock","limited"].includes(b.status)).map((b) => {

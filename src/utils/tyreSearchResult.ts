@@ -1,3 +1,4 @@
+import { branchTyrePackage } from "./branchTyrePackage";
 import { setContents, setStockLabel, axleInfo, axleMark, matchedKit } from "../data/staggeredTyres";
 import { setSummary, stockLabel, stockTone } from "./tyreStock";
 import { candidates, compareUrl, isCatalogueTyreAvailable, pairSummary } from "./tyreComparison";
@@ -101,6 +102,7 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
     const url = localizePath(`/products/${encodeURIComponent(p.slug)}/`, ar);
     const price = p.priceVisible ? Number(p.price) : 0;
     const hasPrice = Number.isFinite(price) && price > 0;
+    const terms = hasPrice && branchTyrePackage(p, ar);
     const axle = axleInfo(p.slug);
     const name = productName(p, ar);
     const fullSet = axle?.kitSlug && sorted.find(item => item.kit && item.slug === axle.kitSlug && item.year === axle.year && p.year === axle.year);
@@ -145,7 +147,7 @@ export function renderCatalogueTyres(size: string, matches: TyreMatch[], ar: boo
             <span class="mt-1 block text-lg font-black underline">${p.kit.total ? aed(p.kit.total)+" · " : ""}${tr("View full set","عرض الطقم الكامل")}</span>
           </a>` : hasPrice ? `<p class="text-xl font-black text-slate-900">${aed(price)} <span class="text-xs font-bold text-slate-600">/ ${tr("tyre", "إطار")}</span></p><p class="text-xs text-slate-600">${axle ? tr("Two tyres", "إطاران")+" · "+pairSummary(p,price,ar,aed) : tr("Set of 4:", "طقم 4 إطارات:")+" "+setSummary(p.stock,price,ar,aed)}</p>` : `<p class="text-sm font-bold text-slate-800">${tr("Ask for price", "استفسر عن السعر")}</p>`}
           ${fullSet ? `<a data-axle-kit class="mt-2 block text-sm font-bold underline" href="${html(localizePath(`/products/${encodeURIComponent(fullSet.slug)}/`, ar))}">${tr("View full set","عرض الطقم الكامل")} · ${fullSet.year}</a>` : ""}
-          <p class="mt-2 text-xs font-bold text-amber-800">${tr("Free tyre fitting and wheel balancing", "تركيب الإطارات وترصيص العجلات مجاناً")}</p>
+          <p${terms ? " data-included-services" : ""} class="mt-2 text-xs font-bold text-amber-800">${terms ? html(terms) : tr("Free tyre fitting and wheel balancing", "تركيب الإطارات وترصيص العجلات مجاناً")}</p>
         </div>
         <div class="mt-auto pt-4">${links(p)}</div>
       </div>

@@ -117,7 +117,7 @@ export const brandTips: Record<string, {en: string; ar: string; slugs: string[]}
   "otani": {
     en: "A quote for Otani SA3000 117T still needs the size. The Dubai listings show the same 117T marking on both 275/55R20 and 285/70R17.",
     ar: "لطلب سعر أوتاني SA3000 من فرع دبي، اذكر المقاس مع الرمز 117T. يظهر الرمز نفسه على مقاسي 275/55R20 و285/70R17.",
-    slugs: ["otani-sa3000-275-55r20-117t-2026", "otani-sa3000-285-70r17-117t-2026"],
+    slugs: ["otani-kc1000-215-55zr17-98w-xl-2026", "otani-sa3000-275-55r20-117t-2026", "otani-sa3000-285-70r17-117t-2026"],
   },
   "roadstone": {
     en: "For a 16-inch Roadstone tyre marked 205, the middle number narrows the search. N Blue Eco is shown in 205/55R16 and N5000 Plus in 205/65R16.",
@@ -150,9 +150,9 @@ export const brandTips: Record<string, {en: string; ar: string; slugs: string[]}
     slugs: ["vredestein-ultrac-i-215-60r16-95v-2026", "vredestein-ultrac-vorti-i-275-45r21-110y-2026"],
   },
   "zeetex": {
-    en: "For a Zeetex quote on 17-inch wheels, use the HP5000 listing for 215/55R17 98W. The HP6000 Eco price shown here is for 225/60R17 99H.",
-    ar: "لطلب سعر زيتكس لجنط 17 إنش بمقاس 215/55R17 98W، افتح بطاقة HP5000. سعر HP6000 إيكو المعروض هنا يخصّ مقاس 225/60R17 99H.",
-    slugs: ["zeetex-hp5000-215-55r17-98w", "zeetex-hp6000-eco-225-60r17-99h-2026"],
+    en: "For 215/55R17 98W, check whether the sidewall says HP5000 MAX or HP6000 Eco. The HP6000 Eco is also available in 245/45ZR19 102W XL for 19-inch wheels.",
+    ar: "لمقاس 215/55R17 بالرمز 98W، تأكّد من اسم النقشة على جانب الإطار، HP5000 MAX أو HP6000 Eco. يتوفر HP6000 Eco أيضاً بمقاس 245/45ZR19 ورمز 102W XL لجنوط 19 بوصة.",
+    slugs: ["zeetex-hp6000-eco-215-55zr17-98w-xl-2026", "zeetex-hp5000-215-55r17-98w", "zeetex-hp6000-eco-245-45zr19-102w-xl-2026"],
   },
   "zetum": {
     en: "Both KL51 listings carry the same pattern code. Check the last two digits of the size before requesting a quote in Al Quoz. The 265/65R17 takes a 17-inch wheel and the 275/60R20 takes a 20-inch wheel.",

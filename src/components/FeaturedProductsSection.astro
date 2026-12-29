@@ -1,4 +1,5 @@
 ---
+import { branchTyrePackage } from "../utils/branchTyrePackage";
 import { catalogueHref } from "../utils/catalogueState.mjs";
 import { axleSet, setStockLabel, axleMark, axleInfo, isAxleSingle, matchedKit, setContents } from "../data/staggeredTyres";
 import { wheel24For, rimStyleName } from "../data/wheels24";
@@ -172,6 +173,7 @@ function renderPrice(product: any) {
     return isRim ? formatAed(Number(unitPrice) * 4) : "";
   };
   const total = escapeHtml(summary(branch));
+  const terms = isTyre && branchTyrePackage(product, isArabic);
   const selectable = compactCatalog && checkBranchQuantity;
   const setText=selectable?`<span data-total data-all="${total}" data-sharjah="${escapeHtml(summary("sharjah"))}" data-dubai="${escapeHtml(summary("dubai"))}">${total}</span>`:total;
   const setLabel = pair ? (isArabic ? "إطاران" : "Two tyres") : isRim && isArabic ? "طقم 4 جنوط" : labels.setOfFour;
@@ -182,6 +184,7 @@ function renderPrice(product: any) {
         <span class="text-2xl font-black text-slate-900">${escapeHtml(price)}</span>
         <span class="text-[11px] font-bold text-slate-600">/ ${escapeHtml(unit)}</span>
       </div>
+      ${terms ? `<p data-included-services class="mt-1 text-xs font-semibold text-slate-700">${escapeHtml(terms)}</p>` : ""}
       ${
         total
           ? `<p class="mt-0.5 text-xs font-bold text-slate-600">${escapeHtml(setLabel)}: ${setText}</p>`
