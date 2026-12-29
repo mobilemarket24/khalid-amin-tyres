@@ -5,6 +5,7 @@ import { hasStandardBranchTerms } from "../utils/mobileOffer";
 import { business } from "../data/business";
 import { priceAnswer, englishFaq } from "../utils/storefront";
 import { isScorpionLR } from "../utils/scorpionZeroLR";
+import { isScorpionMsElect } from "../utils/tyreVehicles";
 import { tyreSearchCopy } from "../utils/tyreSearchCopy";
 import { merchantCategory, merchantOffer } from "../utils/merchantProduct";
 import { assessIdentity } from "../utils/catalogueIdentityHealth.mjs";
@@ -173,13 +174,16 @@ const ko3 = isTyre && brand?.slug === "bfgoodrich" && product.sku === "KAT-BFG-K
   && product.model === "All-Terrain T/A KO3" && product.size_display === "LT285/70R17"
   && String(loadIndex) === "126/123" && speedRating === "S" && Number(year) === 2026;
 const branchPackage = isTyre && hasPrice ? branchTyrePackage(product, ar) : undefined;
-const vatIncluded = zetum || zeetexSU || ko3 || !!branchPackage;
+const scorpionElect = isTyre && brand?.slug === "pirelli" && product.sku === "KAT-PIR-SCMS-2754521-110Y-EL-26"
+  && isScorpionMsElect({size:product.size_display, model:product.model, title:product.title})
+  && Number(year) === 2026 && String(loadIndex) === "110" && speedRating === "Y";
+const vatIncluded = zetum || zeetexSU || ko3 || scorpionElect || !!branchPackage;
 const cupN2 = isTyre && brand?.slug === "michelin" && product.sku === "KAT-MIC-1CB675CD63E9"
   && product.model === "Pilot Sport Cup 2" && product.size_display === "325/30ZR21"
   && Number(year) === 2026 && String(loadIndex) === "108" && speedRating === "(Y)"
   && /\bXL N2\b/.test(fullName);
 const nd0 = isTyre && product.slug === "michelin-pilot-sport-4-s-325-30zr21-108y-xl-nd0";
-const showExactStock = cupN2 || ko3 || !!branchPackage;
+const showExactStock = cupN2 || ko3 || scorpionElect || !!branchPackage;
 const branchQuantity = (id: "sharjah" | "dubai") => {
   const n = product.product_branch_availability?.find(row => row.branch_id === id)?.quantity;
   return showExactStock && stockByCity?.[id] && Number.isSafeInteger(n) && n > 0 ? n : 0;
@@ -404,7 +408,9 @@ const summary = branchPackage && ar ? (
   brand?.slug === "otani" ? "صنع في تايلاند. صُممت نقشة KC1000 لتخفيف ضجيج الطريق. طابق الرمز 98W XL مع ملصق سيارتك."
     : product.tire_rim_diameter === 19 ? "صنع في الصين. تحقّق من مقاس الإطارات الأمامية والخلفية قبل طلب أربعة إطارات متطابقة بمقاس 245/45R19."
     : "صنع في الصين. عند مقارنة إطارات زيتكس بمقاس 215/55R17، تأكّد من اسم النقشة HP6000 Eco والرمز 98W XL."
-) : ko3 && ar
+) : scorpionElect && ar
+  ? "إطار بيريللي سكوربيون MS من إنتاج 2026 بتقنية ELECT للسيارات الكهربائية والهجينة القابلة للشحن. السعر للإطار وحده من دون الجنط."
+  : ko3 && ar
   ? "إطار بي إف جودريتش للقيادة داخل المدينة وعلى المسارات الحصوية. طابق رموز الإطار مع الفرع قبل الطلب. الجنط الظاهر في الصورة غير مشمول."
   : cupN2 ? copy(
   "Check the Porsche N2 marking on your sidewall. If your car uses a staggered setup, confirm which axle takes 325/30ZR21 before ordering.",
@@ -583,11 +589,12 @@ const productSchema = {
       ...(warranty ? [[copy("Warranty","الضمان"),warranty]] : []),
     ].map(([name,value]) => ({"@type":"PropertyValue",name,value})),
   } : {}),
-  ...(zeetexSU || branchPackage ? {
+  ...(zeetexSU || branchPackage || scorpionElect ? {
     model: product.model, size: product.size_display,
     additionalProperty: [
       [copy("Production year","سنة الإنتاج"),String(year)],
       [copy("Load and speed rating","تصنيف الحمولة والسرعة"),loadIndex+speedRating+" XL"],
+      ...(scorpionElect ? [[copy("Technology","التقنية"),"ELECT"]] : []),
       ...(warranty ? [[copy("Warranty","الضمان"),warranty]] : []),
     ].map(([name,value])=>({"@type":"PropertyValue",name,value})),
   } : {}),
@@ -986,6 +993,14 @@ const breadcrumbSchema = {
                 {copy("Vehicle size reference", "مرجع مقاس السيارة")}
               </a>}
             </p>
+            {"roxReferences" in vehicle && vehicle.roxReferences && (
+              <div class="flex flex-wrap gap-x-5 font-bold text-amber-300">
+                {vehicle.roxReferences.map(row => <a class="inline-flex min-h-11 items-center gap-1 underline underline-offset-4"
+                  href={row.source} target="_blank" rel="noopener noreferrer">
+                  <bdi>{row.name}</bdi> {copy("specifications","المواصفات")} ↗
+                </a>)}
+              </div>
+            )}
           </aside>
         )}
 
@@ -1162,6 +1177,16 @@ const breadcrumbSchema = {
             <p class="mt-4 whitespace-pre-line text-sm font-semibold leading-7 text-slate-300">
               {details}
             </p>
+            {scorpionElect && <div class="mt-4 flex flex-wrap gap-x-6 border-t border-white/15 pt-3 text-sm font-bold text-amber-300">
+              <a class="inline-flex min-h-11 items-center underline underline-offset-4" href={homePath+"tyres/pirelli/oe-markings/"}>
+                {copy("How to read Pirelli sidewall markings","دليل رموز إطارات بيريللي")}
+              </a>
+              <a class="inline-flex min-h-11 items-center underline underline-offset-4"
+                href="https://www.pirelli.com/tyres/en-ww/car/catalogue/product/scorpion-ms/275_45-r21/110y-xl-elect"
+                target="_blank" rel="noopener noreferrer">
+                {copy("Pirelli SCORPION MS ELECT specifications","مواصفات سكوربيون MS ELECT من بيريللي")} ↗
+              </a>
+            </div>}
             {scorpionLR && <div class="mt-4 flex flex-wrap gap-x-6 border-t border-white/15 pt-3 text-sm font-bold text-amber-300">
               <a class="inline-flex min-h-11 items-center underline underline-offset-4" href={homePath+"tyres/pirelli/oe-markings/"}>
                 {copy("How to read Pirelli approval marks","دليل علامات الاعتماد على إطارات بيريللي")}

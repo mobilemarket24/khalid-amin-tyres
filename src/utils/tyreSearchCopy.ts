@@ -98,6 +98,8 @@ export function tyreSearchCopy(p:Product, ar:boolean, verified?:VehicleInput["re
   }
   const oe = tyreMarks(p.title || "").find(tag => /^(?:MO1|MOE|MO|(?:Porsche )?N[A-Z]?\d|AO|LR|T[01]|BMW \*)$/i.test(tag));
   const check = verified === "urus" ? t("Lamborghini Urus 23″, excluding Urus SE.","لامبورغيني أوروس 23 إنش باستثناء أوروس SE.")
+    : vehicle && "roxReferences" in vehicle ? t("Check ROX 01 or ROX ADAMAS 21-inch fitment.",
+      "طابق مقاس جنوط 21 بوصة لروكس 01 أو أداماس.")
     : vehicle ? t("Check your "+vehicle.name+" trim and axle before ordering.",
       "طابق الفئة والمحور لسيارتك "+vehicle.name+" قبل الطلب.")
     : kit ? t("Check both axle sizes.","راجع مقاسي المحورين.")

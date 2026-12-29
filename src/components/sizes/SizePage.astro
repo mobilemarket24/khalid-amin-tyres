@@ -1,7 +1,7 @@
 ---
 import { branchTyrePackage } from "../../utils/branchTyrePackage";
 import { catalogueHref } from "../../utils/catalogueState.mjs";
-import { vehicleExamples } from "../../utils/tyreVehicles";
+import { vehicleExamples, roxWheelReferences } from "../../utils/tyreVehicles";
 import { places, amountLabel } from "../../utils/tyreSearchCopy";
 import { cheapestFour } from "../../utils/storefront";
 import { setStockLabel, setContents, urus, axleMark, urusSingles, axleInfo, isAxleSingle, isUrusSet, matchedKit } from "../../data/staggeredTyres";
@@ -183,6 +183,7 @@ const originalDescription=bmw ? [
 // Size pages compare the visible catalogue. Quote one actual listing and
 // keep the vehicle dimension guide separate from any individual offer.
 const sizeExamples = items.length ? vehicleExamples(size, ar) : [];
+if (items.length && size === "275/45R21") sizeExamples.push(...roxWheelReferences(ar));
 const example = items.find(p => !p.kit && p.each && p.model && p.brandName);
 const localOffer = example ? places(example.stock,ar) : undefined;
 const specialised = bmw || onlyRx || onlySport || onlyEco || compareContinental || urusGuide || suvGuide || approvedPair;

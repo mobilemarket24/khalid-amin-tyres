@@ -79,3 +79,22 @@ test("The Land Rover Scorpion has a plain Y, PNCS, and a live per-tyre offer in 
     assert.doesNotMatch(tyreSearchCopy({...p,price_visible:false},ar).description,/2,150/);
   }
 });
+
+test("ROX 21-inch size references are scoped to the specified ELECT tyre", () => {
+  const p = {...fresh, slug:"pirelli-scorpion-ms-elect-275-45r21-110y-xl-2026",
+    title:"Pirelli Scorpion MS ELECT 275/45R21 110Y XL", model:"Scorpion MS ELECT",
+    brands:{slug:"pirelli",name:"Pirelli"}, size_display:"275/45R21", load_index:"110",speed_rating:"Y"};
+  for (const ar of [false,true]) {
+    const result = tyreSearchCopy(p, ar);
+    assert.match(result.description,ar ? /روكس 01 أو أداماس/ : /ROX 01 or ROX ADAMAS/);
+    assert.equal(result.vehicle.roxReferences.length,2);
+    assert.match(result.vehicle.note,/110Y XL/);
+    assert.match(result.title,/735[.]5/);
+    assert.equal(result.title.match(/ELECT/g)?.length,1);
+    const repriced=tyreSearchCopy({...p,price:1111},ar);
+    assert.match(repriced.description,/1,111/);
+    for (const other of [{title:p.title+" PNCS"},{size_display:"275/45R20"},{model:"Scorpion Zero"}]) {
+      assert.ok(!tyreSearchCopy({...p,...other},ar).vehicle?.roxReferences);
+    }
+  }
+});

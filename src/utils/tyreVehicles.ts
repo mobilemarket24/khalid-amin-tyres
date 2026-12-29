@@ -55,6 +55,22 @@ export interface VehicleInput {
   reviewed?: "urus" | "defender" | "gls"; kit?: boolean;
 }
 
+// ROX publishes dimensions for these wheels. This is not manufacturer approval
+// for any particular tyre, load rating or speed rating.
+export function roxWheelReferences(ar:boolean) {
+  return [
+    { name:ar ? "روكس 01" : "ROX 01", version:ar ? "جنوط 21 بوصة" : "21-inch wheels",
+      source:"https://rox-uae.com/compare-rox01/"+(ar ? "?lang=ar" : "") },
+    { name:ar ? "روكس أداماس" : "ROX ADAMAS", version:ar ? "جنوط 21 بوصة" : "21-inch wheels",
+      source:"https://www.roxmotor.com/"+(ar ? "ar" : "en")+"/adamas/configuration/" },
+  ];
+}
+
+export function isScorpionMsElect(p: VehicleInput) {
+  return !p.kit && p.size === "275/45R21" && p.model === "Scorpion MS ELECT" &&
+    p.title === "Pirelli Scorpion MS ELECT 275/45R21 110Y XL";
+}
+
 export function vehicleCheck(p:VehicleInput, ar:boolean) {
   const t = (en:string,arabic:string) => ar ? arabic : en;
   if (p.reviewed === "urus") return {
@@ -73,6 +89,12 @@ export function vehicleCheck(p:VehicleInput, ar:boolean) {
       "تحقّق من مقاس كل محور وعلامة MO قبل الطلب."),
   };
   if (p.kit) return;
+  if (isScorpionMsElect(p)) return {
+    name: t("ROX 01 or ROX ADAMAS","روكس 01 أو روكس أداماس"),
+    note: t("ROX lists 275/45R21 for selected 21-inch wheels. Check both axles and the 110Y XL rating on your door label. This tyre will not fit a 20-inch wheel.",
+      "تذكر روكس مقاس 275/45R21 لبعض الفئات بجنوط 21 بوصة. طابق مقاسي المحورين والرمز 110Y XL مع ملصق الباب. هذا الإطار لا يركب على جنط 20 بوصة."),
+    roxReferences: roxWheelReferences(ar),
+  };
   const explicit = catalogueModel(p.cars, ar);
   const note = t("Confirm the trim, axle and ratings on your door label before ordering.",
     "طابق الفئة والمحور ومؤشرات الحمولة والسرعة مع ملصق السيارة قبل الطلب.");
