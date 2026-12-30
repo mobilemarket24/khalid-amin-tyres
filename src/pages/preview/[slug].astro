@@ -1,0 +1,27 @@
+---
+// Only the draft preview may resolve the original review links.
+export function getStaticPaths() {
+  return process.env.CONTEXT === 'deploy-preview' ? [{ params: { slug: 'booking' } }] : [];
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Booking preview | Khalid Amin Tyres</title>
+  </head>
+  <body style="background:#0a0a0e;color:white;font:1rem sans-serif">
+    <a href="#kat-content" style="color:#ffca36">Skip to content</a>
+    <main id="kat-content">
+      <h1>Khalid Amin Tyres</h1>
+      <a href="/products/pirelli-scorpion-ms-elect-275-45r21-110y-xl-2026/#order" style="color:#ffca36">Booking preview</a> ·
+      <a href="/ar/products/pirelli-scorpion-ms-elect-275-45r21-110y-xl-2026/#order" style="color:#ffca36" lang="ar" dir="rtl">معاينة الحجز</a>
+    </main>
+    <script is:inline>
+      const toArabic = new URLSearchParams(location.search).get('lang') === 'ar' || location.hash === '#ar';
+      location.replace((toArabic ? '/ar' : '') + '/products/pirelli-scorpion-ms-elect-275-45r21-110y-xl-2026/#order');
+    </script>
+  </body>
+</html>

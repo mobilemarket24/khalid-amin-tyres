@@ -1,0 +1,476 @@
+<section id="order" data-kat-booking-demo aria-label="Booking preview"><div id="kat-booking-preview"></div></section>
+<style>
+#order[data-kat-booking-demo]{
+  margin-block-start:20px;min-width:0;scroll-margin-top:102px;position:relative;
+  --kb-amber:#ffca36;--kb-cta:var(--color-amber-400,#ffb900);--kb-border:#34363e;--kb-sub:#bbc3cf;--kb-panel:#15161b;
+}
+#kat-booking-preview {display:grid;gap:15px;color:#f6f6fa;text-align:start;line-height:1.5;font-size:.94rem;min-width:0}
+#kat-booking-preview * {box-sizing:border-box}
+#kat-booking-preview :where(h2,h3,p,fieldset,legend){margin:0;padding:0;min-width:0}
+#kat-booking-preview :where(button,select,input){font-family:inherit;letter-spacing:inherit;line-height:1.35}
+#kat-booking-preview button,#kat-booking-preview select{cursor:pointer;touch-action:manipulation}
+#kat-booking-preview button{font-weight:750}
+#kat-booking-preview :focus-visible{outline:3px solid #80aaff;outline-offset:3px}
+#kat-booking-preview h2:focus{outline:none}
+#kat-booking-preview>.kb-top,#kat-booking-preview .kb-flex,#kat-booking-preview .kb-controls,#kat-booking-preview .kb-line,#kat-booking-preview .kb-item,#kat-booking-preview .kb-actions{display:flex;gap:10px;align-items:center}
+#kat-booking-preview>*{min-width:0}
+#kat-booking-preview .kb-top,#kat-booking-preview .kb-line,#kat-booking-preview .kb-actions{justify-content:space-between}
+#kat-booking-preview .kb-top{font-size:.79rem;font-weight:600;color:var(--kb-sub);gap:5px;line-height:1.42}
+#kat-booking-preview .kb-top b{color:var(--kb-amber);font-weight:750}
+#kat-booking-preview .kb-top button{min-height:33px;padding:3px 10px;color:#f8fafc;flex-shrink:0;background:#ffffff0a;border:1px solid #ffffff26;border-radius:9px;font-size:.8rem}
+#kat-booking-preview h2{font-weight:850;font-size:1.32rem;line-height:1.3;letter-spacing:-.025em}
+#kat-booking-preview:lang(ar) h2{line-height:1.55;letter-spacing:normal}
+#kat-booking-preview h3{font-size:.98rem;font-weight:800;line-height:1.4}
+#kat-booking-preview .kb-note{color:var(--kb-sub);font-size:.865rem;line-height:1.56}
+#kat-booking-preview .kb-green{color:#89e7bd;font-size:.9rem;font-weight:650}
+#kat-booking-preview svg{display:inline-block;vertical-align:middle;flex-shrink:0;width:20px;height:20px}
+#kat-booking-preview .kb-line{padding-block:9px;align-items:baseline}
+#kat-booking-preview .kb-line+.kb-line{border-top:1px solid #ffffff14}
+#kat-booking-preview .kb-line>span{color:var(--kb-sub);font-size:.92rem;flex-shrink:0;max-width:48%}
+#kat-booking-preview .kb-line>b{text-align:end;font-weight:700;overflow-wrap:anywhere}
+#kat-booking-preview .kb-line.kb-total{border-top:1px solid var(--kb-border);padding:13px 0 0;align-items:center}
+#kat-booking-preview .kb-total bdi{font-size:clamp(1.25rem,2.55vw,1.85rem);line-height:1.28;color:#fff;font-weight:800;white-space:nowrap}
+#kat-booking-preview .kb-caption{font-weight:700;font-size:.92rem}
+#kat-booking-preview .kb-controls{gap:10px}
+#kat-booking-preview .kb-choice{display:flex;flex:1;justify-content:center;align-items:center;gap:7px;min-width:0;min-height:46px;padding:9px 7px;border-radius:11px;background:var(--kb-panel);border:1px solid #464953;font-size:.94rem;font-weight:700}
+#kat-booking-preview .kb-choice:hover{border-color:var(--kb-amber)}
+#kat-booking-preview .kb-choice[aria-pressed=true]{background:#ffce3510;color:var(--kb-amber);border-color:var(--kb-amber)}
+#kat-booking-preview .kb-choice svg{width:17px;height:17px}
+#kat-booking-preview .kb-stack{display:grid;gap:9px}
+#kat-booking-preview .kb-count{gap:15px;flex-wrap:wrap}
+#kat-booking-preview .kb-count .kb-controls{gap:7px}
+#kat-booking-preview .kb-count .kb-choice{min-width:43px;min-height:43px}
+#kat-booking-preview .kb-service .kb-choice{flex-direction:column;font-size:.88rem;line-height:1.2;min-height:73px;text-align:center}
+#kat-booking-preview .kb-service svg{width:21px;height:21px}
+#kat-booking-preview .kb-primary,#kat-booking-preview .kb-outline{display:flex;gap:10px;justify-content:center;align-items:center;width:100%;background:var(--kb-cta);color:#070917;min-height:53px;border-radius:12px;padding:13px 16px;font-size:1rem;font-weight:900;line-height:1.35}
+#kat-booking-preview .kb-primary:hover{background:var(--color-amber-300,#ffd230)}
+#kat-booking-preview .kb-book{justify-content:start;text-align:start;gap:12px}
+#kat-booking-preview .kb-book>svg{width:24px;height:24px}
+#kat-booking-preview .kb-book>svg:last-child{width:19px;height:19px;margin-inline-start:auto}
+#kat-booking-preview .kb-book small{display:block;font-weight:550;font-size:.8rem;margin-top:2px}
+#kat-booking-preview .kb-outline{color:var(--kb-amber);border:1px solid #ffca3699;background:transparent;font-size:.9rem;min-height:44px}
+#kat-booking-preview .kb-link{color:var(--kb-amber);background:transparent;font-size:.88rem;min-height:40px;text-decoration:underline;text-underline-offset:4px}
+#kat-booking-preview .kb-item{padding-bottom:13px;border-bottom:1px solid #ffffff22;gap:13px}
+#kat-booking-preview .kb-item img{width:67px;height:71px;object-fit:contain;background:white;border-radius:11px;flex-shrink:0;padding:2px}
+#kat-booking-preview .kb-item>div{display:grid;gap:2px}
+#kat-booking-preview .kb-item strong{font-size:.86rem;color:var(--kb-amber)}
+#kat-booking-preview .kb-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#kat-booking-preview label{display:block;font-size:.9rem;font-weight:700;min-width:0}
+#kat-booking-preview :is(input,select){display:block;width:100%;min-width:0;max-width:100%;border:1px solid #464953;border-radius:11px;font-weight:500;font-size:16px;color:#fff;min-height:46px;background-color:var(--kb-panel);padding:8px 10px;margin-top:6px;color-scheme:dark;scroll-margin-block:110px}
+#kat-booking-preview .kb-panel{padding:12px 14px;background:#ffffff0a;border:1px solid #ffffff25;border-radius:12px;font-size:.91rem}
+#kat-booking-preview .kb-panel svg{color:var(--kb-amber)}
+#kat-booking-preview .kb-pin{display:flex;align-items:stretch;gap:12px;margin-top:9px}
+#kat-booking-preview .kb-pin input{background:#0a0a0e;text-align:center;letter-spacing:.32em;font-size:1.28rem;font-weight:750;margin:0;padding-inline-start:calc(10px + .32em)}
+#kat-booking-preview .kb-pin input::placeholder{color:#8b929f}
+#kat-booking-preview .kb-pin button{max-width:52%;white-space:nowrap;width:auto}
+#kat-booking-preview .kb-error:not(:empty){color:#ffacac;font-size:.9rem;padding-top:9px}
+#kat-booking-preview .kb-success{display:flex;gap:13px;align-items:center;background:#0b251d;border:1px solid #58d19d88;border-radius:12px;padding:15px}
+#kat-booking-preview .kb-success>svg{border-radius:50%;width:36px;height:36px;background:#89e7bd;color:#06281f;padding:7px}
+#kat-booking-preview .kb-success h2{font-size:1.23rem;color:#9ef4cb}
+#kat-booking-preview .kb-success p{font-size:.9rem;margin-block:3px}
+#kat-booking-preview .kb-code{font-weight:800;letter-spacing:.04em;color:var(--kb-amber)}
+#kat-booking-preview .kb-actions{flex-wrap:wrap;gap:2px 12px}
+#kat-booking-preview .kb-actions .kb-link:first-child{color:#cbd5e1}
+#kat-booking-preview [dir=ltr]{unicode-bidi:isolate}
+#order[data-kat-booking-demo][data-open=true]~a[data-compare-size],
+#order[data-kat-booking-demo][data-open=true]~div:has(> a[data-kat-preview-ask]){display:none}
+@media(max-width:480px){
+ #kat-booking-preview .kb-controls{gap:7px}
+ #kat-booking-preview .kb-count{gap:10px}
+ #kat-booking-preview .kb-count .kb-choice{min-width:39px;min-height:43px}
+ #kat-booking-preview .kb-service .kb-choice{padding:8px 3px;font-size:.81rem}
+ #kat-booking-preview .kb-top{font-size:.75rem}
+ #kat-booking-preview .kb-total bdi{font-size:1.28rem}
+ #kat-booking-preview .kb-line{font-size:.9rem}
+ #kat-booking-preview .kb-line>span{font-size:.86rem}
+ #kat-booking-preview .kb-fields select{padding-inline:6px;font-size:16px}
+}
+@media(max-width:362px){
+ #kat-booking-preview .kb-fields{grid-template-columns:1fr}
+ #kat-booking-preview .kb-count .kb-choice{min-width:36px}
+ #kat-booking-preview .kb-line.kb-total bdi{font-size:1.13rem}
+}
+</style>
+<script data-kat-booking-runtime>
+(() => {
+  'use strict';
+  const logo = '/images/logo.webp';
+  function productPhoto() {
+    const node = document.querySelector('#kat-booking-preview img[data-kat-thumb]')
+      || document.querySelector('main img#productMainImage');
+    return node?.currentSrc || node?.src || '';
+  }
+  const css = `
+    :host {color:#10294a;font:15px/1.5 Man,Arial,Tahoma,sans-serif;text-align:start;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+    * {box-sizing:border-box}
+    button {min-height:44px;padding:8px 14px;border:1px solid #b5c6da;border-radius:9px;color:#10294a;background:white;font:inherit;font-weight:700;cursor:pointer}
+    button:focus-visible{outline:3px solid #e85253;outline-offset:2px}
+    button.primary {background:#124eb8;color:white;border-color:#124eb8}
+    button:hover {filter:brightness(.95)}
+    nav,header,.flex {display:flex;align-items:center;justify-content:space-between;gap:12px}
+    nav {position:sticky;top:0;padding:10px 16px;background:white;box-shadow:0 1px 5px #14365c18;z-index:1}
+    header {background:#0e2747;color:white;padding:16px 5%;direction:ltr;text-align:left;border-block-end:5px solid #124eb8;border-image:linear-gradient(90deg,#ef3439 23%,#124eb8 23%) 1;line-height:1.35;font-weight:700}
+    header img {display:block;width:84px;background:white}
+    header div {flex:1;font-size:20px}
+    header small {display:block;color:#d7e4fb;font-weight:400;font-size:14px}
+    header bdi {max-width:38%;font-size:17px}
+    article {padding:22px 6% 15px}
+    h2,h3,p {margin:0}
+    h2 {font-size:28px;line-height:1.2;letter-spacing:-.02em}
+    h3 {font-size:21px;line-height:1.3}
+    .badge {background:#fff2d8;color:#874709;font-weight:700;padding:7px 12px;border-radius:6px;font-size:14px;text-align:center;flex-shrink:0}
+    .title {margin-block-end:11px}
+    .row {padding:5px 0;align-items:baseline}
+    .row>span {min-width:30%}
+    .row>div {font-weight:700;text-align:end;overflow-wrap:anywhere}
+    .details,.due {margin:15px -2% 0;padding:10px 2%;border-radius:9px;background:#f0f5fc}
+    .details .row {padding:4px 0}
+    .item {justify-content:start;gap:16px;padding:18px 0;border-bottom:1px solid #d5e2f1;margin-block-end:11px}
+    .item img {width:112px;height:102px;object-fit:contain;flex-shrink:0}
+    .item bdi {display:block;margin-top:6px;color:#506989}
+    .item .line {color:#124eb8;font-weight:700}
+    .price .row {color:#455d7b}
+    .price .row:last-child {color:#10294a}
+    .due {background:#0e2747;color:white;font-size:20px;line-height:1.3;padding-block:18px}
+    .due strong {text-align:end}
+    .note {margin-top:17px;font-weight:700;color:#006245}
+    .fine,footer {color:#506784;font-size:13px;margin-top:8px}
+    footer {margin-top:22px;text-align:center;border-top:1px solid #d5e2f1;padding:15px 0 1px;direction:ltr}
+    footer b {display:block;color:#10294a;margin-bottom:4px}
+    @media screen {
+      :host {display:block;font-family:Inter,Arial,Tahoma,sans-serif;color:#f8fafc;background:#0e0e14}
+      nav {padding:12px 5%;background:#101014;border-bottom:1px solid #ffffff1a;box-shadow:none}
+      button {border-radius:999px;color:#f8fafc;background:#ffffff0c;border:1px solid #ffffff26;min-height:44px;padding:9px 20px;font-weight:800}
+      button.primary {color:#0a0a0e;background:#ffbf14;border-color:#ffbf14}
+      button:focus-visible {outline-color:#ffda66;outline-offset:3px}
+      button:hover {background:#ffffff20;filter:none}
+      button.primary:hover {background:#ffda66;border-color:#ffda66}
+      header {background:#0a0a0e;border-image:none;border-block-end:1px solid #ffffff1a;font-weight:900}
+      header img {border-radius:12px;width:72px}
+      header small {color:#cbd5e1;font-size:13px;margin-top:2px}
+      header bdi {color:#ffda66;font-weight:800}
+      h2,h3 {font-weight:900}
+      .title {flex-wrap:wrap;gap:6px 10px}
+      .badge {background:#ffbf1414;border:1px solid #ffbf144d;color:#ffda66;border-radius:999px;font-weight:800}
+      .row>span,.price .row>span,.item bdi {color:#cbd5e1}
+      .row>div,.price .row,.price .row:last-child {color:#f8fafc}
+      .details,.due {background:#ffffff0c;border:1px solid #ffffff1a;border-radius:18px;padding-inline:4%;margin-inline:0}
+      .item {border-color:#ffffff1a}
+      .item img {border-radius:15px;background:white;padding:5px}
+      .item .line {font-weight:800;color:#ffda66}
+      .due {border-color:#ffbf1450;background:#ffbf1412;font-weight:800}
+      .due strong {color:#ffda66;font-weight:900}
+      .note {color:#82e3aa}
+      .fine,footer {color:#b7c2d4;border-color:#ffffff1a}
+      footer b {color:#f8fafc}
+    }
+    @media screen and (max-width:570px) {
+      :host {font-size:13px}
+      article {padding:18px 5%}
+      button {font-size:14px}
+      header {gap:9px;padding-block:12px}
+      header img {width:50px}
+      header div,header bdi {font-size:12px}
+      header small {font-size:11px}
+      h2 {font-size:20px}
+      .flex {gap:8px}
+      .title {gap:6px}
+      .details,.due {border-radius:15px}
+      .item img {border-radius:12px}
+      .badge {font-size:11px;padding:6px}
+      h3,.due {font-size:16px}
+      .item {gap:8px}
+      .item img {width:62px;height:80px}
+      .fine,footer {font-size:12px}
+      .price .row>div,.due strong {min-width:max-content}
+    }
+    @media print {
+      * {-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      nav {display:none}
+      :host {font-size:11pt}
+      article {padding:6mm 5% 0}
+      header {padding:4mm 5%}
+      header img {width:23mm}
+      .item {padding:4mm 0}
+      .row {padding:1.15mm 0}
+      .details,.item,.price,.due,footer {break-inside:avoid}
+      footer {margin-top:6mm;padding-top:4mm}
+    }
+  `;
+  const printRules = `
+    @page {size:A4 portrait;margin:10mm}
+    html:has(#kat-invoice-preview[open]),body:has(>#kat-invoice-preview[open]) {overflow:hidden!important}
+    #kat-invoice-preview[open] {display:block!important;position:fixed!important;inset:0!important;box-sizing:border-box!important;background:white!important;width:min(736px,96vw)!important;max-width:none!important;max-height:93vh!important;max-height:93dvh!important;height:fit-content!important;overflow:auto!important;overscroll-behavior:contain;margin:auto!important;padding:0!important;border:none!important;border-radius:14px!important;box-shadow:0 8px 60px #02193140!important}
+    @media screen {
+      #kat-invoice-preview[open] {background:#0e0e14!important;color-scheme:dark;border-radius:24px!important;border:1px solid #ffffff24!important;box-shadow:0 24px 90px #0009!important;scrollbar-color:#50505a #0e0e14}
+      #kat-invoice-preview::backdrop {background:#050508cc;backdrop-filter:blur(5px)}
+    }
+    @media print {
+      html:has(#kat-invoice-preview[open]),body:has(>#kat-invoice-preview[open]) {display:block!important;margin:0!important;padding:0!important;background:white!important;height:auto!important;width:100%!important;min-height:0!important;max-height:none!important;overflow:visible!important;transform:none!important}
+      body:has(>#kat-invoice-preview[open]) {font-size:0!important;line-height:0!important}
+      body:has(>#kat-invoice-preview[open])>*:not(#kat-invoice-preview),body:has(>#kat-invoice-preview[open])::after,body:has(>#kat-invoice-preview[open])::before {display:none!important}
+      #kat-invoice-preview[open] {position:static!important;inset:auto!important;margin:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;width:100%!important;max-height:none!important;height:auto!important}
+      #kat-invoice-preview::backdrop {display:none!important;background:none!important}
+    }`;
+
+  window.KATPreviewInvoice = function (data) {
+    const d = data || {};
+    const ar = !!d.ar, tr = (en,arabic) => ar ? arabic : en;
+    const clean = v => String(v ?? '').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').trim();
+    const service = clean(d.service);
+    const delivery = /deliver|توصيل|استلام/i.test(service);
+    const mobile = !delivery && /mobile|متنقل|الموقع|منزلي/i.test(service);
+    const money = n => 'AED ' + (n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const cents = v => Math.round(Number(v)*100);
+    const qty = Number(d.qty), unit = cents(d.price), fee = cents(d.fee ?? 0);
+    const total = cents(d.total), tyres = unit*qty;
+    const valid = [qty,unit,fee,total].every(v => Number.isSafeInteger(v) && v>=0)
+      && unit>0 && qty>0 && total===tyres+fee;
+    const net = Math.round(total*100/105);
+    const issue = new Intl.DateTimeFormat(ar?'ar-AE-u-nu-latn':'en-GB',{timeZone:'Asia/Dubai',dateStyle:'medium'}).format(new Date());
+    document.getElementById('kat-invoice-preview')?.close();
+    const dialog = document.createElement('dialog');
+    dialog.id = 'kat-invoice-preview';
+    dialog.lang = ar?'ar':'en';
+    dialog.dir = ar?'rtl':'ltr';
+    const title = tr('Pro forma invoice','فاتورة مبدئية');
+    dialog.setAttribute('aria-label',title);
+    // Shadow DOM contains the preview without inheriting booking form styles.
+    const host = document.createElement('div');
+    dialog.appendChild(host);
+    const root = host.attachShadow({mode:'open'});
+    function el(parent,tag,cls,txt,dir) {
+      const node = document.createElement(tag);
+      if(cls) node.className = cls;
+      if(txt != null) node.textContent = txt;
+      if(dir) node.dir = dir;
+      parent.appendChild(node); return node;
+    }
+    function picture(parent,src) {
+      const img = el(parent,'img');
+      img.alt = '';
+      img.addEventListener('error', () => img.remove(), {once:true});
+      img.src = src;
+    }
+    function row(parent,key,value,dir='auto') {
+      const line = el(parent,'div','flex row');
+      el(line,'span','',key);
+      const box = el(line,'div');
+      el(box,'bdi','',clean(value)||'—',dir);
+      return box;
+    }
+    const styles = el(document.head,'style','',printRules);
+    el(root,'style','',css);
+    const nav = el(root,'nav');
+    const back = el(nav,'button','',tr('Close','إغلاق'));
+    back.type='button';
+    back.addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{styles.remove();dialog.remove();},{once:true});
+    if(!valid){
+      el(root,'article','',tr('The amounts do not match. Please check the booking before printing.','المبالغ غير متطابقة. راجع تفاصيل الحجز قبل الطباعة.'));
+    } else {
+      const print = el(nav,'button','primary',tr('Print / Save PDF','طباعة أو حفظ PDF'));
+      print.type='button';
+      print.addEventListener('click',()=>window.print());
+      const top = el(root,'header');
+      picture(top,logo);
+      el(el(top,'div','','KHALID AMIN TYRES'),'small','','Sharjah / Dubai');
+      el(top,'bdi','',clean(d.id)||'KAT-DEMO','ltr');
+      const page = el(root,'article');
+      const head = el(page,'div','flex title');
+      el(head,'h2','',title);
+      el(head,'span','badge',tr('Sample · Unpaid','نموذج غير مدفوع'));
+      row(page,tr('Issue date','تاريخ الإصدار'),issue);
+      const customer = row(page,tr('Customer','العميل'),d.name);
+      customer.append(' · ');
+      el(customer,'bdi','',clean(d.phone),'ltr');
+      const info = el(page,'section','details');
+      row(info,service||tr('Branch fitting','التركيب في الفرع'),d.branch);
+      if(clean(d.address) && clean(d.address)!==clean(d.branch)) row(info,tr('Location','الموقع'),d.address);
+      row(info,tr('Appointment','تاريخ الموعد'),d.date);
+      row(info,tr('UAE time','توقيت الإمارات'),d.time,'ltr');
+      const item = el(page,'section','item flex');
+      const image = productPhoto();
+      if (image) picture(item,image);
+      const detail = el(item,'div');
+      el(detail,'h3','',clean(d.product),'auto');
+      el(detail,'bdi','',[clean(d.size),clean(d.year)].filter(Boolean).join(' · '),'ltr');
+      el(detail,'bdi','line',qty+' × '+money(unit),'ltr');
+      const costs = el(page,'section','price');
+      row(costs,tr('Tyres incl. VAT','الإطارات شاملة الضريبة'),money(tyres),'ltr');
+      row(costs,delivery?tr('Delivery only · No fitting','توصيل فقط بدون تركيب'):mobile?tr('Mobile fitting','التركيب المتنقل'):tr('Fitting, balancing & rubber valves','التركيب والترصيص والبلف المطاطي'),money(fee),'ltr');
+      row(costs,tr('Subtotal before VAT','المجموع قبل الضريبة'),money(net),'ltr');
+      row(costs,tr('VAT (5%)','ضريبة القيمة المضافة (5٪)'),money(total-net),'ltr');
+      row(costs,tr('Amount paid','المبلغ المدفوع'),money(0),'ltr');
+      const due = el(page,'div','flex due');
+      el(due,'span','',delivery?tr('Pay on delivery','الدفع عند الاستلام'):mobile?tr('Pay at fitting','الدفع عند التركيب'):tr('Pay at the branch','الدفع في الفرع'));
+      el(due,'strong','',money(total),'ltr');
+      el(page,'p','note',tr('Demo confirmation · Price fixed for this appointment.','تأكيد تجريبي للحجز مع تثبيت السعر لهذا الموعد.'));
+      el(page,'p','fine',tr('Preview only. No live booking, payment, tax invoice or receipt.','للمعاينة فقط. لا يوجد حجز أو دفع فعلي ولم تصدر فاتورة ضريبية أو إيصال دفع.'));
+      const foot = el(page,'footer');
+      el(foot,'b','','KHALID AMIN TYRES TR CO LLC');
+      foot.append('Dubai 056 161 5010 · Sharjah 050 737 4697 · khalidamintyres.com');
+    }
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    return dialog;
+  };
+})();
+
+(() => {
+'use strict';
+const image='/images/tyres/pirelli-scorpion-ms-elect.webp';
+const icons={shop:'M3 10v11h18V10 M2 10l2-7h16l2 7 M2 10q2 5 5 0 2 5 5 0 2 5 5 0 2 5 5 0 M9 21v-6h6v6',van:'M2 17V5h13v12H8M15 9h4l3 5v3h-1M15 17h1 M8 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M21 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',box:'M12 2 2 7v11l10 5 10-5V7z M2 7l10 5 10-5M12 12v11M7 4.5l10 5V13',check:'M4 12l5 5L20 6',talk:'M21 12a9 9 0 0 1-13 8l-6 2 2-6a9 9 0 1 1 17-4z M8 12h.1M12 12h.1M16 12h.1',doc:'M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6 M9 16h6',pin:'M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'};
+const ic=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="'+icons[k]+'"/></svg>';
+
+
+const app=document.getElementById('kat-booking-preview');
+const root=app.parentElement;
+const params=new URLSearchParams(location.search);
+let askedFrom=0,beforeAskAr=false,askBranch='';
+icons.bag='M6 7h12l2 13H4L6 7Z M9 9V6a3 3 0 0 1 6 0v3';
+icons.down='M6 9l6 6 6-6';
+const tr=(en,arabic)=>ar?arabic:en;
+const bdi=x=>'<bdi dir="ltr">'+x+'</bdi>';
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const btn=(key,label,style='kb-primary',attrs='')=>'<button type="button" data-act="'+key+'" class="'+style+'" '+attrs+'>'+label+'</button>';
+const row=(label,value,cls='')=>'<div class="kb-line '+cls+'"><span>'+label+'</span><b>'+value+'</b></div>';
+const money=n=>bdi('AED '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
+const select=(label,id,items,val)=>'<label>'+label+'<select id="kb-'+id+'" '+(id==='time'?'dir="ltr"':'')+'>'+items.map((txt,i)=>'<option value="'+i+'" '+(i===val?'selected':'')+'>'+txt+'</option>').join('')+'</select></label>';
+const product='Pirelli Scorpion MS ELECT',spec='275/45R21 110Y XL',year='2026',price=1460;
+const cities=()=>tr(['Dubai','Sharjah','Ajman','Abu Dhabi'],['دبي','الشارقة','عجمان','أبوظبي']);
+const areas=()=>tr([['Al Quoz 1','Al Barsha 1'],['Industrial Area 4','Al Majaz 2'],['Al Nuaimiya','Al Jurf'],['Al Reem Island','Khalifa City']],[['القوز 1','البرشاء 1'],['الصناعية 4','المجاز 2'],['النعيمية','الجرف'],['جزيرة الريم','مدينة خليفة']])[city];
+const modes=()=>tr(['At branch','Mobile fitting','Delivery only'],['في الفرع','تركيب متنقل','توصيل فقط']);
+const pay=()=>tr(['Pay at the branch','Pay at fitting','Pay on delivery'],['الدفع في الفرع','الدفع عند التركيب','الدفع عند الاستلام'])[service];
+const times=['10:00 – 11:00','14:00 – 15:00','18:00 – 19:00'];
+const allowed=()=>city===3?[2]:city===2?[1,2]:[0,1,2];
+const today=new Date(Date.now()+4*3600000);
+const start=Math.max(Date.UTC(2026,11,31),Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()+1));
+const days=()=>Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(ar?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(start+i*86400000));
+const place=()=>cities()[city]+' · '+areas()[service?area:0];
+const fee=()=>service===0?0:service===1?(qty===4?0:qty===1?149:99):city===3?100:50;
+const total=()=>qty*price+fee();
+const id=()=>'KAT-DEMO-'+String(serial).padStart(3,'0');
+const initialAr=document.documentElement.lang.startsWith('ar');
+let ar=initialAr,langAtConfirm=ar,serial=1,step=0,qty=4,city=0,area=0,service=0,day=0,time=0,stage=0;
+if(params.get('branch')==='sharjah')city=1;
+if(['1','2','3','4'].includes(params.get('units')))qty=Number(params.get('units'));
+let customer='Omar Ali',phone='050 000 0000',pin='';
+const item=()=>'<div class="kb-item"><img data-kat-thumb src="'+image+'" alt=""><div><h3 dir="ltr">'+product+'</h3><div class="kb-note">'+bdi(spec+' · '+year)+'</div><strong>'+bdi(qty+' × AED 1,460')+'</strong></div></div>';
+const details=()=>row(tr('Service','الخدمة'),modes()[service])+row(tr('Location','الموقع'),place())+row(tr('Appointment','الموعد'),days()[day]+'<br>'+bdi(times[time])+' '+tr('UAE','بتوقيت الإمارات'));
+const totals=()=>'<div>'+row(tr('Tyres','الإطارات')+' × '+qty,money(qty*price))+row(modes()[service],fee()?money(fee()):'<span class="kb-green">'+tr('Free','مجاناً')+'</span>')+row(tr('Total incl. VAT','الإجمالي شامل الضريبة'),money(total()),'kb-total')+'</div>';
+const next=(to)=>{step=to;render(true)};
+const title=(a,b)=>'<h2 tabindex="-1">'+tr(a,b)+'</h2>';
+const choice=(key,text,on,cls='')=>btn(key,text,'kb-choice '+cls,'aria-pressed="'+on+'"');
+function render(focus=false){
+  const en=!ar;
+  app.dir=ar?'rtl':'ltr';
+  root.setAttribute('aria-label',tr('Booking preview','معاينة الحجز'));
+  app.lang=ar?'ar':'en';
+  root.dataset.open=String(step!==0);
+  const header='<div class="kb-top"><span><b>'+tr('Preview','معاينة')+'</b> · '+tr('No live booking or payment','لا يوجد حجز أو دفع فعلي')+'</span>'+
+    (step===4?'':btn('lang',en?'العربية':'English','','lang="'+(en?'ar':'en')+'"'))+'</div>';
+  let html='',foot='';
+  if(step===0){
+    const branchName=tr('Choose a branch','اختر الفرع');
+    html='<div class="kb-stack"><strong class="kb-caption" tabindex="-1">'+branchName+'</strong><div class="kb-controls" role="group" aria-label="'+branchName+'">'+
+    [1,0].map(i=>choice('city'+i,ic('pin')+cities()[i],i===city)).join('')+'</div></div>'+
+    '<div class="kb-flex kb-count"><strong class="kb-caption">'+tr('Quantity','الكمية')+'</strong><div class="kb-controls" role="group" aria-label="'+tr('Quantity','الكمية')+'" dir="ltr">'+
+    [1,2,3,4].map(i=>choice('qty'+i,i,i===qty)).join('')+'</div></div>'+
+    '<div aria-live="polite">'+row(tr('Order total','إجمالي الطلب'),bdi('AED '+(price*qty).toLocaleString('en-US')),'kb-total')+
+    '<p class="kb-note" style="margin-top:7px">'+tr('VAT included. Free fitting, balancing and rubber valves at the branch.','شامل الضريبة. التركيب والترصيص والبلف المطاطي مجاناً في الفرع.')+'</p></div>'+
+    btn('reserve',ic('bag')+'<span>'+tr('Reserve without a deposit','احجز بدون دفعة مقدمة')+'<small>'+tr('Choose your service and time · Pay later','اختر الخدمة والموعد وادفع لاحقاً')+'</small></span>'+ic('down'),'kb-primary kb-book');
+  }
+  if(step===1){
+    html=title('Choose your service','اختر الخدمة')+item()+select(tr('Emirate','الإمارة'),'city',cities(),city)+
+      '<div class="kb-controls kb-service" role="group" aria-label="'+tr('Service','الخدمة')+'">'+allowed().map(i=>btn('mode'+i,ic(['shop','van','box'][i])+modes()[i],'kb-choice','aria-pressed="'+(i===service)+'"')).join('')+'</div>'+
+      (!service?'<div class="kb-panel kb-flex">'+ic('pin')+'<b>'+place()+'</b></div>':
+        select(tr('Sample location','موقع تجريبي'),'area',areas(),area)+'<p class="kb-note">'+(service===2?tr('Tyres only. No fitting. Delivery charge is illustrative.','توصيل فقط بدون تركيب. رسوم التوصيل تجريبية.'):tr('Mobile fitting fee shown for this preview only.','رسوم التركيب المتنقل للمعاينة فقط.'))+'</p>')+
+      '<div class="kb-fields">'+select(tr('Date','التاريخ'),'day',days(),day)+select(tr('UAE time','توقيت الإمارات'),'time',times,time)+'</div>'+totals()+
+      '<div class="kb-stack">'+btn('review',tr('Review booking','مراجعة الحجز'))+btn('backTyre',tr('Back to tyre','العودة للإطار'),'kb-link')+'</div>';
+  }
+  if(step===2){
+    html=title('Check and confirm','راجع الحجز وأكّد')+item()+'<div>'+details()+(service?row(tr('Service fee','رسوم الخدمة'),money(fee())):'')+row(tr('Total incl. VAT','الإجمالي شامل الضريبة'),money(total()),'kb-total')+'</div>'+
+      '<div class="kb-fields"><label>'+tr('Customer name','اسم العميل')+'<input id="kb-name" dir="auto" autocomplete="off" maxlength="45" value="'+esc(customer)+'"></label><label>'+tr('UAE mobile','رقم الموبايل')+'<input type="tel" id="kb-phone" dir="ltr" autocomplete="off" maxlength="18" value="'+esc(phone)+'"></label></div>'+
+      '<div class="kb-panel"><label for="kb-pin">'+tr('Demo verification code','رمز التحقق التجريبي')+' · '+bdi('2468')+'</label><p class="kb-note">'+tr('Use sample details. No SMS will be sent.','استخدم البيانات التجريبية. لن تصلك رسالة نصية.')+'</p><div class="kb-pin"><input id="kb-pin" dir="ltr" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2468" value="'+esc(pin)+'">'+btn('fill',tr('Fill code','إدخال الرمز'),'kb-outline')+'</div><p class="kb-error" role="alert" id="kb-err"></p></div>'+
+      '<div class="kb-stack">'+btn('confirm',tr('Confirm booking · Pay later','تأكيد الحجز والدفع لاحقاً'))+btn('reserve',tr('Change appointment','تعديل الموعد'),'kb-link')+'</div>';
+  }
+  if(step===3){
+    html='<div class="kb-success">'+ic('check')+'<div>'+title('Booking confirmed','تم تأكيد الحجز')+'<p>'+tr('Your tyres and price are reserved.','حجزنا لك الإطارات وثبّتنا السعر.')+'</p><strong dir="ltr">'+id()+'</strong></div></div>'+item()+
+    '<div>'+details()+row(pay(),money(total()),'kb-total')+'</div><p class="kb-green">'+tr('No deposit required.','لا حاجة لدفع عربون.')+'</p>'+btn('invoice',ic('doc')+tr('View pro forma invoice','عرض الفاتورة المبدئية'));
+    foot='<div class="kb-actions">'+btn('reset',tr('Start over','حجز تجريبي جديد'),'kb-link')+btn('owner',tr('Preview owner alert','معاينة إشعار المالك'),'kb-link')+'</div>';
+  }
+  if(step===4){
+    html=title('New website booking','')+'<b class="kb-code">'+id()+'</b>'+item()+'<div>'+row('Customer',esc(customer))+row('UAE mobile',bdi(esc(phone)))+details()+row('Unpaid',money(total()),'kb-total')+'</div>'+
+      select('Internal status','stage',['New','In progress','Ready'],stage)+'<p class="kb-panel">Owner alert preview only. No notification sent. Internal status does not change the customer confirmation.</p>'+
+      btn('backCustomer','Customer confirmation')+btn('invoice','View pro forma invoice','kb-link');
+  }
+  if(step===5){
+    html=title('WhatsApp preview','معاينة واتساب')+'<strong class="kb-code">'+(askBranch?cities()[askBranch==='dubai'?0:1]:'')+'</strong>'+item()+'<p class="kb-panel">'+tr('Hi, I’d like to ask about','مرحبا، حاب أستفسر عن')+' '+bdi(qty+' × '+product+' · '+spec+' · '+year)+'</p><p class="kb-note">'+tr('Preview only. No message sent or tyres reserved.','للمعاينة فقط. لم تُرسل رسالة ولم يتم حجز أي إطار.')+'</p>'+btn('backAsk',tr('Back','رجوع'));
+  }
+  app.innerHTML=header+html+foot;
+  if(focus){
+    app.querySelector('h2,.kb-caption')?.focus({preventScroll:true});
+    root.scrollIntoView({block:'start',behavior:'instant'});
+  }
+}
+function invoice(){
+  window.KATPreviewInvoice({ar,product,size:spec,year,qty,price,fee:fee(),total:total(),
+    branch:place(),address:'',service:service?modes()[service]:tr('Branch fitting','التركيب في الفرع'),
+    date:days()[day],time:times[time],name:customer,phone,id:id()});
+}
+const norm=v=>v.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
+function confirm(){
+  const byId=k=>app.querySelector('#kb-'+k);
+  const error=(field,msg)=>{byId('err').textContent=msg;byId(field).focus()};
+  customer=byId('name').value.trim();phone=norm(byId('phone').value.trim());pin=norm(byId('pin').value);
+  if(!customer)return error('name',tr('Enter a name.','أدخل الاسم.'));
+  if(!/^(?:05|\+?9715)\d{8}$/.test(phone.replace(/[ ()-]/g,'')))return error('phone',tr('Use the sample UAE number 050 000 0000.','استخدم الرقم التجريبي 050 000 0000.'));
+  if(pin!=='2468')return error('pin',tr('Enter the demo code 2468.','أدخل الرمز التجريبي 2468.'));
+  langAtConfirm=ar;next(3);
+}
+app.addEventListener('input',({target:t})=>{
+  if(t.id==='kb-name')customer=t.value;
+  if(t.id==='kb-phone')phone=t.value;
+  if(t.id==='kb-pin')pin=t.value;
+});
+app.addEventListener('change',({target:t})=>{
+  const v=Number(t.value);
+  if(t.id==='kb-city'){city=v;area=0;service=allowed()[0];render();app.querySelector('#kb-city').focus({preventScroll:true})}
+  if(t.id==='kb-area')area=v;
+  if(t.id==='kb-time')time=v;
+  if(t.id==='kb-day')day=v;
+  if(t.id==='kb-stage')stage=v;
+});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kb-pin')confirm()});
+app.addEventListener('click',e=>{
+  const key=e.target.closest('button')?.dataset.act;
+  if(!key)return;
+  if(key==='lang'){ar=!ar;render();return}
+  if(key.startsWith('qty')){qty=Number(key.slice(3));render();app.querySelector('[data-act="'+key+'"]').focus({preventScroll:true});return}
+  if(key.startsWith('city')){city=Number(key.slice(4));area=service=0;render();app.querySelector('[data-act="'+key+'"]').focus({preventScroll:true});return}
+  if(key.startsWith('mode')){const choice=+key.slice(4);if(allowed().includes(choice)){service=choice;render()}return}
+  if(key==='reserve'){pin='';next(1)}
+  if(key==='review')next(2);
+  if(key==='backTyre'){service=area=0;if(city>1)city=0;next(0)}
+  if(key==='backAsk'){ar=beforeAskAr;next(askedFrom)}
+  if(key==='fill'){app.querySelector('#kb-pin').value=pin='2468';app.querySelector('#kb-err').textContent=''}
+  if(key==='confirm'&&step===2)confirm();
+  if(key==='invoice'&&(step===3||step===4))invoice();
+  if(key==='owner'&&step===3){langAtConfirm=ar;ar=false;next(4)}
+  if(key==='backCustomer'&&step===4){ar=langAtConfirm;next(3)}
+  if(key==='reset'){serial++;qty=4;city=area=service=day=time=stage=0;customer='Omar Ali';phone='050 000 0000';pin='';next(0)}
+});
+// Preview contacts never leave the sample, even via the existing product buttons.
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[data-kat-preview-ask],a[href^="https://wa.me/"],a[href^="https://api.whatsapp.com/"]');
+  if(!link||event.ctrlKey||event.metaKey)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  if(step!==5){askedFrom=step;beforeAskAr=ar}
+  askBranch=link.dataset.katPreviewAsk||(link.href.includes('971561615010')?'dubai':link.href.includes('971507374697')?'sharjah':'');
+  next(5);
+},true);
+render();
+})();
+
+</script>

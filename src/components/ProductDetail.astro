@@ -1,4 +1,5 @@
 ---
+import { readFileSync as readBookingDemo } from "node:fs";
 import { catalogueHref } from "../utils/catalogueState.mjs";
 import { branchTyrePackage } from "../utils/branchTyrePackage";
 import { hasStandardBranchTerms } from "../utils/mobileOffer";
@@ -177,6 +178,9 @@ const branchPackage = isTyre && hasPrice ? branchTyrePackage(product, ar) : unde
 const scorpionElect = isTyre && brand?.slug === "pirelli" && product.sku === "KAT-PIR-SCMS-2754521-110Y-EL-26"
   && isScorpionMsElect({size:product.size_display, model:product.model, title:product.title})
   && Number(year) === 2026 && String(loadIndex) === "110" && speedRating === "Y";
+// Never show or replace the live order form with this sample in production.
+const isBookingDemo = process.env.CONTEXT === "deploy-preview" && scorpionElect;
+const bookingMarkup = isBookingDemo ? readBookingDemo("prototypes/booking/index.html", "utf8") : "";
 const vatIncluded = zetum || zeetexSU || ko3 || scorpionElect || !!branchPackage;
 const cupN2 = isTyre && brand?.slug === "michelin" && product.sku === "KAT-MIC-1CB675CD63E9"
   && product.model === "Pilot Sport Cup 2" && product.size_display === "325/30ZR21"
@@ -1020,7 +1024,8 @@ const breadcrumbSchema = {
             copy("Check front and rear sizes separately. If they differ, order only the quantity for this axle.",
             "راجع مقاس الأمام والخلف كلّاً على حدة. إذا اختلف المقاسان، اطلب الكمية الخاصة بهذا المحور فقط.")}
         </p>}
-        {import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
+        {isBookingDemo && <Fragment set:html={bookingMarkup} />}
+        {!isBookingDemo && import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
           && hasPrice && ["tyre","rim"].includes(product.product_type)
           && branchBlocks.some((b) => ["in_stock","limited"].includes(b.status))
           && <WebsiteOrderRequest includedTerms={branchPackage} setOfFour={!!bundle} isTyre={isTyre} ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet} productTitle={branchPackage ? heading : bundle ? kitName+" · "+product.size_display : axle
@@ -1060,8 +1065,9 @@ const breadcrumbSchema = {
         <div class:list={["mt-6 grid gap-3", { "rim-branch-links sm:grid-cols-2": isFourRimSet }]}>
           {branchBlocks.map((b) => (
             <a
-              href={whatsAppUrl(b.id)}
-              target="_blank"
+              href={isBookingDemo ? "#order" : whatsAppUrl(b.id)}
+              data-kat-preview-ask={isBookingDemo ? b.id : undefined}
+              target={isBookingDemo ? undefined : "_blank"}
               rel="noopener"
               class={`flex items-center justify-between rounded-2xl font-black transition ${isFourRimSet ? "flex-wrap gap-2 px-4 py-3" : "gap-3 px-5 py-4"} ${
                 !isFourRimSet && b.id === "dubai"
