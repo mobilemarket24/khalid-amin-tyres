@@ -6,7 +6,7 @@ import { translatedOrder } from "./orderLocale";
 import { prepareReceipt, rememberReceipt } from "./customerReceipt";
 import { setupFittingAddress } from "./fittingAddress";
 import { showOrderPdf } from "./orderPdfLinks";
-import { fittingWindow, fittingLabel, uaePhone, type Fitting } from "./fitting";
+import { readPin, fittingWindow, uaePhone, type Fitting } from "./fitting";
 import {
   aed,
   defaultQuantity,
@@ -30,6 +30,12 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   const review = find<HTMLDetailsElement>("[data-review]");
   const btn = find<HTMLButtonElement>('button[type="submit"]');
   const status = find("[data-order-status]");
+  const phoneInput = find<HTMLInputElement>('[name="phone"]');
+  const invalidPhone = root.dataset.lang === "ar" ? "تحقق من رقم الجوال الإماراتي." : "Check your UAE mobile number.";
+  phoneInput.addEventListener("input", () => {
+    phoneInput.removeAttribute("aria-invalid");
+    if (status.textContent === invalidPhone) status.textContent = "";
+  });
   const total = find("[data-order-total]");
   const hint = find("[data-order-quantity-hint]");
   const more = find<HTMLAnchorElement>("[data-order-more]");
@@ -123,7 +129,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   const check = t("Confirm stock first", "أكّد التوفر أولاً");
   const learn = t("View estimated payments", "عرض الدفعات التقديرية");
   const request = t("Request a stock check", "طلب التحقق من التوفر");
-  const reviewText = t("Review order", "مراجعة الطلب");
+  const reviewText = t("Reserve without a deposit", "احجز بدون دفعة مقدمة");
   const blocked = new Set<string>();
   let stalePrice = false;
   const languageLinks = root.ownerDocument.querySelectorAll<HTMLAnchorElement>("a[data-language-switch]");
@@ -133,7 +139,92 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       link.href = translatedOrder(link.href, selected().id, selectedUnits(), review.open && !review.hidden);
     }
   }
-  review.addEventListener("toggle", syncLanguage);
+  const contact = find<HTMLFieldSetElement>("[data-confirm-panel]");
+  const service = root.querySelector<HTMLElement>("[data-service-panel]");
+  const heading = find("[data-booking-heading]");
+  const received = find("[data-order-success]");
+  const trigger = find("[data-place-order]");
+  const thumb = find<HTMLImageElement>("[data-order-thumb]");
+  const photo = document.querySelector<HTMLImageElement>("#productMainImage");
+  const image = photo?.currentSrc || photo?.src;
+  type Step = "selection" | "service" | "review";
+  let step: Step = "selection";
+  function go(next: Step, scroll = true) {
+    if (form.hidden || (busy && next !== "selection")) return;
+    if (review.hidden || next === "selection") next = "selection";
+    if (!service && next === "service") next = "review";
+    step = next;
+    selection.hidden = next !== "selection";
+    review.open = next !== "selection";
+    if (service) service.hidden = next !== "service";
+    contact.disabled = contact.hidden = next !== "review";
+    heading.textContent = next === "service" ? t("Choose your service", "اختر الخدمة")
+      : t("Check and confirm", "راجع الطلب وأكّد");
+    if (image && review.open && !thumb.hasAttribute("src")) {
+      thumb.onerror = () => { thumb.hidden = true; };
+      thumb.src = image;
+      thumb.hidden = false;
+    }
+    if (next === "service") updateFitting();
+    syncLanguage();
+    if (scroll) {
+      const focusTarget = review.open ? heading : (review.hidden ? find('[name="branch"]:checked') : trigger);
+      focusTarget.focus({ preventScroll:true });
+      root.scrollIntoView({block:"start",behavior:"instant"});
+    }
+  }
+  function start() {
+    if (busy || form.hidden || review.hidden) return;
+    status.textContent = "";
+    go(fit ? "service" : "review");
+  }
+  trigger.addEventListener("click", e => {e.preventDefault(); start();});
+  review.addEventListener("toggle", () => {
+    if (form.hidden || busy) return;
+    if (!review.open && step !== "selection") go("selection");
+    else if (review.open && step === "selection") start();
+  });
+  find("[data-back-selection]").addEventListener("click", () => {
+    if (busy) return;
+    status.textContent = "";
+    go("selection");
+  });
+  function describeService(destination: string | null) {
+    if (!fit) return;
+    find("[data-review-service]").textContent = mobile() ? t("Mobile fitting","تركيب متنقل") : t("At the branch","في الفرع");
+    find("[data-address-line]").hidden = !destination;
+    find("[data-review-address]").textContent = readPin(destination)
+      ? t("Map pin selected","موقع محدد على الخريطة") : destination || "";
+    find("[data-review-appointment]").textContent = day?.value && time?.value
+      ? new Intl.DateTimeFormat(ar ? "ar-AE-u-nu-latn" : "en-GB", {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(day.value+"T00:00:00Z"))
+        + " · " + time.value + t(" UAE"," بتوقيت الإمارات")
+      : t("Arrange with the branch","بالتنسيق مع الفرع");
+  }
+  if (fit) {
+    find("[data-edit-service]").addEventListener("click", () => {
+      if (busy) return;
+      status.textContent = "";
+      go("service");
+    });
+    // Hidden controls still belong to the real reservation. Show their step
+    // before reporting invalid addresses or appointments that just expired.
+    fit.addEventListener("invalid", () => {
+      if (step === "review" && !busy) go("service");
+    },true);
+    find("[data-to-review]").addEventListener("click", () => {
+      if (busy || step !== "service") return;
+      updateFitting();
+      const destination = mobile() ? address?.value() : null;
+      if (mobile() && !destination) return;
+      for (const control of fit.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input,select")) {
+        if (!control.reportValidity()) return;
+      }
+      status.textContent = "";
+      describeService(destination ?? null);
+      show();
+      go("review");
+    });
+  }
   window.addEventListener("pageshow", syncLanguage);
   function show() {
     const branch = selected(),
@@ -158,7 +249,18 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     find("[data-tabby-hint]").hidden = !supports || !tabby.checked;
     find("[data-order-label]").textContent = label;
     total.textContent = amount;
-    find("[data-review-summary]").textContent = summary + " · " + (known ? label + " · " + amount : check);
+    find("[data-review-summary]").textContent = summary + (known ? " × " + aed(cents,ar) : " · " + check);
+    const areaLabel = branch.id === "dubai" ? t("Al Quoz 1","القوز 1")
+      : branch.id === "sharjah" ? t("Industrial Area 4","الصناعية 4") : "";
+    find("[data-review-branch]").textContent = [branch.label,areaLabel].filter(Boolean).join(" · ");
+    find("[data-confirm-label]").textContent = label;
+    find("[data-confirm-total]").textContent = amount;
+    find("[data-fee-note]").hidden = !mobile();
+    find("[data-review-caption]").hidden = !known;
+    if (service) {
+      find("[data-service-label]").textContent = label;
+      find("[data-service-total]").textContent = amount;
+    }
     find("[data-review-label]").textContent = known ? reviewText : request;
     btn.textContent = busy
       ? t("Sending…", "جارٍ الإرسال…")
@@ -168,7 +270,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
           : request
         : tabby.checked
           ? t("Request Tabby link · No payment now", "طلب رابط تابي · بدون دفع الآن")
-          : t("Submit unpaid order", "إرسال الطلب دون دفع");
+          : t("Submit request · Pay later", "إرسال الطلب والدفع لاحقاً");
     promo.hidden = !supports;
     find("[data-plan-text]").textContent = line || check;
     find("[data-plan-info]").textContent = line
@@ -192,6 +294,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       row.textContent = payments && supports ? aed(payments[i], ar) : "";
     });
     review.hidden = !valid;
+    if (!valid && step !== "selection") go("selection");
     syncLanguage();
     hint.hidden = valid && (known || supports);
     hint.textContent = invalidMessage();
@@ -252,11 +355,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     proceed.textContent = inside ? t("Back to order", "العودة للطلب") : current()!.check ? request : reviewText;
     proceed.onclick = () => {
       modal.close();
-      if (!inside) {
-        review.open = true;
-        find("[data-place-order]").focus({ preventScroll: true });
-        review.scrollIntoView({ block: "start" });
-      }
+      if (!inside) start();
     };
     modal.showModal();
     modal.scrollTop = 0;
@@ -304,13 +403,14 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   }
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (fit?.querySelector("[data-pin-dialog][open]")) return;
+    if (step !== "review" || form.hidden || fit?.querySelector("[data-pin-dialog][open]")) return;
     const quote = current();
     if (busy || !quote || stalePrice || !review.open || !form.reportValidity()) return;
     updateFitting();
     const destination = mobile() ? address?.value() : null;
     if (mobile() && !destination) return;
     if (!form.reportValidity()) return;
+    describeService(destination ?? null);
     const fitting: Fitting | null = fit
       ? {
           mode: mobile() ? "mobile" : "branch",
@@ -328,9 +428,12 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     if (!phone) {
       busy = false;
       show();
-      status.textContent = ar ? "تحقق من رقم الجوال الإماراتي." : "Check your UAE mobile number.";
+      status.textContent = invalidPhone;
+      phoneInput.setAttribute("aria-invalid","true");
+      phoneInput.focus();
       return;
     }
+    phoneInput.removeAttribute("aria-invalid");
     const quantity = selectedUnits();
     const expected = quote.total / 100;
     const branch = selected().label;
@@ -365,6 +468,10 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
             ...(wantsTabby ? { p_preference: "tabby" } : {}),
           });
       if (error?.message === "invalid_fitting") {
+        if (fit) {
+          busy = false;
+          go("service");
+        }
         status.textContent = t(
           "Check your area and choose a future time in the UAE.",
           "تحقّق من المنطقة واختر موعداً قادماً بتوقيت الإمارات.",
@@ -406,6 +513,10 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
         reference: data, fitting: fitting?.mode, slug: args.p_slug, units: quantity,
       });
       if (proof) bindPaidOrder(proof);
+      // Only a saved WEB reference reaches this panel. Keep the reviewed
+      // product and amount independent of the reset form and PDF download.
+      received.append(find("[data-booking-item]"), find("[data-booking-summary]"));
+      received.hidden = false;
       form.hidden = true;
       form.reset();
       address?.sync(false);
@@ -420,11 +531,9 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
           " Stock is not reserved. The branch will confirm the quantity.",
           " لم تُحجز الكمية. سيؤكد الفرع التوفر.",
         );
-      if (fitting)
-        status.textContent +=
-          " " + fittingLabel(fitting, ar) + t(". Awaiting branch confirmation.", ". بانتظار تأكيد الفرع.");
       if (proof) rememberReceipt({proof,ref:data,name:customer,phone});
-      status.scrollIntoView({ block: "center" });
+      find("[data-received-title]").focus({preventScroll:true});
+      root.scrollIntoView({block:"start",behavior:"instant"});
       void preparePdf({
         fitting,
         ar,
@@ -463,12 +572,13 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     }
     if (initial || entry.searchParams.has("units")) updateBranch(true);
     if (entry.hash === "#order" && !review.hidden) {
-      review.open = true;
-      syncLanguage();
-      root.scrollIntoView({ block: "start", behavior: "instant" });
+      if (entry.searchParams.has("branch") || entry.searchParams.has("units")) start();
+      else go("selection");
     }
   }
+  root.dataset.bookingReady = "true";
   fields.hidden = false;
+  go("selection",false);
   applyOrderLink(true);
   window.addEventListener("hashchange", () => applyOrderLink(false));
   for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href*="#order;"]')) {
