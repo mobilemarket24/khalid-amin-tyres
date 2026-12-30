@@ -216,35 +216,46 @@ const branches = [["sharjah",t("Sharjah","الشارقة")],["dubai",t("Dubai","
  [data-michelin-checkout]{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);column-gap:clamp(26px,6vw,92px);align-items:start}
  .ms-intro{padding-block-start:12px}
  .ms-name{font-weight:800;font-size:clamp(18px,1.7vw,23px);color:var(--ink);margin-block:18px 20px}
- .ms-card{color:#f6faff;background:var(--ink);border-radius:18px;padding:clamp(20px,2.75vw,38px);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+ .ms-card{
+   --ms-amber:#ffca36;--ms-action:#ffb900;--ms-panel:#15161b;--ms-border:#464953;
+   min-width:0;color:#f6f6fa;background:#0a0a0e;color-scheme:dark;border-radius:18px;
+   padding:clamp(20px,2.75vw,38px);font-size:15px;line-height:1.5;overflow-wrap:anywhere
+ }
  .ms-card fieldset,.ms-card legend{padding:0;border:0;margin:0;min-width:0}
- .ms-card legend{font-weight:800;margin-bottom:10px}
+ .ms-card legend{font-weight:750;margin-bottom:10px}
  .ms-cities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .ms-cities label{justify-content:center}
  .ms-card input{font:inherit;margin:0}
- .ms-card input[type=radio],.ms-card input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--yellow)}
- .ms-card input:focus-visible{outline:2px solid #80bcff;outline-offset:3px}
- .ms-cities label,.ms-pay label,.ms-consent{display:flex;align-items:center;gap:11px;cursor:pointer}
- .ms-cities label,.ms-pay label{border:1px solid #698199;background:#f5fbff06;border-radius:10px;padding:12px 14px;min-height:47px;line-height:1.35;font-weight:680}
+ .ms-card input[type=radio],.ms-card input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--ms-amber);cursor:pointer}
+ .ms-card :focus-visible{outline:3px solid #80aaff;outline-offset:3px}
+ .ms-cities label,.ms-pay label,.ms-consent{display:flex;align-items:center;gap:10px;cursor:pointer}
+ .ms-cities label,.ms-pay label{border:1px solid var(--ms-border);background:var(--ms-panel);border-radius:11px;padding:11px 14px;min-height:46px;line-height:1.35;font-weight:700}
  .ms-pay label+label,.ms-pay small+label{margin-top:8px}
- .ms-cities label:has(:checked),.ms-pay label:has(:checked){border-color:var(--yellow);color:var(--yellow);background:#ffda330a}
- .ms-total{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding:16px 0 18px;margin-bottom:17px;border-bottom:1px solid #ffffff35}
- .ms-total span{color:#dce7f5;font-size:14px}
- .ms-total bdi{font-size:clamp(25px,2.2vw,34px);font-weight:850;line-height:1.3}
- .ms-card small{display:block;font-weight:500;margin-top:6px;color:#d4dfea;font-size:13px;line-height:1.55}
- .ms-card details{margin-top:20px}
- .ms-card summary,.ms-card [type=submit],.ms-card [data-order-download]{border-radius:9px;padding:13px 17px;min-height:50px;cursor:pointer;background:var(--yellow);color:var(--ink);font-weight:800;width:100%;font-size:16px}
- .ms-card summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+ .ms-cities label:has(:checked),.ms-pay label:has(:checked){border-color:var(--ms-amber);color:var(--ms-amber);background:#ffce3510}
+ .ms-total{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding:14px 0 18px;margin-top:16px;border-top:1px solid #34363e}
+ .ms-total span{color:#bbc3cf;font-size:14px}
+ .ms-total bdi{font-size:clamp(21px,2.55vw,30px);font-weight:800;line-height:1.3;color:white;white-space:nowrap}
+ .ms-card small{display:block;font-weight:500;margin-top:6px;color:#bbc3cf;font-size:13px;line-height:1.55}
+ .ms-card details{margin-top:16px}
+ .ms-card summary,.ms-card [type=submit],.ms-card [data-order-download]{border:1px solid transparent;border-radius:12px;padding:13px 17px;min-height:53px;cursor:pointer;background:var(--ms-action);color:#070917;font-weight:850;width:100%;font-size:16px}
+ .ms-card summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
  .ms-card summary::-webkit-details-marker{display:none}
- .ms-card summary span{font-size:24px;line-height:1}
- .ms-card details[open] summary span{transform:rotate(45deg)}
- .ms-card details[open] summary{background:transparent;color:white;border:1px solid #698199}
+ .ms-card summary span{flex:none;width:10px;height:10px;margin-inline-end:4px;font-size:0;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+ .ms-card details[open] summary span{transform:translateY(2px) rotate(225deg)}
+ .ms-card details[open] summary{background:transparent;color:var(--ms-amber);border-color:#ffca3699}
  .ms-card [type=submit]:disabled{opacity:.65;cursor:wait}
+ @media(hover:hover){
+  .ms-cities label:hover,.ms-pay label:hover{border-color:var(--ms-amber)}
+  .ms-card details:not([open]) summary:hover,.ms-card [type=submit]:enabled:hover,.ms-card [data-order-download]:hover{background:#ffd230}
+ }
  .ms-fields{display:grid;gap:14px;margin-top:17px}
- .ms-fields input:not([type=checkbox]){background:white;color:var(--ink);font-size:16px;min-height:44px;display:block;width:100%;border:0;border-radius:8px;margin-top:6px;padding:11px}
- .ms-fields p{color:white;font-weight:800;margin:0}
+ .ms-fields label:not(.ms-consent){font-weight:700}
+ .ms-fields input:not([type=checkbox]){background:var(--ms-panel);color:white;font-size:16px;min-height:46px;display:block;width:100%;border:1px solid var(--ms-border);border-radius:11px;margin-top:6px;padding:9px 11px}
+ .ms-fields input::placeholder{color:#aab2c0}
+ .ms-fields p{color:white;font-weight:800;margin:0;padding-top:13px;border-top:1px solid #34363e}
  .ms-card [data-order-status]:not(:empty){margin-top:16px}
  .ms-card [data-order-download]{display:block;text-align:center;margin-top:16px}
- .ms-card [data-order-retry],.ms-card [data-customer-action]{color:var(--yellow);text-decoration:underline}
+ .ms-card [data-order-retry],.ms-card [data-customer-action]{color:var(--ms-amber);text-decoration:underline;text-underline-offset:4px}
  .ms-card [data-member-after]{margin-top:18px}
  .ms-card [data-member-before],.ms-card [data-member-after],.ms-consent{font-size:14px}
  .ms-account [data-kat-account]{display:none}
