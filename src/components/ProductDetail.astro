@@ -177,6 +177,8 @@ const branchPackage = isTyre && hasPrice ? branchTyrePackage(product, ar) : unde
 const scorpionElect = isTyre && brand?.slug === "pirelli" && product.sku === "KAT-PIR-SCMS-2754521-110Y-EL-26"
   && isScorpionMsElect({size:product.size_display, model:product.model, title:product.title})
   && Number(year) === 2026 && String(loadIndex) === "110" && speedRating === "Y";
+// Never show or replace the live order form with this sample in production.
+const isBookingDemo = process.env.CONTEXT === "deploy-preview" && scorpionElect;
 const vatIncluded = zetum || zeetexSU || ko3 || scorpionElect || !!branchPackage;
 const cupN2 = isTyre && brand?.slug === "michelin" && product.sku === "KAT-MIC-1CB675CD63E9"
   && product.model === "Pilot Sport Cup 2" && product.size_display === "325/30ZR21"
@@ -1020,7 +1022,15 @@ const breadcrumbSchema = {
             copy("Check front and rear sizes separately. If they differ, order only the quantity for this axle.",
             "راجع مقاس الأمام والخلف كلّاً على حدة. إذا اختلف المقاسان، اطلب الكمية الخاصة بهذا المحور فقط.")}
         </p>}
-        {import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
+        {isBookingDemo && (
+          <aside class="mt-5 rounded-xl border border-sky-300/50 bg-white p-4 text-center text-slate-900" data-kat-booking-demo>
+            <p class="mb-3 text-sm font-bold">{copy("Preview only · No booking or payment", "للمعاينة فقط · لا يوجد حجز أو دفع فعلي")}</p>
+            <a class="block rounded-lg bg-[#104bb9] px-4 py-3 font-bold text-white" href={ar ? "/preview/booking/?lang=ar" : "/preview/booking/"}>
+              {copy("Reserve without a deposit", "احجز بدون دفعة مقدمة")}
+            </a>
+          </aside>
+        )}
+        {!isBookingDemo && import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true"
           && hasPrice && ["tyre","rim"].includes(product.product_type)
           && branchBlocks.some((b) => ["in_stock","limited"].includes(b.status))
           && <WebsiteOrderRequest includedTerms={branchPackage} setOfFour={!!bundle} isTyre={isTyre} ar={ar} price={priceValue} slug={product.slug} fourOnly={isFourRimSet} productTitle={branchPackage ? heading : bundle ? kitName+" · "+product.size_display : axle
