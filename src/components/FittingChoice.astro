@@ -7,8 +7,14 @@ const { dubai, sharjah } = business.branches;
 <fieldset data-fitting class="fit-box">
  <legend>{t("Where should we fit your tyres?", "أين تفضّل تركيب الإطارات؟")}</legend>
  <div class="fit-pair">
-  <label class="option"><input type="radio" name="fitting" value="branch" checked/>{t("At the branch","في الفرع")}</label>
-  <label class="option"><input type="radio" name="fitting" value="mobile"/>{t("At my location","في موقعي")}</label>
+  <label class="option"><input type="radio" name="fitting" value="branch" checked/>
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v11h18V10 M2 10l2-7h16l2 7 M2 10q2 5 5 0 2 5 5 0 2 5 5 0 2 5 5 0 M9 21v-6h6v6"/></svg>
+   {t("At the branch","في الفرع")}
+  </label>
+  <label class="option"><input type="radio" name="fitting" value="mobile"/>
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17H2V5h13v12H8m7-9h4l3 5v4h-1m-5 0h-1"/><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/></svg>
+   {t("Mobile fitting","تركيب متنقل")}
+  </label>
  </div>
  <div data-area hidden data-centres={JSON.stringify({dubai:dubai.geo,sharjah:sharjah.geo})}>
   <div data-address-choices>
@@ -70,7 +76,7 @@ const { dubai, sharjah } = business.branches;
  <p data-slot-hint role="status"></p>
 </fieldset>
 <style>
- .fit-box{margin:18px 0;border-block:1px solid #ffffff25;padding:14px 0;color:#f6f5f2;min-width:0}
+ .fit-box{margin:14px 0;border:0;padding:10px 0 0;color:#f6f5f2;min-width:0}
  .fit-box legend,.schedule strong{font-size:.94rem;font-weight:750;padding-inline-end:8px}
  .fit-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .fit-box label{display:block;font-size:.875rem;min-width:0}
@@ -78,8 +84,11 @@ const { dubai, sharjah } = business.branches;
  .fit-box button:disabled{opacity:.52;cursor:default}
  .fit-box .option,.pin-action{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:48px;padding:8px 10px;border:1px solid #52535c;border-radius:10px;font-weight:700}
  .option:has(:checked),.days [aria-pressed=true]{color:#ffcf51;border-color:#ffca39;background:#ffc6350e}
- .option input{accent-color:#ffc632;flex:none;width:16px;height:16px}
- .fit-box input:not([type=radio]),.fit-box select{color-scheme:dark;min-height:46px;width:100%;min-width:0;display:block;padding:8px;margin-top:5px;font-size:16px;color:#fff;background:#0a0b12;border:1px solid #ffffff35;border-radius:9px}
+ .fit-box .option{position:relative;flex-direction:column;justify-content:center;text-align:center;min-height:73px;border-radius:11px;background:#15161b}
+ .fit-box .option:has(:checked){background:#ffce3510;border-color:#ffca36;color:#ffca36}
+ .option input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+ .option:has(input:focus-visible){outline:3px solid #80aaff;outline-offset:3px}
+ .fit-box input:not([type=radio]),.fit-box select{color-scheme:dark;min-height:46px;width:100%;min-width:0;display:block;padding:8px;margin-top:5px;font-size:16px;color:#fff;background:#15161b;border:1px solid #464953;border-radius:11px}
  .fit-box select:disabled{opacity:.65}
  .fit-box p{font-size:.81rem;line-height:1.5;color:#c4ccdb;margin-top:7px}
  .schedule,[data-area]{margin-top:15px;border-top:1px solid #ffffff24;padding-top:14px}
@@ -107,8 +116,9 @@ const { dubai, sharjah } = business.branches;
  [data-recenter]{position:absolute;z-index:1050;right:12px;top:12px;display:grid;place-items:center;border-radius:10px;width:44px;color:#182339;background:white;box-shadow:0 1px 5px #1114}
  [data-confirm-pin],[data-type-address]{width:100%;border-radius:11px}
  [data-type-address]{color:#e2e8f0}
+ @media(max-width:365px){.fit-pair:has(input[type=date]){grid-template-columns:1fr}}
  @media(max-width:440px){
-  .fit-box input[type=date],.fit-box select{font-size:14px;padding:4px}
+  .fit-box input[type=date],.fit-box select{font-size:16px;padding:4px}
   .fit-box .option,.fit-box button:not([data-cancel-pin]){font-size:13px;padding-inline:6px;gap:5px}
   .fit-box dialog[data-pin-dialog]{padding:12px 12px 3px}
  }
