@@ -1,0 +1,13 @@
+---
+import { readFileSync } from 'node:fs';
+
+// The sample must not emit a route for production, dev, or branch deployments.
+export function getStaticPaths() {
+  return process.env.CONTEXT === 'deploy-preview' ? [{ params: { slug: 'booking' } }] : [];
+}
+
+// Keep the self-contained demo unmodified, including its inline script digest.
+return new Response(readFileSync('prototypes/booking/index.html', 'utf8'), {
+  headers: { 'Content-Type': 'text/html; charset=utf-8' }
+});
+---
