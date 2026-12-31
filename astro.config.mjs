@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { addCatalogueLastmod } from './scripts/sitemap-lastmod.mjs';
 import { inlineHomeStyles } from './scripts/inline-home-styles.mjs';
 
 /**
@@ -83,6 +84,7 @@ export default defineConfig({
       },
     }),
     dropNoindexFromSitemap(),
+    addCatalogueLastmod(),
     inlineHomeStyles(),
   ],
   vite: {

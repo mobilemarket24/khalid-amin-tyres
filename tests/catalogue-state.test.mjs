@@ -13,6 +13,7 @@ const cases = [
   ['/rims/', 'maker=GMC&diameter=17&branch=dubai', 'rim-catalog'],
   ['/rims-dubai/', 'finish=Black+%26+Silver&pcd=6x139.7', 'rim-catalog'],
   ['/rims-sharjah/', 'diameter=20', 'rim-catalog'],
+  ['/tyres-by-vehicle/', 'vehicle=city&year=2026', ''],
 ];
 for (const lang of ['', '/ar']) {
   for (const [path, choices, anchor] of cases) {

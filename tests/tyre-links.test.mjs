@@ -120,3 +120,17 @@ for (const root of ['', '/ar']) {
     assert.equal(createTyreLinks([group([...six, gone])], created, brands)(home).length, 1);
   });
 }
+
+test('home adds direct same-language links to sellable priority hubs, without altering the existing product cards', () => {
+  const relevant = tyre('new-falken', 'falken', 'sharjah', {model:'ZE914'});
+  const out = tyre('unavailable-davanti', 'davanti', 'sharjah', {stock:{sharjah:null,dubai:null}});
+  const paths = createTyreLinks([group([relevant],'225/60R16'),group([out],'235/40R18')],new Map(),new Set(['falken','davanti']));
+  for (const prefix of ['', '/ar']) {
+    const links = paths(prefix+'/').flatMap(section=>section.links.map(l=>l.href));
+    assert.ok(links.includes(prefix+'/tyres/size/225-60r16/'));
+    assert.ok(links.includes(prefix+'/tyres/falken/'));
+    assert.ok(!links.includes(prefix+'/tyres/size/235-40r18/'));
+    assert.ok(!links.includes(prefix+'/tyres/davanti/'));
+    assert.ok(links.includes(prefix+'/products/new-falken/'));
+  }
+});

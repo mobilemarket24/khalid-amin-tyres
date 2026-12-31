@@ -5,6 +5,7 @@ import { hasCatalogueQuery } from '../../src/utils/catalogueState.mjs';
 export const config = {
   path: [
     '/products/*', '/ar/products/*', '/tyres/size/*', '/ar/tyres/size/*',
+    '/tyres-by-vehicle/', '/ar/tyres-by-vehicle/',
     '/rims/', '/ar/rims/', '/rims-dubai/', '/ar/rims-dubai/',
     '/rims-sharjah/', '/ar/rims-sharjah/'
   ],

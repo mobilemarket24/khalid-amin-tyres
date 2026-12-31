@@ -30,6 +30,7 @@ interface Props {
   noindex?: boolean;
   // The product page owns its variant identifier. Keep wheel-group IDs stable.
   productId?: string;
+  sitemapLastmod?: string;
   article?: boolean;
 }
 
@@ -577,6 +578,7 @@ const organizationSchema = {
     }
 
     <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
+    {Astro.props.sitemapLastmod && !noindex && <meta name="kat-sitemap-lastmod" content={Astro.props.sitemapLastmod} />}
     <meta name="author" content="KHALID AMIN TYRES TR CO LLC" />
     <meta name="theme-color" content="#0a0a0e" />
     <meta name="google-site-verification" content="8ONifO1FVav-buZzbpvWcVCmlX1yKbkl_mpOdNX7gGM" />

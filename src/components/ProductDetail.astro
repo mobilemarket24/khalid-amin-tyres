@@ -1,4 +1,5 @@
 ---
+import { catalogueLastmod } from "../../scripts/sitemap-lastmod.mjs";
 import { catalogueHref } from "../utils/catalogueState.mjs";
 import { branchTyrePackage } from "../utils/branchTyrePackage";
 import { hasStandardBranchTerms } from "../utils/mobileOffer";
@@ -748,7 +749,7 @@ const breadcrumbSchema = {
 };
 ---
 
-<BaseLayout {productId} lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"} title={pageTitle} description={pageDescription} image={primaryImage}>
+<BaseLayout {productId} sitemapLastmod={catalogueLastmod(sourceProduct)} lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"} title={pageTitle} description={pageDescription} image={primaryImage}>
   <main id="kat-content" tabindex="-1" data-tyre-search={isTyre ? (bundle ? "kit" : "single") : undefined} data-kit-page={bundle?"true":undefined} class:list={["bg-[#0a0a0e] text-slate-100", { "rim-product": isFourRimSet }]}>
     <!-- Breadcrumb -->
     <nav aria-label={copy("Breadcrumb", "مسار التنقل")} class="mx-auto max-w-7xl px-5 pt-4 sm:px-8 lg:px-12 lg:pt-8">

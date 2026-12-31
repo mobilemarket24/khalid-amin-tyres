@@ -1,3 +1,4 @@
+import { catalogueHref, readCatalogueUrl } from "./catalogueState.mjs";
 import { documents, vehicleFitments as cars, type FactoryOption } from "../data/vehicleFitments";
 import { getWhatsAppUrl } from "./whatsapp";
 import { sizePath } from "./sizePages";
@@ -120,9 +121,10 @@ export function startFinder() {
     if (row) manual.value = "";
     updateContact();
     buttons.forEach(b => b.setAttribute("aria-pressed", String(row?.id === b.dataset.example && year.value === b.dataset.year)));
-    const query = row ? "?vehicle=" + row.id + "&year=" + year.value : "";
-    language.href = languagePath + query;
-    if (location.search !== query) history.replaceState(null, "", location.pathname + query);
+    const choices = { vehicle:row?.id ?? null, year:row ? year.value : null };
+    language.href = catalogueHref(languagePath, choices);
+    const next = catalogueHref(location.href, choices);
+    if (location.href !== next) history.replaceState(history.state, "", next);
   }
 
   function fill(i: number, values: string[], preset?: string, names?: string[]) {
@@ -154,7 +156,7 @@ export function startFinder() {
   el<HTMLDetailsElement>("custom").ontoggle = () => {
     if (!el<HTMLDetailsElement>("custom").open) { manual.value = ""; updateContact(); }
   };
-  const query = new URLSearchParams(location.search);
+  const query = readCatalogueUrl(location.href).searchParams;
   const y = query.get("year") || "";
   const preset = cars.find(c => c.id === query.get("vehicle") && c.years.some(year => String(year) === y));
   refresh(-1, preset, y);

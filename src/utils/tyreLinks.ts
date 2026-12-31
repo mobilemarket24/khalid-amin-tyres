@@ -20,6 +20,13 @@ const sizePicks = [
   "yokohama-advan-sport-v107-275-35r20-102y-2026",
   "laufenn-s-fit-as-lh01-275-50r20-113w-2026",
 ];
+// Today's crawl audit identified these size hubs. Keep previous product-link
+// experiments intact; only link real indexable stock and published brands.
+const priorityHubs = [
+  ["225/60R16", "falken"],
+  ["235/40R18", "davanti"],
+  ["265/60R18", "goodyear"],
+] as const;
 const guide = "/tyres/pirelli/oe-markings/";
 const featuredInGuide = new Set<string>([...oeStock, ...examples].map(row => row[4]));
 const validSlug = (slug: string) => /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(slug);
@@ -156,6 +163,19 @@ export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>,
         add(t("Selected tyres by size", "إطارات مختارة حسب المقاس"), picks,
           t("Match the size, load index and speed rating to your vehicle’s requirements.",
             "تحقّق من أن المقاس ومؤشر الحمولة ورمز السرعة تناسب متطلّبات سيارتك."));
+        const hubs = new Map<string, Link>();
+        for (const [size, slug] of priorityHubs) {
+          const group = bySize.get(sizePath(false,size));
+          if (!group || !group.items.some(p => !p.kit && cities.some(c => confirmed(p,c)))) continue;
+          const href = sizePath(ar,size);
+          hubs.set(href,{href,label:size});
+          const item = group.items.find(p => p.brandSlug === slug && !p.kit && cities.some(c=>confirmed(p,c)));
+          if (item && brands.has(slug)) {
+            const href = root + "/tyres/" + slug + "/";
+            hubs.set(href,{href,label:t(brand(item)+" tyres","إطارات "+brand(item))});
+          }
+        }
+        add(t("Browse tyre sizes and brands", "تصفّح مقاسات وماركات الإطارات"), [...hubs.values()]);
       }
       return sections;
     }

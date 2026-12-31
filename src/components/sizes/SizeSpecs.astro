@@ -1,4 +1,5 @@
 ---
+import { catalogueHref } from "../../utils/catalogueState.mjs";
 import { geometry, serviceRating } from "../../utils/sizeSpecs";
 import type { SizeGroup } from "../../utils/sizePages";
 import { vehicleFitments, documents } from "../../data/vehicleFitments";
@@ -76,7 +77,7 @@ const specTitle=t("Read the sidewall","قراءة رموز الإطار");
       const opposite=isFront?c.rear:c.front;
       const year=c.years[c.years.length-1];
       return <div class="fit-row">
-        <a href={finder+"?vehicle="+c.id+"&year="+year}><bdi dir="ltr">{c.make} {c.model} · {c.trim} · {c.years.length>1?c.years[0]+"–":""}{year}</bdi></a>
+        <a href={catalogueHref(finder,{vehicle:c.id,year})}><bdi dir="ltr">{c.make} {c.model} · {c.trim} · {c.years.length>1?c.years[0]+"–":""}{year}</bdi></a>
         <span>{c.rear?(isFront?t("Front","أمام"):t("Rear","خلف")):t("Both axles","المحوران")} <bdi dir="ltr">{size} {isFront?c.frontSpec:c.rearSpec}</bdi>
         {opposite && <> · {isFront?t("Rear","خلف"):t("Front","أمام")} {listed.has(opposite)?<a href={sizePath(ar,opposite)}><bdi>{opposite}</bdi></a>:<bdi>{opposite}</bdi>}</>}</span>
         <a class="source" href={documents[c.source]} target="_blank" rel="noopener noreferrer">{t("Source","المصدر")} ↗</a>

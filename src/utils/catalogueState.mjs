@@ -2,11 +2,13 @@
 // tracking and future product identifiers keep their own URL semantics.
 const products = ['branch', 'units'];
 const sizes = ['branch', 'compare', 'pick'];
+const vehicles = ['vehicle', 'year'];
 const wheels = ['branch', 'diameter', 'maker', 'pcd', 'finish'];
 
 /** @param {string} pathname */
 function keysFor(pathname) {
   const path = pathname.replace(/^\/ar\//, '/');
+  if (/^\/tyres-by-vehicle\/?$/.test(path)) return vehicles;
   if (/^\/products\/[^/]+\/?$/.test(path)) return products;
   if (/^\/tyres\/size(?:\/\d{3}-\d{2,3}r\d{2})?\/?$/.test(path)) return sizes;
   if (/^\/rims(?:-dubai|-sharjah)?\/?$/.test(path)) return wheels;
