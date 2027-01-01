@@ -8,7 +8,7 @@ import { priceAnswer, englishFaq } from "../utils/storefront";
 import { isScorpionLR } from "../utils/scorpionZeroLR";
 import { isScorpionMsElect } from "../utils/tyreVehicles";
 import { tyreSearchCopy } from "../utils/tyreSearchCopy";
-import { merchantCategory, merchantOffer } from "../utils/merchantProduct";
+import { merchantCategory, merchantOffer, merchantStock } from "../utils/merchantProduct";
 import { assessIdentity } from "../utils/catalogueIdentityHealth.mjs";
 import legacyIdentifierReferences from "../data/legacyIdentifierReferences.json";
 import legacyIdentifierSignatures from "../data/legacyIdentifierSignatures.json";
@@ -17,7 +17,7 @@ import {
   axleInfo, axleSet, setStockLabel, setTotal, axleMark, isUrusSet, matchedKit, setContents,
   urus as urus2025, urusSingles as urusSingles2025, urus2026, urusSingles2026,
 } from "../data/staggeredTyres";
-import { setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
+import { branchStockCopy, setSummary, stockLabel, stockTone, tyreStock } from "../utils/tyreStock";
 import { getSizeDirectory } from "../lib/sizeDirectory";
 import { sizePath } from "../utils/sizePages";
 import { getComparisonGroups } from "../lib/tyreSizes";
@@ -367,11 +367,13 @@ const branchBlocks = [
 const statuses = branchBlocks.map((branch) => branch.status);
 const nd0SoldOut = nd0 && statuses.every(status => status === "out_of_stock");
 const cupInDirectory = nd0SoldOut && (await getSizeDirectory()).byProduct.has("michelin-pilot-sport-cup-2-325-30zr21-108y-xl-n2");
-const unconfirmed = matched && orderStock && !Object.values(orderStock).some(q => q === "set" || q === "limited")
-  && !statuses.every(s => s === "out_of_stock");
-const schemaAvailability = unconfirmed ? undefined : statuses.includes("in_stock") ? "InStock"
-  : statuses.includes("limited") ? "LimitedAvailability"
-  : statuses.every((status) => status === "out_of_stock") ? "OutOfStock" : undefined;
+const { availability: schemaAvailability, locations } = merchantStock(
+  branchBlocks, orderStock, isFourRimSet || !!bundle
+);
+const unconfirmed = matched && orderStock && !schemaAvailability;
+const bothConfirmed = locations.length === branchBlocks.length;
+const stockCopy = (text: string) => orderStock ? branchStockCopy(text, bothConfirmed) : text;
+const shopIntro = orderStock && !bothConfirmed ? "at" : "available at";
 
 // --- SEO ---
 const kitName = matchedSet ? matchedName+" · "+copy("Set of 4","طقم 4 إطارات")+" · "+year : urusSet ? urusName+" · "+year : bundle ? copy("Yokohama BluEarth-GT AE51 · 2026 set of 4", "طقم يوكوهاما BluEarth-GT AE51 · ٤ إطارات 2026") : "";
@@ -462,18 +464,20 @@ const pageTitle = search?.title ?? (wheel24 ? copy(
   [brandName, product.title, product.size_display, "| Khalid Amin Tyres"]
     .filter(Boolean)
     .join(" "));
-const pageDescription = search?.description ?? (wheel24 ? copy(
+const pageDescription = stockCopy(search?.description ?? (wheel24 ? copy(
   wheel24.finish + " 24×10 alloy wheel " + wheel24.model + ". " + (hasPrice ? priceLabel + " per rim. " : "") + "Confirm fitment and availability in Dubai or Sharjah.",
   "شاهد جنط " + wheel24.model + " مقاس 24×10 بتشطيب " + wheel24.finishAr + " وإزاحة +28 مم. " +
      (hasPrice ? priceLabel + " للجنط الواحد. " : "") + "تحقّق من التوافق والتوفّر في دبي أو الشارقة.",
 ) : ar && isSilver1063Set ? `جنوط فضية 17×8.5، توزيع 6×139.7 وإزاحة 0 مم. طقم أربعة جنوط برمز 1063 بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isTitaniaPM2NutSet ? `جنوط Titania 5643 PM2-NUT مقاس 17×8.5، توزيع 6×135 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isTitania5643Set ? `جنوط Titania 5643 Xtreme مقاس 17×9، توزيع 6×135 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، بدون إطارات.` : ar && isMethod1056Set ? `جنوط Method فضية 17×8.5، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة، رمز المتجر 1056.` : ar && isFF2131Set ? `جنوط Titania FF2131 U4B مقاس 17×9، توزيع 5×127، إزاحة −12 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. الإطارات غير مشمولة.` : ar && isSevenSet ? `جنوط 7SEVEN 1742 أسود مطفي، مقاس 17×9، توزيع 5×127 وإزاحة 0 مم. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة.` : ar && isTitaniaSet ? `جنوط Titania TBA PM2 مقاس 17×9.5، مسامير 5×127 وإزاحة −38. طقم أربعة جنوط بسعر ${setOfFour} في دبي والشارقة. تحقّق من التوافق قبل الطلب.` : ar ? [
   `${heading}.`,
   hasPrice ? `السعر ${priceLabel} ${unit}.` : "",
-  fittingIncluded ? "متوفر في دبي والشارقة مع تركيب وترصيص مجانيين." : "تحقّق من التوفر في دبي والشارقة.",
+  !fittingIncluded ? "تحقّق من التوفر في دبي والشارقة."
+    : bothConfirmed ? "متوفر في دبي والشارقة مع تركيب وترصيص مجانيين."
+    : "تحقّق من التوفر مع الفرع. التركيب والترصيص مجاناً.",
 ].filter(Boolean).join(" ") :
   product.meta_description ||
   product.short_description ||
-  `${[brandName, product.title].filter(Boolean).join(" ")} available at Khalid Amin Tyres in Dubai and Sharjah. Get today's price and availability on WhatsApp.`);
+  `${[brandName, product.title].filter(Boolean).join(" ")} ${shopIntro} Khalid Amin Tyres in Dubai and Sharjah. Get today's price and availability on WhatsApp.`));
 const typeLabel = isRim ? copy("Rims", "الجنوط") : copy("Tyres", "الإطارات");
 const categoryPath = wheel24 ? wheel24Collection(ar) : isRim ? homePath + "rims/" : sizePath(ar);
 const brandHref = brand?.slug && !isFourRimSet ? `${homePath}${isRim ? "rims" : "tyres"}/${brand.slug}/` : null;
@@ -482,11 +486,7 @@ const brandHref = brand?.slug && !isFourRimSet ? `${homePath}${isRim ? "rims" : 
 const productId = canonical + (wheelGroupId ? "#wheel" : "#product");
 const offer = merchantOffer(canonical, SITE_URL+"/#organization",
   hasPrice ? priceValue : undefined, isFourRimSet, schemaAvailability);
-// Never attach a branch to a purchasable offer unless at least one sale unit is confirmed.
-const pointsOfSale = branchBlocks.filter(({id}) => {
-  const state = orderStock?.[id];
-  return state==="set" || (state==="limited" && !isFourRimSet && !bundle);
-}).map(({id})=>({"@id":SITE_URL+"/#"+id+"-branch"}));
+const pointsOfSale = locations.map(id => ({"@id":SITE_URL+"/#"+id+"-branch"}));
 // Identifiers describe the exact sale unit, not the translated page or a
 // component of a set. Current editorial references must still match the
 // reviewed catalogue identity; future records carry explicit source evidence.
@@ -981,7 +981,7 @@ const breadcrumbSchema = {
                   "قبل الحجز، تأكّد من الكمية مع الفرع واطلب صورة رمز تاريخ الإنتاج (DOT).")
               : isTyre && !bundle && !axle && stockByCity && (stockByCity.dubai === "set") !== (stockByCity.sharjah === "set")
               ? copy("Check each branch’s quantity before choosing a set of four.", "راجع الكمية في كل فرع قبل اختيار طقم من أربعة إطارات.")
-              : summary}
+              : stockCopy(summary)}
           </p>
         )}
 
@@ -1176,7 +1176,7 @@ const breadcrumbSchema = {
           <div class="rounded-[2rem] border border-white/10 bg-white/5 p-7">
             <h2 class="text-xl font-black text-white">{copy("Product details", "تفاصيل المنتج")}</h2>
             <p class="mt-4 whitespace-pre-line text-sm font-semibold leading-7 text-slate-300">
-              {details}
+              {stockCopy(details)}
             </p>
             {scorpionElect && <div class="mt-4 flex flex-wrap gap-x-6 border-t border-white/15 pt-3 text-sm font-bold text-amber-300">
               <a class="inline-flex min-h-11 items-center underline underline-offset-4" href={homePath+"tyres/pirelli/oe-markings/"}>

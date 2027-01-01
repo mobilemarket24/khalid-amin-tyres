@@ -58,6 +58,16 @@ export function stockLabel(state: TyreStock[BranchKey], ar: boolean, status?: st
   return ar ? "استفسر" : "Enquire";
 }
 
+// Some catalogue descriptions include a stock snapshot in otherwise useful copy.
+// Only qualify the known positive claims, keeping negative statements intact.
+export function branchStockCopy(text: string, bothConfirmed: boolean) {
+  if (bothConfirmed) return text;
+  return text
+    .replace(/(^|[.!?]\s+)Available in Dubai and Sharjah\. (?=Contact the branch to confirm)/gm, "$1")
+    .replace(/(^|[.!?]\s+)Available in Dubai and Sharjah\./gm, "$1Check availability with your branch.")
+    .replace(/(^|[.،]\s+)متوفر في دبي والشارقة(?=[.،]|$)/gm, "$1تحقّق من التوفر مع الفرع");
+}
+
 export function stockTone(state: TyreStock[BranchKey], status?: string) {
   if (state === "set") return "bg-emerald-100 text-emerald-900";
   if (state) return "bg-amber-100 text-amber-900";

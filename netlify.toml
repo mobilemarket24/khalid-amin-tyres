@@ -20,6 +20,11 @@
   status = 301
 
 [[redirects]]
+  from = "/ar/products/bridgestone-dueler-h-t-d684-275-60r20-115h/"
+  to = "/ar/products/bridgestone-dueler-h-t-d684-275-60r20-115h-2025/"
+  status = 301
+
+[[redirects]]
   from = "/products/otani-sa-2100-285-70r17-121-118s-2026/"
   to = "/products/otani-sa3000-285-70r17-117t-2026/"
   status = 301

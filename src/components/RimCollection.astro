@@ -7,6 +7,7 @@ import { getProductDetailPaths } from "../lib/productDetailPaths";
 import { getOptimizedImageSrcSet, getOptimizedImageUrl } from "../utils/images";
 import { getWhatsAppUrl } from "../utils/whatsapp";
 import { fourRimTotal, wheelStock } from "../utils/wheelStock";
+import { branchStock, stockLabel } from "../utils/tyreStock";
 import { wheel24For, wheel24Collection, rimStyleName } from "../data/wheels24";
 import { listedRims, rimHighlights, rimHighlight } from "../lib/rimCollection";
 
@@ -124,7 +125,9 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
       const showFour = !highlight && branch === "sharjah" && wheelStock(p, branch, ar).full;
       const dubaiFour = branch === "dubai" && !highlight && amount !== null ? fourRimTotal(p,branch) : null;
       const statusFor = (key: Branch) => p.product_branch_availability?.find((r: any) => r.branch_id === key)?.availability_status;
-      const statusCopy = (b:Branch) => wheel ? wheelStock(p,b,ar).label : statusFor(b) === "in_stock" ? tr("In stock","متوفر") : statusFor(b) === "limited" ? tr("Limited","كمية محدودة") : tr("By order","بالطلب");
+      const statusCopy = (b: Branch) => wheel
+        ? wheelStock(p, b, ar).label
+        : stockLabel(branchStock(p, b), ar, statusFor(b));
       return <article class="card" data-rim-item data-wheel24-rim={wheel?.slug} data-branches={tags.join(" ")} data-maker={maker} data-diameter={diameter} data-pcd={pcd} data-finish={finish} hidden={!combined && !tags.includes(branch)}>
         <a href={href} class="cardpic" aria-label={tr(`View wheel: ${displayedMaker} ${name}`, `عرض الجنط: ${displayedMaker} ${name}`)}>
           {pic ? <img src={getOptimizedImageUrl(pic,480,76)} srcset={getOptimizedImageSrcSet(pic,[240,360,480],76)} sizes="(max-width: 850px) 50vw, 25vw" width="480" height="430" loading="lazy" decoding="async" alt={`${displayedMaker} ${name}`} /> : <div class="no-photo">{tr("Photo unavailable","لا توجد صورة")}</div>}

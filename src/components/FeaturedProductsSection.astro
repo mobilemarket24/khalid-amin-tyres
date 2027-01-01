@@ -307,9 +307,12 @@ function buildWhatsAppLink(product: any, branchId: string) {
 function renderBranchBlock(product: any, branchId: "dubai" | "sharjah") {
   const branchRow = getAvailability(product, branchId);
   const status = branchRow?.availability_status || "unknown";
-  const stock = product.product_type === "tyre" ? tyreStock(product) : null;
+  const stock = product.product_type === "tyre" || product.product_type === "rim" ? tyreStock(product) : null;
   const link = buildWhatsAppLink(product, branchId);
-  const rimLabel=wheel24For(product.slug) ? wheelStock(product,branchId,isArabic).label : null;
+  const branchLabel = wheel24For(product.slug) ? wheelStock(product, branchId, isArabic).label
+    : axleSet(product.slug) && stock?.[branchId] === "set" ? setStockLabel(isArabic)
+    : stock ? stockLabel(stock[branchId], isArabic, status)
+    : availabilityText(status);
   const isDubai = branchId === "dubai";
 
   return `
@@ -332,7 +335,7 @@ function renderBranchBlock(product: any, branchId: "dubai" | "sharjah") {
       </span>
 
       <span class="rounded-full px-2.5 py-1 text-[11px] font-black ${stock ? stockTone(stock[branchId], status) : availabilityClass(status)}">
-        ${axleSet(product.slug) && stock?.[branchId]==="set" ? setStockLabel(isArabic) : stock ? stockLabel(stock[branchId], isArabic, status) : rimLabel || availabilityText(status)}
+        ${branchLabel}
       </span>
     </a>
   `;
