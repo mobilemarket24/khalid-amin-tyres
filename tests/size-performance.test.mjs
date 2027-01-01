@@ -23,7 +23,8 @@ test('the initial comparison bar reserves the same controls as the filtered list
 test('inline critical styles on both size routes only, retaining links for unsafe assets', async t => {
   const root = await mkdtemp(join(tmpdir(), 'kat-size-css-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const pages = ['tyres/size/275-60r20/', '/ar/tyres/size/215-55r17/', 'tyres/size/', 'tyres/size/other/', 'products/example/'];
+  const targets = ['tyres/size/275-60r20/', '/ar/tyres/size/215-55r17/', 'tyres/size/', '/ar/tyres/size'];
+  const pages = [...targets, 'tyres/size/other/', 'products/example/', 'ar/tyres/size/275-60r20/detail/'];
   const link = name => '<link rel="stylesheet" href="/_astro/' + name + '.css">';
   const source = '<head>' + link('shared') + link('unsafe') + '</head><main data-size-page="275/60R20"></main>';
   await mkdir(join(root, '_astro'));
@@ -32,13 +33,14 @@ test('inline critical styles on both size routes only, retaining links for unsaf
   for (const route of ['', 'ar', ...pages]) {
     const dir = join(root,route);
     await mkdir(dir, {recursive: true});
-    await writeFile(join(dir,'index.html'), source);
+    await writeFile(join(dir,'index.html'), /size\/?$/.test(route) ? source.replace('275/60R20','directory') : source);
   }
   await inlineHomeStyles().hooks['astro:build:done']({
     dir: pathToFileURL(root), pages: pages.map(pathname => ({ pathname }))
   });
-  for (const [i, route] of pages.entries()) {
+  for (const route of pages) {
     const output = await readFile(join(root,route,'index.html'),'utf8');
-    assert.equal(output, i < 2 ? source.replace(link('shared'), '<style>.sizes{display:block}</style>') : source);
+    const original = /size\/?$/.test(route) ? source.replace('275/60R20','directory') : source;
+    assert.equal(output, targets.includes(route) ? original.replace(link('shared'), '<style>.sizes{display:block}</style>') : original, route);
   }
 });

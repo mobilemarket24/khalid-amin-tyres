@@ -16,6 +16,10 @@ const photo=(src?:string)=>src && /^(?:\/(?![\\/])|https:\/\/)[^\s]+$/i.test(src
 const preview=size && links.length===1 ? photo(links[0].image) : undefined;
 const mobile = "(max-width: 770px)";
 const mobileTread = "/images/home-tyre-tread-720.webp";
+// Let CSS request both fonts normally on small screens so the tread image
+// doesn't compete with two early font downloads on this English landing page.
+const prioritizeTread = !ar && size === "275/60R20";
+const fontPreloadMedia = prioritizeTread ? "(min-width: 771px)" : undefined;
 const crumbs=[
   {name:t("Home","الرئيسية"),url:ar?"/ar/":"/"},
   {name:t("Tyres by size","الإطارات حسب المقاس"),url:sizePath(ar)},
@@ -31,17 +35,17 @@ const graph=[
     itemListElement:links.map((link,i)=>({"@type":"ListItem",position:i+1,name:link.name,url:abs(link.url),image:photo(link.image)}))}]:[])
 ];
 ---
-<BaseLayout {title} {description} {noindex} preferPageMeta lang={ar?"ar":"en"} image={preview || "/images/home-tyre-tread-1600.webp"}>
+<BaseLayout {title} {description} {noindex} {fontPreloadMedia} preferPageMeta lang={ar?"ar":"en"} image={preview || "/images/home-tyre-tread-1600.webp"}>
   <Fragment slot="resource-hints">
     <link rel="preload" as="image" type="image/webp" href={mobileTread} media={mobile} fetchpriority="high" />
-    {size && <link rel="preload" as="font" type="font/woff" href="/fonts/kat-workshop/heading.woff" crossorigin="anonymous" />}
+    {size && <link rel="preload" as="font" type="font/woff" href="/fonts/kat-workshop/heading.woff" crossorigin="anonymous" media={fontPreloadMedia} />}
   </Fragment>
   <script type="application/ld+json" set:html={JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c")} />
   <main id="kat-content" tabindex="-1" class="sizes" data-size-page={size||"directory"} lang={ar?"ar":"en"}>
     <header class="mast">
       <picture>
         <source media={mobile} srcset={mobileTread} />
-        <img src={mobileTread} srcset={mobileTread+" 720w, /images/home-tyre-tread-1600.webp 1600w"} sizes="56vw" alt="" width="720" height="480" fetchpriority="high" />
+        <img src={mobileTread} srcset={mobileTread+" 720w, /images/home-tyre-tread-1600.webp 1600w"} sizes="56vw" alt="" width="720" height="480" fetchpriority="high" decoding={prioritizeTread ? "async" : undefined} />
       </picture>
       <div class="shell">
         <nav class="trail" aria-label={t("Breadcrumbs","مسار التنقل")}>

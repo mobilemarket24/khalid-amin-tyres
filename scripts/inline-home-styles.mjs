@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// The landing pages and individual tyre sizes trade shared CSS caching for
+// The landing pages, size directories and tyre sizes trade shared CSS caching for
 // a faster cold start. Preserve the cascade and keep the hashed assets.
 export function inlineHomeStyles() {
   return {
@@ -12,7 +12,7 @@ export function inlineHomeStyles() {
         const root = fileURLToPath(dir);
         const targets = new Map([['index.html', 'data-home-dune'], ['ar/index.html', 'data-home-dune']]);
         for (const { pathname } of pages) {
-          if (/^\/?(?:ar\/)?tyres\/size\/\d{3}-\d{2}r\d{2}\/?$/.test(pathname)) {
+          if (/^\/?(?:ar\/)?tyres\/size(?:\/\d{3}-\d{2}r\d{2})?\/?$/.test(pathname)) {
             targets.set(join(pathname.replace(/^\//, ''), 'index.html'), 'data-size-page=');
           }
         }

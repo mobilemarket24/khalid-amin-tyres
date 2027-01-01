@@ -44,15 +44,21 @@
    space while scripts load. Without scripts they still collapse. */
 @layer base {
   @media (scripting:enabled){
+    .sizes .finder-controls .instant[hidden],
     .sizes .controls .filters[hidden]{display:flex!important;visibility:hidden}
     .sizes .offers:has(.filters[hidden]) [data-comparison][hidden]{display:block!important;visibility:hidden}
   }
 }
 /* Keep the first phone card ready. Remember actual heights after scrolling. */
 @media screen and (max-width:640px){
+  /* Keep every size link in the document and each rim target laid out.
+     A typical card has ~96px of content plus padding and borders. */
+  .sizes .directory .size-grid{display:flex;flex-direction:column}
+  .sizes .size-grid > a{content-visibility:auto;contain-intrinsic-block-size:auto 96px}
+  .sizes .directory .diameters a{min-inline-size:3.875rem;padding-inline:8px;text-align:center}
   .sizes .choices article:not(:first-child){content-visibility:auto;contain-intrinsic-block-size:auto 575px}
   .sizes :is(.guide,.fitting,.vehicle-references,.measure),
-  .sizes[data-size-page]:not([data-size-page="directory"]) ~ footer{
+  .sizes[data-size-page] ~ footer{
     content-visibility:auto;
     contain-intrinsic-block-size:auto 800px;
   }

@@ -25,6 +25,7 @@ interface Props {
   preferPageMeta?: boolean;
   metaDescriptionKey?: string;
   image?: string;
+  fontPreloadMedia?: string;
   // Listing pages with nothing to show set this; the build also drops
   // noindex pages from the sitemap (see astro.config.mjs).
   noindex?: boolean;
@@ -555,7 +556,7 @@ const organizationSchema = {
     {routes?.en === "/" && mobileHeroSources.map(({ media, src }) => (
       <link rel="preload" as="image" type="image/avif" media={media} href={src} fetchpriority="high" />
     ))}
-    {!isAr && <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/fonts/inter/latin-v21.woff2" />}
+    {!isAr && <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/fonts/inter/latin-v21.woff2" media={Astro.props.fontPreloadMedia} />}
     <style is:inline>
       /* Inter variable Latin, served locally. License: /fonts/inter/OFL.txt */
       @font-face {
