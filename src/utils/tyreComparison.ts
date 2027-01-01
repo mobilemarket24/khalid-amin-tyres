@@ -8,6 +8,16 @@ import { sizePath } from "./sizePages.ts";
 
 export const MAX_COMPARE = 3;
 
+// Match the space reserved in the server-rendered list to the interactive bar.
+export function comparisonControls(count: number, ar: boolean) {
+  const showAll = count <= MAX_COMPARE;
+  const label = (ar ? "قارن الكل" : "Compare all") + " (" + count + ")";
+  const guide = showAll
+    ? (ar ? "أو حدد الإطارات أدناه" : "Or select tyres below")
+    : (ar ? "اختر إطارين أو ثلاثة للمقارنة." : "Select two or three tyres to compare.");
+  return { showAll, label, guide };
+}
+
 export function isCatalogueTyreAvailable(product: TyreMatch): boolean {
   return cities.some(branch => !!product.stock[branch]);
 }

@@ -14,6 +14,8 @@ const abs=(url:string)=>new URL(url,Astro.site!).href;
 const url=abs(sizePath(ar,size));
 const photo=(src?:string)=>src && /^(?:\/(?![\\/])|https:\/\/)[^\s]+$/i.test(src) ? abs(src) : undefined;
 const preview=size && links.length===1 ? photo(links[0].image) : undefined;
+const mobile = "(max-width: 770px)";
+const mobileTread = "/images/home-tyre-tread-720.webp";
 const crumbs=[
   {name:t("Home","الرئيسية"),url:ar?"/ar/":"/"},
   {name:t("Tyres by size","الإطارات حسب المقاس"),url:sizePath(ar)},
@@ -30,10 +32,17 @@ const graph=[
 ];
 ---
 <BaseLayout {title} {description} {noindex} preferPageMeta lang={ar?"ar":"en"} image={preview || "/images/home-tyre-tread-1600.webp"}>
+  <Fragment slot="resource-hints">
+    <link rel="preload" as="image" type="image/webp" href={mobileTread} media={mobile} fetchpriority="high" />
+    {size && <link rel="preload" as="font" type="font/woff" href="/fonts/kat-workshop/heading.woff" crossorigin="anonymous" />}
+  </Fragment>
   <script type="application/ld+json" set:html={JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c")} />
   <main id="kat-content" tabindex="-1" class="sizes" data-size-page={size||"directory"} lang={ar?"ar":"en"}>
     <header class="mast">
-      <img src="/images/home-tyre-tread-720.webp" srcset="/images/home-tyre-tread-720.webp 720w, /images/home-tyre-tread-1600.webp 1600w" sizes="(min-width:900px) 55vw,100vw" alt="" width="720" height="480" fetchpriority="high" />
+      <picture>
+        <source media={mobile} srcset={mobileTread} />
+        <img src={mobileTread} srcset={mobileTread+" 720w, /images/home-tyre-tread-1600.webp 1600w"} sizes="56vw" alt="" width="720" height="480" fetchpriority="high" />
+      </picture>
       <div class="shell">
         <nav class="trail" aria-label={t("Breadcrumbs","مسار التنقل")}>
           {crumbs.map((c,i)=>i===crumbs.length-1?<bdi aria-current="page">{c.name}</bdi>:<><a href={c.url}>{c.name}</a><span aria-hidden="true">/</span></>)}

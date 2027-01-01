@@ -1,12 +1,14 @@
 ---
 import "../styles/tyreCompare.css";
+import { comparisonControls } from "../utils/tyreComparison";
 const ar = Astro.props.ar === true;
+const initial = Astro.props.initialCount ? comparisonControls(Astro.props.initialCount, ar) : null;
 const t = (en: string, arabic: string) => ar ? arabic : en;
 ---
 <div data-comparison hidden data-orders={import.meta.env.PUBLIC_WEBSITE_ORDERS_ENABLED === "true" ? "on" : "off"}>
   <div class="tc-tools">
-    <button type="button" class="tc-outline" data-compare-all aria-haspopup="dialog"></button>
-    <span data-compare-guide></span>
+    <button type="button" class="tc-outline" data-compare-all aria-haspopup="dialog" hidden={initial && !initial.showAll}>{initial?.label}</button>
+    <span data-compare-guide>{initial?.guide}</span>
   </div>
   <div hidden class="tc-tray" data-compare-tray>
     <div role="status" aria-live="polite" data-compare-status></div>

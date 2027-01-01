@@ -437,7 +437,7 @@ const faq=[
       {t("These tyres have different load ratings. Match the full code for your axle before choosing a price.",
         "تختلف حمولة الإطارين. طابق الرمز الكامل المطلوب لكل محور قبل اختيار السعر.")}</p>}
     {comparable.length>1 && <>
-      <TyreCompare ar={ar} />
+      <TyreCompare ar={ar} initialCount={comparable.length} />
       <script is:inline type="application/json" data-size-choices set:html={JSON.stringify(comparable.map(p=>({...p,title:withYear(p)}))).replace(/</g, "\\u003c")} />
     </>}
     <div class:list={["choices",{four:items.length===4, pair:items.length===2, solo:single}]}>
@@ -476,7 +476,8 @@ const faq=[
                   <text x="110" y="104" fill="#101115" font-size="13" font-weight="700" text-anchor="middle" direction="ltr">{size}</text>
                 </svg>
               </div>
-              {image && <img src={image} alt={p===scorpionLR && ar ? "إطار بيريللي سكوربيون زيرو أول سيزن 285/40R23 111Y XL LR PNCS" : ref && ar ? "إطار "+ref.nameAr+" "+ref.marking+" · "+p.year : p===eco && ar ? "إطار كونتيننتال إيكو كونتاكت 6 Q بمقاس "+ecoMark : p===sport && ar ? "إطار كونتيننتال "+sportModel+" بمقاس "+sportMark : withYear(p)} width="480" height="320" loading={i<3?"eager":"lazy"} decoding="async" />}
+              {image && <img src={image} alt={p===scorpionLR && ar ? "إطار بيريللي سكوربيون زيرو أول سيزن 285/40R23 111Y XL LR PNCS" : ref && ar ? "إطار "+ref.nameAr+" "+ref.marking+" · "+p.year : p===eco && ar ? "إطار كونتيننتال إيكو كونتاكت 6 Q بمقاس "+ecoMark : p===sport && ar ? "إطار كونتيننتال "+sportModel+" بمقاس "+sportMark : withYear(p)} width="480" height="320"
+                loading={i===0?"eager":"lazy"} fetchpriority={i===0?"auto":"low"} decoding="async" />}
             </div>
           </a>
           <div class="info">

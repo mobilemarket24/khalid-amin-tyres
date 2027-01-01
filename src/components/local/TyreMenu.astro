@@ -234,7 +234,8 @@ const prompt = tr(`Search ${count} brands`, `ابحث بين ${count} ماركة
     });
     desktop.addEventListener("change", () => { nav.open = false; });
     window.addEventListener("resize", fitRows);
-    document.fonts.ready.then(fitRows);
+    // Opening the menu already measures its rows. Only refit on later font loads.
+    document.fonts.addEventListener("loadingdone", fitRows);
   }
 </script>
 

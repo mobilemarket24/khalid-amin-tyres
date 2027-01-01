@@ -4,7 +4,7 @@ import { checkSet, setLocation, stockLabel } from "./tyreStock";
 import type { TyreMatch } from "../lib/tyreSizes";
 import { arabicProductValue, arabicWarranty } from "./productArabic";
 import { localizePath } from "./localizedRoutes";
-import { MAX_COMPARE, comparePairs, comparisonPrices, initialSelection, totalStock } from "./tyreComparison";
+import { MAX_COMPARE, comparePairs, comparisonControls, comparisonPrices, initialSelection, totalStock } from "./tyreComparison";
 import { getWhatsAppUrl } from "./whatsapp";
 
 type Value = string | number | undefined | null;
@@ -36,13 +36,11 @@ export function setupComparison(size: string, choices: TyreMatch[], ar: boolean,
   get("[data-compare-size-label]").textContent = size;
 
   function updateTools() {
-    const canCompareAll = visible.length <= MAX_COMPARE;
+    const controls = comparisonControls(visible.length, ar);
     root.hidden = visible.length < 2;
-    all.hidden = !canCompareAll;
-    all.textContent = t("Compare all", "قارن الكل") + " (" + visible.length + ")";
-    get("[data-compare-guide]").textContent = canCompareAll
-      ? t("Or select tyres below", "أو حدد الإطارات أدناه")
-      : t("Select two or three tyres to compare.", "اختر إطارين أو ثلاثة للمقارنة.");
+    all.hidden = !controls.showAll;
+    all.textContent = controls.label;
+    get("[data-compare-guide]").textContent = controls.guide;
   }
   updateTools();
 
