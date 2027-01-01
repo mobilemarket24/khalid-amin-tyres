@@ -134,6 +134,14 @@
 .sizes .diameters a{padding:9px 17px;border-radius:8px;background:white;border:1px solid #d2d3d4;font-weight:740}
 .sizes .directory section{margin-bottom:28px}
 .sizes .size-grid{margin-top:12px;gap:10px}
+/* A full column of size links otherwise leaves no safe position for
+   the floating contact controls. Count the shell gutter towards it. */
+@media screen and (scripting:enabled) and (max-width:1334px){
+  .sizes .directory .size-grid{margin-inline-end:max(0px,calc(72px - 5vw))}
+}
+@media screen and (scripting:enabled) and (max-width:420px){
+  .sizes .directory .size-grid a{padding-inline:12px}
+}
 .sizes .size-grid a{background:white;border:1px solid var(--line);border-radius:12px;padding:15px 20px}
 .sizes .size-grid bdi{color:var(--ink);font-size:2rem}
 .sizes .size-grid small{display:block;margin-top:6px;font-weight:600;color:var(--sub)}
