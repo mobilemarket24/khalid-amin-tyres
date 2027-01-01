@@ -71,13 +71,20 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
     pointer-events:none;
   }
   .contact-mini > * {pointer-events:auto}
+  .contact-mini[data-row] {flex-direction:row}
+  .contact-mini[data-flip] {inset-inline:16px auto}
+  .contact-mini[data-row] .wa-mini-options {inset-inline-end:0;inset-block-end:calc(100% + 8px)}
+  .contact-mini[data-flip] .wa-mini-options {inset-inline-end:auto;inset-inline-start:calc(100% + 10px)}
+  .contact-mini[data-flip][data-row] .wa-mini-options {inset-inline-start:0}
+  .contact-mini[data-below] .wa-mini-options {inset-block-end:auto;inset-block-start:0}
+  .contact-mini[data-row][data-below] .wa-mini-options {inset-block-start:calc(100% + 8px)}
   .contact-mini[data-safe="false"] {visibility:hidden}
   :global(body:has(dialog[open], [data-website-order] [data-review][open], #kat-services:not([hidden]), #siteMobileMenuButton[aria-expanded="true"], header details[open], #kat-ad-choice:not([hidden]))) .contact-mini {visibility:hidden}
   .wa-mini-button{width:48px;height:48px;box-sizing:border-box;display:grid;place-items:center;list-style:none;cursor:pointer;border:1px solid #82e3aa;border-radius:50%;color:#fff;background:#126b49;box-shadow:0 4px 16px #0007}
   .wa-mini-button:hover{background:#147651}
   .wa-mini-button::-webkit-details-marker{display:none}
   .wa-mini-button:focus-visible,.wa-mini-options a:focus-visible{outline:2px solid #facc15;outline-offset:2px}
-  .wa-mini-options{position:absolute;inset-inline-end:calc(100% + 10px);inset-block-end:0;width:min(238px,calc(100vw - 90px));max-height:calc(100dvh - var(--contact-lift,0px) - max(16px,env(safe-area-inset-bottom)) - 12px);overflow:auto;overscroll-behavior:contain;padding:8px;background:#10141b;border:1px solid #4b5563;border-radius:14px;color:white;box-shadow:0 6px 28px #0008}
+  .wa-mini-options{position:absolute;inset-inline-end:calc(100% + 10px);inset-block-end:0;width:min(238px,calc(100vw - 90px));max-height:var(--menu-room,80dvh);overflow:auto;overscroll-behavior:contain;padding:8px;background:#10141b;border:1px solid #4b5563;border-radius:14px;color:white;box-shadow:0 6px 28px #0008}
   .wa-mini-options p{margin:0;padding:6px 8px;color:#d1d5db;font-size:12px}
   .wa-mini-options a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:7px 8px;border-radius:8px;font-size:13px;color:#fff;text-decoration:none}
   .wa-mini-options a:hover{background:#26313e}
@@ -97,6 +104,7 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
 </style>
 
 <script>
+  import { contactSlot, enableContactSpace } from "../utils/contactDock";
   const dock = document.querySelector<HTMLElement>("[data-contact-mini]");
   if (dock) {
     // Use the selected quantity only for the selected store. No form fields or query parameters.
@@ -125,50 +133,60 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
     const menus = Array.from(dock.querySelectorAll("details"));
     // A skip-link target such as main[tabindex="-1"] spans the entire page.
     // Real controls remain obstacles even if removed from the tab sequence.
-    const avoid = 'a[href],button,input,select,textarea,summary,label,[role="button"],[role="link"],[tabindex]:not([tabindex="-1"]),[data-compare-tray],[data-price-dock],#battery-request h2' +
+    const avoid = 'a[href],button,input,select,textarea,summary,label,[role="button"],[role="link"],[tabindex]:not([tabindex="-1"]),[data-compare-tray],[data-price-dock],#battery-request h2,.sizes .totals' +
       (document.querySelector("[data-oil-app]") ? ",.kat-oil .detail p,.kat-oil .detail h1,.kat-oil .specs,.kat-oil .lede,.kat-oil .hint" : "") +
       (document.querySelector("[data-guide-tool]") ? ",.oil-guide .guide-tool,.oil-guide p,.oil-guide :is(h1,h2,h3),.oil-guide .specs,.oil-guide .guide-cards article" : "");
     const header = document.querySelector<HTMLDetailsElement>("[data-header-whatsapp]");
     const sizePage = document.querySelector("[data-size-page]");
     let pending = 0;
-    let lift = 0;
+    const button = dock.querySelector<HTMLElement>(".wa-mini-button")!;
+    const stickyHeader = header?.closest("header");
 
-    // Move both buttons together, above any form fields or other links in their path.
     const position = () => {
-      const box = dock.getBoundingClientRect();
-      const base = box.bottom + lift;
-      const maxLift = Math.min(base - box.height - 96, innerHeight * 0.6);
-      const obstacles: DOMRect[] = [];
+      const css = getComputedStyle(dock);
+      const width = document.documentElement.clientWidth;
+      const base = innerHeight - parseFloat(css.bottom);
+      const ceiling = Math.max(8, (stickyHeader?.getBoundingClientRect().bottom ?? 0) + 8);
+      const size = button.offsetWidth;
+      const gap = parseFloat(css.gap);
+      const inset = parseFloat(dock.hasAttribute("data-flip") ? css.insetInlineStart : css.insetInlineEnd);
+      const edge = inset + size * 2 + gap + 4;
+      const obstacles = [];
       for (const el of document.querySelectorAll<HTMLElement>(avoid)) {
-        if (dock.contains(el) || el.matches(":disabled") || el.closest("[inert]")) continue;
+        if (dock.contains(el) || stickyHeader?.contains(el) || el.matches(":disabled") || el.closest("[inert]")) continue;
         // Reading descendant bounds would force layout of offscreen size cards.
         if (sizePage && el.checkVisibility?.({contentVisibilityAuto:true}) === false) continue;
         const rect = el.getBoundingClientRect();
-        if (!rect.width || !rect.height ||
-            rect.right <= box.left - 4 || rect.left >= box.right + 4 ||
-            rect.bottom <= base - box.height - maxLift - 4 || rect.top >= base + 4) continue;
+        if (!rect.width || !rect.height || rect.bottom <= ceiling - 4 ||
+            (rect.left >= edge && rect.right <= width - edge) || rect.top >= base + 32) continue;
         const style = getComputedStyle(el);
         if (style.visibility !== "visible" || style.pointerEvents === "none") continue;
-        obstacles.push(rect);
+        const pinned = el.matches("[data-compare-tray],[data-price-dock],:focus-within") || style.position === "fixed";
+        const primary = el.matches('input,select,textarea,label,button,[data-action="order"],.totals');
+        // The global entrance animation moves a card up by 28px after scroll.
+        const top = rect.top - (el.closest("[data-animate]") ? 28 : 0);
+        obstacles.push({left:rect.left,right:rect.right,top,bottom:rect.bottom,pinned,primary});
       }
-      let bottom = base;
-      for (const rect of obstacles.sort((a, b) => b.bottom - a.bottom)) {
-        if (rect.bottom <= bottom - box.height - 4) break;
-        if (rect.top < bottom + 4) bottom = rect.top - 6;
-      }
-      return base - bottom <= maxLift ? base - bottom : null;
+      const {row, flip, lift} = contactSlot({width, base, ceiling, inset, button:size, gap, rtl:dock.dir==="rtl"}, obstacles);
+      const bottom = base - lift;
+      const above = bottom - ceiling - (row ? size + 8 : 0);
+      const below = base - bottom + (row ? -8 : 2 * size + gap);
+      dock.toggleAttribute("data-row",row);
+      dock.toggleAttribute("data-flip",flip);
+      const opensBelow = above < 165 && below > above;
+      dock.toggleAttribute("data-below",opensBelow);
+      dock.style.setProperty("--contact-lift", `${lift}px`);
+      dock.style.setProperty("--menu-room", `${opensBelow ? below : above}px`);
     };
+    let resized = false;
     const reposition = () => {
       if (pending) return;
       pending = requestAnimationFrame(() => {
         pending = 0;
-        if (menus.some(menu => menu.open)) return;
-        const next = header?.open ? null : position();
-        if (next !== null && lift !== next) {
-          lift = next;
-          dock.style.setProperty("--contact-lift", `${lift}px`);
-        }
-        dock.dataset.safe = String(next !== null);
+        if (!resized && menus.some(menu => menu.open)) return;
+        resized = false;
+        position();
+        dock.dataset.safe = String(!header?.open);
       });
     };
     const closeOutside = (e: Event) => {
@@ -180,12 +198,13 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
     document.addEventListener("click", closeOutside);
     document.addEventListener("focusin", closeOutside);
     for (const menu of menus) {
+      const summary = menu.querySelector("summary")!;
+      enableContactSpace(summary);
       menu.addEventListener("keydown", e => {
         if (e.key !== "Escape" || !menu.open) return;
         e.preventDefault();
         menu.open = false;
-        if (position() !== null) menu.querySelector("summary")?.focus({preventScroll:true});
-        else header?.querySelector("summary")?.focus({preventScroll:true});
+        summary.focus({preventScroll:true});
         reposition();
       });
       menu.addEventListener("toggle", () => {
@@ -201,7 +220,7 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
       reposition();
     });
     addEventListener("scroll", reposition, {capture:true, passive:true});
-    addEventListener("resize", reposition, {passive:true});
+    addEventListener("resize", () => { resized = true; reposition(); }, {passive:true});
     addEventListener("load", reposition, {once:true});
     document.addEventListener("transitionend", reposition);
     document.addEventListener("animationend", reposition);

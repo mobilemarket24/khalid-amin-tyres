@@ -134,10 +134,12 @@
 .sizes .diameters a{padding:9px 17px;border-radius:8px;background:white;border:1px solid #d2d3d4;font-weight:740}
 .sizes .directory section{margin-bottom:28px}
 .sizes .size-grid{margin-top:12px;gap:10px}
-/* A full column of size links otherwise leaves no safe position for
-   the floating contact controls. Count the shell gutter towards it. */
+/* Keep the floating contacts clear of both size links and offer cards.
+   Count the shell gutter towards the space needed at the trailing edge. */
 @media screen and (scripting:enabled) and (max-width:1334px){
-  .sizes .directory .size-grid{margin-inline-end:max(0px,calc(72px - 5vw))}
+  .sizes .directory .size-grid,.sizes .choices{margin-inline-end:max(0px,calc(72px - 5vw))}
+  .sizes .maker{flex-wrap:wrap;overflow-wrap:anywhere}
+  .sizes .maker small{white-space:normal}
 }
 @media screen and (scripting:enabled) and (max-width:420px){
   .sizes .directory .size-grid a{padding-inline:12px}
@@ -175,6 +177,9 @@
  .sizes .size-search button{padding-inline:12px}
  .sizes .maker{font-size:1rem}
  .sizes .info,.sizes .visual{padding-inline:18px}
+ @media (scripting:enabled){
+   .sizes .choices :is(.info,.visual){padding-inline:12px}
+ }
  .sizes .info dd{font-size:1.1rem}
  .sizes .contact{display:flex;gap:10px;margin-top:12px}
  .sizes .contact a{display:block;text-align:center;flex:1;padding-top:7px}
