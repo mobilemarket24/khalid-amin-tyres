@@ -73,6 +73,20 @@
 .sizes .photo img,.sizes .size-illustration{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white}
 .sizes .size-illustration{display:grid;place-items:center}
 .sizes .size-illustration svg{height:100%;max-width:100%}
+@media screen and (max-width:770px){
+  /* Keep Inter and the existing headline metrics. Use a simpler fallback
+     while the mobile browser lays out the offers before Inter arrives. */
+  .sizes[lang=en][data-size-page="275/60R20"] :is(.trail,.summary,.offers){
+    font-family:Inter,Arial,sans-serif;
+  }
+  /* Avoid shaping SVG labels behind an opaque photo. The image error
+     handler sets hidden, restoring the illustration without a resize. */
+  @media (scripting:enabled){
+    .sizes[lang=en][data-size-page="275/60R20"] .size-illustration:has(+ img:not([hidden])){
+      display:none;
+    }
+  }
+}
 .sizes [data-set-city]{display:block;font-size:.73rem;color:#77501c;font-weight:690}
 .sizes .info{padding:14px 20px 16px;flex:1;display:flex;flex-direction:column}
 .sizes h3{font-size:1.31rem;font-weight:790;line-height:1.25;overflow-wrap:anywhere;letter-spacing:-.02em}
