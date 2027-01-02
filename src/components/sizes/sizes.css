@@ -143,6 +143,8 @@
 }
 @media screen and (scripting:enabled) and (max-width:420px){
   .sizes .directory .size-grid a{padding-inline:12px}
+  /* Footer description: the existing 20px gutter plus 52px clears the 60px contact dock. */
+  .sizes[data-size-page="295/40R21"] ~ footer p.max-w-sm{margin-inline-end:52px}
 }
 .sizes .size-grid a{background:white;border:1px solid var(--line);border-radius:12px;padding:15px 20px}
 .sizes .size-grid bdi{color:var(--ink);font-size:2rem}
