@@ -9,7 +9,7 @@ const { arabic = false } = Astro.props;
 const root = arabic ? "/ar/" : "/";
 const locale = arabic ? {
   cities: "دبي والشارقة", first: "إطارات وجنوط", second: "لكل طريق.",
-  intro: "قارن أسعار الإطارات حسب المقاس واختر التركيب في الفرع أو في موقعك.",
+  intro: "أدخل المقاس المكتوب على جانب التاير وقارن الأسعار وسنة الإنتاج. اختر التركيب في دبي أو الشارقة، أو اسأل عن التركيب في موقعك.",
   find: "ابحث حسب مقاس الإطار", rims: "تصفّح الجنوط", size: "اعثر على مقاس إطارك",
   compare: "قارن الموديلات والأسعار حسب المقاس.", tabby: "اسألنا عن الدفع مع",
   contact: "تواصل مع الفرع المفضّل عبر واتساب", dubai: "دبي", sharjah: "الشارقة",
@@ -18,7 +18,7 @@ const locale = arabic ? {
   inquiry: "مرحباً، أريد الاستفسار عن أسعار الإطارات وتوفرها.",
 } : {
   cities: "Dubai & Sharjah", first: "Tyres & Wheels", second: "for every drive.",
-  intro: "Compare tyre prices by size and year. Choose fitting at our Dubai or Sharjah shop, or request mobile fitting.",
+  intro: "Enter the size on your tyre’s sidewall to compare prices and production years. Choose a branch or ask about mobile fitting.",
   find: "Find Tyres by Size", rims: "Explore Rims", size: "Find your tyre size",
   compare: "Compare models and prices by size.", tabby: "Ask us about paying with",
   contact: "Ask your preferred branch on WhatsApp", dubai: "Dubai", sharjah: "Sharjah",
@@ -36,9 +36,11 @@ const [heroFirst, heroSecond, heroIntro] = await Promise.all([
   arabic ? edited("home_ar_hero_title", locale.first, ["إطارات ورنقات في دبي والشارقة", "إطارات وجنوط في دبي والشارقة"]) : edited("home_hero_title_line1", locale.first, ["Tyres & Rims"]),
   arabic ? Promise.resolve(locale.second) : edited("home_hero_title_line2", locale.second, ["in Dubai & Sharjah"]),
   arabic ? edited("home_ar_hero_subtitle", locale.intro, [
+    "قارن أسعار الإطارات حسب المقاس واختر التركيب في الفرع أو في موقعك.",
     "اختر مقاس الإطار، وقارن الموديلات والأسعار، ثم تواصل مع الفرع المناسب لك. للاستفسار عن الرنقات، أرسل مقاس الرنق أو موديل السيارة عبر واتساب.",
     "اختر مقاس الإطار، مقاس الرنق أو موديل السيارة واحصل على سعر اليوم بسرعة عبر واتساب.",
   ]) : edited("home_hero_subtitle", locale.intro, [
+    "Compare tyre prices by size and year. Choose fitting at our Dubai or Sharjah shop, or request mobile fitting.",
     "Choose your tyre size, compare models and prices, then contact your preferred branch. For rims, send us your rim size or car model on WhatsApp.",
     "Choose your tyre size, rim size or car model and get today's pricing on WhatsApp.",
     "Choose your tyre size, rim size or car model and get today’s pricing on WhatsApp.",

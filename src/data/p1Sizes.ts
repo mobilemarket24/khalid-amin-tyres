@@ -33,10 +33,10 @@ export function englishSizeGuide({ size, items, indexable }: SizeGroup, versions
       if (!e70b || !kc?.xl || !eco?.xl) return;
       return {
         title: "215/55R17 Tyre Prices | 94V vs 98W XL in Dubai & Sharjah",
-        description: "Compare the Yokohama E70B 94V with Otani KC1000 and Zeetex HP6000 Eco 98W XL. Check 215/55R17 prices for one, two or four tyres by branch.",
+        description: "Compare 215/55R17 tyre prices in Dubai and Sharjah. Check 94V and 98W XL options, then select a branch to see prices for one, two or four tyres.",
         link: "Compare 94V and 98W XL",
         heading: "215/55R17 94V or 98W XL?",
-        note: "The Yokohama E70B carries 94V. The Otani KC1000 and Zeetex HP6000 Eco carry 98W XL. Both the load index and the speed rating differ. If your handbook specifies XL, look for those letters as well as the numbers when requesting a replacement.",
+        note: "The Yokohama E70B is rated 94V. The Otani KC1000 and Zeetex HP6000 Eco are rated 98W XL. Match the load index, speed rating and any XL requirement in your handbook. For a set of four, compare the total for four tyres of the same model and rating.",
         picks: [e70b, kc, eco],
       };
     }
@@ -58,10 +58,10 @@ export function englishSizeGuide({ size, items, indexable }: SizeGroup, versions
       if (versions?.length !== 2 || !versions.every(p => p.rating === "115H" && /\bD684\b/i.test(p.model || ""))) return;
       return {
         title: "275/60R20 Tyre Prices in Dubai & Sharjah | D684 2025 vs 2026",
-        description: "Compare 2025 and 2026 Bridgestone Dueler H/T D684 275/60R20 115H prices. Check your Nissan Patrol trim and ask the branch to confirm the production date.",
+        description: "Compare 275/60R20 tyre prices in Dubai and Sharjah. Check the 2025 and 2026 Bridgestone Dueler H/T D684 115H listings for the same quantity.",
         link: "Compare D684 production years",
         heading: "Bridgestone Dueler H/T D684 from 2025 or 2026?",
-        note: "Both listings carry 275/60R20 115H. The year shows when the tyre was made. Compare the same quantity for each production year and ask for the date code on each tyre before fitting.",
+        note: "Both listings are for the 275/60R20 115H. The year refers to tyre production. Select one branch and compare the same quantity for each year. If you want four from the same year, ask the branch to confirm the date code on each tyre before booking.",
         picks: versions,
       };
     }

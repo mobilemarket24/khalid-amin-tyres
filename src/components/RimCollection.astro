@@ -67,12 +67,12 @@ const contact = (key: Branch) => getWhatsAppUrl(key, tr("Hi, can you help me fin
     <p class="eyebrow">{branch==="dubai" ? tr("DUBAI · AL QUOZ 1","دبي · القوز ١") : catalogFirst ? tr("SHARJAH · INDUSTRIAL AREA 4", "الشارقة · الصناعية 4") : heading}</p>
     <h1>{catalogFirst ? heading : <><span class="sr-only">{heading}: </span>{tr("BUILT TO", "جنوط تغيّر")}<br />{tr("STAND OUT.", "إطلالة سيارتك")}</>}</h1>
     <p class="intro">{branch==="dubai"
-      ? tr("Compare rim prices by diameter, bolt pattern and finish. Ask our Al Quoz 1 team for a wheel and tyre package or a quote for four rims only.",
-           "قارن أسعار الجنوط حسب القطر وتوزيع المسامير واللون. اطلب من فريق القوز ١ عرض سعر لطقم رنقات مع التواير أو لأربعة جنوط فقط.")
+      ? tr("Choose a design and note its code. Send it with your car’s model, year and trim to Al Quoz 1 for a breakdown of rim, tyre and fitting costs.",
+           "اختر التصميم وأرسل رقمه مع موديل السيارة وسنة الصنع والفئة لفرع القوز ١. اطلب سعر طقم الجنوط وحده وتكلفة إضافة التواير والتركيب.")
       : catalogFirst
-      ? tr("Check the price for four rims in Industrial Area 4. Match the bolt pattern and ask us to confirm width, offset and brake clearance for your vehicle.",
-           "راجع سعر أربعة جنوط في الصناعية ٤. قارن توزيع المسامير واطلب التأكّد من العرض والأوفست والمساحة حول الفرامل لسيارتك.")
-      : tr("Explore styles for your next set. Shop by rim size, bolt pattern or finish.", "تصفّح الخيارات حسب المقاس وتوزيع المسامير والتشطيب.")}</p>
+      ? tr("Compare the price for four rims, then send the design code to our Industrial Area 4 team. Ask them to check width, offset and brake clearance for your car.",
+           "قارن سعر طقم الأربعة وأرسل رقم التصميم لفرع الصناعية ٤. اطلب التحقّق من عرض الجنط والأوفست والمسافة بين الجنط والفرامل في سيارتك.")
+      : tr("Choose a branch, then filter by rim size and bolt pattern. Note the design code when you ask about fitment.", "اختر الفرع، ثم حدّد مقاس الجنط وتوزيع المسامير. احتفظ برقم التصميم لتسأل الفرع عن توافقه مع سيارتك.")}</p>
     <a class="button primary" href="#rim-catalog">{tr("Browse the wheels", "تصفّح الجنوط")} <span aria-hidden="true">↓</span></a>
     {branch === "dubai" && <a class="fit-link" data-local-action="whatsapp" href={getWhatsAppUrl(branch, tr(
       "Hi Al Quoz team, my vehicle is __, year and trim __. Please check wheel code __ and quote four rims, tyres and fitting separately.",

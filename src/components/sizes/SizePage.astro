@@ -128,7 +128,9 @@ const title=sharedRear?t(size+" Rear Tyres | BMW ★ & Porsche N0 in Dubai & Sha
   "إطارات 285/40R23 في دبي والشارقة | بيريللي LR وكونتيننتال"):compareContinental?t("285/40R23 Tyres in Dubai & Sharjah | 107Y MO vs (111Y) XL",
   "إطارات 285/40R23 في دبي والشارقة | 107Y MO و(111Y) XL"):urusGuide?t(size+" Tyres | Urus "+axleName+" Prices in Dubai & Sharjah",
   "إطارات "+size+" للمحور "+axleName+" لأوروس في دبي والشارقة"):singleTitle || (suvGuide?t("295/40R22 SUV Tyres | MO1 & 112Y Prices in Dubai & Sharjah","أسعار إطارات 295/40R22 في دبي والشارقة | MO1 و112Y"):approvedPair?t("305/30R20 Tyres | Porsche N0 & N1 Prices in Dubai & Sharjah","أسعار إطارات 305/30R20 لبورش N0 وN1 في دبي والشارقة"):t(size+" Tyres in Dubai & Sharjah"+(low?" from "+cash(low):""),"أسعار إطارات "+size+" في دبي والشارقة"+(low?" من "+cash(low):"")));
-const pageTitle = buyingGuide && low
+const pageTitle = low && !single && (size==="215/55R17" || size==="275/60R20")
+  ? t(size+" Tyres from "+cash(low)+" Each | Dubai & Sharjah","أسعار إطارات "+size+" من "+cash(low)+" للحبة في دبي والشارقة")
+  : buyingGuide && low
   ? size+" Tyre Prices from "+cash(low)+" | Dubai & Sharjah"
   : buyingGuide?.title ?? title;
 const featured=items[0];
@@ -203,6 +205,8 @@ const description = cupN2 && items.length===1 && cupN2.each && cupN2.pair && loc
   [brand(example),example.model,example.rating].filter(Boolean).join(" ")+
     t(" at "+amountLabel(example.each,ar)+" per tyre.", " بسعر "+amountLabel(example.each,ar)+" للإطار."),
   !localOffer.exact ? t("Confirm stock before visiting.","تحقّق من التوفر قبل الزيارة.") :
+    size==="215/55R17" ? t("Check the load and speed ratings before comparing set prices.","راجع مؤشري الحمولة والسرعة قبل مقارنة أسعار الأطقم.") :
+    size==="275/60R20" ? t("Check the production year and ask for a fitted quote.","تحقّق من سنة الإنتاج واطلب السعر شاملاً التركيب.") :
     sizeExamples.length ? t("Check "+sizeExamples[0].name+" sizes by trim.","راجع مقاس "+sizeExamples[0].name+" حسب الفئة.")
       : t("Check the load and speed ratings before fitting.","راجع مؤشري الحمولة والسرعة قبل التركيب."),
 ].join(" ") : originalDescription;
@@ -540,7 +544,7 @@ const faq=[
         <h2>{buyingGuide ? buyingGuide.heading : <>{t("Choosing ","اختيار إطار ")}<bdi>{size}</bdi></>}</h2>
         {ratings && <p>{t("Listed load and speed ratings","مؤشرات الحمولة والسرعة المدرجة")}<bdi dir="ltr" class="rating">{ratings}</bdi></p>}
         {buyingGuide ? <>
-          <p>{buyingGuide.note}{size==="265/60R18" && <>{" "}<a class="city-link" href="#branch-quotes">Ask Dubai or Sharjah for a quote ↓</a></>}</p>
+          <p class:list={[{"max-sm:pe-12":size==="215/55R17" || size==="275/60R20"}]}>{buyingGuide.note}{size==="265/60R18" && <>{" "}<a class="city-link" href="#branch-quotes">Ask Dubai or Sharjah for a quote ↓</a></>}</p>
           {buyingGuide.picks.map(p=><p>
             <a class="city-link" data-action="product" data-guide-view={detail(p.slug)} href={detail(p.slug)}>
               {[p.brandName,p.model,p.rating,p.xl && "XL",size==="275/60R20" && p.year].filter(Boolean).join(" ")}
@@ -569,7 +573,8 @@ const faq=[
           </p>;
         })}
 
-        {size==="275/60R20" && <p>{buyingGuide ? "Check the factory wheel size for your Patrol trim." : t("Looking for Nissan Patrol tyres? Check your grade in the local guide.","تبحث عن إطارات نيسان باترول؟ تحقّق من الفئة في دليل الفرع.")} {cities.map(city=><a class="city-link" href={root+"/tyres-"+city+"/nissan-patrol/"}>{buyingGuide ? "Nissan Patrol tyres in "+cityName(city) : cityName(city)}</a>)}</p>}
+        {size==="215/55R17" && !buyingGuide && <p class="max-sm:pe-12">{t("If your handbook specifies XL, include that marking in your quote request along with the load index, speed rating and number of tyres.","إذا ورد الرمز XL في دليل سيارتك، فأرسله إلى الفرع مع مؤشر الحمولة ورمز السرعة وعدد الإطارات عند طلب السعر.")}</p>}
+        {size==="275/60R20" && <p class="max-sm:pe-12">{t("Shopping for a Nissan Patrol? Check the tyre size on the driver’s door label for your trim before requesting a quote.","تبحث عن إطارات لنيسان باترول؟ راجع المقاس المدوّن على ملصق باب السائق لفئة سيارتك قبل طلب السعر.")} {cities.map(city=><a class="city-link" href={root+"/tyres-"+city+"/nissan-patrol/"}>{buyingGuide ? "Nissan Patrol tyres in "+cityName(city) : cityName(city)}</a>)}</p>}
       </div>
       <div>{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div>
     </div>

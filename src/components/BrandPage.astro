@@ -15,6 +15,7 @@ import { getSizeDirectory } from "../lib/sizeDirectory";
 import { sizePath } from "../utils/sizePages";
 import { brandComparison } from "../utils/brandComparison";
 import { brandBuyingGuide } from "../data/p1Brands";
+import { brandSearchCopy } from "../data/brandSearchCopy";
 import HeroSizeSearchBox from "./HeroSizeSearchBox.astro";
 import { getOptimizedImageUrl } from "../utils/images";
 import FeaturedProductsSection from "./FeaturedProductsSection.astro";
@@ -81,10 +82,11 @@ const abs=(path:string)=>new URL(path,Astro.site!).href;
 const stockRows=list.filter(p=>visible.includes(p));
 const styleModels=stylePage ? [...new Set(list.map(p=>wheel24For(p.slug)?.model))] : [];
 const dubai = directory ? dubaiGuide(directory.visible, brand.slug, titleName, ar) : null;
+const tyreCopy = isTyre ? brandSearchCopy(brand.slug, ar) : null;
 const guideMeta = fitment?.slug==="bmw" ? {
-  title:t("BMW Rims in Dubai & Sharjah | M4 Sizes & Quotes","جنوط بي إم دبليو في دبي والشارقة | مقاسات M4 وطلب السعر"),
-  description:t("Check the BMW M4 Convertible 825 M front and rear wheel sizes. Ask Dubai or Sharjah for a quote for one replacement rim or a set.",
-    "راجع مقاسات الجنوط الأمامية والخلفية لتصميم 825 M في بي إم دبليو M4 المكشوفة. اطلب من فرع دبي أو الشارقة سعر جنط واحد أو طقم كامل.")
+  title:t("BMW Alloy Wheels in Dubai & Sharjah | M4 Rim Sizes","جنوط بي إم دبليو M4 في دبي والشارقة | المقاسات وطلب السعر"),
+  description:t("Check BMW M4 Convertible 825 M rim sizes, 19 inches at the front and 20 at the rear. Ask Dubai or Sharjah for a quote for one wheel or the full set.",
+    "تعرف على مقاسات جنوط بي إم دبليو M4 المكشوفة بتصميم 825 M، أمامي 19 إنش وخلفي 20 إنش. اطلب من فرع دبي أو الشارقة سعر جنط واحد أو طقم كامل.")
 } : fitment?.slug==="lexus" ? {
   title:t("Lexus Rims in Dubai & Sharjah | LX 600 Sizes & Quotes","جنوط لكزس في دبي والشارقة | مقاسات LX 600 وطلب السعر"),
   description:t("Compare 18, 20 and 22-inch Lexus LX 600 wheels by 2026 trim. Ask for a single rim or a full set quote in Dubai or Sharjah.",
@@ -95,7 +97,7 @@ const localTitle = dubai && brand.slug === "yokohama"
   ? dubai.meta.title.replace("Dubai & Sharjah", "Sharjah & Dubai")
   : dubai?.meta.title;
 const meta = buyingGuide ? {
-  title: localTitle ? "Compare " + localTitle : buyingGuide.title,
+  title: localTitle ? (tyreCopy ? localTitle : "Compare " + localTitle) : buyingGuide.title,
   description: buyingGuide.description,
 } : fitment && !visible.length ? guideMeta ?? {
   title:t(name+" Rim Fitment Guide | Dubai & Sharjah","دليل مقاسات جنوط "+titleName+" في دبي والشارقة"),
@@ -126,7 +128,10 @@ const graph=[
 ];
 const listingTitle=list.length ? t("Browse "+name+(isTyre?" tyres":" rims"),(isTyre?"خيارات إطارات ":"خيارات جنوط ")+titleName) : t("Ask about "+name,"استفسر عن "+titleName);
 const range=tyreRange(visible);
-const intro=fitment && !visible.length ? t(
+const intro=fitment?.slug==="bmw" && !visible.length ? t(
+  "For a BMW rim quote, send the model, year and a photo of the size stamped inside the front or rear wheel.",
+  "أرسل موديل السيارة وسنة الصنع وصورة لمقاس الجنط، وحدّد إن كان أمامياً أم خلفياً."
+) : fitment && !visible.length ? t(
   "Use the guide below to identify your wheel. Prices and stock are confirmed by your chosen branch.",
   "حدّد مواصفات الجنط من الدليل أدناه، ثم تواصل مع الفرع المختار لتأكيد السعر والتوفر."
 ) : range ? (range.min===range.max?cash(range.min,ar):cash(range.min,ar)+t(" to "," إلى ")+cash(range.max,ar))+t(" per tyre · Free fitting and balancing at the branch"," للإطار · تركيب وترصيص مجانيان في الفرع")
@@ -182,6 +187,7 @@ const intro=fitment && !visible.length ? t(
         <h2>{isTyre
           ? t("How much do "+name+" tyres cost in Dubai and Sharjah?","كم سعر إطارات "+titleName+" في دبي والشارقة؟")
           : t("Where can I check "+name+" rim fitment?","أين أتحقق من توافق جنوط "+titleName+" مع سيارتي؟")}</h2>
+        {tyreCopy && <p class="mt-3 max-w-3xl leading-7 text-slate-700">{tyreCopy.tip}</p>}
         <div class="outlets">
           {branchRows.map(b=><article data-market={b.city} id={"outlet-"+b.city}>
             <h3>{isTyre?t(name+" tyres in "+b.name,"إطارات "+titleName+" في "+b.name):t(name+" rims in "+b.name,"جنوط "+titleName+" في "+b.name)}</h3>

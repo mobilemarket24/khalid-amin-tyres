@@ -45,53 +45,59 @@ export function alignmentFigures(ar: boolean) {
 const shj = alignmentFigures(false);
 const shjAr = alignmentFigures(true);
 const localCopy:Record<string,PageMeta> = {
+  "/":[
+    "Khalid Amin Tyres | Tyre Shop & Rims in Dubai & Sharjah",
+    "Compare tyre prices by size and browse alloy wheels. Choose our Al Quoz 1 shop in Dubai or Industrial Area 4 in Sharjah, or ask about mobile fitting.",
+    "خالد أمين تايرز | إطارات وجنوط في دبي والشارقة",
+    "ابحث عن التواير بالمقاس وقارن الأسعار وتصفّح الجنوط. اختر فرع القوز ١ في دبي أو الصناعية ٤ في الشارقة، أو اسأل عن تركيب الإطارات في موقعك."
+  ],
   "/wheel-alignment-sharjah/":[
-    "Wheel Alignment in Sharjah | Check & Adjustment Prices",
-    `Sharjah Industrial Area 4: AED ${shj.check} check for standard cars. Same-visit totals with adjustment and VAT: sedan AED ${shj.sedan}, crossover AED ${shj.crossover}, SUV AED ${shj.suv}.`,
-    "ميزان أرضي في الشارقة | اطلب سعر ضبط الزوايا بالصناعية ٤",
-    `فحص زوايا العجلات الأربع للسيارات العادية في الشارقة بـ${shjAr.check} درهم. الإجمالي مع الضبط والضريبة: صالون ${shjAr.sedan}، كروس أوفر ${shjAr.crossover}، وSUV ${shjAr.suv} درهم.`
+    "Wheel Alignment in Sharjah | Industrial Area 4 Prices",
+    `Our Sharjah check costs AED ${shj.check} for standard cars. Same-visit totals with adjustment and VAT are AED ${shj.sedan} for sedans, ${shj.crossover} for crossovers and ${shj.suv} for SUVs.`,
+    "ميزان أرضي في الشارقة | أسعار الفحص وضبط الزوايا",
+    `فحص زوايا العجلات الأربع للسيارات العادية في الشارقة بـ${shjAr.check} درهم. مع الضبط في نفس الزيارة والضريبة، الإجمالي ${shjAr.sedan} للصالون و${shjAr.crossover} للكروس أوفر و${shjAr.suv} درهم لفئة SUV.`
   ],
   "/wheel-alignment-dubai/":[
-    "Wheel Alignment in Dubai | Al Quoz 1 Prices & Adjustments",
-    "Sedan wheel alignment in Al Quoz 1, Dubai is AED "+dubaiStandard.align+" including VAT. Compare readings before and after, or check the price with four-wheel balancing.",
-    "أسعار الميزان الأرضي وضبط زوايا السيارة في دبي | القوز 1",
-    "ضبط زوايا العجلات للصالون في القوز 1 بدبي بسعر "+dubaiStandard.align+" درهم شامل الضريبة. قارن القراءات قبل الضبط وبعده وشوف سعر الباقة مع ترصيص أربع عجلات."
+    "Wheel Alignment in Dubai | Al Quoz 1 Workshop",
+    "Sedan wheel alignment costs AED "+dubaiStandard.align+" including VAT in Al Quoz 1, Dubai. Compare readings before and after adjustment and ask about balancing.",
+    "ميزان أرضي في دبي | ضبط زوايا العجلات في القوز ١",
+    "سعر ضبط زوايا العجلات لسيارة الصالون في القوز ١ بدبي "+dubaiStandard.align+" درهم شامل الضريبة. قارن القراءات قبل الضبط وبعده واسأل عن تكلفة الترصيص."
   ],
   "/wheel-balancing-sharjah/":[
-    "Wheel Balancing in Sharjah Industrial Area 4 | Get a Quote",
-    "Ask our Sharjah Industrial Area 4 team for the balancing cost for one or four wheels. Mention rim size, where vibration is felt and when it started.",
-    "ترصيص إطارات في الشارقة الصناعية ٤ | اطلب السعر",
-    "اسأل فريق الصناعية ٤ بالشارقة عن تكلفة ترصيص عجلة وحدة أو أربع عجلات. اذكر مقاس الجنط ومتى ووين تحس بالرجّة."
+    "Wheel Balancing in Sharjah Industrial Area 4 | Get Prices",
+    "Send your rim size to our Sharjah workshop for a quote on one or four wheels. Ask whether the total includes balancing weights and VAT.",
+    "ترصيص الإطارات في الشارقة الصناعية ٤ | اطلب عرض سعر",
+    "أرسل مقاس الجنط لفرع الشارقة واطلب سعر ترصيص عجلة وحدة أو أربع عجلات. اسأل عن الإجمالي مع أوزان الترصيص والضريبة."
   ],
   "/wheel-balancing-dubai/":[
-    "Wheel Balancing in Dubai | One or Four Wheels in Al Quoz 1",
-    "Wheel balancing in Dubai for standard 14–17 inch wheels costs AED "+dubaiStandard.unit+" each or AED "+dubaiStandard.set+" for four with VAT and weights. Check other sizes at Al Quoz 1.",
-    "ترصيص إطارات في دبي | سعر عجلة وأربع عجلات في القوز 1",
-    "ترصيص الإطارات في دبي للجنوط العادية من 14 إلى 17 إنش بسعر "+dubaiStandard.unit+" درهم للعجلة أو "+dubaiStandard.set+" درهم للأربع مع الضريبة والأوزان. شوف باقي المقاسات في القوز 1."
+    "Wheel Balancing in Dubai | Prices in Al Quoz 1",
+    "For standard 14–17 inch wheels in Dubai, balancing costs AED "+dubaiStandard.unit+" each or AED "+dubaiStandard.set+" for four, including weights and VAT. Check other sizes with Al Quoz 1.",
+    "أسعار ترصيص الإطارات في دبي | فرع القوز ١",
+    "ترصيص الجنوط العادية من 14 إلى 17 إنش في دبي بـ"+dubaiStandard.unit+" درهم للعجلة أو "+dubaiStandard.set+" درهم للأربع، شامل الأوزان والضريبة. اسأل فرع القوز ١ عن المقاسات الأخرى."
   ],
   "/tyres-dubai/":[
-    "Tyre Shop in Al Quoz 1, Dubai | Compare Tyre Prices",
-    "Compare prices for one tyre or four at our Al Manara Street shop in Al Quoz 1, Dubai. Get a fitted quote for different front and rear sizes before you visit.",
-    "أسعار التواير في دبي | سعر الإطار والطقم في القوز",
-    "قارن أسعار الإطارات حسب المقاس والموديل وسنة الإنتاج في القوز ١ بدبي. اعرف سعر الحبة والطقم أو اطلب تسعير كل زوج إذا اختلف مقاس الأمام والخلف."
+    "Tyre Prices in Dubai by Size | Al Quoz 1 Tyre Shop",
+    "Compare tyre models and prices by size at our Al Quoz 1 shop in Dubai. If front and rear sizes differ, ask for a fitted quote for both pairs.",
+    "أسعار الإطارات في دبي حسب المقاس | محل القوز ١",
+    "قارن سعر التاير وسعر طقم الأربعة في فرع القوز ١ بدبي. إذا اختلف مقاس الأمام والخلف، أرسل المقاسين على واتساب لمعرفة تكلفة الزوجين مع التركيب."
   ],
   "/tyres-sharjah/":[
-    "Tyre Shop in Sharjah Industrial Area 4 | Khalid Amin Tyres",
-    "Compare prices for one tyre or four by size and production year. Check the fitted total on WhatsApp and get directions to our shop in Sharjah Industrial Area 4.",
-    "محل إطارات في الشارقة الصناعية 4 | سعر الحبة والطقم",
-    "قارن أسعار التواير حسب المقاس وسنة الإنتاج في فرع خالد أمين بالشارقة، الصناعية 4. اطلب على واتساب سعر الحبة أو طقم الأربعة مع التركيب والترصيص."
+    "Tyre Shop in Sharjah Industrial Area 4 | Prices by Size",
+    "Find our tyre shop in Sharjah Industrial Area 4. Compare prices for one tyre or four by size and year, or ask for a fitted pair on WhatsApp.",
+    "محل إطارات في الشارقة الصناعية ٤ | أسعار الحبة والطقم",
+    "قارن أسعار التواير بالمقاس وسنة الإنتاج في محل خالد أمين في الشارقة الصناعية ٤. اطلب على واتساب سعر حبتين أو طقم كامل مع التركيب والترصيص."
   ],
   "/rims-dubai/":[
-    "Rims & Alloy Wheels in Dubai | Set Prices in Al Quoz 1",
-    "Compare 17-inch and 24-inch alloy wheels in Dubai. Check the price for four rims and ask our Al Quoz 1 team to confirm fitment, tyres and installation costs.",
-    "جنوط ورنقات سيارات في دبي | أسعار الأطقم في القوز",
-    "قارن الرنقات حسب المقاس وتوزيع المسامير واللون في دبي. اطلب من فرع القوز ١ سعر أربعة جنوط مع تفصيل تكلفة التواير والتركيب والتأكد من ملاءمتها لسيارتك."
+    "Alloy Wheels in Dubai | Rims & Tyres in Al Quoz 1",
+    "Compare 17-inch and 24-inch alloy wheels at our Dubai shop in Al Quoz 1. Send the design code for a quote with rims, tyres and fitting priced separately.",
+    "جنوط ألمنيوم في دبي | أسعار الرنقات والتواير في القوز",
+    "تصفّح جنوط 17 و24 إنش في فرع القوز ١ بدبي. أرسل رقم التصميم وبيانات سيارتك لمعرفة سعر الجنوط الأربعة وتكلفة التواير والتركيب كلّ على حدة."
   ],
   "/rims-sharjah/":[
-    "Alloy Wheels in Sharjah | 17 & 24 Inch Rim Prices",
-    "Compare 17-inch and 24-inch rim sets in Sharjah Industrial Area 4. Check the bolt pattern and price for four wheels, then confirm fitment for your car.",
-    "رنجات للبيع في الشارقة | أسعار جنوط 17 و24 إنش",
-    "قارن صور الرنقات وأسعار طقم الأربعة في الشارقة، الصناعية 4. أرسل رقم التصميم وموديل سيارتك وسنة الصنع لنتأكد من المقاس والتوفر وتكلفة التركيب."
+    "Alloy Wheels & Rims in Sharjah | Industrial Area 4",
+    "Compare prices for sets of four 17-inch or 24-inch rims in Sharjah. Send your car’s model, year and trim to our Industrial Area 4 team to check fitment.",
+    "رنجات وجنوط للبيع في الشارقة | الصناعية ٤",
+    "شاهد صور جنوط 17 و24 إنش وأسعار طقم الأربعة في الشارقة. أرسل رقم التصميم وموديل السيارة وسنة الصنع والفئة لفرع الصناعية ٤ للتأكد من توافق الجنط."
   ],
   "/mobile-tyre-fitting-dubai/":[
     "Mobile Tyre Fitting in Dubai | On-site Installation",
@@ -107,10 +113,6 @@ const localCopy:Record<string,PageMeta> = {
   ]
 };
 export function marketMeta(path:string,ar:boolean){
-  if (path === "/" && !ar) return {
-    title: "Khalid Amin Tyres | Buy Tyres & Rims in Dubai and Sharjah",
-    description: "Compare tyre prices by size, browse alloy wheels and choose fitting at Al Quoz 1 in Dubai or Industrial Area 4 in Sharjah. Ask about mobile fitting near you."
-  };
   const row=localCopy[path];
   return row ? {title:row[ar?2:0],description:row[ar?3:1]} : null;
 }

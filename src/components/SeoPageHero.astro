@@ -36,6 +36,10 @@ const {
 } = Astro.props;
 
 const isArabic = Astro.url.pathname.startsWith("/ar/");
+// Leave room beside the new service introductions for the floating contact buttons.
+const compactIntro = showTyreLinks || imageKey.startsWith("wheel_balancing_");
+const subtitleClass = "mt-6 max-w-2xl text-lg font-semibold leading-8 text-slate-200" +
+  (compactIntro ? " max-[360px]:pe-12" : "");
 const branchData = business.branches[branch];
 const cityName = branch === "dubai" ? "دبي" : "الشارقة";
 const whatsappUrl = getWhatsAppUrl(branch, message || `Hi, I need price and availability from Khalid Amin Tyres ${branchData.shortLabel}. Page: ${title}`);
@@ -89,17 +93,17 @@ const branchLabel = isArabic ? `واتساب فرع ${cityName}` : `WhatsApp ${b
             fallback={subtitle}
             replacedCopy={replacedSubtitle}
             as="p"
-            class="mt-6 max-w-2xl text-lg font-semibold leading-8 text-slate-200"
+            class={subtitleClass}
           />
         ) : (
-          <p class="mt-6 max-w-2xl text-lg font-semibold leading-8 text-slate-200">
+          <p class={subtitleClass}>
             {subtitle}
           </p>
         )
       }
 
       {showTyreLinks && <div class="mt-5 space-y-3">
-        <p>{isArabic ? "اسأل الفرع عن التركيب والترصيص المجانيين للموديل الذي تختاره." : "Ask the branch about free fitting and balancing for your chosen tyres."}</p>
+        <p class="max-[360px]:pe-12">{isArabic ? "اسأل الفرع عن التركيب والترصيص المجانيين للموديل الذي تختاره." : "Ask the branch about free fitting and balancing for your chosen tyres."}</p>
         <div class="flex flex-wrap gap-4 font-bold text-amber-300 underline underline-offset-4">
           <a href="#branch-size-search">{isArabic ? "ابحث بمقاس إطارك" : "Find tyres by size"}</a>
           <a href="#branch-brands">{isArabic ? "ماركات وأسعار الفرع" : "Brands & prices"}</a>

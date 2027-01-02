@@ -11,13 +11,13 @@ const rims=[...new Set(visible.map(g=>g.rim))];
 const links=visible.map(g=>({name:g.size,url:sizePath(ar,g.size)}));
 const available=new Set(visible.map(g=>g.size));
 const money=(n:number)=>ar?n.toLocaleString("en-AE")+" د.إ":"AED "+n.toLocaleString("en-AE");
-const title=t("Shop Tyres by Size | Dubai & Sharjah Prices","تسوّق الإطارات حسب المقاس في دبي والشارقة");
-const description=t("Find your tyre size, compare brands and prices, and check sets of four at Khalid Amin Tyres in Al Quoz and Sharjah Industrial Area 4.","اختر مقاس الإطارات وقارن الماركات والأسعار وتوفر طقم من أربعة إطارات في فرعي القوز بدبي والصناعية ٤ بالشارقة.");
+const title=t("Tyre Prices by Size in Dubai & Sharjah | Khalid Amin Tyres","أسعار الإطارات حسب المقاس في دبي والشارقة | خالد أمين تايرز");
+const description=t("Select your tyre size or browse by wheel diameter. Compare brands and check the price of one tyre or a set of four in Dubai and Sharjah.","اختر مقاس الإطار أو ابحث حسب قطر الجنط. قارن الماركات وراجع سعر الإطار الواحد وسعر طقم من أربعة إطارات في دبي والشارقة.");
 ---
 <Frame {title} {description} {links} noindex={!visible.length}>
   <Fragment slot="headline">
     <h1>{t("Shop tyres ","تسوّق الإطارات ")}<em>{t("by size","حسب المقاس")}</em></h1>
-    <p class="intro">{t("For 225/45R17, choose width 225, profile 45 and a 17-inch wheel. Check the label on the driver’s door for both axles.","لمقاس 225/45R17 اختر العرض 225 والنسبة 45 وقطر الجنط 17 بوصة. راجع مقاس المحورين على ملصق باب السائق.")}</p>
+    <p class="intro max-[360px]:pe-12">{t("Read the size on the driver’s door label, e.g. ","اقرأ المقاس على ملصق باب السائق، مثل ")}<bdi dir="ltr">215/55R17</bdi>{t(". Different front and rear sizes? Look up both.",". إذا اختلف مقاس الأمام والخلف، ابحث عن كلّ منهما.")}</p>
     {sizes.length>0 && <form class="size-search" action={ar?"/ar/tyre-results/":"/tyre-results/"} method="get">
       <select aria-label={t("Choose a tyre size","اختر مقاس الإطار")} name="size" dir="ltr" required>
         <option value="">{t("Choose a size","اختر المقاس")}</option>

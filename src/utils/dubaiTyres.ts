@@ -1,6 +1,7 @@
 import type { SizeGroup } from "./sizePages.ts";
 import { cash } from "../data/localMarket.ts";
 import { brandTips } from "../data/brandTips.ts";
+import { brandSearchCopy } from "../data/brandSearchCopy.ts";
 
 type Item = SizeGroup["items"][number];
 export type DubaiPrice = {
@@ -85,13 +86,19 @@ export function dubaiGuide(groups: SizeGroup[], slug: string, name: string, ar: 
   const both = rows.some(r => r.each===cheapest.each && r.item.stock.sharjah);
   const city = ar ? (both ? "دبي والشارقة" : "دبي") : (both ? "Dubai & Sharjah" : "Dubai");
   const size = rows.length===1 ? cheapest.item.marking+" · " : "";
-  const title = (ar ? "إطارات "+name+" في " : name+" Tyres in ")+city+" | "+size+price;
+  const copy = brandSearchCopy(slug, ar);
+  const subject = copy
+    ? (ar ? "أسعار إطارات "+name+" في " : name+" Tyre Prices in ")
+    : (ar ? "إطارات "+name+" في " : name+" Tyres in ");
+  const title = subject+city+" | "+size+price;
   const unit = ar ? min+" للإطار" : min+" per tyre";
   const set = cheapest.four ? (ar ? " أو "+cash(cheapest.four,true)+" للطقم" : " or "+cash(cheapest.four,false)+" for four") : "";
   const more = ar ? "التركيب والترصيص مجاناً في القوز. أكّد الكمية قبل الزيارة." :
     "Free fitting and balancing in Al Quoz. Confirm quantity before visiting.";
   const detail = ar ? "إطارات "+name+" في دبي. "+product+" بسعر "+unit :
     name+" "+product+" in Dubai at "+unit;
-  const description = detail + (detail.length+set.length+more.length<=158 ? set : "") + ". " + more;
+  // Keep the same space reserved for the CTA, so changing copy never changes
+  // which catalogue totals are shown in the description.
+  const description = detail + (detail.length+set.length+more.length<=158 ? set : "") + ". " + (copy?.next ?? more);
   return {order, offer:dubaiBrandSets(rows).get(slug), tip:matches ? (ar ? tip.ar : tip.en) : "", meta:{title, description}};
 }
