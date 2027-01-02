@@ -504,7 +504,8 @@ const visibleReferenceSpecs = [
   ...(identifiers.mpn ? [[identifierReferenceLabels[0], identifiers.mpn]] : []),
   ...(identifiers.gtin ? [[identifierReferenceLabels[1], identifiers.gtin]] : []),
 ];
-const productSchema = {
+// Quote-only items have no published offer or reviews to qualify for a product snippet.
+const productSchema = offer && {
   "@id": productId,
   mainEntityOfPage: { "@id": canonical+"#webpage" },
   "@context": "https://schema.org",
@@ -514,7 +515,7 @@ const productSchema = {
   description: pageDescription,
   image: cataloguePhotos.length ? cataloguePhotos.map((i) =>
     i.image_url.startsWith("/") ? SITE_URL + i.image_url : i.image_url
-  ) : [`${SITE_URL}/og-image.jpg`],
+  ) : undefined,
   ...identifiers.schema,
   ...(scorpionLR ? {
     model: product.model, size: product.size_display,
@@ -560,9 +561,12 @@ const productSchema = {
   ...(wheel24 ? {model: wheel24.model, color: copy(wheel24.finish,wheel24.finishAr), size: product.size_display,
     ...(wheelGroupId ? {inProductGroupWithID:"KAT-24-3650", isVariantOf:{"@id":wheelGroupId}} : {}),
     additionalProperty: [
-      ["Wheel width", product.rim_width + " in"], ["Offset", product.rim_offset],
-      ["Centre bore", product.rim_center_bore], ["PCD as shown on supplier label", product.rim_pcd],
-    ].map(([name,value]) => ({"@type":"PropertyValue",name,value})),
+      [copy("Wheel width","عرض الجنط"), product.rim_width ? product.rim_width + copy(" in"," بوصة") : undefined],
+      [copy("Offset","الإزاحة"), product.rim_offset],
+      [copy("Centre bore","قطر فتحة المركز"), product.rim_center_bore],
+      [copy("PCD as shown on supplier label","تباعد المسامير حسب ملصق المورّد"), product.rim_pcd],
+    ].filter(([,value]) => value != null && String(value).trim() !== "")
+     .map(([name,value]) => ({"@type":"PropertyValue",name,value})),
   } : {}),
   ...(spec ? {
     model: product.model, size: product.size_display,
@@ -612,7 +616,7 @@ const productSchema = {
       .map(p => ({"@id": SITE_URL + productPath(p.slug) + "#product"})),
   } : {}),
   category: merchantCategory(product.product_type),
-  offers: offer && {
+  offers: {
     ...offer,
     ...(vatIncluded ? {priceSpecification:{"@type":"UnitPriceSpecification",price:priceValue,priceCurrency:"AED",valueAddedTaxIncluded:true}} : {}),
     ...(pointsOfSale.length ? {availableAtOrFrom:pointsOfSale} : {}),
@@ -622,9 +626,13 @@ const productSchema = {
   },
 };
 
-const wheelGroupSchema = wheelGroupId && {
+const wheelGroupSchema = productSchema && wheelGroupId && {
   "@context":"https://schema.org","@type":"ProductGroup","@id":wheelGroupId,
   productGroupID:"KAT-24-3650",name:copy("24×10 Alloy Wheel 3650","جنط 3650 مقاس 24×10"),
+  description:copy(
+    "24×10 alloy wheel 3650 in " + wheelFinishes.map(w => w.finish).join(" and ") + ".",
+    "جنط 3650 مقاس 24×10 بتشطيبين هما " + wheelFinishes.map(w => w.finishAr).join(" و") + "."
+  ),
   variesBy:["https://schema.org/color"],hasVariant:wheelFinishes.map(w => ({"@type":"Product","@id":wheelProductUrl(w.slug)+"#wheel",url:wheelProductUrl(w.slug)})),
 };
 const yearAnswer = year ? `سنة الإنتاج المسجلة هي ${year}. يمكنك طلب صورة رمز DOT من الفرع لمعرفة أسبوع الإنتاج.` :
@@ -749,8 +757,8 @@ const breadcrumbSchema = {
 };
 ---
 
-<BaseLayout {productId} sitemapLastmod={catalogueLastmod(sourceProduct)} lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"} title={pageTitle} description={pageDescription} image={primaryImage}>
-  <main id="kat-content" tabindex="-1" data-tyre-search={isTyre ? (bundle ? "kit" : "single") : undefined} data-kit-page={bundle?"true":undefined} class:list={["bg-[#0a0a0e] text-slate-100", { "rim-product": isFourRimSet }]}>
+<BaseLayout productId={productSchema ? productId : undefined} sitemapLastmod={catalogueLastmod(sourceProduct)} lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"} title={pageTitle} description={pageDescription} image={primaryImage}>
+  <main id="kat-content" tabindex="-1" data-quote-only={!hasPrice ? "true" : undefined} data-tyre-search={isTyre ? (bundle ? "kit" : "single") : undefined} data-kit-page={bundle?"true":undefined} class:list={["bg-[#0a0a0e] text-slate-100", { "rim-product": isFourRimSet }]}>
     <!-- Breadcrumb -->
     <nav aria-label={copy("Breadcrumb", "مسار التنقل")} class="mx-auto max-w-7xl px-5 pt-4 sm:px-8 lg:px-12 lg:pt-8">
       <ol class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-400">
@@ -1337,7 +1345,7 @@ const breadcrumbSchema = {
     carAlt:copy("On-car visualisation of "+wheelName,"تصوّر "+wheelName+" على سيارة"),
   }).replace(/</g,"\\u003c")} />}
   {wheelGroupSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(wheelGroupSchema).replace(/</g,"\\u003c")} />}
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(productSchema).replace(/</g, "\\u003c")} />
+  {productSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(productSchema).replace(/</g, "\\u003c")} />}
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c")} />
   {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema).replace(/</g, "\\u003c")} />}
 

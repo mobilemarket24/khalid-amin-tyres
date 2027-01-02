@@ -48,7 +48,7 @@ if(oil)crumbs.push([name,path(oil)]);
 const schema={"@context":"https://schema.org","@graph":[
  {"@id":url+"#webpage",breadcrumb:{"@id":url+"#oil-breadcrumb"},mainEntity:{"@id":url+(oil?"#product":"#service")}},
  {"@type":"BreadcrumbList","@id":url+"#oil-breadcrumb",itemListElement:crumbs.map(([name,page],i)=>({"@type":"ListItem",position:i+1,name,item:domain+page}))},
- ...(oil?[{"@type":"Product","@id":url+"#product",url,name,description,image:new URL(image,domain).href,category:"Engine oil",size:pack,mainEntityOfPage:{"@id":url+"#webpage"},brand:{"@type":"Brand",name:"Castrol"},model:oil.name,size:packLabel(oil.litres),sku:oil.slug.toUpperCase(),
+ ...(oil?[{"@type":"Product","@id":url+"#product",url,name,description,image:new URL(image,domain).href,category:"Engine oil",size:pack,mainEntityOfPage:{"@id":url+"#webpage"},brand:{"@type":"Brand",name:"Castrol"},model:oil.name,sku:oil.slug.toUpperCase(),
    offers:{"@type":"Offer",url,priceCurrency:"AED",price:oil.priceAED,description:priceBasis(oil)+". "+terms,
      ...(oil.stockState === "in_stock" ? {availability:"https://schema.org/InStock"} : oil.stockState === "out_of_stock" ? {availability:"https://schema.org/OutOfStock"} : {}),
      availableAtOrFrom:{"@id":domain+"/#dubai-branch"},areaServed:{"@type":"City",name:"Dubai"}},

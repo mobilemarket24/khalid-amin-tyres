@@ -20,33 +20,35 @@ export function campaign(ar, now = 0) {
         'طقم 4 إطارات ميشلان برايمسي SUV+ مقاس 275/60R20 115H إنتاج 2025 بسعر 2,799 درهم مع الضريبة في دبي والشارقة. تركيب وترصيص وبلف لكل إطار مجاناً. الكمية محدودة.')
     : t('Check the price and availability of four Michelin Primacy SUV+ 275/60R20 115H tyres made in 2025 with Khalid Amin Tyres in Dubai and Sharjah.',
         'استفسر عن سعر وتوافر 4 إطارات ميشلان برايمسي SUV+ مقاس 275/60R20 115H إنتاج 2025 لدى خالد أمين للإطارات في دبي والشارقة.');
-  const schema = {
+  // Once the offer ends this is an enquiry page with no ratings or reviews.
+  const schema = active ? {
     '@context':'https://schema.org', '@type':'Product', '@id':url+'#set',
     url, name:product+t(' (2025) – set of 4 tyres',' (2025) – طقم 4 إطارات'),
     description, brand:{'@type':'Brand',name:'Michelin'}, model:'Primacy SUV+', size:'275/60R20 115H',
     image:[origin+'/michelin/primacy.webp',origin+'/michelin/tread.webp'],
     additionalProperty:[{'@type':'PropertyValue',name:t('Year made','سنة الإنتاج'),value:'2025'},
       {'@type':'PropertyValue',name:t('Tyres per set','عدد الإطارات في الطقم'),value:4}],
-    ...(active ? { offers:{
+    offers:{
       '@type':'Offer', url, price:'2799.00', priceCurrency:'AED',
       validFrom:new Date(startsAt).toISOString(), validThrough:new Date(endsAt-1).toISOString(),
       priceValidUntil:new Date(endsAt-1+4*3600000).toISOString().slice(0,10),
       availability:'https://schema.org/LimitedAvailability',
       seller:{'@type':'Organization', name:'Khalid Amin Tyres', url:origin+'/'},
       availableAtOrFrom:['dubai','sharjah'].map(id=>({'@id':origin+'/#'+id+'-branch'}))
-    }} : {})
-  };
+    }
+  } : undefined;
   const graph = { '@context':'https://schema.org','@graph':[
     { '@type':'Organization','@id':origin+'/#organization',name:'Khalid Amin Tyres',url:origin+'/' },
     { '@type':'WebPage','@id':url+'#webpage',url,name:title,inLanguage:lang+'-AE',
-      publisher:{'@id':origin+'/#organization'}, mainEntity:{'@id':url+'#set'} },
+      publisher:{'@id':origin+'/#organization'},
+      ...(schema ? {mainEntity:{'@id':schema['@id']}} : {description}) },
     ...[['sharjah','Khalid Amin Tyres','+971507374697','LERVNcG3KYdUgw736','Industrial Area 4','Sharjah'],
         ['dubai','Al Faris Al Malaki Tyres Trading LLC','+971561615010','XTaoALWe5LUrfQPVA','Al Manara Street, Al Quoz 1','Dubai']]
        .map(([id,name,telephone,map,streetAddress,addressLocality])=>({
          '@type':'TireShop','@id':origin+'/#'+id+'-branch',name,telephone,hasMap:'https://maps.app.goo.gl/'+map,
          address:{'@type':'PostalAddress',streetAddress,addressLocality,addressCountry:'AE'},
          url:origin+root+'/tyres-'+id+'/'
-       })),schema
+       })),...(schema ? [schema] : [])
   ]};
   const meta = `<title>${title}</title>
 <meta name="description" content="${description}">

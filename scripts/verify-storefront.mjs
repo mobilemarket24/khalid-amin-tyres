@@ -82,7 +82,15 @@ export async function verifyStorefront(root,baseline,compareGuideLaunch=false,co
       if(!branch?.telephone||!html.includes('tel:'+branch.telephone)||!branch.hasMap)issue(path,'contact '+city);
     }
     if(en.startsWith('/products/')){
-      if(!product?.['@id']||product['@id']!==page?.mainEntity?.['@id']||product.url!==url)issue(path,'disconnected product');
+      const quoteOnly=attr(tags(html,'main')[0]||'','data-quote-only')==='true';
+      if(quoteOnly) {
+        if(product||page?.mainEntity||json.some(n=>n['@type']==='ProductGroup')||html.includes('data-catalog-price'))
+          issue(path,'quote-only page advertises a product or price');
+      } else {
+        if(!product?.['@id']||product['@id']!==page?.mainEntity?.['@id']||product.url!==url)issue(path,'disconnected product');
+        if(!html.includes('data-catalog-price')||!product?.name||!product?.offers)
+          issue(path,'missing product name, displayed price or offer');
+      }
       if(!html.includes('data-price-answer'))issue(path,'missing price basis');
       if(!ar&&json.find(n=>n['@type']==='FAQPage')?.mainEntity.some(q=>/[\u0600-\u06ff]/.test(q.name)))issue(path,'wrong FAQ language');
     }
