@@ -38,6 +38,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   });
   const total = find("[data-order-total]");
   const hint = find("[data-order-quantity-hint]");
+  const quantityChange = find("[data-quantity-change]");
   const more = find<HTMLAnchorElement>("[data-order-more]");
   const other = find<HTMLAnchorElement>("[data-other-qty]");
   const branches: OrderBranch[] = JSON.parse(root.dataset.stores!);
@@ -49,6 +50,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   const paymentChoice = find<HTMLFieldSetElement>("[data-payment-choice]");
   const tabby = find<HTMLInputElement>('[name="payment_preference"][value="tabby"]');
   const atBranch = find<HTMLInputElement>('[name="payment_preference"][value=""]');
+  const paymentError = find("#kat-payment-error");
   const setLabel = document.querySelector<HTMLElement>("[data-tyre-set]");
   const promo = find<HTMLButtonElement>("[data-promo]");
   const modal = find<HTMLDialogElement>("#kat-payments");
@@ -78,18 +80,20 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     today!.setAttribute("aria-pressed",String(day.value === slots.min));
     tomorrow!.setAttribute("aria-pressed",String(day.value === nextDay));
     later!.setAttribute("aria-pressed",String(!day.value));
-    day.min = slots.min;
-    day.max = slots.max;
-    const previous = time.value;
-    time.replaceChildren(
-      new Option(day.value ? t("Choose time", "اختر الوقت") : t("Arrange later", "بالتنسيق"), ""),
-      ...slots.times.map((t) => new Option(t, t)),
-    );
-    time.value = slots.times.includes(previous) ? previous : "";
+    if (day.min !== slots.min) day.min = slots.min;
+    if (day.max !== slots.max) day.max = slots.max;
+    // Always check expiry, but keep the native picker intact if the list is current.
+    const prompt = day.value ? t("Choose time", "اختر الوقت") : t("Arrange later", "بالتنسيق");
+    if (time.options.length !== slots.times.length + 1 || time.options[0]?.text !== prompt ||
+        slots.times.some((value, i) => time.options[i + 1].value !== value)) {
+      const previous = time.value;
+      time.replaceChildren(new Option(prompt, ""), ...slots.times.map(value => new Option(value, value)));
+      time.value = slots.times.includes(previous) ? previous : "";
+    }
     time.disabled = !day.value || slots.times.length === 0;
     time.required = !!day.value;
     const unavailable = !!day.value && !slots.times.length;
-    note.textContent = unavailable
+    const message = unavailable
       ? t(
           "No more times for this date. Choose another day.",
           "لا توجد أوقات متبقية في هذا اليوم. اختر يوماً آخر.",
@@ -98,7 +102,8 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
           "Your appointment is subject to branch confirmation.",
           "يصبح الموعد مؤكداً بعد تواصل الفرع معك.",
         );
-    day.setCustomValidity(unavailable ? note.textContent : "");
+    if (note.textContent !== message) note.textContent = message;
+    day.setCustomValidity(unavailable ? message : "");
   }
   for (const [button, offset] of [[today,0],[tomorrow,1],[later,null]] as const) {
     button?.addEventListener("click", () => {
@@ -149,23 +154,38 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   const image = photo?.currentSrc || photo?.src;
   type Step = "selection" | "service" | "review";
   let step: Step = "selection";
+  let prepareReview: number | undefined;
   function go(next: Step, scroll = true) {
     if (form.hidden || (busy && next !== "selection")) return;
     if (review.hidden || next === "selection") next = "selection";
     if (!service && next === "service") next = "review";
     step = next;
     selection.hidden = next !== "selection";
-    review.open = next !== "selection";
+    if (review.open !== (next !== "selection")) review.open = next !== "selection";
     if (service) service.hidden = next !== "service";
-    contact.disabled = contact.hidden = next !== "review";
+    if (prepareReview !== undefined) {
+      window.cancelIdleCallback(prepareReview);
+      prepareReview = undefined;
+    }
+    contact.disabled = contact.inert = contact.hidden = next !== "review";
     heading.textContent = next === "service" ? t("Choose your service", "اختر الخدمة")
-      : t("Check and confirm", "راجع الطلب وأكّد");
+      : t("Review your request", "راجع طلبك");
     if (image && review.open && !thumb.hasAttribute("src")) {
       thumb.onerror = () => { thumb.hidden = true; };
       thumb.src = image;
       thumb.hidden = false;
     }
-    if (next === "service") updateFitting();
+    if (next === "service") {
+      updateFitting();
+      // Lay out the next panel only in spare time. It stays clipped, inert
+      // and excluded from validation until the customer requests review.
+      if (typeof window.requestIdleCallback === "function" && "inert" in HTMLElement.prototype) {
+        prepareReview = window.requestIdleCallback(() => {
+          prepareReview = undefined;
+          if (step === "service" && review.open && !form.hidden) contact.hidden = false;
+        });
+      }
+    }
     syncLanguage();
     if (scroll) {
       const focusTarget = review.open ? heading : (review.hidden ? find('[name="branch"]:checked') : trigger);
@@ -184,11 +204,11 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     if (!review.open && step !== "selection") go("selection");
     else if (review.open && step === "selection") start();
   });
-  find("[data-back-selection]").addEventListener("click", () => {
+  root.querySelectorAll("[data-back-selection]").forEach(button => button.addEventListener("click", () => {
     if (busy) return;
     status.textContent = "";
     go("selection");
-  });
+  }));
   function describeService(destination: string | null) {
     if (!fit) return;
     find("[data-review-service]").textContent = mobile() ? t("Mobile fitting","تركيب متنقل") : t("At the branch","في الفرع");
@@ -221,11 +241,25 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       }
       status.textContent = "";
       describeService(destination ?? null);
-      show();
+      // Branch, quantity and fitting changes already refreshed the quote.
+      // Only the address and appointment are new at this step.
       go("review");
     });
   }
   window.addEventListener("pageshow", syncLanguage);
+  let paymentBranch: string | undefined;
+  function showPaymentAction(known: boolean) {
+    find("[data-tabby-hint]").hidden = paymentChoice.disabled || !tabby.checked;
+    btn.textContent = busy
+      ? t("Sending…", "جارٍ الإرسال…")
+      : !known
+        ? tabby.checked
+          ? t("Request stock check before Tabby link", "طلب تأكيد التوفر قبل رابط تابي")
+          : request
+        : tabby.checked
+          ? t("Request Tabby link · No payment now", "طلب رابط تابي · بدون دفع الآن")
+          : t("Send request · No payment now", "إرسال الطلب دون دفع الآن");
+  }
   function show() {
     const branch = selected(),
       qty = selectedUnits(),
@@ -243,10 +277,16 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     const amount = known ? aed(plan.total, ar) : t("Check first", "تحقّق أولاً");
     selection.disabled = busy;
     btn.disabled = busy || !valid;
-    if (!supports) atBranch.checked = true;
+    // A payment preference belongs to the branch where it was chosen.
+    if (!supports || paymentBranch !== branch.id) {
+      atBranch.checked = tabby.checked = false;
+      paymentError.hidden = true;
+    }
+    paymentBranch = branch.id;
+    atBranch.required = tabby.required = supports;
     paymentChoice.hidden = !supports;
     paymentChoice.disabled = busy || !supports;
-    find("[data-tabby-hint]").hidden = !supports || !tabby.checked;
+    showPaymentAction(known);
     find("[data-order-label]").textContent = label;
     total.textContent = amount;
     find("[data-review-summary]").textContent = summary + (known ? " × " + aed(cents,ar) : " · " + check);
@@ -262,15 +302,6 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
       find("[data-service-total]").textContent = amount;
     }
     find("[data-review-label]").textContent = known ? reviewText : request;
-    btn.textContent = busy
-      ? t("Sending…", "جارٍ الإرسال…")
-      : !known
-        ? tabby.checked
-          ? t("Request stock check before Tabby link", "طلب تأكيد التوفر قبل رابط تابي")
-          : request
-        : tabby.checked
-          ? t("Request Tabby link · No payment now", "طلب رابط تابي · بدون دفع الآن")
-          : t("Submit request · Pay later", "إرسال الطلب والدفع لاحقاً");
     promo.hidden = !supports;
     find("[data-plan-text]").textContent = line || check;
     find("[data-plan-info]").textContent = line
@@ -327,6 +358,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     const next = axle && requested !== null && !available.some(n => String(n) === requested)
       ? 0 : initial ? defaultQuantity(available, requested || suggestedUnits(root.dataset.slug))
       : axle ? previous : previous || defaultQuantity(available);
+    quantityChange.hidden = !requested || !next || String(next) === requested;
     for (const control of controls) {
       const n = Number(control.value);
       control.disabled = !available.includes(n);
@@ -343,12 +375,15 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
   }
   selection.addEventListener("change", (e) => {
     status.textContent = "";
+    quantityChange.hidden = true;
     if ((e.target as HTMLInputElement).name === "branch") updateBranch();
     else show();
   });
+  paymentChoice.addEventListener("invalid", () => { paymentError.hidden = false; }, true);
   paymentChoice.addEventListener("change", () => {
     status.textContent = "";
-    show();
+    paymentError.hidden = true;
+    showPaymentAction(current()?.check === false);
   });
   const openPayments = (inside: boolean) => {
     if (!selected().tabby || blocked.has(selected().id) || !current() || busy || stalePrice) return;
@@ -572,7 +607,7 @@ export function setupWebsiteOrder(root: HTMLElement, submit: Submit) {
     }
     if (initial || entry.searchParams.has("units")) updateBranch(true);
     if (entry.hash === "#order" && !review.hidden) {
-      if (entry.searchParams.has("branch") || entry.searchParams.has("units")) start();
+      if (quantityChange.hidden && (entry.searchParams.has("branch") || entry.searchParams.has("units"))) start();
       else go("selection");
     }
   }

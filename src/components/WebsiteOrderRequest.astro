@@ -70,6 +70,7 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
     <span class="kat-link" data-plan-cta>{quote?.check?t("How it works","كيف يتم الدفع؟"):learn}</span>
    </button>
    <p data-order-quantity-hint role="status" hidden></p>
+   <p data-quantity-change class="kat-small" role="status" hidden>{t("The linked quantity isn't available here. Check the selected quantity before continuing.","الكمية في الرابط غير متاحة هنا. راجع الكمية المحددة قبل المتابعة.")}</p>
    <a data-order-more hidden target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-amber-300 underline">{t("Ask the branch about this quantity on WhatsApp","استفسر عن هذه الكمية عبر واتساب")}</a>
   </fieldset>
   <details class="group/order" data-review>
@@ -77,12 +78,12 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 shrink-0"><path d="M6 7h12l2 13H4L6 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
     <span class="min-w-0 flex-1">
      <strong data-review-label class="block text-base font-black">{quote?.check ? stockRequest : review}</strong>
-     <span data-review-caption hidden={quote?.check} class="block text-xs font-semibold text-slate-800">{isTyre ? t("Choose your service and time · Pay later","اختر الخدمة والموعد وادفع لاحقاً") : t("Review your rims · Pay later","راجع طلب الجنوط وادفع لاحقاً")}</span>
+     <span data-review-caption hidden={quote?.check} class="block text-xs font-semibold text-slate-800">{isTyre ? t("Choose fitting and time · No payment now","اختر التركيب والموعد دون دفع الآن") : t("Review your rims · No payment now","راجع طلب الجنوط دون دفع الآن")}</span>
     </span>
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0 transition-transform group-open/order:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
    </summary>
    <div data-fields hidden>
-    <h2 tabindex="-1" data-booking-heading>{isTyre ? t("Choose your service","اختر الخدمة") : t("Check and confirm","راجع الطلب وأكّد")}</h2>
+    <h2 tabindex="-1" data-booking-heading>{isTyre ? t("Choose your service","اختر الخدمة") : t("Review your request","راجع طلبك")}</h2>
     <div data-booking-item class="kat-booking-item">
      <img data-order-thumb alt="" width="68" height="70" hidden />
      <div>
@@ -107,10 +108,11 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
       <div class="kat-amount"><span data-confirm-label></span><bdi data-confirm-total></bdi></div>
       <p hidden data-fee-note class="kat-small">{t("The branch confirms coverage and any mobile fitting fee separately.","يؤكد الفرع تغطية منطقتك ورسوم التركيب المتنقل بشكل منفصل.")}</p>
      </div>
-     <button type="button" class="kat-edit" data-edit-service={isTyre ? "yes" : undefined} data-back-selection={!isTyre ? "yes" : undefined}>
-      {isTyre ? t("Change service or time","تعديل الخدمة أو الموعد") : t("Change branch or quantity","تعديل الفرع أو الكمية")}
-     </button>
-     <p class="kat-small">{t("The branch will contact you to confirm availability and payment. No payment is taken on this site.","سيتواصل معك الفرع لتأكيد التوفر والدفع. لا يُخصم أي مبلغ عبر الموقع.")}</p>
+     <div class="kat-edits">
+      <button type="button" class="kat-edit" data-back-selection>{t("Edit branch or quantity","تعديل الفرع أو الكمية")}</button>
+      {isTyre && <button type="button" class="kat-edit" data-edit-service>{t("Edit service or time","تعديل الخدمة أو الموعد")}</button>}
+     </div>
+     <p class="kat-small">{t("No payment now. The branch will contact you to confirm your request.","لا تدفع الآن. سيتواصل معك الفرع لتأكيد طلبك.")}</p>
      <div data-member-before hidden class="kat-member-note">
      <span data-guest-label>{t("Guest checkout · No account required","أكمل الطلب كزائر دون إنشاء حساب")}</span>
      <button data-customer-action="checkout" type="button" aria-haspopup="dialog">{t("Sign in or register","الدخول أو التسجيل")}</button>
@@ -121,19 +123,21 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
      <span data-phone-hint id="kat-phone-hint">{t("Enter a UAE mobile number starting with 05 or +971 5.","أدخل رقم موبايل إماراتياً يبدأ بـ 05 أو ‎+971 5.")}</span>
     </label>
     </div>
-    <fieldset data-payment-choice hidden disabled>
-     <legend>{t("Payment preference","طريقة الدفع المفضّلة")}</legend>
+    <a class="kat-privacy" href={ar?"/ar/privacy/":"/privacy/"} target="_blank" rel="noopener noreferrer">{t("Privacy policy","سياسة الخصوصية")}</a>
+    <fieldset data-payment-choice hidden disabled aria-describedby="kat-payment-error">
+     <legend>{t("Choose a payment method","اختر طريقة الدفع")}</legend>
+     <div class="kat-method"><label><input name="payment_preference" type="radio" value="" autocomplete="off"/>{t("Arrange payment with the branch","ترتيب الدفع مع الفرع")}</label></div>
      <div class="kat-method">
-      <label><input type="radio" name="payment_preference" value="tabby" checked={first.tabby} aria-describedby="kat-terms"/>
+      <label><input type="radio" name="payment_preference" value="tabby" autocomplete="off" aria-describedby="kat-terms"/>
        <strong>{t("Request a Tabby link","طلب رابط دفع من تابي")}</strong>
        <img src="/images/tabby-badge.svg" width="58" height="23" alt="" />
       </label>
-      <div data-tabby-hint>
+      <div data-tabby-hint hidden>
        <button type="button" class="kat-link" data-breakdown aria-haspopup="dialog" aria-controls="kat-payments">{learn}</button>
        <p id="kat-terms">{t("Once stock is confirmed, the branch can arrange a payment link by SMS. Tabby confirms approval, dates and any fees. We add no surcharge.","بعد تأكيد التوفر، يمكن للفرع ترتيب إرسال رابط الدفع برسالة نصية. تحدّد تابي الموافقة والمواعيد وأي رسوم. لا يضيف المتجر رسوماً.")}</p>
       </div>
      </div>
-     <div class="kat-method"><label><input name="payment_preference" type="radio" value="" checked={!first.tabby}/>{t("Arrange payment with the branch","ترتيب الدفع مع الفرع")}</label></div>
+     <p id="kat-payment-error" class="kat-small" role="alert" hidden>{t("Choose one of the two payment options.","اختر إحدى طريقتي الدفع.")}</p>
     </fieldset>
     <label class="kat-consent"><input name="contact" type="checkbox" required />{t("Contact me on WhatsApp about this order.","أوافق على التواصل عبر واتساب بشأن هذا الطلب.")}</label>
     <button class="kat-primary" type="submit" disabled>{t("Submit unpaid order","إرسال الطلب دون دفع")}</button>
@@ -207,6 +211,9 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
  .kat-member-note[data-member-after]{margin-top:16px}
  .kat-order,.kat-order details{scroll-margin-top:106px}
  .kat-order{margin-block-start:20px;min-width:0;color:#f6f6fa}
+ /* Keep form changes out of the product grid's intrinsic width calculation. */
+ .kat-order,.kat-order [data-confirm-panel]{contain:layout inline-size}
+ .kat-order [data-confirm-panel][inert]{block-size:0;min-block-size:0;overflow:hidden;visibility:hidden;pointer-events:none}
  .kat-order [hidden]{display:none!important}
  .kat-order fieldset{min-width:0}
  .kat-order legend,.kat-quantity strong{font-weight:700;font-size:.92rem}
@@ -251,6 +258,10 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
  .kat-primary:hover{background:var(--color-amber-300,#ffd230)}
  .kat-primary:disabled{opacity:.55;cursor:wait}
  .kat-edit,.kat-back{color:#ffca36;text-decoration:underline;text-underline-offset:3px;text-align:start;font-size:.89rem}
+ .kat-edits{display:flex;gap:0 18px;flex-wrap:wrap;margin-bottom:6px}
+ .kat-edit{flex:1;min-width:100px;line-height:1.4}
+ .kat-privacy{display:inline-flex;align-items:center;min-height:44px;font-size:.85rem;text-decoration:underline;text-underline-offset:3px;color:#d2dae6}
+ .kat-order #kat-payment-error,.kat-order [data-quantity-change]{color:#ffca36;margin-bottom:8px}
  .kat-back{display:block;width:100%;text-align:center;margin-top:5px}
  .kat-small{font-size:.87rem;line-height:1.5;color:#bbc3cf}
  [data-booking-summary]{padding-top:6px}
@@ -260,7 +271,7 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
  .kat-row+.kat-row{border-top:1px solid #ffffff14}
  .kat-row span{max-width:44%;color:#bbc3cf}
  .kat-row bdi{font-weight:700;text-align:end;overflow-wrap:anywhere;min-width:0}
- .kat-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:16px}
+ .kat-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
  .kat-fields label{font-weight:700}
  .kat-fields input{font-weight:500;min-width:0;min-height:46px;width:100%;padding:8px 10px;margin-top:6px;border:1px solid #464953;border-radius:11px;background:#15161b;color:white;font-size:16px}
  .kat-consent{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.88rem;margin-bottom:10px;cursor:pointer}
@@ -283,11 +294,12 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
   .kat-amount bdi{font-size:1.1rem}
  }
  .kat-order [data-order-quantity-hint]{color:#ffca36;margin-bottom:8px}
- .kat-method{margin-bottom:8px;padding:13px;font-size:.94rem}
- .kat-method label{cursor:pointer}
+ .kat-method{margin-bottom:8px;font-size:.94rem}
+ .kat-method label{cursor:pointer;min-height:48px;padding:11px 12px;font-weight:700;line-height:1.45}
+ .kat-method [data-tabby-hint]{padding:0 12px 12px}
  .kat-method input{accent-color:#44da91;flex:none;width:18px;height:18px}
  .kat-method:has(:checked){background:#0b251d;border-color:#58d19d}
- .kat-method .kat-link{color:#75f5b7;text-align:start}
+ .kat-method .kat-link{color:#75f5b7;text-align:start;min-height:44px;margin-top:0}
  .kat-method p{color:#d3e5df;font-size:.865rem;margin-top:7px;line-height:1.6}
  .kat-order #kat-payments{background:white;color:#14191a;width:min(480px,calc(100% - 24px));margin:auto;max-height:92dvh;border:0;border-radius:22px;padding:clamp(16px,4vw,25px);overflow:auto;overscroll-behavior:contain}
  .kat-order #kat-payments::backdrop{background:#06070bd6;backdrop-filter:blur(4px)}
@@ -305,7 +317,7 @@ const steps = ar ? ["الدفعة الأولى","الدفعة الثانية","�
  [data-continue]{background:#15161a;color:white;font-weight:750;width:100%;margin-top:16px;border-radius:12px;min-height:48px;cursor:pointer}
  @media(max-width:480px){
   .kat-promo{padding:14px}.kat-line img{width:64px}.kat-line strong{font-size:.94rem}
-  .kat-method{padding:11px;font-size:.89rem}
+  .kat-method{font-size:.89rem}
   .kat-quantity{gap:9px}.kat-quantity span{min-width:38px}
   .kat-order li,.kat-sum{font-size:.84rem;gap:7px}.kat-order li span{width:21px;height:21px}.kat-order li span:after{width:13px;height:13px}
  }

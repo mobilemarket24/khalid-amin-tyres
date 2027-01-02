@@ -109,6 +109,7 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
   if (dock) {
     // Use the selected quantity only for the selected store. No form fields or query parameters.
     const order = document.querySelector<HTMLElement>("[data-website-order]");
+    const booking = order?.querySelector<HTMLDetailsElement>("[data-review]");
     if (order) {
       const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-wa-mini-branch],[data-header-whatsapp-branch]")];
       const original = links.map(a => a.href);
@@ -183,6 +184,11 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
       if (pending) return;
       pending = requestAnimationFrame(() => {
         pending = 0;
+        // The dock is hidden throughout booking. Measure again when it closes.
+        if (booking?.open) {
+          dock.dataset.safe = "false";
+          return;
+        }
         if (!resized && menus.some(menu => menu.open)) return;
         resized = false;
         position();
@@ -197,6 +203,7 @@ const phonePath = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1.1 1.1 0 0 1 1.1-.
     };
     document.addEventListener("click", closeOutside);
     document.addEventListener("focusin", closeOutside);
+    booking?.addEventListener("toggle", reposition);
     for (const menu of menus) {
       const summary = menu.querySelector("summary")!;
       enableContactSpace(summary);
