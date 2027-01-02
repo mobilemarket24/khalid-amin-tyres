@@ -5,11 +5,20 @@ import { cities } from "./tyreStock.ts";
 import { sizePath, type SizeGroup } from "./sizePages.ts";
 import { amountLabel } from "./tyreSearchCopy.ts";
 import { tyreMarks } from "./sizeSpecs.ts";
+import type { Wheel24 } from "../data/wheels24";
 
 type Tyre = SizeGroup["items"][number];
 type City = typeof cities[number];
 type Link = { href: string; label: string; detail?: string; price?: string };
-type Section = { title: string; links: Link[]; note?: string };
+type Section = { title: string; links: Link[]; note?: string; guide?: boolean };
+// Show the differences between a regular size, ZR and higher service ratings.
+// Examples are selected by marking, not by product URL or order in the catalogue.
+const markingExamples = [
+  ["185/65R15", "88S", 1],
+  ["215/55R17", "94V", 1],
+  ["215/55ZR17", "98W", 2],
+  ["275/45R21", "110Y", 1],
+] as const;
 // Ordered by rim diameter. Only link to models still eligible for the home catalogue.
 const sizePicks = [
   "sailun-atrezzo-eco-205-50r17-93w-2026",
@@ -46,7 +55,8 @@ function varied<T>(rows: T[], key: (row: T) => string, limit: number) {
 
 // Build once from the same active, normalised inventory used by the size pages.
 // A kit has two size records but only one product URL. Never compare it to singles.
-export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>, brands: Set<string>) {
+export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>, brands: Set<string>,
+  wheels: Pick<Wheel24, "slug" | "model" | "finish" | "finishAr">[] = []) {
   const bySize = new Map<string, SizeGroup>();
   const bySlug = new Map<string, { item: Tyre; group: SizeGroup }>();
   const byModel = new Map<string, Tyre[]>();
@@ -68,6 +78,14 @@ export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>,
   }
   const recent = [...bySlug.values()].map(row => row.item)
     .filter(p => !p.kit && cities.some(c => confirmed(p, c))).sort(fresh);
+  // The dates map is keyed by the active product detail paths, including rims.
+  const designs = wheels.filter(w => validSlug(w.slug) && dates.has(w.slug));
+  const sizesByRim = new Map<number, string[]>();
+  for (const {rim, size} of bySize.values()) {
+    if (!sizesByRim.has(rim)) sizesByRim.set(rim, []);
+    sizesByRim.get(rim)!.push(size);
+  }
+  for (const sizes of sizesByRim.values()) sizes.sort();
 
   return (pathname: string, excludedSlugs: string[] = []): Section[] => {
     const ar = pathname.startsWith("/ar/");
@@ -82,6 +100,9 @@ export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>,
     const add = (title: string, links: Link[], note?: string) => {
       if (links.length) sections.push({ title, links, note });
     };
+    const addGuide = (title: string, links: Link[], note: string) => {
+      if (links.length) sections.push({ title, links, note, guide: true });
+    };
     const card = (p: Tyre): Link => ({
       href: root + "/products/" + p.slug + "/",
       label: p.model ? [brand(p), p.model].filter(Boolean).join(" ") : p.title || p.marking,
@@ -91,6 +112,20 @@ export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>,
         .filter(Boolean).join(" ") + (p.year ? " · " + p.year : ""),
     });
     const slug = path.match(/^\/products\/([^/]+)\/$/)?.[1];
+    const wheel = slug && designs.find(w => w.slug === slug);
+    if (wheel) {
+      const models = new Map<string, Link>();
+      for (const design of designs) {
+        if (design.model === wheel.model || excluded.has(design.slug) || models.has(design.model)) continue;
+        models.set(design.model, { href: root + "/products/" + design.slug + "/",
+          label: design.model + " · " + (ar ? design.finishAr : design.finish) });
+      }
+      addGuide(t("Compare 24-inch wheel designs", "قارن تصاميم الجنوط مقاس 24 بوصة"),
+        [...models.values()].slice(0, 3),
+        t("Compare finishes and spoke patterns. Confirm fitment separately with the branch.",
+          "قارن الألوان وتصاميم الأذرع. تأكّد من ملاءمة الجنط لسيارتك مع الفرع."));
+      return sections;
+    }
     const current = slug && bySlug.get(slug);
     if (current) {
       const { item, group } = current;
@@ -129,6 +164,24 @@ export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>,
       return sections;
     }
 
+    if (path === sizePath(false)) {
+      const examples = markingExamples.flatMap(([marking, rating, limit]) => {
+        const group = bySize.get(sizePath(false, marking.replace("ZR", "R")));
+        const matches = (group?.items || []).filter(p => !p.kit && p.marking === marking &&
+          p.load && p.speed && p.rating === rating && p.model && p.brandName &&
+          bySlug.has(p.slug) && dates.has(p.slug) && !excluded.has(p.slug));
+        // Prefer an XL example where available; never imply availability or a price.
+        matches.sort((a,b) => Number(!!b.xl) - Number(!!a.xl) || fresh(a,b));
+        return varied(matches, p => p.brandSlug || p.slug, limit).map(p => ({
+          href: root + "/products/" + p.slug + "/", label: brand(p) + " " + p.model,
+          detail: marking + " " + rating + (p.xl ? " XL" : ""),
+        }));
+      });
+      addGuide(t("Examples of tyre sidewall markings", "أمثلة على الرموز المكتوبة على جانب الإطار"), examples,
+        t("Open a model to see its markings. Match the full size, load index and speed rating to your vehicle.",
+          "افتح صفحة الطراز لرؤية رموزه. طابق المقاس الكامل ومؤشر الحمولة ورمز السرعة مع متطلّبات سيارتك."));
+      return sections;
+    }
     const group = bySize.get(path);
     if (group) {
       const names = new Map<string, Link>();
@@ -138,6 +191,24 @@ export function createTyreLinks(groups: SizeGroup[], dates: Map<string, number>,
           label: t(brand(p) + " tyres", "إطارات " + brand(p)) });
       }
       add(t("Explore brands offering ", "تصفّح ماركات مقاس ") + group.size, [...names.values()]);
+      // The size guide mentions both approvals even if the ND0 is not on sale.
+      // Only link its published specifications when no product card links to it.
+      const nd0 = "michelin-pilot-sport-4-s-325-30zr21-108y-xl-nd0";
+      if (group.size === "325/30R21" && dates.has(nd0) && !excluded.has(nd0) &&
+          group.items.some(p => p.slug === "michelin-pilot-sport-cup-2-325-30zr21-108y-xl-n2") &&
+          !group.items.some(p => p.slug === nd0)) {
+        addGuide(t("Porsche approval codes", "رموز اعتماد بورش"),
+          [{href:root + "/products/" + nd0 + "/", label:t("Pilot Sport 4 S ND0 specifications", "مواصفات Pilot Sport 4 S ND0")}],
+          t("N2 and ND0 are different approvals. Check the code required for your vehicle.",
+            "يختلف اعتماد N2 عن ND0. تحقّق من الرمز المطلوب لسيارتك."));
+      }
+      const sizes = sizesByRim.get(group.rim)!;
+      const i = sizes.indexOf(group.size);
+      const adjacent = sizes.slice(Math.max(0, i-2), i+3).filter(size => size !== group.size);
+      addGuide(t("Other tyre sizes for " + group.rim + "-inch wheels", "مقاسات إطارات أخرى لجنوط " + group.rim + " بوصة"),
+        adjacent.map(size => ({href:sizePath(ar,size), label:size})),
+        t("These sizes share a wheel diameter. Use only sizes approved for your vehicle.",
+          "تتشارك هذه المقاسات قطر الجنط فقط. اختر المقاسات المعتمدة لسيارتك."));
       return sections;
     }
     const branch = cities.find(c => path === "/tyres-" + c + "/");

@@ -1301,7 +1301,7 @@ const breadcrumbSchema = {
       </div>
     </section>
 
-    {isTyre && <RelatedTyres exclude={[
+    {(isTyre || wheel24) && <RelatedTyres exclude={[
       ...otherZetumSizes.map(p => p.slug),
       ...(relatedTyre ? [relatedTyre.slug] : []),
       ...(isUrus || matched ? [...urusSingles2025, ...urusSingles2026] : []),

@@ -7,9 +7,10 @@ const ar = path.startsWith("/ar/");
 const sections = await getRelatedTyres(path, Astro.props.exclude ?? []);
 ---
 {sections.length > 0 && (
-  <nav data-tyre-links aria-label={ar ? "روابط الإطارات ذات الصلة" : "Related tyres and services"}>
+  <nav data-tyre-links aria-label={sections.length === 1 && sections[0].guide ? sections[0].title :
+    (ar ? "روابط الإطارات ذات الصلة" : "Related tyres and services")}>
     {sections.map(section => (
-      <div class="grouping">
+      <div class="grouping" data-catalogue-guide={section.guide || undefined}>
         <h2>{section.title}</h2>
         {section.note && <p>{section.note}</p>}
         <ul class:list={{ cards: section.links.some(link => link.detail) }}>
@@ -38,6 +39,10 @@ const sections = await getRelatedTyres(path, Astro.props.exclude ?? []);
   nav { background:#0a0a0e; color:#f8fafc; padding:clamp(1.5rem,3vw,2.5rem) 0; }
   .grouping { max-width:80rem; margin-inline:auto; padding-inline:clamp(1.25rem,4vw,3rem); }
   .grouping + .grouping { margin-top:1.75rem; }
+  /* Keep guide text and links clear of the floating contact buttons in both directions. */
+  @media screen and (scripting:enabled) and (max-width:975px) {
+    [data-catalogue-guide] { padding-inline-end:72px; }
+  }
   h2 { margin:0; font-size:clamp(1.18rem,2vw,1.5rem); font-weight:850; line-height:1.45; }
   p { margin:.35rem 0 0; color:#cbd5e1; font-size:.92rem; line-height:1.65; }
   ul { display:flex; flex-wrap:wrap; gap:.65rem; list-style:none; margin:1rem 0 0; padding:0; }

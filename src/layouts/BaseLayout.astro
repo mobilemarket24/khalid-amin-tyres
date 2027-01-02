@@ -218,7 +218,7 @@ const resolvedMetaDescriptionKey =
   metaDescriptionKey || mappedMetaKeys?.descriptionKey;
 
 const servicePath = routes?.en || normalizedPath;
-const showTyreLinks = !noindex && /^\/(?:tyres\/size\/.+|tyres\/pirelli\/oe-markings|rims\/24-inch|(?:rims|wheel-alignment|wheel-balancing|mobile-tyre-fitting)-(?:dubai|sharjah))\/$/.test(servicePath);
+const showTyreLinks = !noindex && /^\/(?:tyres\/size(?:\/.+)?|tyres\/pirelli\/oe-markings|rims\/24-inch|(?:rims|wheel-alignment|wheel-balancing|mobile-tyre-fitting)-(?:dubai|sharjah))\/$/.test(servicePath);
 const pageMeta = marketMeta(servicePath,isAr);
 let finalTitle = pageMeta?.title ?? title;
 let finalDescription = pageMeta?.description ?? description;
